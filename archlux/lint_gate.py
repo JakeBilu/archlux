@@ -1,0 +1,887 @@
+"""
+ArchLux Deterministic Physical Lint Gate (`Code-Gate > Prose`)
+==============================================================
+
+Hard, zero-negotiation engineering gate blocking non-physical Blender Cycles
+scenes (pre-render) and degraded sRGB deliverables (post-render) with exit
+code `1` before wasting cloud GPU compute or shipping flawed imagery.
+
+Pre-Render Scene Redlines (G1–G4, G9a, G11):
+  * ``G1_FABRIC_PBR_PRESERVED`` — High-poly furniture/bedding fabric objects
+    must never have empty material slots or stripped PBR image textures.
+  * ``G2_NO_YELLOW_SOUP_DAYLIGHT`` — World sky dome, sheer curtain voile, and
+    daytime solar disc must not be tinted muddy amber/yellow.
+  * ``G3_SKYLIGHT_PORTAL_AND_NO_FAKE_FILL`` — Window openings must use true
+    Cycles Skylight Portals (`is_portal=True`) with zero high-power fake window
+    or floating ceiling fill lamps washing out contact shadows.
+  * ``G4_MULTIPASS_DENOISE_ONLY`` — Destructive beauty-pass OIDN must be off;
+    Compositor must denoise lighting/irradiance separately while keeping raw
+    `Diffuse/Glossy/Transmission Color` albedo passes untouched.
+  * ``G9_WARM_LED_CHAMPAGNE_CHROMA`` (Pre-Render) — Interior warm architectural
+    cove/headboard/pendant lights must use high-CRI creamy champagne chroma
+    (`b/r >= 0.42`, `g/r >= 0.70`), banning saturated coral/salmon orange lights.
+  * ``G11_THROW_TEXTILE_MATTE_MICRO_RELIEF`` (Pre-Render) — Bed throws,
+    blankets, and wool/cashmere knits must be ultra-matte (`roughness >= 0.85`,
+    `specular <= 0.15`) with strong normal/bump weave relief (`>= 0.45` normal
+    or `>= 0.20` bump), preventing synthetic leather/satin sheen.
+
+Post-Render Delivery Redlines (G5–G8, G9b, G10):
+  * ``G5_DAYTIME_HIGHLIGHT_NOT_GREY_CAPPED`` — Rejects artificially crushed
+    daytime highlights (`p995 <= 0.94` or `p99 < 0.88`).
+  * ``G6_NO_GLOBAL_YELLOW_WASH`` — Rejects amber/yellow cast across bright
+    daylight surfaces (`highlight_rb_bias > 0.14`).
+  * ``G7_GROUNDED_CONTACT_SHADOWS`` — Rejects washed-out floating shadows
+    (`luma_p02 > 0.15` or `lower_contact_contrast < 0.25`).
+  * ``G8_TEXTURE_NOT_WAX_SMEARED`` — Rejects overly smoothed beauty-denoised
+    plastic/wax renders (`hf_laplacian_rms < 0.030`).
+  * ``G9_WARM_LED_CHAMPAGNE_CHROMA`` (Post-Render) — Rejects hyper-saturated
+    coral/salmon LED wall wash (`coral_wash_pct > 0.65%` or
+    `warm_wall_p95_sat > 0.52`).
+  * ``G12_NO_SHADOW_BLACK_CRUSH`` (Post-Render) — Rejects dead-black ink blocks
+    where dark walnut/bronze/leather cabinetry, slat bars and chairs collapse
+    (`pct_luma_below_002 > 1.2%` of the frame, or `dead_black_tile_pct > 1.0%`
+    of 8px tiles that are both < sRGB 0.05 and flat to within 3 levels). With a
+    `Diffuse Color` pass, `lint_black_crush_vs_albedo` additionally rejects frames in which
+    > 2.0% of non-black-albedo pixels fall below sRGB 0.02.
+  * ``G10_SHEER_CORE_FOLD_MODULATION`` (Post-Render) — On frames with large
+    daytime luminous windows (`pct_luminous_94 >= 4.0%`), rejects dead-flat
+    `1.000` white blobs (`dead_flat_white_pct > 3.5%` or
+    `dead_flat_white_share > 45%` or `lum_zone_horiz_grad < 0.0024`), ensuring
+    sheer cores retain delicate 3–6% vertical pleat folds.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Sequence
+
+import numpy as np
+
+from archlux.materials import is_fabric_material_name
+
+try:
+    from PIL import Image  # type: ignore
+except ImportError:
+    Image = None
+
+try:
+    import bpy  # type: ignore
+except ImportError:
+    bpy = None
+
+
+class ArchLuxGateError(RuntimeError):
+    """Raised when a scene or rendered output fails a mandatory physical gate."""
+
+    def __init__(self, report: "GateReport") -> None:
+        self.report = report
+        codes = ", ".join(v.code for v in report.violations)
+        super().__init__(
+            f"ArchLux Lint Gate BLOCKED ({len(report.violations)} violation(s)): {codes}"
+        )
+
+
+@dataclass(frozen=True)
+class GateViolation:
+    """Single deterministic hard-gate violation."""
+
+    code: str
+    severity: str  # "ERROR"
+    target: str
+    message: str
+    observed: Any = None
+    threshold: Any = None
+
+
+@dataclass
+class GateReport:
+    """Structured pass/fail report produced by ArchLux lint gates."""
+
+    gate_type: str  # "scene" or "image"
+    passed: bool
+    violations: list[GateViolation] = field(default_factory=list)
+    checks_run: list[str] = field(default_factory=list)
+    summary: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "gate_type": self.gate_type,
+            "passed": self.passed,
+            "violation_count": len(self.violations),
+            "checks_run": self.checks_run,
+            "violations": [asdict(v) for v in self.violations],
+            "summary": self.summary,
+        }
+
+
+@dataclass(frozen=True)
+class SceneLintThresholds:
+    """Thresholds for deterministic pre-render Blender scene validation."""
+
+    min_highpoly_fabric_verts: int = 5000
+    max_sky_yellow_rb_bias: float = 0.08
+    max_sheer_yellow_rb_bias: float = 0.08
+    min_sun_blue_to_red_ratio: float = 0.65
+    max_fake_fill_energy: float = 4.0
+    max_window_nonportal_energy: float = 5.0
+    window_light_tokens: tuple[str, ...] = ("southwin", "windowday", "winportal", "winfill")
+    fake_fill_tokens: tuple[str, ...] = ("coveceling", "coveceiling", "curvecove", "softbounce")
+    warm_accent_tokens: tuple[str, ...] = ("hb_led", "ceilcove", "pendant", "halo", "cove")
+    min_warm_led_blue_ratio: float = 0.42
+    min_warm_led_green_ratio: float = 0.70
+    throw_material_tokens: tuple[str, ...] = ("cashmere", "throw", "blanket", "waffle", "knit")
+    min_throw_roughness: float = 0.85
+    max_throw_specular: float = 0.15
+    min_throw_normal_strength: float = 0.45
+    min_throw_bump_strength: float = 0.20
+    require_multipass_compositor: bool = True
+
+
+@dataclass(frozen=True)
+class ImageLintThresholds:
+    """Thresholds for deterministic post-render sRGB delivery validation."""
+
+    min_highlight_p995: float = 0.945
+    min_highlight_p99: float = 0.880
+    max_highlight_rb_bias: float = 0.140
+    max_shadow_floor_p02: float = 0.155
+    min_lower_contact_contrast: float = 0.250
+    min_hf_laplacian_rms: float = 0.030
+    # G9: Anti-coral/salmon LED wall wash
+    max_coral_wash_pct: float = 0.65
+    max_warm_wall_p95_sat: float = 0.52
+    # G10: Sheer curtain highlight core vertical fold preservation
+    min_window_zone_pct_for_g10: float = 4.0
+    max_dead_flat_white_pct: float = 3.5
+    max_dead_flat_white_share: float = 45.0
+    min_lum_zone_horiz_grad: float = 0.0024
+    # G12: shadow black-crush
+    max_pct_luma_below_002: float = 1.2
+    max_dead_black_tile_pct: float = 1.0
+    max_albedo_crush_pct: float = 2.0
+    min_albedo_luma_linear: float = 0.02
+
+
+def lint_scene_snapshot(
+    snapshot: dict[str, Any],
+    *,
+    thresholds: SceneLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """
+    Evaluate a pure-Python extracted scene snapshot against pre-render redlines
+    G1–G4 (100% unit-testable without `bpy`).
+    """
+    th = thresholds or SceneLintThresholds()
+    violations: list[GateViolation] = []
+    checks = [
+        "G1_FABRIC_PBR_PRESERVED",
+        "G2_NO_YELLOW_SOUP_DAYLIGHT",
+        "G3_SKYLIGHT_PORTAL_AND_NO_FAKE_FILL",
+        "G4_MULTIPASS_DENOISE_ONLY",
+        "G9_WARM_LED_CHAMPAGNE_CHROMA",
+        "G11_THROW_TEXTILE_MATTE_MICRO_RELIEF",
+    ]
+
+    # G1: High-poly furniture fabric PBR texture preservation
+    for obj in snapshot.get("fabric_objects", []):
+        name = str(obj.get("name", "unknown"))
+        verts = int(obj.get("verts", 0))
+        slots = obj.get("material_slots", [])
+        if verts >= th.min_highpoly_fabric_verts and len(slots) == 0:
+            violations.append(
+                GateViolation(
+                    code="G1_FABRIC_PBR_PRESERVED",
+                    severity="ERROR",
+                    target=name,
+                    message="High-poly furniture mesh has 0 material slots (materials.clear() wipe detected).",
+                    observed=0,
+                    threshold=">=1 material slot with PBR textures",
+                )
+            )
+            continue
+        for slot in slots:
+            mname = str(slot.get("material", ""))
+            if not is_fabric_material_name(mname):
+                continue
+            img_count = int(slot.get("image_texture_count", 0))
+            if img_count < 1:
+                violations.append(
+                    GateViolation(
+                        code="G1_FABRIC_PBR_PRESERVED",
+                        severity="ERROR",
+                        target=f"{name}:{mname}",
+                        message="Fabric material on high-poly asset lacks scanned PBR image textures (clay/procedural-only override blocked).",
+                        observed=img_count,
+                        threshold=">=1 ShaderNodeTexImage",
+                    )
+                )
+
+    # G2: Zero yellow-soup world sky, sheer curtains, and sun light
+    for bg in snapshot.get("world_backgrounds", []):
+        col = bg.get("color", [1.0, 1.0, 1.0])
+        strength = float(bg.get("strength", 0.0))
+        if strength <= 0.01:
+            continue
+        rb = float(col[0]) - float(col[2])
+        if rb > th.max_sky_yellow_rb_bias:
+            violations.append(
+                GateViolation(
+                    code="G2_NO_YELLOW_SOUP_DAYLIGHT",
+                    severity="ERROR",
+                    target=f"World:{bg.get('name', 'Background')}",
+                    message="Exterior World sky background is tinted amber/yellow (causes global interior yellow soup).",
+                    observed={"rgb": [round(float(c), 3) for c in col[:3]], "r_minus_b": round(rb, 4)},
+                    threshold=f"r - b <= {th.max_sky_yellow_rb_bias}",
+                )
+            )
+
+    for sh in snapshot.get("sheer_materials", []):
+        for node_info in sh.get("color_nodes", []):
+            col = node_info.get("color", [1.0, 1.0, 1.0])
+            rb = float(col[0]) - float(col[2])
+            if rb > th.max_sheer_yellow_rb_bias:
+                violations.append(
+                    GateViolation(
+                        code="G2_NO_YELLOW_SOUP_DAYLIGHT",
+                        severity="ERROR",
+                        target=f"Material:{sh.get('name')}:{node_info.get('node')}",
+                        message="Sheer curtain shader is tinted yellow/beige instead of clean daylight white voile.",
+                        observed={"rgb": [round(float(c), 3) for c in col[:3]], "r_minus_b": round(rb, 4)},
+                        threshold=f"r - b <= {th.max_sheer_yellow_rb_bias}",
+                    )
+                )
+
+    for sun in snapshot.get("sun_lights", []):
+        if sun.get("hide_render", False) or float(sun.get("energy", 0.0)) <= 0.05:
+            continue
+        col = sun.get("color", [1.0, 1.0, 1.0])
+        br_ratio = float(col[2]) / max(float(col[0]), 1e-4)
+        if br_ratio < th.min_sun_blue_to_red_ratio:
+            violations.append(
+                GateViolation(
+                    code="G2_NO_YELLOW_SOUP_DAYLIGHT",
+                    severity="ERROR",
+                    target=f"Sun:{sun.get('name')}",
+                    message="Directional SUN light is excessively warm/orange (<5000K) for clean daytime interior lighting.",
+                    observed={"rgb": [round(float(c), 3) for c in col[:3]], "b_over_r": round(br_ratio, 4)},
+                    threshold=f"b / r >= {th.min_sun_blue_to_red_ratio}",
+                )
+            )
+
+    # G3: True Cycles Skylight Portals & zero fake interior fill panels
+    lights = snapshot.get("lights", [])
+    portal_count = sum(
+        1 for l in lights if l.get("type") == "AREA" and bool(l.get("is_portal")) and not l.get("hide_render", False)
+    )
+    if portal_count < 1:
+        violations.append(
+            GateViolation(
+                code="G3_SKYLIGHT_PORTAL_AND_NO_FAKE_FILL",
+                severity="ERROR",
+                target="Scene:Lights",
+                message="No active Cycles Skylight Portal (`is_portal=True`) found in scene.",
+                observed=portal_count,
+                threshold=">=1 active Skylight Portal",
+            )
+        )
+
+    for l in lights:
+        if l.get("hide_render", False):
+            continue
+        lname = str(l.get("name", ""))
+        low = lname.lower()
+        energy = float(l.get("energy", 0.0))
+        is_portal = bool(l.get("is_portal", False))
+        if any(tok in low for tok in th.window_light_tokens) and not is_portal and energy > th.max_window_nonportal_energy:
+            violations.append(
+                GateViolation(
+                    code="G3_SKYLIGHT_PORTAL_AND_NO_FAKE_FILL",
+                    severity="ERROR",
+                    target=f"Light:{lname}",
+                    message="Window light is an unphysical emitting area fill panel instead of a true Skylight Portal (`is_portal=True`).",
+                    observed={"energy": energy, "is_portal": False},
+                    threshold="is_portal=True",
+                )
+            )
+        if any(tok in low for tok in th.fake_fill_tokens) and energy > th.max_fake_fill_energy:
+            violations.append(
+                GateViolation(
+                    code="G3_SKYLIGHT_PORTAL_AND_NO_FAKE_FILL",
+                    severity="ERROR",
+                    target=f"Light:{lname}",
+                    message="Unphysical floating interior fill lamp active (washes out under-furniture contact shadows).",
+                    observed={"energy": energy},
+                    threshold=f"energy <= {th.max_fake_fill_energy} or hide_render=True",
+                )
+            )
+
+    # G4: Multipass irradiance-separated denoiser (forbid beauty-pass OIDN smear)
+    if th.require_multipass_compositor:
+        render_cfg = snapshot.get("render_config", {})
+        if bool(render_cfg.get("cycles_beauty_denoising", False)):
+            violations.append(
+                GateViolation(
+                    code="G4_MULTIPASS_DENOISE_ONLY",
+                    severity="ERROR",
+                    target="Scene:Cycles",
+                    message="Destructive beauty-pass Cycles denoising (`scene.cycles.use_denoising=True`) is enabled; smears 1px wood/fabric pores.",
+                    observed=True,
+                    threshold="use_denoising=False + Compositor multipass denoise",
+                )
+            )
+        comp = snapshot.get("compositor", {})
+        if not comp.get("active", False) or int(comp.get("denoise_nodes", 0)) < 1:
+            violations.append(
+                GateViolation(
+                    code="G4_MULTIPASS_DENOISE_ONLY",
+                    severity="ERROR",
+                    target="Scene:Compositor",
+                    message="Irradiance-separated multipass Compositor Denoise graph is missing or inactive.",
+                    observed=comp,
+                    threshold="active compositor with >=1 Denoise node & raw DiffCol/GlossCol passes",
+                )
+            )
+        if not bool(comp.get("diffuse_color_pass_enabled", False)) or not bool(comp.get("denoising_store_passes", False)):
+            violations.append(
+                GateViolation(
+                    code="G4_MULTIPASS_DENOISE_ONLY",
+                    severity="ERROR",
+                    target="ViewLayer:Passes",
+                    message="Required raw albedo (`use_pass_diffuse_color`) or denoising auxiliary passes (`denoising_store_passes`) are disabled.",
+                    observed=comp,
+                    threshold="diffuse_color_pass_enabled=True & denoising_store_passes=True",
+                )
+            )
+
+    # G9 (Pre-render): Warm architectural cove/headboard/pendant LEDs must use
+    # high-CRI creamy champagne warm-white (banning hyper-saturated coral-orange LEDs)
+    for l in lights:
+        if l.get("hide_render", False) or bool(l.get("is_portal", False)):
+            continue
+        lname = str(l.get("name", ""))
+        low = lname.lower()
+        energy = float(l.get("energy", 0.0))
+        if energy <= 0.1:
+            continue
+        if any(tok in low for tok in th.warm_accent_tokens) and not any(
+            ft in low for ft in th.fake_fill_tokens
+        ):
+            col = l.get("color", [1.0, 1.0, 1.0])
+            r_c = max(float(col[0]), 1e-4)
+            g_ratio = float(col[1]) / r_c
+            b_ratio = float(col[2]) / r_c
+            if b_ratio < th.min_warm_led_blue_ratio or g_ratio < th.min_warm_led_green_ratio:
+                violations.append(
+                    GateViolation(
+                        code="G9_WARM_LED_CHAMPAGNE_CHROMA",
+                        severity="ERROR",
+                        target=f"Light:{lname}",
+                        message="Warm architectural LED light is over-saturated orange/red (causes coral/salmon wall wash under ACES 2.0).",
+                        observed={"rgb": [round(float(c), 3) for c in col[:3]], "g_over_r": round(g_ratio, 3), "b_over_r": round(b_ratio, 3)},
+                        threshold={"min_g_over_r": th.min_warm_led_green_ratio, "min_b_over_r": th.min_warm_led_blue_ratio},
+                    )
+                )
+
+    # G11 (Pre-render): Throw blankets / knits must be ultra-matte with crisp weave relief (zero leather/satin sheen)
+    for tmat in snapshot.get("throw_materials", []):
+        mname = str(tmat.get("name", "unknown"))
+        rough_min = float(tmat.get("roughness_min", 0.0))
+        spec_val = float(tmat.get("specular_ior_level", 0.5))
+        norm_str = float(tmat.get("normal_strength", 0.0))
+        bump_str = float(tmat.get("bump_strength", 0.0))
+        if (
+            rough_min < th.min_throw_roughness
+            or spec_val > th.max_throw_specular
+            or (norm_str < th.min_throw_normal_strength and bump_str < th.min_throw_bump_strength)
+        ):
+            violations.append(
+                GateViolation(
+                    code="G11_THROW_TEXTILE_MATTE_MICRO_RELIEF",
+                    severity="ERROR",
+                    target=f"Material:{mname}",
+                    message="Throw/blanket textile lacks ultra-matte wool roughness or tactile weave normal/bump relief (reads like satin/leather).",
+                    observed={
+                        "roughness_min": round(rough_min, 3),
+                        "specular_ior_level": round(spec_val, 3),
+                        "normal_strength": round(norm_str, 3),
+                        "bump_strength": round(bump_str, 3),
+                    },
+                    threshold={
+                        "min_roughness": th.min_throw_roughness,
+                        "max_specular": th.max_throw_specular,
+                        "min_normal_or_bump": [th.min_throw_normal_strength, th.min_throw_bump_strength],
+                    },
+                )
+            )
+
+    report = GateReport(
+        gate_type="scene",
+        passed=len(violations) == 0,
+        violations=violations,
+        checks_run=checks,
+        summary={
+            "portal_count": portal_count,
+            "fabric_objects_checked": len(snapshot.get("fabric_objects", [])),
+            "lights_checked": len(lights),
+        },
+    )
+    if strict and not report.passed:
+        raise ArchLuxGateError(report)
+    return report
+
+
+def extract_blender_scene_snapshot(
+    scene: Any,
+    *,
+    scope_name_tokens: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Extract a clean serializable audit snapshot from an open Blender scene."""
+    if bpy is None:
+        raise RuntimeError("extract_blender_scene_snapshot() requires Blender (bpy).")
+
+    def _in_scope(name: str) -> bool:
+        if not scope_name_tokens:
+            return True
+        low = name.lower()
+        return any(tok.lower() in low for tok in scope_name_tokens)
+
+    # 1. High-poly furniture/fabric meshes
+    fabric_objects = []
+    for obj in bpy.data.objects:
+        if obj.type != "MESH" or obj.data is None:
+            continue
+        if not _in_scope(obj.name):
+            continue
+        low = obj.name.lower()
+        is_furn_fabric = any(
+            k in low for k in ("bed", "linen", "pillow", "sofa", "cushion", "crib", "drape")
+        )
+        if not is_furn_fabric:
+            continue
+        slots = []
+        for mat in obj.data.materials:
+            if mat is None:
+                continue
+            img_cnt = 0
+            if mat.use_nodes and mat.node_tree is not None:
+                img_cnt = sum(
+                    1
+                    for n in mat.node_tree.nodes
+                    if n.type == "TEX_IMAGE" and getattr(n, "image", None) is not None
+                )
+            slots.append({"material": mat.name, "image_texture_count": img_cnt})
+        fabric_objects.append(
+            {
+                "name": obj.name,
+                "verts": len(obj.data.vertices),
+                "material_slots": slots,
+            }
+        )
+
+    # 2. World backgrounds
+    world_bgs = []
+    if scene.world and scene.world.use_nodes and scene.world.node_tree:
+        for n in scene.world.node_tree.nodes:
+            if n.type == "BACKGROUND":
+                col_inp = n.inputs.get("Color")
+                str_inp = n.inputs.get("Strength")
+                # Only audit direct-color backgrounds (not sky-texture driven unlinked defaults)
+                if col_inp is not None and not col_inp.is_linked:
+                    world_bgs.append(
+                        {
+                            "name": n.name,
+                            "color": [float(c) for c in col_inp.default_value[:3]],
+                            "strength": float(str_inp.default_value) if str_inp else 1.0,
+                        }
+                    )
+
+    # 3. Sheer curtain materials
+    sheer_mats = []
+    for mat in bpy.data.materials:
+        if mat is None or not mat.use_nodes or mat.node_tree is None:
+            continue
+        if not any(tok in mat.name.lower() for tok in ("sheer", "voile")):
+            continue
+        cnodes = []
+        for n in mat.node_tree.nodes:
+            if n.type in ("BSDF_TRANSLUCENT", "BSDF_TRANSPARENT", "BSDF_PRINCIPLED"):
+                inp = n.inputs.get("Base Color") or n.inputs.get("Color")
+                if inp is not None and not inp.is_linked:
+                    cnodes.append(
+                        {"node": n.name, "type": n.type, "color": [float(c) for c in inp.default_value[:3]]}
+                    )
+        sheer_mats.append({"name": mat.name, "color_nodes": cnodes})
+
+    # 4. Lights & Suns
+    lights = []
+    suns = []
+    for obj in bpy.data.objects:
+        if obj.type != "LIGHT" or obj.data is None:
+            continue
+        d = obj.data
+        is_portal = bool(getattr(getattr(d, "cycles", None), "is_portal", getattr(d, "is_portal", False)))
+        entry = {
+            "name": obj.name,
+            "type": d.type,
+            "energy": float(d.energy),
+            "color": [float(c) for c in d.color[:3]],
+            "is_portal": is_portal,
+            "hide_render": bool(obj.hide_render),
+        }
+        if d.type == "SUN":
+            suns.append(entry)
+        elif _in_scope(obj.name) or is_portal:
+            lights.append(entry)
+
+    # 5. Throw/blanket matte & micro-relief inspection (for G11)
+    throw_materials = []
+    throw_tokens = ("cashmere", "throw", "blanket", "waffle", "knit")
+    for mat in bpy.data.materials:
+        if mat is None or not mat.use_nodes or mat.node_tree is None:
+            continue
+        if not any(tok in mat.name.lower() for tok in throw_tokens):
+            continue
+        nt = mat.node_tree
+        bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None:
+            continue
+        spec_inp = bsdf.inputs.get("Specular IOR Level")
+        spec_val = float(spec_inp.default_value) if (spec_inp and not spec_inp.is_linked) else 0.5
+        rough_inp = bsdf.inputs.get("Roughness")
+        if rough_inp is not None and not rough_inp.is_linked:
+            rough_min = float(rough_inp.default_value)
+        else:
+            # Inspect MapRange To Min feeding Roughness
+            mrs = [n for n in nt.nodes if n.type == "MAP_RANGE"]
+            rough_min = max(
+                (float(n.inputs["To Min"].default_value) for n in mrs if "To Min" in n.inputs),
+                default=0.5,
+            )
+        norm_str = max(
+            (float(n.inputs["Strength"].default_value) for n in nt.nodes if n.type == "NORMAL_MAP"),
+            default=0.0,
+        )
+        bump_str = max(
+            (float(n.inputs["Strength"].default_value) for n in nt.nodes if n.type == "BUMP"),
+            default=0.0,
+        )
+        throw_materials.append(
+            {
+                "name": mat.name,
+                "roughness_min": rough_min,
+                "specular_ior_level": spec_val,
+                "normal_strength": norm_str,
+                "bump_strength": bump_str,
+            }
+        )
+
+    # 6. Cycles & Compositor state
+    vl = bpy.context.view_layer
+    comp_tree = getattr(scene, "compositing_node_group", None)
+    if comp_tree is None and getattr(scene, "use_nodes", False):
+        comp_tree = getattr(scene, "node_tree", None)
+
+    denoise_nodes = (
+        sum(1 for n in comp_tree.nodes if n.type == "DENOISE")
+        if comp_tree is not None
+        else 0
+    )
+
+    return {
+        "fabric_objects": fabric_objects,
+        "world_backgrounds": world_bgs,
+        "sheer_materials": sheer_mats,
+        "throw_materials": throw_materials,
+        "sun_lights": suns,
+        "lights": lights,
+        "render_config": {
+            "engine": scene.render.engine,
+            "cycles_beauty_denoising": bool(scene.cycles.use_denoising),
+        },
+        "compositor": {
+            "active": comp_tree is not None,
+            "node_group": comp_tree.name if comp_tree is not None else None,
+            "denoise_nodes": denoise_nodes,
+            "diffuse_color_pass_enabled": bool(getattr(vl, "use_pass_diffuse_color", False)),
+            "denoising_store_passes": bool(
+                getattr(getattr(vl, "cycles", None), "denoising_store_passes", False)
+            ),
+        },
+    }
+
+
+def lint_blender_scene(
+    scene: Any,
+    *,
+    thresholds: SceneLintThresholds | None = None,
+    scope_name_tokens: Sequence[str] | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """Run deterministic hard-gate checks G1–G4 directly inside Blender."""
+    snap = extract_blender_scene_snapshot(scene, scope_name_tokens=scope_name_tokens)
+    return lint_scene_snapshot(snap, thresholds=thresholds, strict=strict)
+
+
+def lint_srgb_array(
+    srgb: np.ndarray,
+    *,
+    label: str = "render",
+    thresholds: ImageLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """
+    Run deterministic post-render delivery hard-gate checks G5–G8 on an sRGB
+    float32 array in [0, 1]. Raises `ArchLuxGateError` if any rule fails and
+    `strict=True`.
+    """
+    from archlux.evolver import evaluate_srgb_array
+
+    th = thresholds or ImageLintThresholds()
+    sc = evaluate_srgb_array(srgb)
+    m = sc.metrics
+    violations: list[GateViolation] = []
+    checks = [
+        "G5_DAYTIME_HIGHLIGHT_NOT_GREY_CAPPED",
+        "G6_NO_GLOBAL_YELLOW_WASH",
+        "G7_GROUNDED_CONTACT_SHADOWS",
+        "G8_TEXTURE_NOT_WAX_SMEARED",
+        "G9_WARM_LED_CHAMPAGNE_CHROMA",
+        "G10_SHEER_CORE_FOLD_MODULATION",
+        "G12_NO_SHADOW_BLACK_CRUSH",
+    ]
+
+    # G5: Daytime highlights must not be grey-capped <= 0.94
+    if m["luma_p995"] < th.min_highlight_p995 or m["luma_p99"] < th.min_highlight_p99:
+        violations.append(
+            GateViolation(
+                code="G5_DAYTIME_HIGHLIGHT_NOT_GREY_CAPPED",
+                severity="ERROR",
+                target=label,
+                message="Daytime highlights/window sheer are artificially crushed to dim grey instead of breathing naturally to 0.97–1.00 white.",
+                observed={"luma_p99": m["luma_p99"], "luma_p995": m["luma_p995"]},
+                threshold={"min_p99": th.min_highlight_p99, "min_p995": th.min_highlight_p995},
+            )
+        )
+
+    # G6: Zero global amber/yellow soup cast on bright daylight surfaces
+    if m["highlight_rb_bias"] > th.max_highlight_rb_bias:
+        violations.append(
+            GateViolation(
+                code="G6_NO_GLOBAL_YELLOW_WASH",
+                severity="ERROR",
+                target=label,
+                message="Severe global yellow/amber wash detected across bright architectural surfaces (missing cool 6400K skylight separation).",
+                observed={"highlight_rb_bias": m["highlight_rb_bias"]},
+                threshold=f"<= {th.max_highlight_rb_bias}",
+            )
+        )
+
+    # G7: Contact shadow depth & grounding
+    if m["luma_p02"] > th.max_shadow_floor_p02 or m["lower_contact_contrast"] < th.min_lower_contact_contrast:
+        violations.append(
+            GateViolation(
+                code="G7_GROUNDED_CONTACT_SHADOWS",
+                severity="ERROR",
+                target=label,
+                message="Washed-out contact shadows detected (furniture appears to float due to excessive interior fill lighting).",
+                observed={"luma_p02": m["luma_p02"], "lower_contact_contrast": m["lower_contact_contrast"]},
+                threshold={
+                    "max_p02": th.max_shadow_floor_p02,
+                    "min_lower_contrast": th.min_lower_contact_contrast,
+                },
+            )
+        )
+
+    # G8: Texture micro-detail pore preservation (anti-wax smear check)
+    if m["hf_laplacian_rms"] < th.min_hf_laplacian_rms:
+        violations.append(
+            GateViolation(
+                code="G8_TEXTURE_NOT_WAX_SMEARED",
+                severity="ERROR",
+                target=label,
+                message="Excessive high-frequency detail loss detected (beauty-pass denoiser wax smear).",
+                observed={"hf_laplacian_rms": m["hf_laplacian_rms"]},
+                threshold=f">= {th.min_hf_laplacian_rms}",
+            )
+        )
+
+    # G9 (Post-render): Warm architectural LED wall wash must read creamy champagne, NOT coral/salmon orange!
+    if m["coral_wash_pct"] > th.max_coral_wash_pct or m["warm_wall_p95_sat"] > th.max_warm_wall_p95_sat:
+        violations.append(
+            GateViolation(
+                code="G9_WARM_LED_CHAMPAGNE_CHROMA",
+                severity="ERROR",
+                target=label,
+                message="Hyper-saturated coral/salmon orange LED wall wash detected (calibrate cove/accent LEDs to creamy champagne CRI warm-white).",
+                observed={
+                    "coral_wash_pct": m["coral_wash_pct"],
+                    "warm_wall_p95_sat": m["warm_wall_p95_sat"],
+                },
+                threshold={
+                    "max_coral_wash_pct": th.max_coral_wash_pct,
+                    "max_warm_wall_p95_sat": th.max_warm_wall_p95_sat,
+                },
+            )
+        )
+
+    # G10 (Post-render): Daytime window sheer highlight core must retain subtle vertical pleat folds (never a dead-flat 1.000 white block!)
+    if m["pct_luminous_94"] >= th.min_window_zone_pct_for_g10:
+        if (
+            m["dead_flat_white_pct"] > th.max_dead_flat_white_pct
+            or m["dead_flat_white_share"] > th.max_dead_flat_white_share
+            or m["lum_zone_horiz_grad"] < th.min_lum_zone_horiz_grad
+        ):
+            violations.append(
+                GateViolation(
+                    code="G10_SHEER_CORE_FOLD_MODULATION",
+                    severity="ERROR",
+                    target=label,
+                    message="Daytime window sheer core is dead-flat clipped 1.000 white, wiping out subtle 3-6% vertical sheer pleat folds.",
+                    observed={
+                        "pct_luminous_94": m["pct_luminous_94"],
+                        "dead_flat_white_pct": m["dead_flat_white_pct"],
+                        "dead_flat_white_share": m["dead_flat_white_share"],
+                        "lum_zone_horiz_grad": m["lum_zone_horiz_grad"],
+                    },
+                    threshold={
+                        "max_dead_flat_white_pct": th.max_dead_flat_white_pct,
+                        "max_dead_flat_white_share": th.max_dead_flat_white_share,
+                        "min_lum_zone_horiz_grad": th.min_lum_zone_horiz_grad,
+                    },
+                )
+            )
+
+    # G12 (Post-render): dark timber / bronze / leather must not collapse into dead-black ink blocks
+    if (
+        m.get("pct_luma_below_002", 0.0) > th.max_pct_luma_below_002
+        or m.get("dead_black_tile_pct", 0.0) > th.max_dead_black_tile_pct
+    ):
+        violations.append(
+            GateViolation(
+                code="G12_NO_SHADOW_BLACK_CRUSH",
+                severity="ERROR",
+                target=label,
+                message="Shadow black-crush: dark cabinetry/slats/furniture collapsed to dead-black ink (grain and slat relief lost). Use archlux.vfb shadow_lift, remove stacked toe/contrast.",
+                observed={
+                    "pct_luma_below_002": m.get("pct_luma_below_002"),
+                    "dead_black_tile_pct": m.get("dead_black_tile_pct"),
+                },
+                threshold={
+                    "max_pct_luma_below_002": th.max_pct_luma_below_002,
+                    "max_dead_black_tile_pct": th.max_dead_black_tile_pct,
+                },
+            )
+        )
+
+    report = GateReport(
+        gate_type="image",
+        passed=len(violations) == 0,
+        violations=violations,
+        checks_run=checks,
+        summary={
+            "total_score": sc.total_score,
+            "metrics": m,
+        },
+    )
+    if strict and not report.passed:
+        raise ArchLuxGateError(report)
+    return report
+
+
+def lint_black_crush_vs_albedo(
+    srgb: np.ndarray,
+    diffuse_color_linear: np.ndarray,
+    *,
+    label: str = "render",
+    thresholds: ImageLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G12 (albedo-aware variant). ``diffuse_color_linear`` is the raw, un-denoised ``Diffuse Color`` pass
+    (same HxW as ``srgb``). Pixels whose material is NOT near-black (albedo luma >= ``min_albedo_luma_linear``)
+    but whose delivered sRGB luma is < 0.02 were crushed by the display transform, not by the scene.
+    """
+    th = thresholds or ImageLintThresholds()
+    img = np.clip(srgb, 0.0, 1.0).astype(np.float32)
+    alb = np.asarray(diffuse_color_linear, dtype=np.float32)
+    if alb.shape[:2] != img.shape[:2]:
+        raise ValueError(f"albedo {alb.shape[:2]} and image {img.shape[:2]} sizes differ")
+    out_l = 0.2126 * img[:, :, 0] + 0.7152 * img[:, :, 1] + 0.0722 * img[:, :, 2]
+    alb_l = 0.2126 * alb[:, :, 0] + 0.7152 * alb[:, :, 1] + 0.0722 * alb[:, :, 2]
+    mat = alb_l >= th.min_albedo_luma_linear
+    pct = float(np.mean(out_l[mat] < 0.02) * 100.0) if np.any(mat) else 0.0
+    violations: list[GateViolation] = []
+    if pct > th.max_albedo_crush_pct:
+        violations.append(
+            GateViolation(
+                code="G12_NO_SHADOW_BLACK_CRUSH",
+                severity="ERROR",
+                target=label,
+                message="Non-black materials (albedo luma >= 0.02) were crushed below sRGB 0.02 by the display transform.",
+                observed={"albedo_crush_pct": round(pct, 3), "material_pixels_pct": round(float(np.mean(mat) * 100.0), 2)},
+                threshold={"max_albedo_crush_pct": th.max_albedo_crush_pct},
+            )
+        )
+    report = GateReport(
+        gate_type="image_albedo",
+        passed=not violations,
+        violations=violations,
+        checks_run=["G12_NO_SHADOW_BLACK_CRUSH"],
+        summary={"albedo_crush_pct": round(pct, 3)},
+    )
+    if strict and not report.passed:
+        raise ArchLuxGateError(report)
+    return report
+
+
+def lint_image_file(
+    image_path: str | Path,
+    *,
+    thresholds: ImageLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """Load an sRGB PNG/WebP/JPG deliverable and enforce post-render hard gates G5–G8."""
+    p = Path(image_path)
+    if not p.is_file():
+        raise FileNotFoundError(f"Image not found: {p}")
+    arr = np.asarray(Image.open(p).convert("RGB"), dtype=np.float32) / 255.0
+    return lint_srgb_array(arr, label=p.name, thresholds=thresholds, strict=strict)
+
+
+def lint_blend_file_via_subprocess(
+    blend_path: str | Path,
+    *,
+    blender_bin: str = "blender",
+    require_multipass: bool = True,
+) -> tuple[int, dict[str, Any]]:
+    """
+    Invoke headless Blender to run `lint_blender_scene` on any `.blend` file.
+    Returns `(exit_code, parsed_report_dict)` where `exit_code == 1` on any violation.
+    """
+    repo_root = str(Path(__file__).resolve().parent.parent)
+    py_expr = (
+        f"import json, sys; sys.path.insert(0, {repo_root!r}); "
+        "import bpy; from archlux.lint_gate import lint_blender_scene, SceneLintThresholds; "
+        f"rep = lint_blender_scene(bpy.context.scene, thresholds=SceneLintThresholds(require_multipass_compositor={require_multipass!r}), strict=False); "
+        "print('__ARCHLUX_GATE_JSON__' + json.dumps(rep.to_dict())); "
+        "sys.exit(0 if rep.passed else 1)"
+    )
+    proc = subprocess.run(
+        [blender_bin, "-b", str(Path(blend_path).resolve()), "--python-expr", py_expr],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+    )
+    marker = "__ARCHLUX_GATE_JSON__"
+    for line in proc.stdout.splitlines():
+        if marker in line:
+            payload = json.loads(line.split(marker, 1)[1].strip())
+            return (0 if payload.get("passed") else 1), payload
+    return 1, {"passed": False, "error": (proc.stderr or proc.stdout)[-800:]}

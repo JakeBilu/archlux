@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchLux — Autonomous closed-loop archviz for Blender Cycles</title>
+<meta name="description" content="ArchLux: autonomous closed-loop perceptual A/B evolver, irradiance-separated multipass denoiser and code-gate scene-physics linter for Blender 5.2 Cycles. MIT.">
+<style>
+:root{--ink:#111;--paper:#fff;--mute:#6b6b6b;--rule:#d9d9d9;--hair:#111;--sig:#d93a1c;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter","Helvetica Neue",Helvetica,Arial,"Noto Sans","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);font-feature-settings:"tnum" 1,"ss01" 1}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--sig)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+header.top{border-bottom:1px solid var(--hair)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-top:20px;padding-bottom:16px}
+.mark{font-weight:700;letter-spacing:-.02em;font-size:20px}
+.mark i{font-style:normal;color:var(--sig)}
+nav a{margin-left:24px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;text-decoration:none}
+.hero{padding:88px 0 56px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+h1{font-weight:700;font-size:clamp(38px,6.2vw,84px);line-height:1.0;letter-spacing:-.035em;margin:20px 0 28px;max-width:14ch}
+.lede{font-size:clamp(17px,2vw,21px);line-height:1.5;max-width:60ch;color:#222;margin:0}
+.lede b{font-weight:600}
+.cta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 18px;border:1px solid var(--hair);font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.btn.pri{background:var(--ink);color:#fff}
+.btn:hover{background:var(--sig);border-color:var(--sig);color:#fff}
+section{padding:56px 0;border-top:1px solid var(--hair)}
+section>.wrap>h2{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 28px;display:flex;gap:16px}
+section>.wrap>h2 span{color:var(--mute);font-family:var(--mono);font-weight:500}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-bottom:18px}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 18px 10px 0;margin-right:18px;font:500 14px var(--sans);color:var(--mute);cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.cmp{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#eee;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cmp .after{clip-path:inset(0 0 0 var(--pos,50%))}
+.cmp .rule{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.cmp .knob{position:absolute;top:50%;left:var(--pos,50%);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);display:grid;place-items:center;font:600 14px var(--mono);color:var(--ink);letter-spacing:-.1em}
+.cmp .tag{position:absolute;bottom:14px;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:#fff;color:var(--ink);padding:7px 9px}
+.cmp .tag.l{left:14px}.cmp .tag.r{right:14px}
+.cmp input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp input[type=range]:focus-visible~.knob{outline:2px solid var(--sig);outline-offset:3px}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+.meta div{padding:16px 16px 16px 0}
+.meta small{display:block;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.meta b{font-size:26px;letter-spacing:-.02em;font-weight:600}
+.meta em{font-style:normal;color:var(--mute);font-size:13px;display:block}
+.cap{font-size:14px;color:var(--mute);margin:16px 0 0;max-width:80ch}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px}
+.mod{padding:18px 0;border-top:1px solid var(--rule)}
+.mod h3{margin:0 0 4px;font:600 15px var(--mono);letter-spacing:-.01em}
+.mod p{margin:0;font-size:15px;color:#333;max-width:52ch}
+svg.flow{width:100%;height:auto;display:block;margin-bottom:32px}
+svg.flow text{font-family:var(--mono);fill:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--rule);vertical-align:top}
+th{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-top:0;border-bottom:1px solid var(--hair)}
+td:first-child{font-family:var(--mono);font-weight:600;white-space:nowrap;width:70px}
+td.ph{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--mute)}
+pre{margin:0;padding:20px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--rule);font:13px/1.65 var(--mono);overflow:auto}
+pre .c{color:var(--mute)}
+footer{border-top:1px solid var(--hair);padding:28px 0 56px;font-size:13px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.meta{grid-template-columns:repeat(2,1fr)}nav a{margin-left:14px}.hero{padding:56px 0 36px}}
+@media(prefers-reduced-motion:no-preference){.btn{transition:background .15s,color .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v0.3.1</span></div>
+  <nav><a href="#proof">Proof</a><a href="#modules">Modules</a><a href="#gate">Code-Gate</a><a href="#start">Start</a><a href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div class="eyebrow">Blender 5.2 Cycles · MIT · clean-room</div>
+  <h1>Archviz that grades itself.</h1>
+  <p class="lede">An <b>autonomous closed-loop perceptual A/B evolver</b>, an <b>irradiance-separated multipass denoiser</b> and a <b>code-gate scene-physics linter</b> — so a render that breaks physics never reaches the GPU, and one that survives is tuned by numbers, not by taste.</p>
+  <p class="lede" style="margin-top:14px;color:var(--mute)">一个会给自己打分的建筑光追引擎：物理硬门禁在渲染前拦截错误场景，闭环 A/B 进化器用量化指标替代主观调参。</p>
+  <div class="cta"><a class="btn pri" href="#start">Quick start</a><a class="btn" href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub Repo</a><a class="btn" href="#gate">See the 12 gates</a></div>
+</div>
+
+<section id="proof"><div class="wrap">
+  <h2><span>01</span> Before / after — drag</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="cmp" id="cmp" aria-label="Before and after comparison slider">
+    <img id="imgB" alt="Before">
+    <img id="imgA" class="after" alt="After">
+    <div class="rule"></div>
+    <span class="tag l" id="tagB"></span><span class="tag r" id="tagA"></span>
+    <input type="range" min="0" max="100" value="50" id="rng" aria-label="Reveal after image">
+    <div class="knob" aria-hidden="true">&lsaquo;&rsaquo;</div>
+  </div>
+  <div class="meta" id="meta"></div>
+  <p class="cap" id="cap"></p>
+</div></section>
+
+<section id="modules"><div class="wrap">
+  <h2><span>02</span> Six modules, one loop</h2>
+  <svg class="flow" viewBox="0 0 1124 150" role="img" aria-label="Pipeline: lighting and materials, pre-render gate, GPU render, multipass denoiser, post-render gate, evolver loop">
+    <g fill="none" stroke="#111" stroke-width="1">
+      <rect x="1" y="30" width="170" height="70"/><rect x="211" y="30" width="170" height="70"/><rect x="421" y="30" width="170" height="70"/>
+      <rect x="631" y="30" width="170" height="70"/><rect x="841" y="30" width="170" height="70"/>
+      <path d="M171 65h40M381 65h40M591 65h40M801 65h40"/>
+      <path d="M1011 65h40v60H86V100" stroke-dasharray="4 4"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="86" y="60">lighting</text><text x="86" y="80" fill="#6b6b6b">+ materials</text>
+      <text x="296" y="60">PRE-GATE</text><text x="296" y="80" fill="#d93a1c">G1–G4 · G9a · G11</text>
+      <text x="506" y="60">Cycles GPU</text><text x="506" y="80" fill="#6b6b6b">multipass EXR</text>
+      <text x="716" y="60">irradiance</text><text x="716" y="80" fill="#6b6b6b">denoiser · vfb</text>
+      <text x="926" y="60">POST-GATE</text><text x="926" y="80" fill="#d93a1c">G5–G10</text>
+      <text x="560" y="143" fill="#6b6b6b">evolver feeds failures back into the next round</text>
+    </g>
+  </svg>
+  <div class="grid2">
+    <div class="mod"><h3>archlux.lighting</h3><p>6650 K cool sky + 5500 K sun colliding with localised 3050 K champagne LEDs. Portals are snapped to window meshes automatically.</p></div>
+    <div class="mod"><h3>archlux.materials</h3><p>Non-destructive PBR compiler: scanned weave maps survive, bevels chain onto normal maps, albedo is capped at physical reflectance.</p></div>
+    <div class="mod"><h3>archlux.multipass</h3><p>OIDN runs on irradiance only and is multiplied by untouched colour passes — pores, linen weave and wood grain stay at 1 px.</p></div>
+    <div class="mod"><h3>archlux.vfb</h3><p>ACES 2.0 darkroom: soft highlight shoulder, architectural shadow-detail lift (dark timber keeps its grain), optical halation, trilinear .cube LUTs, micro-grain. Sheer folds stay at 3–6 % modulation.</p></div>
+    <div class="mod"><h3>archlux.evolver</h3><p>Four-axis, resolution-normalised judge and a gate-aware optimiser: it improves a frame only in ways that keep every gate green.</p></div>
+    <div class="mod"><h3>archlux.lint_gate</h3><p>Twelve deterministic physics rules. Violation means exit&nbsp;1 — before the cloud bill, or before the deliverable.</p></div>
+  </div>
+</div></section>
+
+<section id="gate"><div class="wrap">
+  <h2><span>03</span> Code-Gate &gt; prose</h2>
+  <table>
+    <thead><tr><th>Gate</th><th>Rule</th><th>Phase</th></tr></thead>
+    <tbody>
+      <tr><td>G1</td><td>High-poly fabric keeps its scanned PBR image textures — no <code>materials.clear()</code> wipe.</td><td class="ph">pre-render</td></tr>
+      <tr><td>G2</td><td>World sky, sheer voile and sun are not tinted amber — no yellow soup.</td><td class="ph">pre-render</td></tr>
+      <tr><td>G3</td><td>Windows are true Skylight Portals; no high-power fake window or ceiling fill.</td><td class="ph">pre-render</td></tr>
+      <tr><td>G4</td><td>Beauty-pass denoise is off; denoising happens in the irradiance-separated compositor.</td><td class="ph">pre-render</td></tr>
+      <tr><td>G5</td><td>Highlights are not grey-capped (p99.5 / p99 thresholds).</td><td class="ph">post-render</td></tr>
+      <tr><td>G6</td><td>No global yellow wash across bright surfaces.</td><td class="ph">post-render</td></tr>
+      <tr><td>G7</td><td>Contact shadows are grounded, not floating or washed out.</td><td class="ph">post-render</td></tr>
+      <tr><td>G8</td><td>Texture is not wax-smeared (Laplacian detail floor).</td><td class="ph">post-render</td></tr>
+      <tr><td>G9</td><td>Warm LEDs stay creamy champagne — no coral/salmon wall wash (pre: light colour, post: pixel statistics).</td><td class="ph">both</td></tr>
+      <tr><td>G10</td><td>Luminous sheer cores keep vertical fold modulation — no dead-flat 1.000 white.</td><td class="ph">post-render</td></tr>
+      <tr><td>G11</td><td>Throws and blankets are ultra-matte with tactile normal/bump relief — no satin or leather sheen.</td><td class="ph">pre-render</td></tr>
+      <tr><td>G12</td><td>No shadow black-crush: dark walnut, bronze and leather keep their grain — at most 1.2&nbsp;% of pixels below sRGB&nbsp;0.02 and no flat dead-black tiles.</td><td class="ph">post-render</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Every gate is executable code with a numeric threshold. A prose guideline is a hope; a gate is a wall.</p>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <h2><span>04</span> Quick start</h2>
+<pre><span class="c"># engine + tests</span>
+pip install -e ".[dev]" &amp;&amp; pytest
+
+<span class="c"># block a broken scene before it costs GPU time (exit 1 on violation)</span>
+archlux lint-blend scene.blend
+
+<span class="c"># evolve a linear EXR into a gate-clean deliverable</span>
+archlux evolve --exr render_linear.exr --out-png champion.png --report evo.json
+
+<span class="c"># generic room API — no hand-typed coordinates</span>
+spec    = portal_spec_from_bounds("L_Window", glass_min, glass_max, outward="-Y")
+accents = auto_accent_overrides(lights, kelvin=3050)
+apply_dual_temp_lighting(scene, LightingConfig(portal_specs=[spec], accent_overrides=accents))</pre>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <h2><span>05</span> Roadmap — honest limits</h2>
+  <table><tbody>
+    <tr><td>v0.4</td><td>Per-room accent-energy solver and camera-aware warm budget (auto-derived accents currently keep their authored energies).</td></tr>
+    <tr><td>v0.4</td><td>Deep interior zones without a window (e.g. dining rooms far from the glazing): interior portals and a bounce-fill budget so the back of the room does not fall off.</td></tr>
+    <tr><td>v0.5</td><td>Albedo-aware G12 inside the compositor (uses the raw Diffuse Color pass), plus a sun-patch soft clip.</td></tr>
+  </tbody></table>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>MIT License · 100 % clean-room · no trademarks, no proprietary assets in the repository.</span><span>ArchLux v0.3.1</span></div></footer>
+
+<script>
+const SCENES=[{"title": "Nordic bedroom suite", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.3.1", "stats": [["Score", "66.7 → 96.6", "of 100, four-axis judge"], ["Gates G5–G12", "PASS", "before: fail G5 G7 G9 G12"], ["Texture pore", "80.2 → 92.4", "1 px weave retained"], ["Black crush", "6.81% → 0.28%", "pixels below sRGB 0.02"]], "caption": "Fluted walnut wall, linen upholstered bed, brass pendants, floor-to-ceiling window with sheer voile. Original layout, CC0 Poly Haven textures, no client data. Same geometry, same camera, same GPU session."}, {"title": "Travertine living loft", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.3.1", "stats": [["Score", "82.4 → 98.9", "of 100, four-axis judge"], ["Gates G5–G12", "PASS", "before: fail G7 G9 G12"], ["Texture pore", "90.9 → 97.1", "1 px weave retained"], ["Black crush", "2.69% → 0.74%", "pixels below sRGB 0.02"]], "caption": "Fluted travertine feature wall, curved lambswool sofa, oak floor, full-height glazing with sheer voile. Original layout, CC0 Poly Haven textures, no client data. Same geometry, same camera, same GPU session."}];
+const IMGS=[{"b": "img/demo01_before.webp", "a": "img/demo01_after.webp"}, {"b": "img/demo02_before.webp", "a": "img/demo02_after.webp"}];
+(function(){
+  const $=id=>document.getElementById(id);
+  const cmp=$('cmp'),rng=$('rng'),tabs=$('tabs');
+  function set(v){cmp.style.setProperty('--pos',v+'%');rng.value=v}
+  function show(i){
+    const s=SCENES[i];
+    $('imgB').src=IMGS[i].b;$('imgA').src=IMGS[i].a;
+    $('imgB').alt=s.before_label;$('imgA').alt=s.after_label;
+    $('tagB').textContent=s.before_label;$('tagA').textContent=s.after_label;
+    $('meta').innerHTML=s.stats.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b><em>'+x[2]+'</em></div>').join('');
+    $('cap').textContent=s.caption;
+    [...tabs.children].forEach((t,j)=>t.setAttribute('aria-selected',j===i));
+    set(50);
+  }
+  SCENES.forEach((s,i)=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.textContent=s.title;b.onclick=()=>show(i);tabs.appendChild(b)});
+  rng.addEventListener('input',e=>set(e.target.value));
+  let drag=false;
+  const pos=e=>{const r=cmp.getBoundingClientRect();return Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))};
+  cmp.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag=true;set(pos(e))});
+  window.addEventListener('pointermove',e=>{if(drag)set(pos(e))});
+  window.addEventListener('pointerup',()=>drag=false);
+  show(0);
+})();
+</script>
+</body>
+</html>
