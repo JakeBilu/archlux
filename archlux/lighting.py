@@ -294,6 +294,69 @@ class LightingConfig:
     neutralize_ceiling_tint: bool = True
     ceiling_material_names: tuple[str, ...] = ("Ceiling_Matte",)
 
+    # v0.4.0 Pillar 1: Cycles LightGroups & wall-grazing hot-spot softening
+    assign_lightgroups: bool = True
+    soften_wall_grazers: bool = True
+    min_wall_clearance_m: float = 0.38
+    max_wall_grazer_flux_wm2: float = 18.0
+    target_wall_grazer_flux_wm2: float = 4.0
+    wall_grazer_pullback_m: float = 0.35
+
+
+LIGHTGROUP_COVE_TOKENS: tuple[str, ...] = (
+    "cove",
+    "led",
+    "halo",
+    "strip",
+    "wash",
+    "glow",
+    "undercab",
+    "backglow",
+    "shelf",
+    "niche",
+    "mirror",
+    "cab",
+    "head",
+    "grazing",
+    "shrine",
+    "disp",
+    "vitrine",
+    "curio",
+    "bag",
+)
+
+LIGHTGROUP_SKY_TOKENS: tuple[str, ...] = (
+    "winportal",
+    "southwin",
+    "windowday",
+    "winday",
+    "rearday",
+    "stairday",
+    "windowfill",
+    "winfill",
+    "skylight",
+    "sky",
+)
+
+
+def classify_lightgroup(name: str, light_type: str, is_portal: bool = False) -> str:
+    """
+    Classify any scene light into one of the four standard ArchLux v0.4.0
+    LightMix channels (pure Python, unit-testable without `bpy`):
+      * ``LG_Sun``     — Directional solar disc (`SUN`)
+      * ``LG_Sky``     — Skylight Portals & exterior daylight openings
+      * ``LG_CoveLED`` — Linear cove, cabinet, mirror, shelf & wall-wash LEDs
+      * ``LG_Pendant`` — Pendants, globes, sconces, ceiling downlights & accents
+    """
+    if light_type.upper() == "SUN":
+        return "LG_Sun"
+    low = name.lower()
+    if is_portal or any(tok in low for tok in LIGHTGROUP_SKY_TOKENS):
+        return "LG_Sky"
+    if any(tok in low for tok in LIGHTGROUP_COVE_TOKENS):
+        return "LG_CoveLED"
+    return "LG_Pendant"
+
 
 def _require_bpy() -> None:
     if bpy is None:
@@ -880,6 +943,125 @@ def neutralize_ceiling_plaster(config: LightingConfig) -> list[str]:
     return updated
 
 
+def assign_scene_lightgroups(
+    scene: Any,
+    view_layer: Any | None = None,
+) -> dict[str, Any]:
+    """
+    Pillar 1 — Create Cycles LightGroups (`LG_Sky`, `LG_Sun`, `LG_CoveLED`,
+    `LG_Pendant`) on the active ViewLayer and assign World + every Light object
+    for zero-rerender per-room LightMix balancing.
+    """
+    _require_bpy()
+    vl = view_layer or bpy.context.view_layer
+    groups = ("LG_Sky", "LG_Sun", "LG_CoveLED", "LG_Pendant")
+    existing = {lg.name for lg in vl.lightgroups}
+    for g in groups:
+        if g not in existing:
+            vl.lightgroups.add(name=g)
+
+    if scene.world is not None and hasattr(scene.world, "lightgroup"):
+        scene.world.lightgroup = "LG_Sky"
+
+    counts: dict[str, int] = {g: 0 for g in groups}
+    assignments: dict[str, str] = {}
+    for obj in bpy.data.objects:
+        if obj.type != "LIGHT":
+            continue
+        is_portal = bool(getattr(getattr(obj.data, "cycles", None), "is_portal", False))
+        grp = classify_lightgroup(obj.name, obj.data.type, is_portal=is_portal)
+        if hasattr(obj, "lightgroup"):
+            obj.lightgroup = grp
+        counts[grp] = counts.get(grp, 0) + 1
+        assignments[obj.name] = grp
+
+    if hasattr(vl, "update_render_passes"):
+        vl.update_render_passes()
+
+    return {"groups": list(groups), "world_lightgroup": "LG_Sky", "counts": counts}
+
+
+def soften_wall_grazing_area_lights(
+    scene: Any,
+    *,
+    min_wall_clearance_m: float = 0.38,
+    max_flux_wm2: float = 18.0,
+    target_flux_wm2: float = 4.0,
+    pullback_m: float = 0.35,
+    min_panel_dim_m: float = 0.25,
+) -> list[dict[str, Any]]:
+    """
+    Detect non-portal AREA fill panels sitting dangerously close to a wall
+    (`< min_wall_clearance_m` along emission `-Z`) with high surface flux
+    (`> max_flux_wm2`) that burn dead-white rectangular hotspots onto adjacent
+    plaster walls. Pulls them back along `+Z` (away from the wall), lowers
+    energy to gentle fill flux, widens beam spread, and hides from glossy/camera
+    reflection rays.
+    """
+    _require_bpy()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    adjusted: list[dict[str, Any]] = []
+
+    for obj in bpy.data.objects:
+        if obj.type != "LIGHT" or obj.data.type != "AREA" or obj.hide_render:
+            continue
+        if bool(getattr(getattr(obj.data, "cycles", None), "is_portal", False)):
+            continue
+        sx = float(getattr(obj.data, "size", 0.1))
+        sy = float(getattr(obj.data, "size_y", sx)) if obj.data.shape in ("RECTANGLE", "ELLIPSE") else sx
+        # Skip narrow linear LED strips / cove bars (they belong flush against coves/mirrors)
+        if min(sx, sy) < float(min_panel_dim_m):
+            continue
+        area = max(sx * sy, 1e-4)
+        energy = float(obj.data.energy)
+        flux = energy / area
+        if flux <= float(max_flux_wm2):
+            continue
+
+        origin = obj.matrix_world.translation.copy()
+        emit_dir = (obj.matrix_world.to_quaternion() @ Vector((0.0, 0.0, -1.0))).normalized()
+        # Only check horizontally aimed wall-facing panels (|z| < 0.55)
+        if abs(emit_dir.z) > 0.55:
+            continue
+
+        hit, hit_loc, hit_norm, _, hit_obj, _ = scene.ray_cast(
+            depsgraph, origin + emit_dir * 0.01, emit_dir, distance=float(min_wall_clearance_m)
+        )
+        if not hit:
+            continue
+        dist = float((hit_loc - origin).length)
+        # Pull back away from wall (up to pullback_m, checking reverse ray so we don't pierce back wall)
+        rev_dir = -emit_dir
+        rev_hit, rev_loc, _, _, _, _ = scene.ray_cast(
+            depsgraph, origin + rev_dir * 0.02, rev_dir, distance=float(pullback_m) + 0.10
+        )
+        safe_pull = min(float(pullback_m), max(0.0, float((rev_loc - origin).length) - 0.10)) if rev_hit else float(pullback_m)
+
+        new_energy = round(float(target_flux_wm2) * area, 3)
+        obj.location = obj.location + rev_dir * safe_pull
+        obj.data.energy = new_energy
+        if hasattr(obj.data, "spread"):
+            obj.data.spread = math.radians(150.0)
+        if hasattr(obj, "visible_camera"):
+            obj.visible_camera = False
+        if hasattr(obj, "visible_glossy"):
+            obj.visible_glossy = False
+
+        adjusted.append(
+            {
+                "light": obj.name,
+                "hit_object": hit_obj.name if hit_obj else None,
+                "orig_wall_dist_m": round(dist, 3),
+                "pulled_back_m": round(safe_pull, 3),
+                "orig_energy": round(energy, 2),
+                "new_energy": new_energy,
+                "orig_flux_wm2": round(flux, 2),
+            }
+        )
+
+    return adjusted
+
+
 def apply_dual_temp_lighting(scene: Any, config: LightingConfig) -> dict[str, Any]:
     """
     Apply the full ArchLux dual-temperature lighting & skylight portal solution
@@ -902,6 +1084,17 @@ def apply_dual_temp_lighting(scene: Any, config: LightingConfig) -> dict[str, An
 
     report["accents"] = tune_architectural_accents(config)
 
+    if config.soften_wall_grazers:
+        report["softened_wall_grazers"] = soften_wall_grazing_area_lights(
+            scene,
+            min_wall_clearance_m=config.min_wall_clearance_m,
+            max_flux_wm2=config.max_wall_grazer_flux_wm2,
+            target_flux_wm2=config.target_wall_grazer_flux_wm2,
+            pullback_m=config.wall_grazer_pullback_m,
+        )
+    else:
+        report["softened_wall_grazers"] = []
+
     if config.restore_pure_white_sheer:
         report["sheer_materials"] = restore_pure_white_sheer_curtain(config)
     else:
@@ -916,5 +1109,10 @@ def apply_dual_temp_lighting(scene: Any, config: LightingConfig) -> dict[str, An
         report["ceiling_materials"] = neutralize_ceiling_plaster(config)
     else:
         report["ceiling_materials"] = []
+
+    if config.assign_lightgroups:
+        report["lightgroups"] = assign_scene_lightgroups(scene)
+    else:
+        report["lightgroups"] = {}
 
     return report

@@ -160,6 +160,78 @@ class FabricPBRSpec:
     native_fold_normal_strength: float = 0.48
 
 
+@dataclass(frozen=True)
+class WoodVarnishPBRSpec:
+    """
+    Pillar 9 — Real open-pore dual-coat timber tabletop & cabinetry recipe.
+
+    Eliminates flat matte 1K wood ("cardboard tabletop") by combining:
+      * 2K/4K scanned open-pore walnut/oak diffuse, roughness & normal maps
+      * Open-pore roughness contrast (smooth grain ~0.22 vs recessed pores ~0.55)
+      * Physical dielectric specular (`Specular IOR Level = 0.50`)
+      * Dual-layer matte wax-oil / satin clearcoat (`Coat Weight = 0.28`,
+        `Coat Roughness = 0.18`, `Coat IOR = 1.50`)
+      * Directional wood-fiber sheen (`Anisotropic = 0.22`)
+    """
+
+    diffuse_path: Path | None = None
+    roughness_path: Path | None = None
+    normal_path: Path | None = None
+    uv_scale: tuple[float, float, float] = (1.6, 1.6, 1.6)
+    tint_rgb: tuple[float, float, float] = (0.82, 0.74, 0.68)
+    tint_mix: float = 0.28
+    pore_roughness_range: tuple[float, float] = (0.22, 0.55)
+    specular_ior_level: float = 0.50
+    coat_weight: float = 0.28
+    coat_roughness: float = 0.18
+    coat_ior: float = 1.50
+    anisotropic: float = 0.22
+    normal_strength: float = 0.65
+    pore_bump_strength: float = 0.14
+    pore_bump_distance: float = 0.0012
+    macro_waviness_strength: float = 0.012
+    bevel_radius_mm: float = 2.0
+
+
+HERO_WOOD_OBJECT_TOKENS: tuple[str, ...] = (
+    "tabletop",
+    "table_top",
+    "dining_table",
+    "diningtable",
+    "console_oak",
+    "island_top",
+    "countertop",
+    "desk_top",
+)
+
+WOOD_MATERIAL_TOKENS: tuple[str, ...] = (
+    "walnut",
+    "oak",
+    "wood",
+    "timber",
+    "veneer",
+    "teak",
+    "ash",
+    "maple",
+)
+
+
+def is_wood_material_name(name: str) -> bool:
+    """Return True if material name corresponds to architectural timber / veneer."""
+    low = name.lower()
+    if any(k in low for k in ("glass", "mirror", "led", "fabric", "linen", "stone", "marble", "metal")):
+        return False
+    return any(k in low for k in WOOD_MATERIAL_TOKENS)
+
+
+def is_hero_wood_object_name(name: str) -> bool:
+    """Return True if object name represents a hero close-up horizontal wood surface."""
+    low = name.lower()
+    if any(k in low for k in ("leg", "frame", "cord", "jar", "vase", "lamp", "chair", "stool", "rail")):
+        return False
+    return any(k in low for k in HERO_WOOD_OBJECT_TOKENS)
+
+
 def clamp_hsv_albedo(
     rgba: Sequence[float], max_albedo: float = 0.78
 ) -> tuple[float, float, float, float]:
@@ -641,15 +713,237 @@ def upgrade_fabric_material_in_place(
     }
 
 
+def inject_dual_scale_surface_imperfection(
+    mat: Any,
+    micro_roughness_var: float = 0.036,
+    micro_scale: float = 4.6,
+    macro_waviness_strength: float = 0.012,
+    macro_scale: float = 1.35,
+) -> bool:
+    """
+    Pillar 5 (Bertrand Benoit Dual-Scale Surface Imperfection):
+      1. High-frequency micro-roughness smudge/dust variation (`±0.036`).
+      2. Low-frequency macro surface stress waviness (`~0.2°` reflection bend)
+         chained safely into `Principled BSDF.Normal` ahead of `ArchLux_MicroBevel`
+         so architectural glass, lacquer, veneer, and stone never mirror like
+         sterile mathematical planes.
+    """
+    _require_bpy()
+    if mat is None or not mat.use_nodes or mat.node_tree is None:
+        return False
+
+    nt = mat.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is None:
+        return False
+
+    changed = inject_roughness_imperfection(mat, variation=micro_roughness_var, scale=micro_scale)
+
+    # Macro surface waviness bump (skip fabrics & already-waved materials)
+    if macro_waviness_strength > 1e-4 and nt.nodes.get("ArchLux_MacroWavinessBump") is None:
+        norm_inp = bsdf.inputs.get("Normal")
+        if norm_inp is not None:
+            tc = nt.nodes.get("ArchLux_RoughImperfTC")
+            if tc is None:
+                tc = nt.nodes.new("ShaderNodeTexCoord")
+                tc.name = "ArchLux_MacroWavinessTC"
+                tc.location = (bsdf.location.x - 760.0, bsdf.location.y - 340.0)
+
+            w_noise = nt.nodes.new("ShaderNodeTexNoise")
+            w_noise.name = "ArchLux_MacroWavinessNoise"
+            w_noise.inputs["Scale"].default_value = float(macro_scale)
+            w_noise.inputs["Detail"].default_value = 1.6
+            w_noise.inputs["Roughness"].default_value = 0.45
+            w_noise.location = (bsdf.location.x - 560.0, bsdf.location.y - 340.0)
+            nt.links.new(tc.outputs["Object"], w_noise.inputs["Vector"])
+
+            bump = nt.nodes.new("ShaderNodeBump")
+            bump.name = "ArchLux_MacroWavinessBump"
+            bump.inputs["Strength"].default_value = float(macro_waviness_strength)
+            bump.inputs["Distance"].default_value = 0.0025
+            bump.location = (bsdf.location.x - 340.0, bsdf.location.y - 340.0)
+            nt.links.new(w_noise.outputs["Fac"], bump.inputs["Height"])
+
+            # Chain BEFORE existing MicroBevel if present, otherwise directly into BSDF.Normal
+            if norm_inp.is_linked and norm_inp.links[0].from_node.type == "BEVEL":
+                bevel_node = norm_inp.links[0].from_node
+                bev_in = bevel_node.inputs.get("Normal")
+                if bev_in is not None:
+                    if bev_in.is_linked:
+                        up_link = bev_in.links[0]
+                        up_sock = up_link.from_socket
+                        nt.links.remove(up_link)
+                        nt.links.new(up_sock, bump.inputs["Normal"])
+                    nt.links.new(bump.outputs["Normal"], bev_in)
+            else:
+                if norm_inp.is_linked:
+                    old_link = norm_inp.links[0]
+                    up_sock = old_link.from_socket
+                    nt.links.remove(old_link)
+                    nt.links.new(up_sock, bump.inputs["Normal"])
+                nt.links.new(bump.outputs["Normal"], norm_inp)
+            changed = True
+
+    return changed
+
+
+def upgrade_open_pore_wood_material(
+    mat: Any,
+    spec: WoodVarnishPBRSpec,
+) -> dict[str, Any]:
+    """
+    Pillar 9 — Non-destructively upgrade a hero wood / tabletop material IN PLACE
+    to open-pore 2K/4K timber with dual-layer matte wax-oil clearcoat &
+    anisotropic wood-fiber reflection (fixes `Coat=0`, `Specular=0.38`, `1K`
+    blurry wood, and flat-matte `V06_RoughAdd >= 0.42`).
+    """
+    _require_bpy()
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    out.location = (960, 0)
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (620, 0)
+    bsdf.inputs["Specular IOR Level"].default_value = float(spec.specular_ior_level)
+    bsdf.inputs["IOR"].default_value = 1.50
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = float(spec.coat_weight)
+    if "Coat Roughness" in bsdf.inputs:
+        bsdf.inputs["Coat Roughness"].default_value = float(spec.coat_roughness)
+    if "Coat IOR" in bsdf.inputs:
+        bsdf.inputs["Coat IOR"].default_value = float(spec.coat_ior)
+    if "Anisotropic" in bsdf.inputs:
+        bsdf.inputs["Anisotropic"].default_value = float(spec.anisotropic)
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    tc.location = (-1040, 0)
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.location = (-820, 0)
+    mp.inputs["Scale"].default_value = tuple(float(v) for v in spec.uv_scale)
+    # Use Object/Generated box projection fallback when UVs are stretched, or UV when clean
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+
+    tex_widths: list[int] = []
+
+    # 1. Diffuse (2K/4K real walnut/oak grain, gently smoke-tinted without crushing pores)
+    if spec.diffuse_path and spec.diffuse_path.is_file():
+        img_diff = load_packed_image(spec.diffuse_path, "sRGB")
+        tex_widths.append(int(img_diff.size[0]) if img_diff.size[0] else 0)
+        t_diff = nt.nodes.new("ShaderNodeTexImage")
+        t_diff.image = img_diff
+        t_diff.projection = "BOX"
+        t_diff.projection_blend = 0.15
+        t_diff.location = (-520, 280)
+        nt.links.new(mp.outputs["Vector"], t_diff.inputs["Vector"])
+
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        mx.blend_type = "MULTIPLY"
+        mx.clamp_result = True
+        mx.location = (120, 260)
+        mx.inputs[0].default_value = float(spec.tint_mix)
+        in_a = next(i for i in mx.inputs if i.name == "A" and i.type == "RGBA")
+        in_b = next(i for i in mx.inputs if i.name == "B" and i.type == "RGBA")
+        res_c = next(o for o in mx.outputs if o.name == "Result" and o.type == "RGBA")
+        nt.links.new(t_diff.outputs["Color"], in_a)
+        in_b.default_value = (*spec.tint_rgb, 1.0)
+        nt.links.new(res_c, bsdf.inputs["Base Color"])
+    else:
+        bsdf.inputs["Base Color"].default_value = (*spec.tint_rgb, 1.0)
+
+    # 2. Open-Pore Roughness: smooth wood face (~0.22) vs recessed vessel pores (~0.55)
+    t_rough = None
+    if spec.roughness_path and spec.roughness_path.is_file():
+        img_rough = load_packed_image(spec.roughness_path, "Non-Color")
+        tex_widths.append(int(img_rough.size[0]) if img_rough.size[0] else 0)
+        t_rough = nt.nodes.new("ShaderNodeTexImage")
+        t_rough.image = img_rough
+        t_rough.projection = "BOX"
+        t_rough.projection_blend = 0.15
+        t_rough.location = (-520, -20)
+        nt.links.new(mp.outputs["Vector"], t_rough.inputs["Vector"])
+
+        mr_r = nt.nodes.new("ShaderNodeMapRange")
+        mr_r.name = "ArchLux_OpenPoreRoughRange"
+        mr_r.clamp = True
+        mr_r.location = (-160, -20)
+        mr_r.inputs["From Min"].default_value = 0.15
+        mr_r.inputs["From Max"].default_value = 0.85
+        mr_r.inputs["To Min"].default_value = float(spec.pore_roughness_range[0])
+        mr_r.inputs["To Max"].default_value = float(spec.pore_roughness_range[1])
+        nt.links.new(t_rough.outputs["Color"], mr_r.inputs["Value"])
+        nt.links.new(mr_r.outputs["Result"], bsdf.inputs["Roughness"])
+    else:
+        bsdf.inputs["Roughness"].default_value = float(spec.pore_roughness_range[0] + 0.06)
+
+    # 3. Normal + Pore Micro-Bump + Macro Waviness + Chamfered Edge MicroBevel
+    upstream_normal = None
+    if spec.normal_path and spec.normal_path.is_file():
+        img_nor = load_packed_image(spec.normal_path, "Non-Color")
+        tex_widths.append(int(img_nor.size[0]) if img_nor.size[0] else 0)
+        t_nor = nt.nodes.new("ShaderNodeTexImage")
+        t_nor.image = img_nor
+        t_nor.projection = "BOX"
+        t_nor.projection_blend = 0.15
+        t_nor.location = (-520, -320)
+        nt.links.new(mp.outputs["Vector"], t_nor.inputs["Vector"])
+
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nm.location = (-220, -320)
+        nm.inputs["Strength"].default_value = float(spec.normal_strength)
+        nt.links.new(t_nor.outputs["Color"], nm.inputs["Color"])
+        upstream_normal = nm.outputs["Normal"]
+
+    if t_rough is not None and spec.pore_bump_strength > 1e-4:
+        pb = nt.nodes.new("ShaderNodeBump")
+        pb.name = "ArchLux_OpenPoreBump"
+        pb.invert = True  # darker pores recess inward
+        pb.inputs["Strength"].default_value = float(spec.pore_bump_strength)
+        pb.inputs["Distance"].default_value = float(spec.pore_bump_distance)
+        pb.location = (40, -320)
+        nt.links.new(t_rough.outputs["Color"], pb.inputs["Height"])
+        if upstream_normal is not None:
+            nt.links.new(upstream_normal, pb.inputs["Normal"])
+        upstream_normal = pb.outputs["Normal"]
+
+    if upstream_normal is not None:
+        nt.links.new(upstream_normal, bsdf.inputs["Normal"])
+
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    # Chain 2mm edge bevel + dual-scale subtle wax-oil surface imperfection
+    inject_safe_micro_bevel(mat, radius_mm=spec.bevel_radius_mm, samples=4)
+    inject_dual_scale_surface_imperfection(
+        mat,
+        micro_roughness_var=0.025,
+        macro_waviness_strength=spec.macro_waviness_strength,
+    )
+
+    return {
+        "material": mat.name,
+        "coat_weight": spec.coat_weight,
+        "coat_roughness": spec.coat_roughness,
+        "specular_ior_level": spec.specular_ior_level,
+        "anisotropic": spec.anisotropic,
+        "pore_roughness_range": list(spec.pore_roughness_range),
+        "max_texture_width": max(tex_widths) if tex_widths else 0,
+    }
+
+
 def compile_scene_materials(
     *,
     fabric_upgrades: dict[str, FabricPBRSpec] | None = None,
+    wood_upgrades: dict[str, WoodVarnishPBRSpec] | None = None,
     native_asset_blend: Path | None = None,
     max_albedo: float = 0.78,
     bevel_radius_mm: float = 2.5,
     bevel_samples: int = 4,
     grazing_lift: float = 0.12,
     roughness_variation: float = 0.032,
+    enable_dual_scale_imperfection: bool = True,
+    macro_waviness_strength: float = 0.012,
 ) -> dict[str, Any]:
     """
     Run the complete non-destructive ArchLux PBR compiler pass across the scene:
@@ -677,9 +971,17 @@ def compile_scene_materials(
                     upgrade_fabric_material_in_place(mat, spec, native_images=native_images)
                 )
 
+    upgraded_woods: list[dict[str, Any]] = []
+    if wood_upgrades:
+        for mat_name, wspec in wood_upgrades.items():
+            mat = bpy.data.materials.get(mat_name)
+            if mat is not None:
+                upgraded_woods.append(upgrade_open_pore_wood_material(mat, wspec))
+
     stats = {
         "native_images_loaded": sorted(native_images.keys()),
         "upgraded_fabrics": upgraded_fabrics,
+        "upgraded_woods": upgraded_woods,
         "grazing_injected": 0,
         "bevels_chained": 0,
         "roughness_imperfections": 0,
@@ -715,7 +1017,14 @@ def compile_scene_materials(
                     stats["bevels_chained"] += 1
 
         if should_apply_roughness_imperfection(mat.name):
-            if inject_roughness_imperfection(mat, variation=roughness_variation):
+            if enable_dual_scale_imperfection:
+                if inject_dual_scale_surface_imperfection(
+                    mat,
+                    micro_roughness_var=roughness_variation,
+                    macro_waviness_strength=macro_waviness_strength,
+                ):
+                    stats["roughness_imperfections"] += 1
+            elif inject_roughness_imperfection(mat, variation=roughness_variation):
                 stats["roughness_imperfections"] += 1
 
         if not any(k in ml for k in ALBEDO_CAP_SKIP):

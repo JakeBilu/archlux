@@ -92,11 +92,13 @@ class VFBConfig:
     lut_preset: str | None = "arch_editorial_clean"
     lut_strength: float = 0.22
 
-    # Final optical finish: micro-sharpen & subtle monochromatic CMOS micro-grain
+    # Final optical finish: micro-sharpen, subtle 35mm CMOS grain & tilt-shift lens optics (Pillar 7)
     sharpen_amount: float = 0.55
     sharpen_sigma: float = 1.0
-    grain_amount: float = 0.0025
+    grain_amount: float = 0.0028
     grain_seed: int = 20261205
+    chromatic_aberration_px: float = 0.40  # Corner lateral R/B shift in px (0 at optical center)
+    vignette_strength: float = 0.055       # Gentle photographic cosine-4th corner falloff (~5.5%)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -570,6 +572,72 @@ def apply_lut_3d(srgb: np.ndarray, lut: CubeLUT3D, strength: float = 1.0) -> np.
     return np.clip(srgb * (1.0 - strength) + mapped * strength, 0.0, 1.0).astype(np.float32)
 
 
+def apply_lens_optics(
+    srgb: np.ndarray,
+    *,
+    chromatic_aberration_px: float = 0.40,
+    vignette_strength: float = 0.055,
+) -> np.ndarray:
+    """
+    Pillar 7 — Subtle architectural tilt-shift lens micro-character:
+      * Radial lateral Chromatic Aberration (`~0.4px` at corners, strictly `0.0px`
+        at the optical center): shifts Red slightly outward and Blue slightly
+        inward proportional to `r^2`, keeping central cabinetry razor-sharp.
+      * Natural cosine-4th optical vignette (`~5%–6%` edge falloff), softly
+        guarded in deep shadows so dark corners never black-crush (G12-safe).
+    """
+    out = np.clip(srgb, 0.0, 1.0).astype(np.float32, copy=True)
+    h, w = out.shape[:2]
+    if h < 16 or w < 16:
+        return out
+
+    ys = np.linspace(-1.0, 1.0, h, dtype=np.float32)[:, None]
+    xs = np.linspace(-1.0, 1.0, w, dtype=np.float32)[None, :]
+    r2 = xs * xs + ys * ys  # 0 at center, 2 at extreme corners
+
+    if chromatic_aberration_px > 1e-4:
+        # Scale shift smoothly with image width relative to 2560px so 1280px/2560px stay consistent
+        px_scale = float(chromatic_aberration_px) * (float(w) / 2560.0)
+        # Displace R outward (+px_scale at corner r^2=2) and B inward (-px_scale)
+        dx = xs * (r2 * 0.5) * px_scale
+        dy = ys * (r2 * 0.5) * px_scale
+
+        base_x = np.arange(w, dtype=np.float32)[None, :]
+        base_y = np.arange(h, dtype=np.float32)[:, None]
+
+        def _bilinear_sample(chan: np.ndarray, sx: np.ndarray, sy: np.ndarray) -> np.ndarray:
+            sx_c = np.clip(sx, 0.0, w - 1.001)
+            sy_c = np.clip(sy, 0.0, h - 1.001)
+            x0 = np.floor(sx_c).astype(np.int32)
+            y0 = np.floor(sy_c).astype(np.int32)
+            x1 = np.minimum(x0 + 1, w - 1)
+            y1 = np.minimum(y0 + 1, h - 1)
+            fx = sx_c - x0
+            fy = sy_c - y0
+            v00 = chan[y0, x0]
+            v10 = chan[y0, x1]
+            v01 = chan[y1, x0]
+            v11 = chan[y1, x1]
+            return (
+                v00 * (1.0 - fx) * (1.0 - fy)
+                + v10 * fx * (1.0 - fy)
+                + v01 * (1.0 - fx) * fy
+                + v11 * fx * fy
+            )
+
+        out[:, :, 0] = _bilinear_sample(out[:, :, 0], base_x - dx, base_y - dy)
+        out[:, :, 2] = _bilinear_sample(out[:, :, 2], base_x + dx, base_y + dy)
+
+    if vignette_strength > 1e-5:
+        # Smooth radial vignette (~5-6% max darkening at corners), tapered in deep shadows to preserve G12
+        lum = 0.2126 * out[:, :, 0] + 0.7152 * out[:, :, 1] + 0.0722 * out[:, :, 2]
+        shadow_guard = np.clip((lum - 0.04) / 0.14, 0.0, 1.0)
+        vig = 1.0 - float(vignette_strength) * np.clip(r2 * 0.5, 0.0, 1.0) * shadow_guard
+        out = np.clip(out * vig[:, :, None], 0.0, 1.0)
+
+    return out.astype(np.float32)
+
+
 def apply_optical_finish(
     srgb: np.ndarray,
     *,
@@ -579,8 +647,10 @@ def apply_optical_finish(
     saturation: float = 1.02,
     sharpen_amount: float = 0.55,
     sharpen_sigma: float = 1.0,
-    grain_amount: float = 0.0025,
+    grain_amount: float = 0.0028,
     grain_seed: int = 20261205,
+    chromatic_aberration_px: float = 0.40,
+    vignette_strength: float = 0.055,
 ) -> np.ndarray:
     """
     Apply architectural filmic shadow toe, contrast, midtone clarity,
@@ -640,6 +710,14 @@ def apply_optical_finish(
         # Sensor photon-shot weighting: gentle in midtones, vanishes cleanly at pure white/black
         weight = np.sqrt(np.clip(lum, 0.0, 1.0)) * (1.0 - np.clip(lum, 0.0, 1.0) ** 2)
         out = np.clip(out + noise * (1.45 * weight), 0.0, 1.0)
+
+    # 7. Subtle tilt-shift lens optics (0.4px corner lateral CA + 5.5% gentle vignette)
+    if chromatic_aberration_px > 1e-4 or vignette_strength > 1e-5:
+        out = apply_lens_optics(
+            out,
+            chromatic_aberration_px=chromatic_aberration_px,
+            vignette_strength=vignette_strength,
+        )
 
     return out.astype(np.float32)
 
@@ -725,7 +803,7 @@ def process_vfb_array(
             srgb = apply_lut_3d(srgb, lut, strength=cfg.lut_strength)
             lut_used = lut.title
 
-    # Final optical finish (filmic toe, contrast, micro-clarity, sharpen, CMOS grain)
+    # Final optical finish (contrast, micro-clarity, sharpen, CMOS grain, lens optics)
     srgb = apply_optical_finish(
         srgb,
         filmic_toe=cfg.filmic_toe,
@@ -736,6 +814,8 @@ def process_vfb_array(
         sharpen_sigma=cfg.sharpen_sigma,
         grain_amount=cfg.grain_amount,
         grain_seed=cfg.grain_seed,
+        chromatic_aberration_px=cfg.chromatic_aberration_px,
+        vignette_strength=cfg.vignette_strength,
     )
 
     srgb = soft_white_ceiling(srgb, knee=cfg.white_knee, ceiling=cfg.white_ceiling)

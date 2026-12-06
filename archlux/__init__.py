@@ -22,13 +22,14 @@ editorial architectural photography through five composable stages:
 
 from __future__ import annotations
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 __all__ = [
     "__version__",
     "lighting",
     "materials",
     "multipass",
     "vfb",
+    "studio_stack",
     "evolver",
     "lint_gate",
 ]

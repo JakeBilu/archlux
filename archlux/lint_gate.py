@@ -61,7 +61,11 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from archlux.materials import is_fabric_material_name
+from archlux.materials import (
+    is_fabric_material_name,
+    is_hero_wood_object_name,
+    is_wood_material_name,
+)
 
 try:
     from PIL import Image  # type: ignore
@@ -138,6 +142,18 @@ class SceneLintThresholds:
     max_throw_specular: float = 0.15
     min_throw_normal_strength: float = 0.45
     min_throw_bump_strength: float = 0.20
+    # G13: Hero closeup wood tabletop dual-coat lacquer/wax-oil & >=2K texture resolution
+    min_hero_wood_coat_weight: float = 0.15
+    min_hero_wood_specular: float = 0.45
+    min_hero_wood_anisotropic: float = 0.10
+    min_hero_wood_tex_width: int = 2048
+    max_hero_wood_roughness_min: float = 0.36
+    # G14: No procedural/low-poly soft furniture & zero floating sub-parts
+    min_bed_assembly_verts: int = 80000
+    min_sofa_assembly_verts: int = 50000
+    min_curtain_assembly_verts: int = 15000
+    min_armchair_verts: int = 8000
+    max_floating_gap_m: float = 0.015
     require_multipass_compositor: bool = True
 
 
@@ -185,6 +201,8 @@ def lint_scene_snapshot(
         "G4_MULTIPASS_DENOISE_ONLY",
         "G9_WARM_LED_CHAMPAGNE_CHROMA",
         "G11_THROW_TEXTILE_MATTE_MICRO_RELIEF",
+        "G13_HERO_WOOD_DUAL_COAT_AND_RES",
+        "G14_NO_PROCEDURAL_SOFT_FURNITURE",
     ]
 
     # G1: High-poly furniture fabric PBR texture preservation
@@ -419,6 +437,85 @@ def lint_scene_snapshot(
                 )
             )
 
+    # G13 (Pre-render): Hero closeup wood tabletops / consoles must have dual-coat clearcoat/wax-oil,
+    # physical dielectric specular, anisotropic fiber sheen, open-pore roughness contrast & >=2K textures
+    for wmat in snapshot.get("hero_wood_materials", []):
+        mname = str(wmat.get("name", "unknown"))
+        oname = str(wmat.get("object", "unknown"))
+        coat_w = float(wmat.get("coat_weight", 0.0))
+        spec_v = float(wmat.get("specular_ior_level", 0.0))
+        aniso_v = float(wmat.get("anisotropic", 0.0))
+        tex_w = int(wmat.get("max_texture_width", 0))
+        rough_min = float(wmat.get("roughness_min", 0.5))
+        if (
+            coat_w < th.min_hero_wood_coat_weight
+            or spec_v < th.min_hero_wood_specular
+            or aniso_v < th.min_hero_wood_anisotropic
+            or tex_w < th.min_hero_wood_tex_width
+            or rough_min > th.max_hero_wood_roughness_min
+        ):
+            violations.append(
+                GateViolation(
+                    code="G13_HERO_WOOD_DUAL_COAT_AND_RES",
+                    severity="ERROR",
+                    target=f"{oname}:{mname}",
+                    message="Hero close-up wood tabletop lacks dual-coat wax-oil/clearcoat, physical specular/anisotropy, open-pore roughness contrast, or >=2K PBR texture resolution.",
+                    observed={
+                        "coat_weight": round(coat_w, 3),
+                        "specular_ior_level": round(spec_v, 3),
+                        "anisotropic": round(aniso_v, 3),
+                        "max_texture_width": tex_w,
+                        "roughness_min": round(rough_min, 3),
+                    },
+                    threshold={
+                        "min_coat_weight": th.min_hero_wood_coat_weight,
+                        "min_specular": th.min_hero_wood_specular,
+                        "min_anisotropic": th.min_hero_wood_anisotropic,
+                        "min_tex_width": th.min_hero_wood_tex_width,
+                        "max_roughness_min": th.max_hero_wood_roughness_min,
+                    },
+                )
+            )
+
+    # G14 (Pre-render): Ban procedural/low-poly block soft furniture AND floating sub-parts (>15mm air gap)
+    soft_assemblies = snapshot.get("soft_furniture_assemblies", {})
+    category_mins = (
+        ("bed", th.min_bed_assembly_verts),
+        ("sofa", th.min_sofa_assembly_verts),
+        ("curtain", th.min_curtain_assembly_verts),
+        ("armchair", th.min_armchair_verts),
+    )
+    for cat, min_verts in category_mins:
+        info = soft_assemblies.get(cat)
+        if not info or int(info.get("object_count", 0)) == 0:
+            continue
+        total_v = int(info.get("total_verts", 0))
+        if total_v < min_verts:
+            violations.append(
+                GateViolation(
+                    code="G14_NO_PROCEDURAL_SOFT_FURNITURE",
+                    severity="ERROR",
+                    target=f"SoftFurniture:{cat}",
+                    message=f"Low-poly / procedural '{cat}' assembly detected ({total_v} verts < {min_verts}). Replace with real sculpted high-poly 3D model asset.",
+                    observed={"category": cat, "total_verts": total_v, "objects": info.get("objects", [])[:6]},
+                    threshold=f">= {min_verts} vertices",
+                )
+            )
+
+    for flt in snapshot.get("floating_soft_parts", []):
+        gap_m = float(flt.get("gap_m", 0.0))
+        if gap_m > th.max_floating_gap_m:
+            violations.append(
+                GateViolation(
+                    code="G14_NO_PROCEDURAL_SOFT_FURNITURE",
+                    severity="ERROR",
+                    target=f"FloatingPart:{flt.get('object', 'unknown')}",
+                    message=f"Floating furniture/soft-furnishing sub-part detected ({gap_m*1000:.1f}mm air gap above support '{flt.get('support')}').",
+                    observed=flt,
+                    threshold=f"gap_m <= {th.max_floating_gap_m}m (15mm)",
+                )
+            )
+
     report = GateReport(
         gate_type="scene",
         passed=len(violations) == 0,
@@ -427,6 +524,9 @@ def lint_scene_snapshot(
         summary={
             "portal_count": portal_count,
             "fabric_objects_checked": len(snapshot.get("fabric_objects", [])),
+            "hero_wood_materials_checked": len(snapshot.get("hero_wood_materials", [])),
+            "soft_furniture_categories": sorted(soft_assemblies.keys()),
+            "floating_parts_checked": len(snapshot.get("floating_soft_parts", [])),
             "lights_checked": len(lights),
         },
     )
@@ -580,6 +680,164 @@ def extract_blender_scene_snapshot(
             }
         )
 
+    # 5b. Hero close-up wood tabletops / consoles inspection (for G13)
+    hero_wood_materials = []
+    seen_hero_wood: set[tuple[str, str]] = set()
+    for obj in bpy.data.objects:
+        if obj.type != "MESH" or obj.hide_render:
+            continue
+        if not is_hero_wood_object_name(obj.name):
+            continue
+        for slot in obj.material_slots:
+            mat = slot.material
+            if mat is None or not mat.use_nodes or mat.node_tree is None:
+                continue
+            if not is_wood_material_name(mat.name):
+                continue
+            key = (obj.name, mat.name)
+            if key in seen_hero_wood:
+                continue
+            seen_hero_wood.add(key)
+            nt = mat.node_tree
+            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is None:
+                continue
+            coat_inp = bsdf.inputs.get("Coat Weight") or bsdf.inputs.get("Clearcoat")
+            coat_w = float(coat_inp.default_value) if (coat_inp and not coat_inp.is_linked) else 0.0
+            spec_inp = bsdf.inputs.get("Specular IOR Level")
+            spec_v = float(spec_inp.default_value) if (spec_inp and not spec_inp.is_linked) else 0.5
+            aniso_inp = bsdf.inputs.get("Anisotropic")
+            aniso_v = float(aniso_inp.default_value) if (aniso_inp and not aniso_inp.is_linked) else 0.0
+            tex_w = max(
+                (int(n.image.size[0]) for n in nt.nodes if n.type == "TEX_IMAGE" and n.image is not None and n.image.size[0] > 0),
+                default=0,
+            )
+            rough_inp = bsdf.inputs.get("Roughness")
+            if rough_inp is not None and not rough_inp.is_linked:
+                r_min = float(rough_inp.default_value)
+            else:
+                # Inspect MapRange feeding open-pore roughness or detect destructive ADD offset (e.g. V06_RoughAdd >= 0.42)
+                pore_mr = nt.nodes.get("ArchLux_OpenPoreRoughRange")
+                if pore_mr is not None and "To Min" in pore_mr.inputs:
+                    r_min = float(pore_mr.inputs["To Min"].default_value)
+                else:
+                    add_offsets = [
+                        float(n.inputs[1].default_value)
+                        for n in nt.nodes
+                        if n.type == "MATH" and n.operation == "ADD" and "rough" in n.name.lower() and not n.inputs[1].is_linked
+                    ]
+                    if add_offsets:
+                        r_min = max(add_offsets)
+                    else:
+                        mrs = [n for n in nt.nodes if n.type == "MAP_RANGE" and "imperf" not in n.name.lower()]
+                        r_min = min(
+                            (float(n.inputs["To Min"].default_value) for n in mrs if "To Min" in n.inputs),
+                            default=0.35,
+                        )
+            hero_wood_materials.append(
+                {
+                    "object": obj.name,
+                    "name": mat.name,
+                    "coat_weight": coat_w,
+                    "specular_ior_level": spec_v,
+                    "anisotropic": aniso_v,
+                    "max_texture_width": tex_w,
+                    "roughness_min": r_min,
+                }
+            )
+
+    # 5c. Soft-furniture high-poly assembly check + floating sub-part collision check (for G14)
+    from mathutils import Vector as _Vec
+
+    soft_cat_tokens: dict[str, tuple[str, ...]] = {
+        "bed": ("bed_", "bedframe", "mattress", "duvet", "headboard", "pillow", "bedding", "bed_soft"),
+        "sofa": ("sofa", "couch", "sectional", "settee", "loveseat"),
+        "curtain": ("curtain", "sheer", "voile", "drape"),
+        "armchair": ("armchair", "arm_chair", "lounge_chair", "loungechair", "accent_chair"),
+    }
+    soft_exclude = ("wall", "rail", "rod", "track", "pocket", "light", "led", "pendant", "nightstand", "bench", "rug", "carpet", "table")
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+
+    soft_assemblies: dict[str, dict[str, Any]] = {}
+    mesh_bboxes: list[tuple[str, float, float, float, float, float, float]] = []
+
+    for obj in bpy.data.objects:
+        if obj.type != "MESH" or obj.hide_render or obj.data is None:
+            continue
+        if not obj.bound_box:
+            continue
+        corners = [obj.matrix_world @ _Vec(c) for c in obj.bound_box]
+        x0, x1 = min(v.x for v in corners), max(v.x for v in corners)
+        y0, y1 = min(v.y for v in corners), max(v.y for v in corners)
+        z0, z1 = min(v.z for v in corners), max(v.z for v in corners)
+        mesh_bboxes.append((obj.name, x0, x1, y0, y1, z0, z1))
+
+        low = obj.name.lower()
+        if any(ex in low for ex in soft_exclude):
+            continue
+        eval_obj = obj.evaluated_get(depsgraph)
+        try:
+            eval_mesh = eval_obj.to_mesh()
+            vcount = len(eval_mesh.vertices) if eval_mesh else len(obj.data.vertices)
+            eval_obj.to_mesh_clear()
+        except Exception:
+            vcount = len(obj.data.vertices)
+
+        for cat, toks in soft_cat_tokens.items():
+            if any(t in low for t in toks):
+                entry = soft_assemblies.setdefault(cat, {"object_count": 0, "total_verts": 0, "objects": []})
+                entry["object_count"] += 1
+                entry["total_verts"] += int(vcount)
+                entry["objects"].append(obj.name)
+                break
+
+    # Floating soft-part check: pillows, cushions, throws, blankets, mattresses, benches, chairs, sofas, vases
+    float_check_tokens = ("pillow", "cushion", "throw", "blanket", "duvet", "mattress", "sofa", "armchair", "arm_chair", "bench", "vase", "coffee_table", "side_table", "potted_plant")
+    floating_soft_parts: list[dict[str, Any]] = []
+    for oname, x0, x1, y0, y1, z0, z1 in mesh_bboxes:
+        low = oname.lower()
+        if not any(tok in low for tok in float_check_tokens):
+            continue
+        if any(sk in low for sk in ("wall", "ceiling", "rail", "rod", "pendant", "cord", "light", "led", "sconce", "nightstand", "frame", "art")):
+            continue
+        # Only flag if raised noticeably off ground (> 2cm)
+        if z0 <= 0.02:
+            continue
+        # Find highest supporting mesh whose XY projection overlaps with at least 15% of object's footprint
+        best_support_z = 0.0
+        best_support_name = "Floor(z=0)"
+        ox = max(x1 - x0, 1e-4)
+        oy = max(y1 - y0, 1e-4)
+        for sname, sx0, sx1, sy0, sy1, sz0, sz1 in mesh_bboxes:
+            if sname == oname:
+                continue
+            ov_x = min(x1, sx1) - max(x0, sx0)
+            ov_y = min(y1, sy1) - max(y0, sy0)
+            if ov_x <= 0.0 or ov_y <= 0.0:
+                continue
+            if (ov_x * ov_y) / (ox * oy) < 0.08:
+                continue
+            # Support can either sit below z0 OR intersect/cradle the object (sz0 < z0 + 0.05 and sz1 >= z0 - 0.05)
+            if sz0 < z0 + 0.04 and sz1 >= z0 - 0.015:
+                # Object rests inside or directly on top of this support -> zero air gap
+                best_support_z = z0
+                best_support_name = sname
+                break
+            if sz1 < z0 and sz1 > best_support_z:
+                best_support_z = sz1
+                best_support_name = sname
+        gap = max(0.0, z0 - best_support_z)
+        if gap > 0.015:
+            floating_soft_parts.append(
+                {
+                    "object": oname,
+                    "child_min_z": round(z0, 4),
+                    "support": best_support_name,
+                    "support_max_z": round(best_support_z, 4),
+                    "gap_m": round(gap, 4),
+                }
+            )
+
     # 6. Cycles & Compositor state
     vl = bpy.context.view_layer
     comp_tree = getattr(scene, "compositing_node_group", None)
@@ -597,6 +855,9 @@ def extract_blender_scene_snapshot(
         "world_backgrounds": world_bgs,
         "sheer_materials": sheer_mats,
         "throw_materials": throw_materials,
+        "hero_wood_materials": hero_wood_materials,
+        "soft_furniture_assemblies": soft_assemblies,
+        "floating_soft_parts": floating_soft_parts,
         "sun_lights": suns,
         "lights": lights,
         "render_config": {

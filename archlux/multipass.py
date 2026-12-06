@@ -74,6 +74,15 @@ class MultipassConfig:
     exr_color_depth: str = "16"
     exr_codec: str = "ZIP"
     node_group_name: str = "ArchLux_Multipass_Denoiser"
+    # v0.4.0 Studio Masterclass multi-layer pass stack (AO, Cryptomatte, Mist/Z, LightGroups)
+    enable_studio_passes: bool = True
+    ao_distance_m: float = 0.20
+    mist_start_m: float = 4.5
+    mist_depth_m: float = 14.0
+    cryptomatte_depth: int = 6
+    studio_layers_dir: str | None = None
+    studio_layers_filename: str = "studio_layers"
+    force_cpu_compositor: bool = True  # Avoid libEGL.so.1 crash on headless Linux GPU VMs
 
 
 def resolve_pass_socket(outputs: Any, key: str) -> Any:
@@ -146,8 +155,12 @@ def configure_unclamped_cycles_gi(scene: Any, config: MultipassConfig) -> dict[s
     # CRITICAL: Disable beauty-pass denoising so raw albedo passes stay 100% sharp!
     scene.cycles.use_denoising = False
     scene.render.use_persistent_data = True
+    if config.force_cpu_compositor and hasattr(scene.render, "compositor_device"):
+        scene.render.compositor_device = "CPU"
 
     # Configure untouched linear EXR output
+    if hasattr(scene.render.image_settings, "media_type"):
+        scene.render.image_settings.media_type = "IMAGE"
     scene.render.image_settings.file_format = "OPEN_EXR"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.color_depth = str(config.exr_color_depth)
@@ -164,10 +177,19 @@ def configure_unclamped_cycles_gi(scene: Any, config: MultipassConfig) -> dict[s
     }
 
 
-def enable_multipass_render_passes(view_layer: Any) -> list[str]:
-    """Enable all light-transport and denoising auxiliary passes on a View Layer."""
+def enable_multipass_render_passes(
+    view_layer: Any,
+    *,
+    enable_studio_passes: bool = True,
+    cryptomatte_depth: int = 6,
+    scene: Any | None = None,
+    ao_distance_m: float = 0.20,
+    mist_start_m: float = 4.5,
+    mist_depth_m: float = 14.0,
+) -> list[str]:
+    """Enable all light-transport, denoising, and v0.4.0 studio render passes on a View Layer."""
     _require_bpy()
-    pass_attrs = (
+    pass_attrs: list[str] = [
         "use_pass_diffuse_direct",
         "use_pass_diffuse_indirect",
         "use_pass_diffuse_color",
@@ -179,12 +201,31 @@ def enable_multipass_render_passes(view_layer: Any) -> list[str]:
         "use_pass_transmission_color",
         "use_pass_emit",
         "use_pass_environment",
-    )
+    ]
+    if enable_studio_passes:
+        pass_attrs.extend(
+            [
+                "use_pass_ambient_occlusion",
+                "use_pass_cryptomatte_material",
+                "use_pass_mist",
+                "use_pass_z",
+            ]
+        )
     enabled = []
     for attr in pass_attrs:
         if hasattr(view_layer, attr):
             setattr(view_layer, attr, True)
             enabled.append(attr)
+
+    if enable_studio_passes and hasattr(view_layer, "pass_cryptomatte_depth"):
+        view_layer.pass_cryptomatte_depth = int(cryptomatte_depth)
+
+    if enable_studio_passes and scene is not None and scene.world is not None:
+        if hasattr(scene.world, "light_settings") and hasattr(scene.world.light_settings, "distance"):
+            scene.world.light_settings.distance = float(ao_distance_m)
+        if hasattr(scene.world, "mist_settings"):
+            scene.world.mist_settings.start = float(mist_start_m)
+            scene.world.mist_settings.depth = float(mist_depth_m)
 
     if hasattr(view_layer, "cycles") and hasattr(view_layer.cycles, "denoising_store_passes"):
         view_layer.cycles.denoising_store_passes = True
@@ -265,7 +306,15 @@ def build_multipass_compositor(scene: Any, config: MultipassConfig) -> dict[str,
     """
     _require_bpy()
     view_layer = bpy.context.view_layer
-    enabled_passes = enable_multipass_render_passes(view_layer)
+    enabled_passes = enable_multipass_render_passes(
+        view_layer,
+        enable_studio_passes=config.enable_studio_passes,
+        cryptomatte_depth=config.cryptomatte_depth,
+        scene=scene,
+        ao_distance_m=config.ao_distance_m,
+        mist_start_m=config.mist_start_m,
+        mist_depth_m=config.mist_depth_m,
+    )
 
     uses_5x_node_group = hasattr(scene, "compositing_node_group")
     if uses_5x_node_group:
@@ -334,12 +383,76 @@ def build_multipass_compositor(scene: Any, config: MultipassConfig) -> dict[str,
 
     nt.links.new(acc, out_socket)
 
+    # v0.4.0 Studio Masterclass Multi-Layer EXR Output Node (single-render LightGroups + AO + Crypto + Reflect/Trans + Mist)
+    studio_layers_exported: list[str] = []
+    if config.enable_studio_passes and config.studio_layers_dir:
+        fo = nt.nodes.new("CompositorNodeOutputFile")
+        fo.name = "ArchLux_StudioLayers_Output"
+        fo.location = (1320, -420)
+        if hasattr(fo, "directory"):
+            fo.directory = str(config.studio_layers_dir)
+            fo.file_name = str(config.studio_layers_filename)
+        elif hasattr(fo, "base_path"):
+            fo.base_path = str(config.studio_layers_dir)
+        if hasattr(fo.format, "media_type"):
+            fo.format.media_type = "MULTI_LAYER_IMAGE"
+        fo.format.file_format = "OPEN_EXR_MULTILAYER"
+        fo.format.color_depth = "32"  # Float32 required so Cryptomatte MurmurHash3 IDs stay bit-exact!
+        fo.format.exr_codec = "ZIP"
+
+        # Denoising Albedo guide for clean edge-preserving LightGroup OIDN
+        dn_alb_full = rl.outputs.get("Denoising Albedo")
+        layer_sockets: list[tuple[str, Any]] = [
+            ("Beauty", acc),
+            ("Reflect", gloss_beauty),
+            ("Trans", trans_beauty),
+            ("DiffCol", resolve_pass_socket(rl.outputs, "diff_col")),
+        ]
+        # Attach OIDN-denoised LightGroup channels for noise-free LightMix
+        for idx, lg_name in enumerate(("LG_Sky", "LG_Sun", "LG_CoveLED", "LG_Pendant")):
+            lg_sock = rl.outputs.get(f"Combined_{lg_name}")
+            if lg_sock is not None:
+                lg_clean = _make_denoise(
+                    nt,
+                    lg_sock,
+                    dn_norm,
+                    dn_alb_full,
+                    config.prefilter,
+                    (620, -640 - idx * 140),
+                )
+                layer_sockets.append((lg_name, lg_clean))
+
+        for out_name, rl_name in (
+            ("AO", "Ambient Occlusion"),
+            ("Mist", "Mist"),
+            ("Depth", "Depth"),
+            ("CryptoMaterial00", "CryptoMaterial00"),
+            ("CryptoMaterial01", "CryptoMaterial01"),
+        ):
+            sock = rl.outputs.get(rl_name)
+            if sock is not None:
+                layer_sockets.append((out_name, sock))
+
+        if hasattr(fo, "file_output_items"):
+            fo.file_output_items.clear()
+            for lname, sock in layer_sockets:
+                fo.file_output_items.new("RGBA", lname)
+                nt.links.new(sock, fo.inputs[lname])
+                studio_layers_exported.append(lname)
+        elif hasattr(fo, "layer_slots"):
+            fo.layer_slots.clear()
+            for lname, sock in layer_sockets:
+                slot = fo.layer_slots.new(lname)
+                nt.links.new(sock, slot)
+                studio_layers_exported.append(lname)
+
     return {
         "compositor_api": "blender_5x_node_group" if uses_5x_node_group else "blender_4x_scene_tree",
         "node_group": nt.name,
         "enabled_passes": enabled_passes,
         "denoise_nodes": sum(1 for n in nt.nodes if n.type == "DENOISE"),
         "albedo_passes_untouched": ["Diffuse Color", "Glossy Color", "Transmission Color"],
+        "studio_layers_exported": studio_layers_exported,
     }
 
 

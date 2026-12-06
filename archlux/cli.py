@@ -11,6 +11,7 @@ from typing import Sequence
 from archlux import __version__
 from archlux.evolver import evaluate_image_file, evolve_vfb_on_exr, save_evolution_report
 from archlux.lint_gate import lint_blend_file_via_subprocess, lint_image_file
+from archlux.studio_stack import evolve_studio_multilayer_exr
 from archlux.vfb import VFBConfig, generate_editorial_cube_lut, process_vfb_file, save_cube_lut
 
 
@@ -38,6 +39,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_evolve.add_argument("--exr", required=True, help="Input linear float EXR")
     p_evolve.add_argument("--out-png", required=True, help="Champion output PNG path")
     p_evolve.add_argument("--report", required=True, help="Output evolution telemetry JSON path")
+
+    p_studio = sub.add_parser("studio-evolve", help="Run v0.4.0 Studio Masterclass LightMix/AO/Cryptomatte + VFB optimization on a Multi-Layer EXR")
+    p_studio.add_argument("--exr", required=True, help="Input Blender 5.2+ Multi-Layer EXR path")
+    p_studio.add_argument("--out-png", required=True, help="Champion output PNG path")
+    p_studio.add_argument("--report", required=True, help="Output studio telemetry JSON path")
 
     p_lut = sub.add_parser("export-lut", help="Export a built-in clean-room architectural .cube 3D LUT")
     p_lut.add_argument("--preset", default="arch_editorial_clean")
@@ -84,6 +90,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         save_evolution_report(report, args.report)
         print(json.dumps(report["champion_fullres_scorecard"], indent=2))
         return 0
+
+    if args.command == "studio-evolve":
+        res = evolve_studio_multilayer_exr(args.exr, args.out_png, report_path=args.report)
+        print(json.dumps(res["scorecard"], indent=2))
+        return 0 if res["gate_image"]["passed"] else 1
 
     if args.command == "export-lut":
         lut = generate_editorial_cube_lut(preset=args.preset, size=args.size)
