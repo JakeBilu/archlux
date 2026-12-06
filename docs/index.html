@@ -75,11 +75,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 
 <main>
 <div class="wrap hero">
-  <div class="eyebrow">Blender 5.2 Cycles · MIT · clean-room · 14 code gates</div>
+  <div class="eyebrow">Blender 5.2 Cycles · MIT · clean-room · 15 code gates</div>
   <h1>Archviz that grades itself.</h1>
-  <p class="lede">An <b>autonomous closed-loop perceptual A/B evolver</b>, a <b>multi-layer studio post-stack</b> (LightMix, 200mm AO, Cryptomatte dark-wood recovery, Reflect/Trans/Depth, tilt-shift lens optics) and a <b>14-rule scene-physics code linter</b> — so a broken scene never reaches the GPU, and every surviving frame is tuned by numbers, not taste.</p>
-  <p class="lede" style="margin-top:14px;color:var(--mute)">一个会给自己打分的建筑光追引擎：14 道代码硬门禁在渲染前拦截错误场景与低模假家具，多通道 LightMix + Cryptomatte + 闭环 A/B 进化器用量化指标替代主观调参。</p>
-  <div class="cta"><a class="btn pri" href="#start">Quick start</a><a class="btn" href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub Repo</a><a class="btn" href="#gate">See all 14 gates</a></div>
+  <p class="lede">An <b>autonomous closed-loop perceptual A/B evolver</b>, a <b>multi-layer studio post-stack</b> (LightMix, 200mm AO, Cryptomatte dark-wood recovery, Reflect/Trans/Depth, tilt-shift lens optics), <b>real Cloth-Physics breeze curtains &amp; micro-realism</b> and a <b>15-rule scene-physics code linter</b> — so a broken scene never reaches the GPU, and every surviving frame is tuned by numbers, not taste.</p>
+  <p class="lede" style="margin-top:14px;color:var(--mute)">一个会给自己打分的建筑光追引擎：15 道代码硬门禁在渲染前拦截错误场景、低模假家具与 90° 死尖角，物理布料微风飘纱 + 多通道 LightMix + 闭环 A/B 进化器用量化指标替代主观调参。</p>
+  <div class="cta"><a class="btn pri" href="#start">Quick start</a><a class="btn" href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub Repo</a><a class="btn" href="#gate">See all 15 gates</a></div>
+  <div style="margin-top:40px;border:1px solid var(--hair);background:#141414;overflow:hidden">
+    <video src="media/archlux_v04_demo.mp4" poster="img/demo01_after.webp" autoplay loop muted playsinline controls style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover"></video>
+  </div>
 </div>
 
 <section id="proof"><div class="wrap">
@@ -98,8 +101,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 </div></section>
 
 <section id="modules"><div class="wrap">
-  <h2><span>02</span> Seven modules, one closed loop</h2>
-  <svg class="flow" viewBox="0 0 1124 150" role="img" aria-label="Pipeline: lighting and materials, pre-render gate, Cycles GPU multilayer EXR, studio stack and VFB, post-render gate, evolver loop">
+  <h2><span>02</span> Nine modules, one closed loop</h2>
+  <svg class="flow" viewBox="0 0 1124 150" role="img" aria-label="Pipeline: lighting, materials and cloth physics, pre-render gate, Cycles GPU multilayer EXR, studio stack and VFB, post-render gate, evolver loop">
     <g fill="none" stroke="#111" stroke-width="1">
       <rect x="1" y="30" width="170" height="70"/><rect x="211" y="30" width="170" height="70"/><rect x="421" y="30" width="170" height="70"/>
       <rect x="631" y="30" width="170" height="70"/><rect x="841" y="30" width="170" height="70"/>
@@ -107,8 +110,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
       <path d="M1011 65h40v60H86V100" stroke-dasharray="4 4"/>
     </g>
     <g font-size="13" text-anchor="middle">
-      <text x="86" y="60">lighting</text><text x="86" y="80" fill="#6b6b6b">+ materials</text>
-      <text x="296" y="60">PRE-GATE</text><text x="296" y="80" fill="#d93a1c">G1–G4 · G9a · G11 · G13–14</text>
+      <text x="86" y="60">lighting · cloth</text><text x="86" y="80" fill="#6b6b6b">materials · micro</text>
+      <text x="296" y="60">PRE-GATE</text><text x="296" y="80" fill="#d93a1c">G1–G4 · G9a · G11 · G13–15</text>
       <text x="506" y="60">Cycles GPU</text><text x="506" y="80" fill="#6b6b6b">multilayer EXR</text>
       <text x="716" y="60">studio_stack</text><text x="716" y="80" fill="#6b6b6b">LightMix · VFB</text>
       <text x="926" y="60">POST-GATE</text><text x="926" y="80" fill="#d93a1c">G5–G12 + Albedo</text>
@@ -118,16 +121,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
   <div class="grid2">
     <div class="mod"><h3>archlux.lighting</h3><p>6650 K cool sky + 5500 K sun vs. localised 3050 K champagne LEDs, automatic LightGroups (<code>LG_Sky/Sun/CoveLED/Pendant</code>), auto-snapped Portals and wall-grazing hot-spot softening.</p></div>
     <div class="mod"><h3>archlux.materials</h3><p>Non-destructive PBR compiler: dual-scale surface imperfection (micro roughness + macro waviness), dual-coat 2K open-pore walnut/oak wood upgrades, bevel normal chaining and physical albedo ceiling.</p></div>
+    <div class="mod"><h3>archlux.curtain_wind</h3><p>Native Blender 5.2 Cloth Physics + Wind + Turbulence solver: bakes 2.1&times; S-fold sheer voile billowing 28–42 cm inward through cracked-open terrace doors plus floor-puddled Belgian linen drapes — zero sine-wave fakes.</p></div>
+    <div class="mod"><h3>archlux.micro_realism</h3><p>Editorial tactile imperfections: sunlit Cloth-Physics cashmere throws &amp; hotel-folded napkins (<code>Sheen=0.85</code>), 1.8 mm hard-surface micro-chamfers, 10–15 % grazing roughness smudges, human prop jitter and post-rain terrace puddles.</p></div>
     <div class="mod"><h3>archlux.multipass</h3><p>Blender 5.2 irradiance-separated OIDN compositor exporting a single 32-bit Multi-Layer Studio EXR (Beauty, 4 denoised LightGroups, 200mm AO, DiffCol, Reflect, Trans, Mist/Depth, Cryptomatte).</p></div>
     <div class="mod"><h3>archlux.studio_stack</h3><p>Zero-GPU linear post-stack: adaptive per-room LightMix solver, 200mm AO contact-crevice multiply, IEEE-754 Cryptomatte dark-wood dodge, Reflect/Trans pop and subtle aerial depth (&gt;5.5 m).</p></div>
     <div class="mod"><h3>archlux.vfb</h3><p>ACES 2.0 darkroom: soft highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear .cube LUTs, tilt-shift 0.4 px radial CA, shadow-guarded vignette and 35mm optical grain.</p></div>
-    <div class="mod"><h3>archlux.evolver</h3><p>Four-axis, resolution-normalised perceptual judge and gate-aware closed-loop optimiser (`evolve_studio_multilayer_exr`): accepts an improvement only when every gate stays green.</p></div>
-    <div class="mod"><h3>archlux.lint_gate</h3><p>Fourteen deterministic physics &amp; geometry gates (`G1–G14`) plus raw-albedo `G12`. Any violation exits&nbsp;1 — blocking broken scenes, low-poly proxy furniture or crushed dark wood before delivery.</p></div>
+    <div class="mod"><h3>archlux.evolver</h3><p>Four-axis, resolution-normalised perceptual judge and gate-aware closed-loop optimiser (<code>evolve_studio_multilayer_exr</code>): accepts an improvement only when every gate stays green.</p></div>
+    <div class="mod"><h3>archlux.lint_gate</h3><p>Fifteen deterministic physics &amp; geometry gates (<code>G1–G15</code>) plus raw-albedo <code>G12</code>. Any violation exits&nbsp;1 — blocking broken scenes, low-poly proxy furniture, razor 90&deg; edges or crushed dark wood before delivery.</p></div>
   </div>
 </div></section>
 
 <section id="gate"><div class="wrap">
-  <h2><span>03</span> Code-Gate &gt; prose (G1–G14)</h2>
+  <h2><span>03</span> Code-Gate &gt; prose (G1–G15)</h2>
   <table>
     <thead><tr><th>Gate</th><th>Rule</th><th>Phase</th></tr></thead>
     <tbody>
@@ -145,6 +150,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
       <tr><td>G12</td><td>No shadow black-crush: dark walnut, bronze and leather keep their grain (&le; 1.2&nbsp;% below sRGB 0.02, zero dead-black tiles, verified against raw <code>DiffCol</code> albedo).</td><td class="ph">post-render</td></tr>
       <tr><td>G13</td><td>Hero dining/console wood requires dual-coat satin sheen (<code>Coat &ge; 0.15</code>, <code>Spec &ge; 0.45</code>, <code>Aniso &ge; 0.10</code>) and &ge; 2K open-pore textures.</td><td class="ph">pre-render</td></tr>
       <tr><td>G14</td><td>Zero procedural soft furniture &amp; zero floating parts: beds (&ge; 80k verts), sofas (&ge; 50k), curtains (&ge; 15k), armchairs (&ge; 8k) must be sculpted high-poly assets grounded within &le; 15 mm.</td><td class="ph">pre-render</td></tr>
+      <tr><td>G15</td><td>Zero razor 90&deg; edges, zero flat constant roughness &amp; zero plastic glass-refraction sheer: hard-surface architecture must carry &ge; 0.5 mm bevels or <code>ShaderNodeBevel</code>, semi-gloss surfaces require roughness variation, and sheer voile must use diffusive translucency.</td><td class="ph">pre-render</td></tr>
     </tbody>
   </table>
   <p class="cap">Every gate is executable code with a numeric threshold. A prose guideline is a hope; a gate is a wall.</p>
@@ -152,7 +158,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 
 <section id="start"><div class="wrap">
   <h2><span>04</span> Quick start</h2>
-<pre><span class="c"># engine + 34 unit &amp; gate tests</span>
+<pre><span class="c"># engine + 45 unit &amp; gate tests</span>
 pip install -e ".[dev]" &amp;&amp; pytest
 
 <span class="c"># block broken physics, low-poly proxy furniture or flat wood before GPU time (exit 1)</span>
@@ -180,7 +186,7 @@ apply_dual_temp_lighting(scene, LightingConfig(portal_specs=[spec], accent_overr
 <footer><div class="wrap"><span>MIT License · 100 % clean-room · no trademarks, no client data in the repository.</span><span>ArchLux v0.4.0</span></div></footer>
 
 <script>
-const SCENES=[{"title": "Milanese master suite", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.4.0 · Studio Stack", "stats": [["Score", "51.4 → 93.6", "of 100, four-axis judge"], ["Gates G1–G14", "PASS", "before: fail G5 G7 G9 G12"], ["Texture pore", "74.3 → 77.9", "1 px weave & open-pore wood"], ["Black crush", "4.82% → 0.88%", "albedo-aware G12: 0.53%"]], "caption": "Book-matched European walnut & micro-cement headboard wall, 513k-vert sculpted upholstered bed, 122k-vert cognac leather lounge chair, 68k-vert double-layer draped sheer+linen curtains and dual-coat 2K smoked-walnut dressing console. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced: 0 procedural soft furniture, 0 floating parts). Same geometry, same camera, same L4 GPU session."}, {"title": "Roman travertine living loft", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.4.0 · Studio Stack", "stats": [["Score", "30.8 → 90.2", "of 100, four-axis judge"], ["Gates G1–G14", "PASS", "before: fail G5 G6 G7 G9 G12"], ["Texture pore", "69.1 → 85.1", "1 px weave & open-pore wood"], ["Black crush", "6.78% → 0.23%", "albedo-aware G12: 0.21%"]], "caption": "Large-format Roman travertine slab wall with 8mm shadow reveals, 178k-vert modular velvet sofa with draped throws, oval marble coffee table, 122k-vert swivel lounge chair, 258k-vert braided ficus and floor-to-ceiling sheer glazing. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced: 0 procedural soft furniture, 0 floating parts). Same geometry, same camera, same L4 GPU session."}];
+const SCENES=[{"title": "Milanese master suite", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.4.0 · Studio Stack", "stats": [["Score", "69.8 → 93.7", "of 100, four-axis judge"], ["Gates G1–G15", "PASS", "before: fail G5 G9 G12"], ["Texture pore", "75.4 → 77.5", "1 px weave & open-pore wood"], ["Black crush", "2.61% → 0.56%", "albedo-aware G12: 0.47%"]], "caption": "Cracked-open floor-to-ceiling terrace door with Cloth-Physics breeze-billowing sheer voile & puddled Belgian linen drape, 513k-vert sculpted upholstered bed, sunlit cashmere bench throw (Sheen 0.86), 122k-vert cognac leather lounge chair, Italian tapered travertine-terracotta urn planter with dark soil & river pebbles, and micro-chamfered walnut/micro-cement walls. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced: 0 procedural soft furniture, 0 floating parts). Same geometry, same camera, same L4 GPU session."}, {"title": "Roman travertine living loft", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.4.0 · Studio Stack", "stats": [["Score", "82.6 → 96.5", "of 100, four-axis judge"], ["Gates G1–G15", "PASS", "before: fail G5 G7 G9 G12"], ["Texture pore", "75.4 → 87.6", "1 px weave & open-pore wood"], ["Black crush", "1.89% → 0.85%", "albedo-aware G12: 0.75%"]], "caption": "Large-format micro-chamfered Roman travertine slabs with 8mm shadow reveals, recessed walnut float-framed wabi-sabi lime-plaster bas-relief, cracked-open East terrace door with Cloth-Physics billowing sheer voile, 178k-vert modular velvet sofa, sunlit cashmere throw on 122k-vert cognac chair, Italian tapered travertine-terracotta urn planter with river pebbles, and hotel-folded Belgian linen napkins with brushed-brass rings. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced: 0 procedural soft furniture, 0 floating parts). Same geometry, same camera, same L4 GPU session."}];
 const IMGS=[{"b": "img/demo01_before.webp", "a": "img/demo01_after.webp"}, {"b": "img/demo02_before.webp", "a": "img/demo02_after.webp"}];
 (function(){
   const $=id=>document.getElementById(id);

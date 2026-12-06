@@ -30,6 +30,8 @@ __all__ = [
     "multipass",
     "vfb",
     "studio_stack",
+    "curtain_wind",
+    "micro_realism",
     "evolver",
     "lint_gate",
 ]

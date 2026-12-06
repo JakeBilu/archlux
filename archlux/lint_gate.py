@@ -154,6 +154,9 @@ class SceneLintThresholds:
     min_curtain_assembly_verts: int = 15000
     min_armchair_verts: int = 8000
     max_floating_gap_m: float = 0.015
+    # G15: No 90-degree mathematical razor edges, flat constant roughness, or glass-refraction sheer
+    g15_min_bevel_width_m: float = 0.0005
+    g15_max_sheer_glass_transmission: float = 0.05
     require_multipass_compositor: bool = True
 
 
@@ -516,6 +519,63 @@ def lint_scene_snapshot(
                 )
             )
 
+    # ------------------------------------------------------------------
+    # G15: No 90-degree mathematical razor edges, flat scalar roughness, or glass-refraction sheer
+    # ------------------------------------------------------------------
+    checks.append("G15_NO_RAZOR_EDGES_AND_FLAT_ROUGHNESS")
+    hard_bevel_audit = snapshot.get("hard_surface_bevel_audit", [])
+    for item in hard_bevel_audit:
+        has_mod = bool(item.get("has_bevel_modifier", False))
+        has_sh = bool(item.get("has_shader_bevel", False))
+        if not (has_mod or has_sh):
+            violations.append(
+                GateViolation(
+                    code="G15_NO_RAZOR_EDGES_AND_FLAT_ROUGHNESS",
+                    severity="ERROR",
+                    target=f"HardSurface:{item.get('object', 'unknown')}",
+                    message=(
+                        "Architectural hard-surface mesh has razor-sharp 90° edges (neither a "
+                        "BEVEL modifier >= 0.5mm nor a ShaderNodeBevel on its material)."
+                    ),
+                    observed=item,
+                    threshold=f"bevel_modifier >= {th.g15_min_bevel_width_m*1000:.1f}mm OR ShaderNodeBevel",
+                )
+            )
+
+    for frm in snapshot.get("flat_roughness_materials", []):
+        if not bool(frm.get("roughness_linked", True)):
+            violations.append(
+                GateViolation(
+                    code="G15_NO_RAZOR_EDGES_AND_FLAT_ROUGHNESS",
+                    severity="ERROR",
+                    target=f"Material:{frm.get('material', 'unknown')}",
+                    message=(
+                        "Semi-gloss/glossy architectural material uses an unlinked constant scalar "
+                        "Roughness (flat CG sheen). Inject roughness map or micro-smudge variation."
+                    ),
+                    observed=frm,
+                    threshold="Principled BSDF Roughness must be linked to PBR map or smudge overlay",
+                )
+            )
+
+    for sref in snapshot.get("sheer_refraction_audit", []):
+        uses_glass = bool(sref.get("uses_glass_bsdf", False))
+        trans_w = float(sref.get("transmission_weight", 0.0))
+        if uses_glass or trans_w > th.g15_max_sheer_glass_transmission:
+            violations.append(
+                GateViolation(
+                    code="G15_NO_RAZOR_EDGES_AND_FLAT_ROUGHNESS",
+                    severity="ERROR",
+                    target=f"SheerMaterial:{sref.get('material', 'unknown')}",
+                    message=(
+                        "Sheer curtain uses refractive Glass BSDF / Transmission instead of diffusive "
+                        "Translucent + weave-pore Transparent transmission (produces plastic cellophane look)."
+                    ),
+                    observed=sref,
+                    threshold=f"uses_glass_bsdf=False AND transmission_weight <= {th.g15_max_sheer_glass_transmission}",
+                )
+            )
+
     report = GateReport(
         gate_type="scene",
         passed=len(violations) == 0,
@@ -527,6 +587,7 @@ def lint_scene_snapshot(
             "hero_wood_materials_checked": len(snapshot.get("hero_wood_materials", [])),
             "soft_furniture_categories": sorted(soft_assemblies.keys()),
             "floating_parts_checked": len(snapshot.get("floating_soft_parts", [])),
+            "hard_surface_bevels_checked": len(hard_bevel_audit),
             "lights_checked": len(lights),
         },
     )
@@ -838,6 +899,88 @@ def extract_blender_scene_snapshot(
                 }
             )
 
+    # 5c. G15 hard-surface micro-chamfer, flat roughness, and diffusive sheer audit
+    from archlux.micro_realism import is_hard_surface_arch_object, is_smudge_target_material
+
+    hard_surface_bevel_audit: list[dict[str, Any]] = []
+    for obj in scene.objects:
+        if obj.type != "MESH" or obj.hide_render or obj.data is None:
+            continue
+        if not _in_scope(obj.name):
+            continue
+        if not is_hard_surface_arch_object(obj.name):
+            continue
+        nv = len(obj.data.vertices)
+        if nv < 8 or nv > 12000:
+            continue
+        has_bevel_mod = any(
+            m.type == "BEVEL" and float(getattr(m, "width", 0.0)) >= 0.0005
+            for m in obj.modifiers
+        )
+        has_shader_bevel = False
+        for slot in obj.material_slots:
+            m = slot.material
+            if m and m.use_nodes and m.node_tree:
+                if any(n.type == "BEVEL" for n in m.node_tree.nodes):
+                    has_shader_bevel = True
+                    break
+        hard_surface_bevel_audit.append(
+            {
+                "object": obj.name,
+                "verts": nv,
+                "has_bevel_modifier": has_bevel_mod,
+                "has_shader_bevel": has_shader_bevel,
+            }
+        )
+
+    flat_roughness_materials: list[dict[str, Any]] = []
+    seen_scene_mats: set[str] = set()
+    for obj in scene.objects:
+        if obj.type != "MESH" or obj.hide_render:
+            continue
+        for slot in obj.material_slots:
+            m = slot.material
+            if m is None or m.name in seen_scene_mats or not m.use_nodes or not m.node_tree:
+                continue
+            seen_scene_mats.add(m.name)
+            if not is_smudge_target_material(m.name):
+                continue
+            bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is None:
+                continue
+            r_in = bsdf.inputs.get("Roughness")
+            if r_in is None:
+                continue
+            if not r_in.is_linked and float(r_in.default_value) < 0.65:
+                flat_roughness_materials.append(
+                    {
+                        "material": m.name,
+                        "roughness_linked": False,
+                        "roughness_value": round(float(r_in.default_value), 3),
+                    }
+                )
+
+    sheer_refraction_audit: list[dict[str, Any]] = []
+    for m in bpy.data.materials:
+        if m is None or not m.use_nodes or not m.node_tree:
+            continue
+        if not any(tok in m.name.lower() for tok in ("sheer", "voile")):
+            continue
+        uses_glass = any(n.type == "BSDF_GLASS" for n in m.node_tree.nodes)
+        trans_w = 0.0
+        bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is not None:
+            tw = bsdf.inputs.get("Transmission Weight") or bsdf.inputs.get("Transmission")
+            if tw is not None and not tw.is_linked:
+                trans_w = float(tw.default_value)
+        sheer_refraction_audit.append(
+            {
+                "material": m.name,
+                "uses_glass_bsdf": uses_glass,
+                "transmission_weight": round(trans_w, 3),
+            }
+        )
+
     # 6. Cycles & Compositor state
     vl = bpy.context.view_layer
     comp_tree = getattr(scene, "compositing_node_group", None)
@@ -858,6 +1001,9 @@ def extract_blender_scene_snapshot(
         "hero_wood_materials": hero_wood_materials,
         "soft_furniture_assemblies": soft_assemblies,
         "floating_soft_parts": floating_soft_parts,
+        "hard_surface_bevel_audit": hard_surface_bevel_audit,
+        "flat_roughness_materials": flat_roughness_materials,
+        "sheer_refraction_audit": sheer_refraction_audit,
         "sun_lights": suns,
         "lights": lights,
         "render_config": {

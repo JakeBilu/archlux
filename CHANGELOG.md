@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — Studio Masterclass (9 Pillars + G13)
+## 0.4.0 — Studio Masterclass (9 Pillars, Cloth Breeze, Micro-Realism & G13–G15)
 - **Pillar 1 (`archlux.lighting` + `archlux.studio_stack`):** Cycles native `view_layer.lightgroups` (`LG_Sky`, `LG_Sun`, `LG_CoveLED`, `LG_Pendant`) with zero-rerender per-room adaptive `LightMix` solver (`solve_adaptive_lightmix`) for deep/windowless rooms, plus automatic wall-grazing area-light hot-spot softening (`soften_wall_grazing_area_lights`).
 - **Pillar 2 (`archlux.studio_stack`):** Short-range (`200mm`) Ambient Occlusion contact-crevice multiply (`~10%`) with smooth highlight protection so LED coves and sunlit windows stay pure.
 - **Pillar 3 (`archlux.studio_stack`):** Sub-pixel `Cryptomatte` material manifest decoding + selective dark-timber/leather shadow recovery (`apply_cryptomatte_dark_wood_recovery`) without washing out white walls or floor contact shadows.
@@ -9,6 +9,9 @@
 - **Pillar 7 (`archlux.vfb`):** Tilt-shift optical lens character (`apply_lens_optics`: `0.4px` corner radial lateral chromatic aberration with `0px` center shift, shadow-guarded `5.5%` cosine-4th vignette, and 35mm optical grain).
 - **Pillar 8 (`archlux.studio_stack`):** `Z-Depth / Mist` subtle aerial perspective (`1.5–2.5%` cool veil beyond `5.5m`).
 - **Pillar 9 & Gate `G13` (`archlux.materials` + `archlux.lint_gate`):** `WoodVarnishPBRSpec` & `upgrade_open_pore_wood_material` (2K/4K open-pore roughness `0.22–0.55`, `Specular=0.50`, matte wax-oil `Coat=0.28 / Coat Roughness=0.18`, `Anisotropic=0.22`), enforced by `G13_HERO_WOOD_DUAL_COAT_AND_RES`.
+- **Cloth Physics Breeze Curtains (`archlux.curtain_wind`):** Native Blender 5.2 `CLOTH` + `WIND` + `TURBULENCE` + `COLLISION` solver baking 2.1× S-fold sheer voile billowing `28–42 cm` inward through cracked-open terrace doors and softly floor-puddled Belgian linen drapes (zero sine-wave fakes).
+- **Micro-Realism Compiler (`archlux.micro_realism`):** Sunlit Cloth-Physics cashmere throws, velvet towels & hotel-folded linen napkins (`Sheen=0.85`), `1.8 mm` hard-surface micro-chamfers + `ShaderNodeBevel`, `10–15%` grazing smudge roughness overlays, deterministic human prop jitter, and post-rain outdoor puddle wetness.
+- **New Pre-Render Hard Gates `G14` & `G15` (`archlux.lint_gate`):** `G14_NO_PROCEDURAL_SOFT_FURNITURE` blocks low-poly procedural furniture proxies and floating sub-parts (`>15 mm` air gap); `G15_NO_RAZOR_EDGES_AND_FLAT_ROUGHNESS` blocks razor `90°` hard-surface edges, unlinked flat scalar roughness, and refractive plastic-glass sheer shaders.
 - **Blender 5.2 Multi-Layer Studio Exporter (`archlux.multipass`):** Single-pass 32-bit ZIP `OPEN_EXR_MULTILAYER` export (`Beauty`, OIDN-denoised `LG_*`, `AO`, `DiffCol`, `Reflect`, `Trans`, `Mist`, `Depth`, `CryptoMaterial00/01`) + headless CPU compositor guard.
 - CLI: added `archlux studio-evolve`.
 

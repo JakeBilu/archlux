@@ -23,6 +23,8 @@ from typing import Any, Sequence
 
 import numpy as np
 
+from archlux.micro_realism import MicroRealismConfig, apply_studio_micro_realism, drape_cloth_accent  # noqa: F401
+
 try:
     import OpenEXR  # type: ignore
 except ImportError:
