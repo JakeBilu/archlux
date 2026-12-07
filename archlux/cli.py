@@ -22,7 +22,9 @@ from archlux.lint_gate import (
     lint_blend_file_via_subprocess,
     lint_image_file,
     lint_mep_layout,
+    lint_swatch_pbr_maps,
 )
+from archlux.swatch_pbr import MaterialProfile, swatch_file_to_pbr
 from archlux.mep_router import route_mep_for_plan
 from archlux.plan_schema import (
     ArchitecturalPlan,
@@ -140,6 +142,28 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_lint_plan = sub.add_parser("lint-plan", help="Hard-gate check an ArchitecturalPlan against G16 (MEP) & G17 (Scale/Clearance)")
     p_lint_plan.add_argument("plan", help="Plan JSON path or built-in preset (demo01 | demo02)")
+
+    # ---- v0.6 Pre-Research: Physics-Banded Single-Swatch to PBR ----
+    p_swatch = sub.add_parser(
+        "swatch-to-pbr",
+        help="Convert a single architectural swatch image into 6 physics-banded PBR maps + Blender bpy recipe (G18)",
+    )
+    p_swatch.add_argument("image", help="Input flat architectural swatch JPG/PNG/WebP image path")
+    p_swatch.add_argument(
+        "--profile",
+        default=MaterialProfile.MATTE_WOOD_LAMINATE.value,
+        choices=[p.value for p in MaterialProfile],
+        help="Physical material profile preset",
+    )
+    p_swatch.add_argument(
+        "--make-seamless",
+        action="store_true",
+        help="Apply two-band minimum-error seam quilting for seamless tiling across all 6 maps",
+    )
+    p_swatch.add_argument("--out-dir", required=True, help="Output directory for 6 PBR PNGs + Blender recipe")
+    p_swatch.add_argument("--max-size", type=int, default=1024, help="Max texture dimension in pixels (0 keeps original)")
+    p_swatch.add_argument("--normal-strength", type=float, default=None, help="Optional override for normal map strength")
+    p_swatch.add_argument("--material-name", default=None, help="Optional Blender material name")
 
     return parser
 
@@ -316,6 +340,34 @@ def main(argv: Sequence[str] | None = None) -> int:
         plan = _load_plan_arg(args.plan)
         rep = lint_architectural_plan(plan, strict=False)
         print(json.dumps(rep.to_dict(), indent=2, ensure_ascii=False))
+        return 0 if rep.passed else 1
+
+    if args.command == "swatch-to-pbr":
+        result, files = swatch_file_to_pbr(
+            args.image,
+            args.out_dir,
+            profile=args.profile,
+            make_seamless=bool(args.make_seamless),
+            max_size=int(args.max_size),
+            normal_strength=args.normal_strength,
+            material_name=args.material_name,
+        )
+        rep = lint_swatch_pbr_maps(result, strict=False)
+        print(
+            json.dumps(
+                {
+                    "profile": result.profile.value,
+                    "seamless": result.seamless,
+                    "resolution": [result.width, result.height_px],
+                    "dominant_angle_deg": result.dominant_angle_deg,
+                    "elapsed_ms": result.elapsed_ms,
+                    "files": {k: str(v) for k, v in files.items()},
+                    "gate_g18": rep.to_dict(),
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
         return 0 if rep.passed else 1
 
     return 1

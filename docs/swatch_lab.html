@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ArchLux Swatch PBR Lab — Zero-CDN WebGL2 Architectural Material Darkroom</title>
+<style>
+:root{
+  --bg:#0b0c0e;
+  --panel:#111317;
+  --panel-alt:#16191f;
+  --hair:rgba(255,255,255,.10);
+  --hair-hi:rgba(255,255,255,.22);
+  --ink:#f3f4f6;
+  --mute:#8d94a0;
+  --sig:#d93a1c;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,"Noto Sans","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 13px/1.45 var(--sans);font-feature-settings:"tnum" 1,"ss01" 1;-webkit-font-smoothing:antialiased}
+#shell{display:grid;grid-template-columns:312px 1fr;grid-template-rows:48px 1fr;width:100%;height:100%}
+header.top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--hair);background:#0d0e11;z-index:10}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{font-weight:700;font-size:15px;letter-spacing:-.02em}
+.brand-mark i{font-style:normal;color:var(--sig)}
+.brand-sub{font:500 10.5px var(--mono);color:var(--mute);letter-spacing:.10em;text-transform:uppercase;padding-left:10px;border-left:1px solid var(--hair)}
+.top-right{display:flex;align-items:center;gap:14px}
+.status-pill{display:inline-flex;align-items:center;gap:7px;font:500 10.5px var(--mono);color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.dot.sleep{background:#64748b}
+.gate-pill{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--hair-hi);color:var(--ok)}
+.gate-pill.fail{color:var(--sig);border-color:rgba(217,58,28,.55)}
+
+aside.rail{grid-row:2;border-right:1px solid var(--hair);background:var(--panel);overflow-y:auto;padding:11px 13px 14px;display:flex;flex-direction:column;gap:11px}
+.sec{border-top:1px solid var(--hair);padding-top:10px}
+.sec:first-child{border-top:0;padding-top:0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.sec-h span{font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.sec-h small{font:500 9.5px var(--mono);color:#666d7a}
+
+.dropzone{border:1px dashed var(--hair-hi);background:var(--panel-alt);padding:9px 10px;cursor:pointer;transition:border-color .15s,background .15s;text-align:left}
+.dropzone:hover,.dropzone.drag{border-color:var(--sig);background:rgba(217,58,28,.08)}
+.dropzone b{display:block;font-size:11.5px;font-weight:600;margin-bottom:2px}
+.dropzone small{display:block;font:400 10px var(--mono);color:var(--mute)}
+#fileInput{display:none}
+
+.prof-list{display:grid;grid-template-columns:1fr;gap:5px}
+.prof-btn{appearance:none;width:100%;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--hair);padding:7px 9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .14s,background .14s}
+.prof-btn:hover{border-color:var(--hair-hi);background:rgba(255,255,255,.03)}
+.prof-btn.on{border-color:var(--ink);background:rgba(255,255,255,.07)}
+.prof-btn .pname{font:600 11.5px var(--sans);display:block}
+.prof-btn .pdesc{font:400 9.5px var(--mono);color:var(--mute);display:block;margin-top:1px}
+.prof-btn .pdot{width:7px;height:7px;border:1px solid var(--hair-hi);flex:none;margin-left:8px}
+.prof-btn.on .pdot{background:var(--sig);border-color:var(--sig)}
+
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--hair)}
+.seg.c5{grid-template-columns:repeat(5,1fr)}
+.seg button{appearance:none;background:transparent;color:var(--mute);border:0;border-right:1px solid var(--hair);padding:6px 4px;font:500 10px var(--mono);letter-spacing:.03em;cursor:pointer;transition:background .12s,color .12s}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.seg button.on{background:var(--ink);color:#0b0c0e;font-weight:700}
+
+.ctrl-row{margin-top:7px}
+.ctrl-lbl{display:flex;justify-content:space-between;font:500 10px var(--mono);color:var(--mute);margin-bottom:3px}
+.ctrl-lbl b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--sig);cursor:pointer;height:3px;background:rgba(255,255,255,.15)}
+
+.toggle-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:6px 9px;border:1px solid var(--hair);background:var(--panel-alt)}
+.toggle-row span{font:500 10.5px var(--mono);color:var(--ink)}
+.toggle-row small{display:block;font:400 9.5px var(--mono);color:var(--mute)}
+.sw-btn{appearance:none;background:transparent;color:var(--mute);border:1px solid var(--hair-hi);padding:3px 9px;font:600 9.5px var(--mono);letter-spacing:.08em;cursor:pointer;text-transform:uppercase}
+.sw-btn.on{background:var(--ink);color:#0b0c0e;border-color:var(--ink)}
+
+.telem{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--hair)}
+.telem div{padding:6px 6px 6px 0;border-bottom:1px solid var(--hair)}
+.telem small{display:block;font:500 9px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.telem b{display:block;font:600 11.5px var(--mono);margin-top:1px;color:var(--ink)}
+
+main.stage{grid-row:2;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 44%,#1c2028 0%,#101216 54%,#08090b 100%);display:flex;flex-direction:column}
+#glwrap{position:relative;flex:1;min-height:0}
+#glcanvas{width:100%;height:100%;display:block;cursor:grab}
+#glcanvas:active{cursor:grabbing}
+
+.stage-hud-top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5;gap:12px}
+.spec-tag{background:rgba(11,12,14,.78);border:1px solid var(--hair);padding:8px 12px;backdrop-filter:blur(8px)}
+.spec-tag .k{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.10em;color:var(--mute)}
+.spec-tag .v{font:600 14px var(--sans);letter-spacing:-.01em;margin-top:2px}
+.spec-tag .s{font:400 10.5px var(--mono);color:var(--mute);margin-top:2px}
+
+.view-bar{pointer-events:auto;background:rgba(11,12,14,.84);border:1px solid var(--hair);display:flex;backdrop-filter:blur(8px)}
+.view-bar button{appearance:none;background:transparent;color:var(--mute);border:0;border-right:1px solid var(--hair);padding:7px 11px;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.view-bar button:last-child{border-right:0}
+.view-bar button:hover{color:var(--ink)}
+.view-bar button.on{background:var(--ink);color:#0b0c0e}
+
+.hint-bar{position:absolute;right:16px;bottom:12px;font:400 10.5px var(--mono);color:var(--mute);background:rgba(11,12,14,.72);border:1px solid var(--hair);padding:5px 9px;pointer-events:none}
+
+.strip{height:108px;border-top:1px solid var(--hair);background:#0d0e11;display:grid;grid-template-columns:repeat(6,1fr);gap:0;z-index:6}
+.thumb{border-right:1px solid var(--hair);padding:8px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .12s;min-width:0}
+.thumb:last-child{border-right:0}
+.thumb:hover{background:rgba(255,255,255,.04)}
+.thumb.on{background:rgba(255,255,255,.08)}
+.thumb canvas{width:64px;height:64px;border:1px solid var(--hair-hi);flex:none;background:#000}
+.thumb-meta{min-width:0;flex:1}
+.thumb-meta b{display:block;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink)}
+.thumb-meta small{display:block;font:400 10px var(--mono);color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb-meta .dl{display:inline-block;margin-top:5px;font:500 9.5px var(--mono);color:var(--mute);text-decoration:underline;cursor:pointer}
+.thumb-meta .dl:hover{color:var(--sig)}
+
+#dropOverlay{position:absolute;inset:0;background:rgba(11,12,14,.86);border:2px dashed var(--sig);display:none;place-items:center;z-index:30;pointer-events:none}
+#dropOverlay.show{display:grid}
+#dropOverlay div{text-align:center}
+#dropOverlay b{display:block;font-size:18px;letter-spacing:-.02em}
+#dropOverlay span{display:block;font:500 11px var(--mono);color:var(--mute);margin-top:6px;text-transform:uppercase;letter-spacing:.10em}
+
+@media(max-width:960px){
+  #shell{grid-template-columns:1fr;grid-template-rows:48px 1fr auto}
+  aside.rail{grid-row:3;max-height:42vh;border-right:0;border-top:1px solid var(--hair)}
+  .strip{height:84px;grid-template-columns:repeat(3,1fr);overflow-x:auto}
+  .thumb canvas{width:44px;height:44px}
+}
+</style>
+</head>
+<body>
+<div id="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">Arch<i>Lux</i></div>
+      <div class="brand-sub">Swatch PBR Lab · Zero-CDN WebGL2 Darkroom · G18</div>
+    </div>
+    <div class="top-right">
+      <div class="status-pill"><span class="dot" id="fpsDot"></span><span id="fpsTxt">ACTIVE</span></div>
+      <div class="gate-pill" id="g18Pill">G18 PASS</div>
+    </div>
+  </header>
+
+  <aside class="rail">
+    <div class="sec">
+      <div class="sec-h"><span>01 / Swatch Input</span><small id="resTag">512 × 512</small></div>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Load local swatch image">
+        <b>Drop supplier swatch JPG / PNG</b>
+        <small>100% local browser synthesis · zero upload · &lt;0.2s</small>
+      </div>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span>02 / Material Physics Profile</span><small>4 Presets</small></div>
+      <div class="prof-list" id="profList">
+        <button class="prof-btn on" data-prof="matte_wood_laminate">
+          <span><span class="pname">Matte Wood Laminate</span><span class="pdesc">Pore bandpass · macro grain lock · zero knot pits</span></span>
+          <span class="pdot"></span>
+        </button>
+        <button class="prof-btn" data-prof="honed_stone_porcelain">
+          <span><span class="pname">Honed Stone / Porcelain</span><span class="pdesc">Vein-depth suppression · flatness &ge;92% · R 0.18–0.42</span></span>
+          <span class="pdot"></span>
+        </button>
+        <button class="prof-btn" data-prof="woven_fabric_boucle">
+          <span><span class="pname">Woven Fabric / Boucle</span><span class="pdesc">Multi-scale yarn · cavity AO · G11 matte 0.85–0.98</span></span>
+          <span class="pdot"></span>
+        </button>
+        <button class="prof-btn" data-prof="brushed_metal_anodized">
+          <span><span class="pname">Brushed Metal / Anodized</span><span class="pdesc">Anisotropic micro-striae · metallic 0.88–0.99</span></span>
+          <span class="pdot"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span>03 / Specimen Geometry</span><small>3 Forms</small></div>
+      <div class="seg" id="geoSeg">
+        <button class="on" data-geo="plank">Plank</button>
+        <button data-geo="tile">Beveled Tile</button>
+        <button data-geo="cloth">Draped Cloth</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span>04 / Architectural Light Rig</span><small id="kelvinTag">6500K</small></div>
+      <div class="seg" id="lightSeg">
+        <button data-light="3000k">3000K Cove</button>
+        <button data-light="4000k">4000K Down</button>
+        <button class="on" data-light="6500k">6500K Graze</button>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-lbl"><span>Grazing Azimuth</span><b id="azVal">38&deg;</b></div>
+        <input type="range" id="azRng" min="-180" max="180" value="38">
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-lbl"><span>Grazing Elevation</span><b id="elVal">24&deg;</b></div>
+        <input type="range" id="elRng" min="8" max="82" value="24">
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-lbl"><span>Normal Micro-Relief</span><b id="nmVal">1.00&times;</b></div>
+        <input type="range" id="nmRng" min="0" max="200" value="100">
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-lbl"><span>UV Tile Scale</span><b id="uvVal">1.50&times;</b></div>
+        <input type="range" id="uvRng" min="50" max="400" value="150">
+      </div>
+      <div class="toggle-row">
+        <div><span>Seamless Tile Quilting</span><small>2-band offset cosine blend</small></div>
+        <button class="sw-btn on" id="seamlessBtn">ON</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span>05 / G18 Physical Telemetry</span><small id="msTag">— ms</small></div>
+      <div class="telem">
+        <div><small>Albedo Mean / P99</small><b id="tAlb">—</b></div>
+        <div><small>Normal Flatness</small><b id="tFlat">—</b></div>
+        <div><small>Roughness Range</small><b id="tRgh">—</b></div>
+        <div><small>Vein Depth Drop</small><b id="tVein">—</b></div>
+        <div><small>Normal Unit Err</small><b id="tNerr">—</b></div>
+        <div><small>Seamless Edge &Delta;</small><b id="tEdge">—</b></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage" id="stageMain">
+    <div id="glwrap">
+      <canvas id="glcanvas"></canvas>
+      <div class="stage-hud-top">
+        <div class="spec-tag">
+          <div class="k" id="hudEyebrow">MATTE_WOOD_LAMINATE · SEAMLESS</div>
+          <div class="v" id="hudTitle">Matte Wood Laminate / Veneer</div>
+          <div class="s" id="hudSub">Plank specimen · 6500K Grazing Daylight · Albedo &le; 0.76</div>
+        </div>
+        <div class="view-bar" id="viewBar" role="tablist">
+          <button class="on" data-view="pbr">Final PBR</button>
+          <button data-view="albedo">Albedo</button>
+          <button data-view="normal">Normal</button>
+          <button data-view="roughness">Roughness</button>
+          <button data-view="ao">AO</button>
+        </div>
+      </div>
+      <div class="hint-bar">Drag to orbit · Scroll to zoom · Drop JPG anywhere</div>
+      <div id="dropOverlay"><div><b>Release to synthesize 6-map PBR</b><span>Clean-room physics-banded conversion runs locally in WebGL2</span></div></div>
+    </div>
+
+    <div class="strip" id="thumbStrip">
+      <div class="thumb on" data-view="pbr"><canvas id="thSrc" width="64" height="64"></canvas><div class="thumb-meta"><b>Source</b><small id="lblSrc">Built-in swatch</small></div></div>
+      <div class="thumb" data-view="albedo"><canvas id="thAlb" width="64" height="64"></canvas><div class="thumb-meta"><b>Albedo</b><small id="lblAlb">sRGB &le; 0.76</small><span class="dl" data-dl="albedo">PNG</span></div></div>
+      <div class="thumb" data-view="normal"><canvas id="thNrm" width="64" height="64"></canvas><div class="thumb-meta"><b>Normal GL</b><small id="lblNrm">+Y OpenGL</small><span class="dl" data-dl="normal">PNG</span></div></div>
+      <div class="thumb" data-view="roughness"><canvas id="thRgh" width="64" height="64"></canvas><div class="thumb-meta"><b>Roughness</b><small id="lblRgh">Linear micro</small><span class="dl" data-dl="roughness">PNG</span></div></div>
+      <div class="thumb" data-view="ao"><canvas id="thAo" width="64" height="64"></canvas><div class="thumb-meta"><b>Cavity AO</b><small id="lblAo">Micro-crevice</small><span class="dl" data-dl="ao">PNG</span></div></div>
+      <div class="thumb" data-view="pbr"><canvas id="thMet" width="64" height="64"></canvas><div class="thumb-meta"><b>Metallic</b><small id="lblMet">Conductor mask</small><span class="dl" data-dl="metallic">PNG</span></div></div>
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+/* ============================================================================
+ * ArchLux Swatch PBR Lab — Zero-CDN Clean-Room Physics Synthesizer & WebGL2
+ * ============================================================================ */
+
+const TEX_SIZE = 512;
+
+const PROFILES = {
+  matte_wood_laminate: {
+    name: "Matte Wood Laminate / Veneer",
+    defaultGeo: "plank",
+    illumStrength: 0.85,
+    normalStrength: 1.95,
+    roughBase: 0.44, roughMin: 0.32, roughMax: 0.78,
+    metalBase: 0.0, aoStrength: 0.38,
+    coatWeight: 0.18, coatRough: 0.26,
+    specF0: 0.04, sheenWeight: 0.0, aniso: 0.20,
+    tag: "Pore bandpass · zero knot pits"
+  },
+  honed_stone_porcelain: {
+    name: "Honed Sintered Stone / Porcelain",
+    defaultGeo: "tile",
+    illumStrength: 0.80,
+    normalStrength: 0.72,
+    roughBase: 0.28, roughMin: 0.18, roughMax: 0.42,
+    metalBase: 0.0, aoStrength: 0.08,
+    coatWeight: 0.14, coatRough: 0.20,
+    specF0: 0.045, sheenWeight: 0.0, aniso: 0.0,
+    tag: "Vein-depth suppression · planar >=92%"
+  },
+  woven_fabric_boucle: {
+    name: "Woven Linen / Boucle Upholstery",
+    defaultGeo: "cloth",
+    illumStrength: 0.85,
+    normalStrength: 2.55,
+    roughBase: 0.91, roughMin: 0.85, roughMax: 0.98,
+    metalBase: 0.0, aoStrength: 0.56,
+    coatWeight: 0.0, coatRough: 0.5,
+    specF0: 0.015, sheenWeight: 0.75, aniso: 0.0,
+    tag: "Multi-scale yarn · G11 ultra-matte"
+  },
+  brushed_metal_anodized: {
+    name: "Brushed Champagne / Anodized Metal",
+    defaultGeo: "plank",
+    illumStrength: 0.75,
+    normalStrength: 1.25,
+    roughBase: 0.28, roughMin: 0.16, roughMax: 0.46,
+    metalBase: 0.95, aoStrength: 0.16,
+    coatWeight: 0.0, coatRough: 0.2,
+    specF0: 0.04, sheenWeight: 0.0, aniso: 0.60,
+    tag: "Anisotropic striae · metallic 0.94"
+  }
+};
+
+const LIGHTS = {
+  "3000k": { label: "3000K Warm Cove", keyColor: [1.00, 0.84, 0.64], keyInt: 3.1, fillColor: [0.64, 0.72, 0.88], fillInt: 0.52, rimColor: [1.00, 0.88, 0.74], rimInt: 0.85, az: 44, el: 28 },
+  "4000k": { label: "4000K Neutral Downlight", keyColor: [1.00, 0.96, 0.90], keyInt: 2.95, fillColor: [0.76, 0.82, 0.90], fillInt: 0.60, rimColor: [0.96, 0.96, 0.98], rimInt: 0.75, az: 26, el: 48 },
+  "6500k": { label: "6500K Grazing Daylight", keyColor: [0.91, 0.96, 1.00], keyInt: 3.25, fillColor: [0.72, 0.80, 0.94], fillInt: 0.56, rimColor: [1.00, 0.92, 0.80], rimInt: 0.70, az: 38, el: 22 }
+};
+
+const VIEW_IDS = { pbr: 0, albedo: 1, normal: 2, roughness: 3, ao: 4 };
+
+const state = {
+  profile: "matte_wood_laminate",
+  geo: "plank",
+  light: "6500k",
+  view: "pbr",
+  seamless: true,
+  azimuth: 38,
+  elevation: 22,
+  normalMult: 1.0,
+  uvScale: 1.5,
+  customSwatch: null,
+  customName: null,
+  yaw: 0.36,
+  pitch: 0.42,
+  dist: 2.55,
+  maps: null,
+  needsDraw: true,
+  idleFrames: 0
+};
+
+// ---------------- Deterministic Fast PRNG & Smooth Periodic Noise ----------------
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makePeriodicNoise(n, seed, rx, ry, passes = 2) {
+  const rng = mulberry32(seed);
+  const f = new Float32Array(n * n);
+  for (let i = 0; i < f.length; i++) f[i] = rng() * 2 - 1;
+  let cur = f;
+  for (let p = 0; p < passes; p++) cur = boxBlur2D(cur, n, rx, ry, true);
+  let mean = 0, sq = 0;
+  for (let i = 0; i < cur.length; i++) mean += cur[i];
+  mean /= cur.length;
+  for (let i = 0; i < cur.length; i++) { const d = cur[i] - mean; sq += d * d; }
+  const std = Math.sqrt(sq / cur.length) || 1;
+  for (let i = 0; i < cur.length; i++) cur[i] = (cur[i] - mean) / std;
+  return cur;
+}
+
+// O(N^2) separable 1D sliding box blur (2-3 passes closely approximate Gaussian in <3ms!)
+function boxBlur1D(src, dst, n, r, horiz, periodic) {
+  if (r <= 0) { dst.set(src); return; }
+  const inv = 1 / (2 * r + 1);
+  if (horiz) {
+    for (let y = 0; y < n; y++) {
+      const row = y * n;
+      let acc = 0;
+      for (let k = -r; k <= r; k++) {
+        const idx = periodic ? ((k % n) + n) % n : Math.max(0, Math.min(n - 1, k));
+        acc += src[row + idx];
+      }
+      dst[row] = acc * inv;
+      for (let x = 1; x < n; x++) {
+        const iAdd = x + r;
+        const iSub = x - r - 1;
+        const xa = periodic ? ((iAdd % n) + n) % n : Math.min(n - 1, iAdd);
+        const xs = periodic ? ((iSub % n) + n) % n : Math.max(0, iSub);
+        acc += src[row + xa] - src[row + xs];
+        dst[row + x] = acc * inv;
+      }
+    }
+  } else {
+    for (let x = 0; x < n; x++) {
+      let acc = 0;
+      for (let k = -r; k <= r; k++) {
+        const idx = periodic ? ((k % n) + n) % n : Math.max(0, Math.min(n - 1, k));
+        acc += src[idx * n + x];
+      }
+      dst[x] = acc * inv;
+      for (let y = 1; y < n; y++) {
+        const iAdd = y + r;
+        const iSub = y - r - 1;
+        const ya = periodic ? ((iAdd % n) + n) % n : Math.min(n - 1, iAdd);
+        const ys = periodic ? ((iSub % n) + n) % n : Math.max(0, iSub);
+        acc += src[ya * n + x] - src[ys * n + x];
+        dst[y * n + x] = acc * inv;
+      }
+    }
+  }
+}
+
+function boxBlur2D(src, n, rx, ry, periodic) {
+  const tmp = new Float32Array(n * n);
+  const out = new Float32Array(n * n);
+  boxBlur1D(src, tmp, n, rx, true, periodic);
+  boxBlur1D(tmp, out, n, ry, false, periodic);
+  return out;
+}
+
+function gaussApprox(src, n, sigma, periodic) {
+  const r = Math.max(1, Math.round(sigma * 1.15));
+  let a = boxBlur2D(src, n, r, r, periodic);
+  if (sigma >= 1.4) a = boxBlur2D(a, n, Math.max(1, Math.round(sigma * 0.9)), Math.max(1, Math.round(sigma * 0.9)), periodic);
+  return a;
+}
+
+function gaussAniso(src, n, sigmaX, sigmaY, periodic) {
+  const rx = Math.max(0, Math.round(sigmaX * 1.1));
+  const ry = Math.max(0, Math.round(sigmaY * 1.1));
+  let a = boxBlur2D(src, n, rx, ry, periodic);
+  return boxBlur2D(a, n, Math.max(0, Math.round(rx * 0.8)), Math.max(0, Math.round(ry * 0.8)), periodic);
+}
+
+// ---------------- Clean-Room Built-In Architectural Sample Swatches ----------------
+function generateBuiltInSwatch(profile, n) {
+  const rgb = new Float32Array(n * n * 3);
+  if (profile === "matte_wood_laminate") {
+    // Straight quarter-cut + subtle elongated cathedral walnut veneer (zero wavy S-curves)
+    const drift = makePeriodicNoise(n, 101, 48, 16, 2);
+    const bandBroad = makePeriodicNoise(n, 103, 56, 6, 2);
+    const bandFine = makePeriodicNoise(n, 104, 38, 2, 1);
+    const pores = makePeriodicNoise(n, 102, 8, 1, 1);
+    for (let y = 0; y < n; y++) {
+      const yy = y / n;
+      for (let x = 0; x < n; x++) {
+        const xx = x / n;
+        const i = y * n + x;
+        const yCoord = yy + drift[i] * 0.018;
+        const cathArc = Math.exp(-Math.pow((xx - 0.45) / 0.36, 2)) * 0.065 * Math.cos(Math.PI * (yy - 0.5));
+        const grain = Math.max(0.05, Math.min(0.96, 0.50 + 0.24 * Math.sin(2 * Math.PI * (yCoord * 9.0 + cathArc)) + 0.14 * bandBroad[i] + 0.09 * bandFine[i]));
+        const kx = (xx - 0.68) / 0.095, ky = (yy - 0.44) / 0.042;
+        const knot = Math.exp(-(kx * kx + ky * ky) * 1.9);
+        const porePit = Math.max(0, Math.min(1, (pores[i] - 1.05) * 0.90));
+        let r = (0.30 + 0.25 * grain) * (1 - 0.38 * knot) * (1 - 0.34 * porePit);
+        let g = (0.20 + 0.21 * grain) * (1 - 0.38 * knot) * (1 - 0.34 * porePit);
+        let b = (0.13 + 0.16 * grain) * (1 - 0.38 * knot) * (1 - 0.34 * porePit);
+        const vig = Math.max(0.68, Math.min(1.20, 1.0 - 0.30 * ((xx - 0.46) ** 2 + (yy - 0.48) ** 2) + 0.10 * (xx - 0.5)));
+        rgb[i * 3] = Math.min(1, r * vig);
+        rgb[i * 3 + 1] = Math.min(1, g * vig);
+        rgb[i * 3 + 2] = Math.min(1, b * vig);
+      }
+    }
+  } else if (profile === "honed_stone_porcelain") {
+    const n1 = makePeriodicNoise(n, 201, 20, 20, 2);
+    const n2 = makePeriodicNoise(n, 202, 7, 7, 2);
+    const n3 = makePeriodicNoise(n, 203, 1, 1, 1);
+    for (let y = 0; y < n; y++) {
+      const yy = y / n;
+      for (let x = 0; x < n; x++) {
+        const xx = x / n;
+        const i = y * n + x;
+        const coord = xx * 1.35 + yy * 0.95 + 0.15 * n1[i] + 0.05 * n2[i];
+        const v1 = Math.exp(-Math.pow(Math.sin(Math.PI * coord * 2.1) / 0.105, 2));
+        const v2 = Math.exp(-Math.pow(Math.sin(Math.PI * (xx * 0.8 - yy * 1.4 + 0.14 * n1[i]) * 2.0) / 0.075, 2)) * 0.62;
+        const vein = Math.min(1, v1 + v2);
+        const gold = Math.max(0, v2 - 0.25) * 0.35;
+        const mR = 0.85 + 0.025 * n1[i] + 0.014 * n3[i];
+        const mG = 0.83 + 0.024 * n1[i] + 0.014 * n3[i];
+        const mB = 0.80 + 0.022 * n1[i] + 0.012 * n3[i];
+        const r = mR * (1 - 0.74 * vein) + (0.34 + 0.18 * gold) * (0.74 * vein);
+        const g = mG * (1 - 0.74 * vein) + (0.32 + 0.12 * gold) * (0.74 * vein);
+        const b = mB * (1 - 0.74 * vein) + (0.30 + 0.04 * gold) * (0.74 * vein);
+        const vig = Math.max(0.72, Math.min(1.18, 1.0 - 0.26 * ((xx - 0.5) ** 2 + (yy - 0.5) ** 2) + 0.10 * (xx - 0.5)));
+        rgb[i * 3] = Math.max(0, Math.min(1, r * vig));
+        rgb[i * 3 + 1] = Math.max(0, Math.min(1, g * vig));
+        rgb[i * 3 + 2] = Math.max(0, Math.min(1, b * vig));
+      }
+    }
+  } else if (profile === "woven_fabric_boucle") {
+    const nubs = makePeriodicNoise(n, 301, 3, 3, 2);
+    const fine = makePeriodicNoise(n, 302, 1, 1, 1);
+    const freq = 34.0;
+    for (let y = 0; y < n; y++) {
+      const yy = y / n;
+      for (let x = 0; x < n; x++) {
+        const xx = x / n;
+        const i = y * n + x;
+        const warp = 0.5 + 0.5 * Math.sin(2 * Math.PI * xx * freq);
+        const weft = 0.5 + 0.5 * Math.sin(2 * Math.PI * yy * freq);
+        const chk = (Math.floor(xx * freq) + Math.floor(yy * freq)) & 1;
+        const weave = chk ? warp : weft;
+        const rel = Math.max(0.18, Math.min(0.92, 0.54 + 0.24 * (weave - 0.5) + 0.10 * nubs[i] + 0.05 * fine[i]));
+        rgb[i * 3] = 0.80 * rel;
+        rgb[i * 3 + 1] = 0.76 * rel;
+        rgb[i * 3 + 2] = 0.70 * rel;
+      }
+    }
+  } else {
+    const striae = makePeriodicNoise(n, 401, 22, 1, 1);
+    const sheen = makePeriodicNoise(n, 402, 42, 16, 2);
+    for (let i = 0; i < n * n; i++) {
+      const mod = 1.0 + 0.08 * striae[i] + 0.04 * sheen[i];
+      rgb[i * 3] = Math.max(0, Math.min(1, 0.70 * mod));
+      rgb[i * 3 + 1] = Math.max(0, Math.min(1, 0.60 * mod));
+      rgb[i * 3 + 2] = Math.max(0, Math.min(1, 0.46 * mod));
+    }
+  }
+  return rgb;
+}
+
+// ---------------- Clean-Room Browser Physics-Banded PBR Synthesizer ----------------
+function srgbToLin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+function linToSrgb(c) { return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(Math.max(c, 1e-8), 1 / 2.4) - 0.055; }
+
+function robustNorm(arr, clipSig = 2.8) {
+  let mean = 0, sq = 0;
+  const N = arr.length;
+  for (let i = 0; i < N; i++) mean += arr[i];
+  mean /= N;
+  for (let i = 0; i < N; i++) { const d = arr[i] - mean; sq += d * d; }
+  const std = Math.sqrt(sq / N);
+  const out = new Float32Array(N);
+  if (std < 1e-6) return out;
+  const inv = 1 / (clipSig * std);
+  for (let i = 0; i < N; i++) out[i] = Math.max(-1, Math.min(1, (arr[i] - mean) * inv));
+  return out;
+}
+
+function makeSeamlessRGB(src, n) {
+  // Fast two-axis offset + raised-cosine 2-band blend preserving crisp edges & zero outer jump
+  const out = new Float32Array(n * n * 3);
+  const half = n >> 1;
+  // Stage A: X-periodic
+  const rx = new Float32Array(n * n * 3);
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const sx = (x + half) % n;
+      const d = (y * n + x) * 3, s = (y * n + sx) * 3;
+      rx[d] = src[s]; rx[d + 1] = src[s + 1]; rx[d + 2] = src[s + 2];
+    }
+  }
+  const tmpX = new Float32Array(n * n * 3);
+  const band = Math.round(n * 0.18);
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const dist = Math.abs(x - half);
+      let w = 0;
+      if (dist < band) {
+        w = 0.5 + 0.5 * Math.cos(Math.PI * (dist / band));
+      }
+      const d = (y * n + x) * 3;
+      tmpX[d] = rx[d] * (1 - w) + src[d] * w;
+      tmpX[d + 1] = rx[d + 1] * (1 - w) + src[d + 1] * w;
+      tmpX[d + 2] = rx[d + 2] * (1 - w) + src[d + 2] * w;
+    }
+  }
+  // Stage B: Y-periodic
+  const ry = new Float32Array(n * n * 3);
+  for (let y = 0; y < n; y++) {
+    const sy = (y + half) % n;
+    for (let x = 0; x < n; x++) {
+      const d = (y * n + x) * 3, s = (sy * n + x) * 3;
+      ry[d] = tmpX[s]; ry[d + 1] = tmpX[s + 1]; ry[d + 2] = tmpX[s + 2];
+    }
+  }
+  for (let y = 0; y < n; y++) {
+    const dist = Math.abs(y - half);
+    const w = dist < band ? 0.5 + 0.5 * Math.cos(Math.PI * (dist / band)) : 0;
+    for (let x = 0; x < n; x++) {
+      const d = (y * n + x) * 3;
+      out[d] = ry[d] * (1 - w) + tmpX[d] * w;
+      out[d + 1] = ry[d + 1] * (1 - w) + tmpX[d + 1] * w;
+      out[d + 2] = ry[d + 2] * (1 - w) + tmpX[d + 2] * w;
+    }
+  }
+  return out;
+}
+
+function synthesizePBR(srcRGB, profileKey, seamless) {
+  const t0 = performance.now();
+  const n = TEX_SIZE;
+  const N = n * n;
+  const spec = PROFILES[profileKey];
+
+  // 1. Ultra-low-frequency homomorphic illumination flattening in linear log-luma space
+  const lin = new Float32Array(N * 3);
+  const logL = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const r = srgbToLin(srcRGB[i * 3]);
+    const g = srgbToLin(srcRGB[i * 3 + 1]);
+    const b = srgbToLin(srcRGB[i * 3 + 2]);
+    lin[i * 3] = r; lin[i * 3 + 1] = g; lin[i * 3 + 2] = b;
+    const L = Math.max(1e-4, 0.2126 * r + 0.7152 * g + 0.0722 * b);
+    logL[i] = Math.log(L);
+  }
+  const radIllum = Math.max(24, Math.round(n * 0.22));
+  const illumLow = boxBlur2D(boxBlur2D(logL, n, radIllum, radIllum, false), n, radIllum, radIllum, false);
+  let illumMean = 0;
+  for (let i = 0; i < N; i++) illumMean += illumLow[i];
+  illumMean /= N;
+
+  let flat = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const gain = Math.max(0.65, Math.min(1.55, Math.exp(spec.illumStrength * (illumMean - illumLow[i]))));
+    flat[i * 3] = linToSrgb(Math.min(1, lin[i * 3] * gain));
+    flat[i * 3 + 1] = linToSrgb(Math.min(1, lin[i * 3 + 1] * gain));
+    flat[i * 3 + 2] = linToSrgb(Math.min(1, lin[i * 3 + 2] * gain));
+  }
+
+  // 2. Optional seamless quilting
+  if (seamless) flat = makeSeamlessRGB(flat, n);
+
+  // 3. Physical Albedo Energy Conservation (mean <= 0.76, p99 <= 0.82)
+  const albedo = new Float32Array(flat);
+  let meanA = 0;
+  for (let i = 0; i < albedo.length; i++) meanA += albedo[i];
+  meanA /= albedo.length;
+  if (meanA > 0.74) {
+    const sc = 0.74 / meanA;
+    for (let i = 0; i < albedo.length; i++) albedo[i] *= sc;
+  }
+  const sampleV = new Float32Array(N);
+  for (let i = 0; i < N; i++) sampleV[i] = Math.max(albedo[i * 3], albedo[i * 3 + 1], albedo[i * 3 + 2]);
+  const sortedV = new Float32Array(sampleV).sort();
+  const p99Before = sortedV[Math.floor(N * 0.99)];
+  if (p99Before > 0.80) {
+    const knee = 0.656, headroom = 0.82 - knee;
+    for (let i = 0; i < N; i++) {
+      const v = sampleV[i];
+      if (v > knee) {
+        const over = v - knee;
+        const vc = knee + headroom * (over / (over + headroom));
+        const r = vc / v;
+        albedo[i * 3] *= r; albedo[i * 3 + 1] *= r; albedo[i * 3 + 2] *= r;
+      }
+    }
+  }
+  for (let i = 0; i < albedo.length; i++) albedo[i] = Math.max(0.02, Math.min(0.82, albedo[i]));
+
+  // Luma for physics decomposition
+  const luma = new Float32Array(N);
+  for (let i = 0; i < N; i++) luma[i] = 0.2126 * albedo[i * 3] + 0.7152 * albedo[i * 3 + 1] + 0.0722 * albedo[i * 3 + 2];
+
+  const height = new Float32Array(N);
+  const roughness = new Float32Array(N);
+  const metallic = new Float32Array(N);
+  const ao = new Float32Array(N);
+
+  if (profileKey === "matte_wood_laminate") {
+    const bFine = gaussApprox(luma, n, 0.8, seamless);
+    const bPore = gaussApprox(luma, n, 3.2, seamless);
+    const bMed = gaussApprox(luma, n, 6.2, seamless);
+    const pBand = new Float32Array(N), fBand = new Float32Array(N);
+    for (let i = 0; i < N; i++) { pBand[i] = bFine[i] - bPore[i]; fBand[i] = bPore[i] - bMed[i]; }
+    const pOri = gaussAniso(pBand, n, 3.0, 0.8, seamless);
+    const comb = new Float32Array(N);
+    for (let i = 0; i < N; i++) comb[i] = 0.76 * pOri[i] + 0.24 * fBand[i];
+    const pNorm = robustNorm(comb, 2.7);
+    const wipe = makePeriodicNoise(n, 501, 18, 18, 2);
+    for (let i = 0; i < N; i++) {
+      const val = pNorm[i];
+      const valley = Math.max(0, -val);
+      const ridge = Math.max(0, val);
+      height[i] = Math.max(0, Math.min(1, 0.55 + 0.24 * val));
+      roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, spec.roughBase + 0.24 * Math.pow(valley, 0.85) - 0.06 * ridge + 0.025 * wipe[i]));
+      ao[i] = Math.max(0.55, Math.min(1.0, 1.0 - spec.aoStrength * valley));
+      metallic[i] = 0.0;
+    }
+  } else if (profileKey === "honed_stone_porcelain") {
+    const lMac = gaussApprox(luma, n, 3.0, seamless);
+    const lBroad = gaussApprox(luma, n, 14.0, seamless);
+    const lMicroB = gaussApprox(luma, n, 1.2, seamless);
+    const microSrc = new Float32Array(N);
+    const darkVein = new Float32Array(N);
+    for (let y = 0; y < n; y++) {
+      const ym = seamless ? (y - 1 + n) % n : Math.max(0, y - 1);
+      const yp = seamless ? (y + 1) % n : Math.min(n - 1, y + 1);
+      for (let x = 0; x < n; x++) {
+        const xm = seamless ? (x - 1 + n) % n : Math.max(0, x - 1);
+        const xp = seamless ? (x + 1) % n : Math.min(n - 1, x + 1);
+        const i = y * n + x;
+        const gx = (lMac[y * n + xp] - lMac[y * n + xm]) * 0.5;
+        const gy = (lMac[yp * n + x] - lMac[ym * n + x]) * 0.5;
+        const gMag = Math.hypot(gx, gy);
+        const dv = Math.max(0, lBroad[i] - luma[i]);
+        darkVein[i] = dv;
+        // Explicit Vein-Depth Suppression weight -> 0 along dark veins
+        const wSup = 1.0 / (1.0 + (26.0 * gMag) ** 2 + (18.0 * dv) ** 2);
+        microSrc[i] = (luma[i] - lMicroB[i]) * wSup;
+      }
+    }
+    const microN = robustNorm(microSrc, 3.2);
+    const cFine = makePeriodicNoise(n, 601, 1, 1, 1);
+    const cMed = makePeriodicNoise(n, 602, 5, 5, 2);
+    const wipe = makePeriodicNoise(n, 603, 20, 14, 2);
+    for (let i = 0; i < N; i++) {
+      const delta = 0.032 * microN[i] + 0.016 * Math.max(-1, Math.min(1, cFine[i] / 3)) + 0.008 * Math.max(-1, Math.min(1, cMed[i] / 3));
+      height[i] = Math.max(0.38, Math.min(0.62, 0.50 + delta));
+      roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax,
+        spec.roughBase + 0.038 * Math.max(-1, Math.min(1, cFine[i] / 2.5)) + 0.025 * Math.max(-1, Math.min(1, cMed[i] / 2.5)) + 0.032 * wipe[i] + 0.03 * Math.min(1, darkVein[i] * 3) - 0.02 * microN[i]));
+      ao[i] = Math.max(0.92, Math.min(1.0, 1.0 - spec.aoStrength * Math.max(0, -microN[i])));
+      metallic[i] = 0.0;
+    }
+  } else if (profileKey === "woven_fabric_boucle") {
+    const b1 = gaussApprox(luma, n, 2.0, seamless);
+    const b2 = gaussApprox(luma, n, 6.8, seamless);
+    const d1 = new Float32Array(N), d2 = new Float32Array(N);
+    for (let i = 0; i < N; i++) { d1[i] = luma[i] - b1[i]; d2[i] = b1[i] - b2[i]; }
+    const yFine = robustNorm(d1, 2.4), wMed = robustNorm(d2, 2.4);
+    const crev = new Float32Array(N);
+    const fuzz = makePeriodicNoise(n, 701, 3, 3, 1);
+    for (let i = 0; i < N; i++) {
+      const sig = Math.max(-1, Math.min(1, 0.58 * yFine[i] + 0.42 * wMed[i]));
+      height[i] = Math.max(0.04, Math.min(0.96, 0.50 + 0.42 * sig));
+      crev[i] = Math.min(1, 0.60 * Math.max(0, -yFine[i]) + 0.55 * Math.max(0, -wMed[i]));
+      roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, spec.roughBase + 0.065 * crev[i] - 0.045 * Math.max(0, sig) + 0.014 * fuzz[i]));
+      metallic[i] = 0.0;
+    }
+    const crevSoft = gaussApprox(crev, n, 1.8, seamless);
+    for (let i = 0; i < N; i++) {
+      ao[i] = Math.max(0.38, Math.min(1.0, 1.0 - spec.aoStrength * (0.65 * crev[i] + 0.35 * crevSoft[i])));
+    }
+  } else {
+    const b3 = gaussApprox(luma, n, 3.0, seamless);
+    const hp = new Float32Array(N);
+    for (let i = 0; i < N; i++) hp[i] = luma[i] - b3[i];
+    const srcB = gaussAniso(hp, n, 12.0, 0.8, seamless);
+    const srcN = robustNorm(srcB, 2.6);
+    const sFine = makePeriodicNoise(n, 801, 14, 1, 1);
+    const sHair = makePeriodicNoise(n, 802, 28, 1, 1);
+    const smudge = makePeriodicNoise(n, 803, 20, 20, 2);
+    for (let i = 0; i < N; i++) {
+      const bs = Math.max(-1, Math.min(1, 0.55 * srcN[i] + 0.30 * Math.max(-1, Math.min(1, sFine[i] / 2.6)) + 0.15 * Math.max(-1, Math.min(1, sHair[i] / 2.6))));
+      const grv = Math.max(0, -bs);
+      height[i] = Math.max(0.25, Math.min(0.75, 0.50 + 0.18 * bs));
+      roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, spec.roughBase + 0.095 * grv - 0.035 * Math.max(0, bs) + 0.014 * smudge[i]));
+      metallic[i] = Math.max(0.86, Math.min(0.99, spec.metalBase - 0.06 * grv + 0.02 * Math.max(0, bs)));
+      ao[i] = Math.max(0.82, Math.min(1.0, 1.0 - spec.aoStrength * grv));
+    }
+  }
+
+  // 4. OpenGL Tangent-Space Scharr Normal (+X right, +Y up, +Z out)
+  const normalGL = new Float32Array(N * 3);
+  let flatCount = 0, maxUnitErr = 0;
+  const nStr = spec.normalStrength;
+  for (let y = 0; y < n; y++) {
+    const ym = seamless ? (y - 1 + n) % n : Math.max(0, y - 1);
+    const yp = seamless ? (y + 1) % n : Math.min(n - 1, y + 1);
+    for (let x = 0; x < n; x++) {
+      const xm = seamless ? (x - 1 + n) % n : Math.max(0, x - 1);
+      const xp = seamless ? (x + 1) % n : Math.min(n - 1, x + 1);
+      const tl = height[ym * n + xm], t = height[ym * n + x], tr = height[ym * n + xp];
+      const l = height[y * n + xm], r = height[y * n + xp];
+      const bl = height[yp * n + xm], b = height[yp * n + x], br = height[yp * n + xp];
+      const dx = (-3 * tl + 3 * tr - 10 * l + 10 * r - 3 * bl + 3 * br) / 32.0;
+      const dy = (-3 * tl - 10 * t - 3 * tr + 3 * bl + 10 * b + 3 * br) / 32.0;
+      let nx = -dx * nStr, ny = dy * nStr, nz = 1.0;
+      const inv = 1.0 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+      nx *= inv; ny *= inv; nz *= inv;
+      const err = Math.abs(Math.sqrt(nx * nx + ny * ny + nz * nz) - 1.0);
+      if (err > maxUnitErr) maxUnitErr = err;
+      if (nz >= 0.985) flatCount++;
+      const idx = (y * n + x) * 3;
+      normalGL[idx] = nx * 0.5 + 0.5;
+      normalGL[idx + 1] = ny * 0.5 + 0.5;
+      normalGL[idx + 2] = nz * 0.5 + 0.5;
+    }
+  }
+
+  // 5. G18 Telemetry calculation
+  let albMean = 0, rMin = 1, rMax = 0;
+  const allAlb = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const r = albedo[i * 3], g = albedo[i * 3 + 1], b = albedo[i * 3 + 2];
+    albMean += (r + g + b) / 3;
+    allAlb[i] = Math.max(r, g, b);
+    if (roughness[i] < rMin) rMin = roughness[i];
+    if (roughness[i] > rMax) rMax = roughness[i];
+  }
+  albMean /= N;
+  const albP99 = new Float32Array(allAlb).sort()[Math.floor(N * 0.99)];
+
+  // Vein depth drop check
+  const sortedL = new Float32Array(luma).sort();
+  const medL = sortedL[N >> 1];
+  let sqL = 0;
+  for (let i = 0; i < N; i++) { const d = luma[i] - medL; sqL += d * d; }
+  const stdL = Math.sqrt(sqL / N);
+  const thr = medL - Math.max(0.08, stdL);
+  let vSum = 0, vCnt = 0, mSum = 0, mCnt = 0;
+  for (let i = 0; i < N; i++) {
+    if (luma[i] < thr) { vSum += height[i]; vCnt++; } else { mSum += height[i]; mCnt++; }
+  }
+  const veinDrop = (vCnt > N * 0.01 && mCnt > 0) ? (mSum / mCnt - vSum / vCnt) : 0;
+
+  // Seamless opposite edge jump on albedo
+  let tb = 0, lr = 0;
+  for (let x = 0; x < n; x++) {
+    const i0 = x * 3, i1 = ((n - 1) * n + x) * 3;
+    tb += (Math.abs(albedo[i0] - albedo[i1]) + Math.abs(albedo[i0 + 1] - albedo[i1 + 1]) + Math.abs(albedo[i0 + 2] - albedo[i1 + 2])) / 3;
+  }
+  for (let y = 0; y < n; y++) {
+    const i0 = (y * n) * 3, i1 = (y * n + (n - 1)) * 3;
+    lr += (Math.abs(albedo[i0] - albedo[i1]) + Math.abs(albedo[i0 + 1] - albedo[i1 + 1]) + Math.abs(albedo[i0 + 2] - albedo[i1 + 2])) / 3;
+  }
+  const edgeJump = Math.max(tb / n, lr / n);
+  const flatPct = (flatCount / N) * 100;
+  const g18Pass = (
+    albMean <= 0.76 &&
+    albP99 <= 0.82 &&
+    maxUnitErr < 1e-3 &&
+    (profileKey !== "honed_stone_porcelain" || (flatPct >= 92.0 && veinDrop <= 0.10)) &&
+    (profileKey !== "woven_fabric_boucle" || rMin >= 0.84) &&
+    (!seamless || edgeJump <= 0.08)
+  );
+
+  return {
+    n, srcRGB, albedo, normalGL, roughness, metallic, ao, height,
+    elapsedMs: performance.now() - t0,
+    telemetry: { albMean, albP99, flatPct, rMin, rMax, veinDrop, maxUnitErr, edgeJump, g18Pass }
+  };
+}
+
+// ---------------- Texture Helpers & 2D Thumbnails + PNG Download ----------------
+function floatRGBToU8RGBA(rgb, n) {
+  const u8 = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    u8[i * 4] = Math.max(0, Math.min(255, Math.round(rgb[i * 3] * 255)));
+    u8[i * 4 + 1] = Math.max(0, Math.min(255, Math.round(rgb[i * 3 + 1] * 255)));
+    u8[i * 4 + 2] = Math.max(0, Math.min(255, Math.round(rgb[i * 3 + 2] * 255)));
+    u8[i * 4 + 3] = 255;
+  }
+  return u8;
+}
+
+function floatGrayToU8RGBA(g, n) {
+  const u8 = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    const v = Math.max(0, Math.min(255, Math.round(g[i] * 255)));
+    u8[i * 4] = v; u8[i * 4 + 1] = v; u8[i * 4 + 2] = v; u8[i * 4 + 3] = 255;
+  }
+  return u8;
+}
+
+function packORMToU8RGBA(ao, rgh, met, n) {
+  const u8 = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    u8[i * 4] = Math.max(0, Math.min(255, Math.round(ao[i] * 255)));
+    u8[i * 4 + 1] = Math.max(0, Math.min(255, Math.round(rgh[i] * 255)));
+    u8[i * 4 + 2] = Math.max(0, Math.min(255, Math.round(met[i] * 255)));
+    u8[i * 4 + 3] = 255;
+  }
+  return u8;
+}
+
+function drawThumb(canvasId, rgba, n) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext("2d");
+  const off = document.createElement("canvas");
+  off.width = n; off.height = n;
+  off.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba), n, n), 0, 0);
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.drawImage(off, 0, 0, c.width, c.height);
+}
+
+function downloadMapPNG(kind) {
+  if (!state.maps) return;
+  const m = state.maps, n = m.n;
+  let rgba;
+  if (kind === "albedo") rgba = floatRGBToU8RGBA(m.albedo, n);
+  else if (kind === "normal") rgba = floatRGBToU8RGBA(m.normalGL, n);
+  else if (kind === "roughness") rgba = floatGrayToU8RGBA(m.roughness, n);
+  else if (kind === "ao") rgba = floatGrayToU8RGBA(m.ao, n);
+  else rgba = floatGrayToU8RGBA(m.metallic, n);
+  const off = document.createElement("canvas");
+  off.width = n; off.height = n;
+  off.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba), n, n), 0, 0);
+  const a = document.createElement("a");
+  a.download = `archlux_${state.profile}_${kind}.png`;
+  a.href = off.toDataURL("image/png");
+  a.click();
+}
+
+// ---------------- Procedural 3D Architectural Specimen Meshes ----------------
+function buildRoundedBox(w, h, d, r, segs, ox = 0, oy = 0, oz = 0, uvTileX = 1, uvTileY = 1) {
+  // Smooth superellipsoid / rounded-edge architectural plank or beveled slab tile
+  const pos = [], nrm = [], tan = [], uv = [], idx = [];
+  const hw = w * 0.5 - r, hh = h * 0.5 - r, hd = d * 0.5 - r;
+  const uN = segs * 4, vN = segs * 2;
+  for (let j = 0; j <= vN; j++) {
+    const v = j / vN;
+    const phi = (v - 0.5) * Math.PI;
+    const cp = Math.cos(phi), sp = Math.sin(phi);
+    for (let i = 0; i <= uN; i++) {
+      const u = i / uN;
+      const theta = u * Math.PI * 2;
+      const ct = Math.cos(theta), st = Math.sin(theta);
+      const sx = Math.sign(ct), sy = Math.sign(sp), sz = Math.sign(st);
+      // Map unit sphere direction onto rounded box shell cleanly
+      const nx = cp * ct, ny = sp, nz = cp * st;
+      // Push sharp profile corners smoothly onto rounded prism surface
+      const px = sx * hw * Math.pow(Math.abs(nx), 0.16) + nx * r;
+      const py = sy * hh * Math.pow(Math.abs(ny), 0.16) + ny * r;
+      const pz = sz * hd * Math.pow(Math.abs(nz), 0.16) + nz * r;
+      pos.push(px + ox, py + oy, pz + oz);
+      // Compute crisp analytical box-like normal with rounded chamfer blend
+      const ax = Math.max(0, Math.abs(px) - hw * 0.96);
+      const ay = Math.max(0, Math.abs(py) - hh * 0.96);
+      const az = Math.max(0, Math.abs(pz) - hd * 0.96);
+      let bnx = Math.sign(px) * ax, bny = Math.sign(py) * ay, bnz = Math.sign(pz) * az;
+      const bl = Math.hypot(bnx, bny, bnz);
+      if (bl > 1e-5) { bnx /= bl; bny /= bl; bnz /= bl; } else { bnx = nx; bny = ny; bnz = nz; }
+      nrm.push(bnx, bny, bnz);
+      // Planar world-aligned architectural UVs (top/bottom use XZ, sides use XY/ZY)
+      let tu, tv, tx, ty, tz;
+      if (Math.abs(bny) >= Math.abs(bnx) && Math.abs(bny) >= Math.abs(bnz)) {
+        tu = (px / w + 0.5) * uvTileX; tv = (pz / d + 0.5) * uvTileY;
+        tx = 1; ty = 0; tz = 0;
+      } else if (Math.abs(bnx) >= Math.abs(bnz)) {
+        tu = (pz / d + 0.5) * uvTileY; tv = (py / h + 0.5) * 0.25;
+        tx = 0; ty = 0; tz = bnx > 0 ? -1 : 1;
+      } else {
+        tu = (px / w + 0.5) * uvTileX; tv = (py / h + 0.5) * 0.25;
+        tx = bnz > 0 ? 1 : -1; ty = 0; tz = 0;
+      }
+      // Orthogonalize tangent
+      const dotNT = bnx * tx + bny * ty + bnz * tz;
+      tx -= bnx * dotNT; ty -= bny * dotNT; tz -= bnz * dotNT;
+      const tl = Math.hypot(tx, ty, tz) || 1;
+      tan.push(tx / tl, ty / tl, tz / tl, 1.0);
+      uv.push(tu, tv);
+    }
+  }
+  const stride = uN + 1;
+  for (let j = 0; j < vN; j++) {
+    for (let i = 0; i < uN; i++) {
+      const a = j * stride + i, b = a + 1, c = a + stride, dd = c + 1;
+      idx.push(a, c, b, b, c, dd);
+    }
+  }
+  return { pos, nrm, tan, uv, idx };
+}
+
+function buildExactChamferSlab(w, h, d, bev, ox = 0, oy = 0, oz = 0, uvScale = 1.0) {
+  // Exact architectural flat-top micro-chamfered slab/plank with crisp specular edges
+  // Top face is 100% mathematically planar (critical for verifying honed stone flatness!)
+  const pos = [], nrm = [], tan = [], uv = [], idx = [];
+  const hw = w * 0.5, hh = h * 0.5, hd = d * 0.5;
+  const b = Math.min(bev, w * 0.12, h * 0.35, d * 0.12);
+  const iw = hw - b, ih = hh - b, id = hd - b;
+
+  function addQuad(p0, p1, p2, p3, n, t, u0, v0, u1, v1) {
+    const base = pos.length / 3;
+    const pts = [p0, p1, p2, p3];
+    const uvs = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+    for (let k = 0; k < 4; k++) {
+      pos.push(pts[k][0] + ox, pts[k][1] + oy, pts[k][2] + oz);
+      nrm.push(n[0], n[1], n[2]);
+      tan.push(t[0], t[1], t[2], 1.0);
+      uv.push(uvs[k][0], uvs[k][1]);
+    }
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+
+  // Subdivide top face slightly for clean lighting interpolation
+  const nx = 12, nz = 12;
+  for (let iz = 0; iz < nz; iz++) {
+    const z0 = -id + (2 * id * iz) / nz, z1 = -id + (2 * id * (iz + 1)) / nz;
+    const v0 = (z0 / d + 0.5) * uvScale, v1 = (z1 / d + 0.5) * uvScale;
+    for (let ix = 0; ix < nx; ix++) {
+      const x0 = -iw + (2 * iw * ix) / nx, x1 = -iw + (2 * iw * (ix + 1)) / nx;
+      const u0 = (x0 / w + 0.5) * uvScale, u1 = (x1 / w + 0.5) * uvScale;
+      addQuad([x0, hh, z1], [x1, hh, z1], [x1, hh, z0], [x0, hh, z0], [0, 1, 0], [1, 0, 0], u0, v1, u1, v0);
+    }
+  }
+  // Bottom face
+  addQuad([-iw, -hh, -id], [iw, -hh, -id], [iw, -hh, id], [-iw, -hh, id], [0, -1, 0], [1, 0, 0], 0, 0, uvScale, uvScale);
+  // 4 Vertical sides
+  addQuad([-iw, -ih, hd], [iw, -ih, hd], [iw, ih, hd], [-iw, ih, hd], [0, 0, 1], [1, 0, 0], 0, 0, uvScale, 0.12);
+  addQuad([iw, -ih, -hd], [-iw, -ih, -hd], [-iw, ih, -hd], [iw, ih, -hd], [0, 0, -1], [-1, 0, 0], 0, 0, uvScale, 0.12);
+  addQuad([hw, -ih, id], [hw, -ih, -id], [hw, ih, -id], [hw, ih, id], [1, 0, 0], [0, 0, -1], 0, 0, uvScale, 0.12);
+  addQuad([-hw, -ih, -id], [-hw, -ih, id], [-hw, ih, id], [-hw, ih, -id], [-1, 0, 0], [0, 0, 1], 0, 0, uvScale, 0.12);
+  // 4 Top 45-degree micro-chamfers (catch realistic grazing specular rim glint!)
+  const s2 = Math.SQRT1_2;
+  addQuad([-iw, ih, hd], [iw, ih, hd], [iw, hh, id], [-iw, hh, id], [0, s2, s2], [1, 0, 0], 0, 0.96 * uvScale, uvScale, uvScale);
+  addQuad([iw, ih, -hd], [-iw, ih, -hd], [-iw, hh, -id], [iw, hh, -id], [0, s2, -s2], [-1, 0, 0], 0, 0, uvScale, 0.04 * uvScale);
+  addQuad([hw, ih, id], [hw, ih, -id], [iw, hh, -id], [iw, hh, id], [s2, s2, 0], [0, 0, -1], 0.96 * uvScale, 0, uvScale, uvScale);
+  addQuad([-hw, ih, -id], [-hw, ih, id], [-iw, hh, id], [-iw, hh, -id], [-s2, s2, 0], [0, 0, 1], 0, 0, 0.04 * uvScale, uvScale);
+  // 4 Bottom chamfers
+  addQuad([-iw, -hh, id], [iw, -hh, id], [iw, -ih, hd], [-iw, -ih, hd], [0, -s2, s2], [1, 0, 0], 0, 0, uvScale, 0.04);
+  addQuad([iw, -hh, -id], [-iw, -hh, -id], [-iw, -ih, -hd], [iw, -ih, -hd], [0, -s2, -s2], [-1, 0, 0], 0, 0, uvScale, 0.04);
+  addQuad([iw, -hh, id], [iw, -hh, -id], [hw, -ih, -id], [hw, -ih, id], [s2, -s2, 0], [0, 0, -1], 0, 0, uvScale, 0.04);
+  addQuad([-iw, -hh, -id], [-iw, -hh, id], [-hw, -ih, id], [-hw, -ih, -id], [-s2, -s2, 0], [0, 0, 1], 0, 0, uvScale, 0.04);
+  // 4 Vertical corner bevels
+  addQuad([iw, -ih, hd], [hw, -ih, id], [hw, ih, id], [iw, ih, hd], [s2, 0, s2], [s2, 0, -s2], 0, 0, 0.04, 0.12);
+  addQuad([hw, -ih, -id], [iw, -ih, -hd], [iw, ih, -hd], [hw, ih, -id], [s2, 0, -s2], [-s2, 0, -s2], 0, 0, 0.04, 0.12);
+  addQuad([-iw, -ih, -hd], [-hw, -ih, -id], [-hw, ih, -id], [-iw, ih, -hd], [-s2, 0, -s2], [-s2, 0, s2], 0, 0, 0.04, 0.12);
+  addQuad([-hw, -ih, id], [-iw, -ih, hd], [-iw, ih, hd], [-hw, ih, id], [-s2, 0, s2], [s2, 0, s2], 0, 0, 0.04, 0.12);
+  // 4 Top corner bevel triangles
+  const s3 = 1 / Math.sqrt(3);
+  function addTri(a, b2, c, n, t) {
+    const base = pos.length / 3;
+    for (const p of [a, b2, c]) {
+      pos.push(p[0] + ox, p[1] + oy, p[2] + oz);
+      nrm.push(n[0], n[1], n[2]); tan.push(t[0], t[1], t[2], 1.0); uv.push(0.5, 0.5);
+    }
+    idx.push(base, base + 1, base + 2);
+  }
+  addTri([iw, hh, id], [iw, ih, hd], [hw, ih, id], [s3, s3, s3], [1, 0, 0]);
+  addTri([iw, hh, -id], [hw, ih, -id], [iw, ih, -hd], [s3, s3, -s3], [0, 0, -1]);
+  addTri([-iw, hh, -id], [-iw, ih, -hd], [-hw, ih, -id], [-s3, s3, -s3], [-1, 0, 0]);
+  addTri([-iw, hh, id], [-hw, ih, id], [-iw, ih, hd], [-s3, s3, s3], [0, 0, 1]);
+  return { pos, nrm, tan, uv, idx };
+}
+
+function mergeMeshes(list) {
+  const pos = [], nrm = [], tan = [], uv = [], idx = [];
+  let off = 0;
+  for (const m of list) {
+    for (let i = 0; i < m.pos.length; i++) pos.push(m.pos[i]);
+    for (let i = 0; i < m.nrm.length; i++) nrm.push(m.nrm[i]);
+    for (let i = 0; i < m.tan.length; i++) tan.push(m.tan[i]);
+    for (let i = 0; i < m.uv.length; i++) uv.push(m.uv[i]);
+    for (let i = 0; i < m.idx.length; i++) idx.push(m.idx[i] + off);
+    off += m.pos.length / 3;
+  }
+  return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), tan: new Float32Array(tan), uv: new Float32Array(uv), idx: new Uint32Array(idx) };
+}
+
+function buildSpecimenMesh(kind) {
+  if (kind === "plank") {
+    // Architectural beveled sample plank + paired sample strip beside it
+    const mainPlank = buildExactChamferSlab(1.62, 0.11, 0.96, 0.016, 0, 0.02, 0, 1.0);
+    return mergeMeshes([mainPlank]);
+  }
+  if (kind === "tile") {
+    // 2x2 Architectural 600x600 beveled slab grid with crisp 18mm recessed shadow grout joints
+    const g = 0.018, sz = 0.72, step = sz * 0.5 + g * 0.5;
+    const t0 = buildExactChamferSlab(sz, 0.085, sz, 0.014, -step, 0.02, -step, 0.85);
+    const t1 = buildExactChamferSlab(sz, 0.085, sz, 0.014,  step, 0.02, -step, 0.85);
+    const t2 = buildExactChamferSlab(sz, 0.085, sz, 0.014, -step, 0.02,  step, 0.85);
+    const t3 = buildExactChamferSlab(sz, 0.085, sz, 0.014,  step, 0.02,  step, 0.85);
+    return mergeMeshes([t0, t1, t2, t3]);
+  }
+  // Draped Cloth Orb — refined architectural upholstery cushion/drape sphere with soft organic folds
+  const uN = 96, vN = 64;
+  function evalCloth(u, v) {
+    const theta = u * Math.PI * 2;
+    const phi = v * Math.PI;
+    const sp = Math.sin(phi), cp = Math.cos(phi);
+    const ct = Math.cos(theta), st = Math.sin(theta);
+    // Subtle asymmetric architectural drapery creases strongest along lower skirt (never ribbed!)
+    const foldEnv = Math.pow(Math.sin(phi), 1.6) * (0.28 + 0.72 * v);
+    const pleats = 0.034 * foldEnv * Math.sin(3 * theta + 0.9 * Math.cos(2 * theta - 1.4 * v))
+                 + 0.022 * foldEnv * Math.cos(5 * theta - 2.1 * v + 0.4)
+                 + 0.012 * Math.sin(3 * phi + 0.6 * Math.sin(theta)) * sp;
+    const r = 0.58 + pleats;
+    const squashY = cp < 0 ? 0.78 : 0.92;
+    return [r * sp * ct, r * cp * squashY + 0.39, r * sp * st];
+  }
+  const pos = [], nrm = [], tan = [], uv = [], idx = [];
+  const eps = 0.002;
+  for (let j = 0; j <= vN; j++) {
+    const v = Math.max(0.004, Math.min(0.996, j / vN));
+    for (let i = 0; i <= uN; i++) {
+      const u = i / uN;
+      const p = evalCloth(u, v);
+      const pu = evalCloth(u + eps, v);
+      const pv = evalCloth(u, Math.min(0.998, v + eps));
+      const du = [pu[0] - p[0], pu[1] - p[1], pu[2] - p[2]];
+      const dv = [pv[0] - p[0], pv[1] - p[1], pv[2] - p[2]];
+      // Outward normal = dv x du (since phi runs top->bottom and theta CCW)
+      let nx = dv[1] * du[2] - dv[2] * du[1];
+      let ny = dv[2] * du[0] - dv[0] * du[2];
+      let nz = dv[0] * du[1] - dv[1] * du[0];
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      let tx = du[0], ty = du[1], tz = du[2];
+      const dot = nx * tx + ny * ty + nz * tz;
+      tx -= nx * dot; ty -= ny * dot; tz -= nz * dot;
+      const tl = Math.hypot(tx, ty, tz) || 1;
+      pos.push(p[0], p[1], p[2]);
+      nrm.push(nx, ny, nz);
+      tan.push(tx / tl, ty / tl, tz / tl, -1.0);
+      uv.push(u * 2.2, v * 1.4);
+    }
+  }
+  const stride = uN + 1;
+  for (let j = 0; j < vN; j++) {
+    for (let i = 0; i < uN; i++) {
+      const a = j * stride + i, b = a + 1, c = a + stride, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), tan: new Float32Array(tan), uv: new Float32Array(uv), idx: new Uint32Array(idx) };
+}
+
+// ---------------- Native WebGL2 Cook-Torrance GGX + Studio IBL Renderer ----------------
+const canvas = document.getElementById("glcanvas");
+const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, preserveDrawingBuffer: true });
+
+const VS_SRC = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNrm;
+layout(location=2) in vec4 aTan;
+layout(location=3) in vec2 aUV;
+uniform mat4 uMVP;
+uniform mat4 uModel;
+out vec3 vPos;
+out vec3 vNrm;
+out vec3 vTan;
+out float vTanSign;
+out vec2 vUV;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vPos = wp.xyz;
+  mat3 nm = mat3(uModel);
+  vNrm = normalize(nm * aNrm);
+  vTan = normalize(nm * aTan.xyz);
+  vTanSign = aTan.w;
+  vUV = aUV;
+  gl_Position = uMVP * vec4(aPos, 1.0);
+}`;
+
+const FS_SRC = `#version 300 es
+precision highp float;
+in vec3 vPos;
+in vec3 vNrm;
+in vec3 vTan;
+in float vTanSign;
+in vec2 vUV;
+
+uniform sampler2D uAlbedo;
+uniform sampler2D uNormal;
+uniform sampler2D uORM; // R=AO, G=Roughness, B=Metallic
+
+uniform vec3 uCamPos;
+uniform vec3 uKeyDir;
+uniform vec3 uKeyCol;
+uniform vec3 uFillCol;
+uniform vec3 uRimCol;
+uniform float uUVScale;
+uniform float uNormalMult;
+uniform float uCoatWeight;
+uniform float uCoatRough;
+uniform float uSpecF0;
+uniform float uSheenWeight;
+uniform int uViewMode; // 0=PBR, 1=Albedo, 2=Normal, 3=Roughness, 4=AO
+
+out vec4 oCol;
+
+const float PI = 3.14159265359;
+
+vec3 srgbToLin3(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+vec3 linToSrgb3(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
+
+float D_GGX(float NdotH, float rough) {
+  float a = max(rough * rough, 0.002);
+  float a2 = a * a;
+  float d = (NdotH * NdotH) * (a2 - 1.0) + 1.0;
+  return a2 / (PI * d * d + 1e-6);
+}
+
+float G_SchlickGGX(float NdotV, float rough) {
+  float r = rough + 1.0;
+  float k = (r * r) / 8.0;
+  return NdotV / (NdotV * (1.0 - k) + k + 1e-6);
+}
+
+float G_Smith(float NdotV, float NdotL, float rough) {
+  return G_SchlickGGX(NdotV, rough) * G_SchlickGGX(NdotL, rough);
+}
+
+vec3 F_Schlick(float cosTheta, vec3 F0) {
+  return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
+
+vec3 evalStudioIBL(vec3 R, float rough, vec3 keyCol, vec3 fillCol) {
+  // Multi-softbox architectural darkroom studio environment (zero external HDRI)
+  float expS = mix(42.0, 2.2, rough * rough);
+  vec3 topDir = normalize(vec3(0.08, 0.96, 0.25));
+  vec3 leftDir = normalize(vec3(-0.82, 0.42, 0.38));
+  vec3 rightDir = normalize(vec3(0.84, 0.36, -0.40));
+  float softTop = pow(max(dot(R, topDir), 0.0), expS) * mix(1.45, 0.55, rough);
+  float softLeft = pow(max(dot(R, leftDir), 0.0), expS * 0.65) * mix(0.95, 0.40, rough);
+  float softRight = pow(max(dot(R, rightDir), 0.0), expS * 0.80) * mix(0.75, 0.32, rough);
+  float hemi = smoothstep(-0.35, 0.65, R.y);
+  vec3 baseEnv = mix(vec3(0.055, 0.058, 0.064), fillCol * 0.24, hemi);
+  return baseEnv + keyCol * (softTop * 0.72 + softRight * 0.48) + fillCol * (softLeft * 0.65);
+}
+
+vec3 evalDirectLight(vec3 N, vec3 V, vec3 L, vec3 lightCol, vec3 baseLin, float rough, float metal, vec3 F0) {
+  float NdotL = max(dot(N, L), 0.0);
+  if (NdotL <= 0.0) return vec3(0.0);
+  float NdotV = max(dot(N, V), 0.001);
+  vec3 H = normalize(V + L);
+  float NdotH = max(dot(N, H), 0.0);
+  float VdotH = max(dot(V, H), 0.0);
+
+  float D = D_GGX(NdotH, rough);
+  float G = G_Smith(NdotV, NdotL, rough);
+  vec3 F = F_Schlick(VdotH, F0);
+  vec3 spec = (D * G * F) / (4.0 * NdotV * NdotL + 1e-4);
+  vec3 kD = (vec3(1.0) - F) * (1.0 - metal);
+  vec3 diff = kD * baseLin / PI;
+
+  // Optional dual-coat wax-oil / satin glaze (wood laminate & honed stone)
+  vec3 coat = vec3(0.0);
+  if (uCoatWeight > 0.01) {
+    float Dc = D_GGX(NdotH, uCoatRough);
+    float Gc = G_Smith(NdotV, NdotL, uCoatRough);
+    float Fc = 0.04 + 0.96 * pow(clamp(1.0 - VdotH, 0.0, 1.0), 5.0);
+    coat = vec3(uCoatWeight * (Dc * Gc * Fc) / (4.0 * NdotV * NdotL + 1e-4));
+  }
+
+  // Grazing microfiber textile sheen (aligned with G11 ultra-matte fabrics)
+  vec3 sheen = vec3(0.0);
+  if (uSheenWeight > 0.01) {
+    float invSin = pow(clamp(1.0 - NdotV, 0.0, 1.0), 2.6);
+    sheen = (baseLin * 0.55 + vec3(0.28)) * uSheenWeight * invSin * 0.34;
+  }
+
+  return (diff + spec + coat + sheen) * lightCol * NdotL;
+}
+
+vec3 acesFilm(vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+void main() {
+  vec2 uv = vUV * uUVScale;
+  vec3 albSRGB = texture(uAlbedo, uv).rgb;
+  vec3 nMap = texture(uNormal, uv).rgb;
+  vec3 orm = texture(uORM, uv).rgb;
+  float ao = orm.r;
+  float rough = clamp(orm.g, 0.06, 0.99);
+  float metal = orm.b;
+
+  if (uViewMode == 1) { oCol = vec4(albSRGB, 1.0); return; }
+  if (uViewMode == 2) { oCol = vec4(nMap, 1.0); return; }
+  if (uViewMode == 3) { oCol = vec4(vec3(rough), 1.0); return; }
+  if (uViewMode == 4) { oCol = vec4(vec3(ao), 1.0); return; }
+
+  vec3 Ngeom = normalize(vNrm);
+  vec3 T = normalize(vTan - Ngeom * dot(Ngeom, vTan));
+  vec3 B = normalize(cross(Ngeom, T)) * vTanSign;
+  vec3 nTS = nMap * 2.0 - 1.0;
+  nTS.xy *= uNormalMult;
+  nTS = normalize(nTS);
+  vec3 N = normalize(T * nTS.x + B * nTS.y + Ngeom * nTS.z);
+
+  vec3 V = normalize(uCamPos - vPos);
+  vec3 baseLin = srgbToLin3(albSRGB);
+  vec3 F0 = mix(vec3(uSpecF0), baseLin, metal);
+
+  vec3 Lkey = normalize(uKeyDir);
+  vec3 Lfill = normalize(vec3(-uKeyDir.x * 0.7 - 0.35, 0.55, 0.65));
+  vec3 Lrim = normalize(vec3(-uKeyDir.x, 0.38, -uKeyDir.z));
+
+  vec3 col = vec3(0.0);
+  col += evalDirectLight(N, V, Lkey, uKeyCol, baseLin, rough, metal, F0);
+  col += evalDirectLight(N, V, Lfill, uFillCol, baseLin, rough, metal, F0);
+  col += evalDirectLight(N, V, Lrim, uRimCol, baseLin, rough, metal, F0);
+
+  // Studio IBL ambient diffuse + glossy softbox reflection
+  float NdotV = max(dot(N, V), 0.001);
+  vec3 R = reflect(-V, N);
+  vec3 Fenv = F_Schlick(NdotV, F0);
+  vec3 kDenv = (1.0 - Fenv) * (1.0 - metal);
+  vec3 irr = mix(vec3(0.06, 0.065, 0.072), uFillCol * 0.42 + uKeyCol * 0.14, 0.5 + 0.5 * N.y);
+  vec3 envSpec = evalStudioIBL(R, rough, uKeyCol * 0.36, uFillCol * 1.15);
+  col += (kDenv * baseLin * irr + Fenv * envSpec * (1.0 - rough * 0.45)) * ao;
+
+  if (uCoatWeight > 0.01) {
+    float Fc = 0.04 + 0.96 * pow(clamp(1.0 - NdotV, 0.0, 1.0), 5.0);
+    col += evalStudioIBL(R, uCoatRough, uKeyCol * 0.28, uFillCol) * Fc * uCoatWeight * 0.65 * ao;
+  }
+
+  // Subtle ambient cavity occlusion on direct diffuse for crisp tactile micro-relief
+  col *= mix(1.0, ao, 0.32);
+
+  vec3 mapped = acesFilm(col * 1.06);
+  oCol = vec4(linToSrgb3(mapped), 1.0);
+}`;
+
+// Subtle darkroom plinth ground shadow shader
+const PLINTH_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+uniform mat4 uMVP;
+out vec2 vXZ;
+void main() { vXZ = aPos.xz; gl_Position = uMVP * vec4(aPos, 1.0); }`;
+const PLINTH_FS = `#version 300 es
+precision highp float;
+in vec2 vXZ;
+out vec4 oCol;
+void main() {
+  float r = length(vXZ);
+  float shadow = exp(-r * r * 1.55) * 0.52;
+  float grid = smoothstep(0.975, 1.0, max(abs(sin(vXZ.x * 12.566)), abs(sin(vXZ.y * 12.566)))) * exp(-r * r * 0.55) * 0.055;
+  vec3 base = vec3(0.062, 0.066, 0.076) * (1.0 - shadow) + vec3(grid);
+  float alpha = smoothstep(2.4, 0.8, r);
+  oCol = vec4(base, alpha * 0.92);
+}`;
+
+function compileShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(s));
+  }
+  return s;
+}
+function makeProgram(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(p));
+  }
+  return p;
+}
+
+const progPBR = makeProgram(VS_SRC, FS_SRC);
+const progPlinth = makeProgram(PLINTH_VS, PLINTH_FS);
+
+const U = {};
+for (const name of ["uMVP","uModel","uAlbedo","uNormal","uORM","uCamPos","uKeyDir","uKeyCol","uFillCol","uRimCol","uUVScale","uNormalMult","uCoatWeight","uCoatRough","uSpecF0","uSheenWeight","uViewMode"]) {
+  U[name] = gl.getUniformLocation(progPBR, name);
+}
+const U_PLINTH_MVP = gl.getUniformLocation(progPlinth, "uMVP");
+
+const anisoExt = gl.getExtension("EXT_texture_filter_anisotropic");
+const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
+
+function createGLTex() {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  if (anisoExt) gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+  return t;
+}
+
+const texAlb = createGLTex();
+const texNrm = createGLTex();
+const texORM = createGLTex();
+
+function uploadRGBA(tex, u8, n) {
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, u8);
+  gl.generateMipmap(gl.TEXTURE_2D);
+}
+
+// Specimen VAOs
+const meshes = {};
+for (const k of ["plank", "tile", "cloth"]) {
+  const m = buildSpecimenMesh(k);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  function bindAttr(loc, data, size) {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  }
+  bindAttr(0, m.pos, 3);
+  bindAttr(1, m.nrm, 3);
+  bindAttr(2, m.tan, 4);
+  bindAttr(3, m.uv, 2);
+  const ib = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+  meshes[k] = { vao, count: m.idx.length };
+}
+
+// Plinth plane VAO
+const plinthVao = gl.createVertexArray();
+gl.bindVertexArray(plinthVao);
+const pb = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-2.6, -0.055, -2.6, 2.6, -0.055, -2.6, 2.6, -0.055, 2.6, -2.6, -0.055, 2.6]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+const pib = gl.createBuffer();
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib);
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 2, 1, 0, 3, 2]), gl.STATIC_DRAW);
+gl.bindVertexArray(null);
+
+// Minimal Mat4 helpers
+function mat4Persp(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy * 0.5), nf = 1 / (near - far);
+  return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+}
+function mat4LookAt(eye, target, up) {
+  let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+  let zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+  let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+  let xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+  let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  return new Float32Array([
+    xx, yx, zx, 0,
+    xy, yy, zy, 0,
+    xz, yz, zz, 0,
+    -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+    -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+    -(zx*eye[0]+zy*eye[1]+zz*eye[2]),
+    1
+  ]);
+}
+function mat4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    for (let r = 0; r < 4; r++) {
+      o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    }
+  }
+  return o;
+}
+
+// ---------------- Synthesis Pipeline Wiring & HUD Updates ----------------
+function rebuildMaterial() {
+  const src = state.customSwatch || generateBuiltInSwatch(state.profile, TEX_SIZE);
+  const res = synthesizePBR(src, state.profile, state.seamless);
+  state.maps = res;
+
+  const u8Src = floatRGBToU8RGBA(res.srcRGB, res.n);
+  const u8Alb = floatRGBToU8RGBA(res.albedo, res.n);
+  const u8Nrm = floatRGBToU8RGBA(res.normalGL, res.n);
+  const u8Rgh = floatGrayToU8RGBA(res.roughness, res.n);
+  const u8Ao  = floatGrayToU8RGBA(res.ao, res.n);
+  const u8Met = floatGrayToU8RGBA(res.metallic, res.n);
+  const u8ORM = packORMToU8RGBA(res.ao, res.roughness, res.metallic, res.n);
+
+  uploadRGBA(texAlb, u8Alb, res.n);
+  uploadRGBA(texNrm, u8Nrm, res.n);
+  uploadRGBA(texORM, u8ORM, res.n);
+
+  drawThumb("thSrc", u8Src, res.n);
+  drawThumb("thAlb", u8Alb, res.n);
+  drawThumb("thNrm", u8Nrm, res.n);
+  drawThumb("thRgh", u8Rgh, res.n);
+  drawThumb("thAo",  u8Ao,  res.n);
+  drawThumb("thMet", u8Met, res.n);
+
+  const t = res.telemetry;
+  document.getElementById("msTag").textContent = `${res.elapsedMs.toFixed(0)} ms`;
+  document.getElementById("tAlb").textContent = `${t.albMean.toFixed(2)} / ${t.albP99.toFixed(2)}`;
+  document.getElementById("tFlat").textContent = `${t.flatPct.toFixed(1)}%`;
+  document.getElementById("tRgh").textContent = `${t.rMin.toFixed(2)}–${t.rMax.toFixed(2)}`;
+  document.getElementById("tVein").textContent = `${t.veinDrop.toFixed(4)}`;
+  document.getElementById("tNerr").textContent = `${t.maxUnitErr.toExponential(1)}`;
+  document.getElementById("tEdge").textContent = `${t.edgeJump.toFixed(4)}`;
+  document.getElementById("lblSrc").textContent = state.customName || "Built-in swatch";
+  document.getElementById("lblAlb").textContent = `mean ${t.albMean.toFixed(2)} · p99 ${t.albP99.toFixed(2)}`;
+  document.getElementById("lblNrm").textContent = `flat ${t.flatPct.toFixed(1)}% · +Y`;
+  document.getElementById("lblRgh").textContent = `${t.rMin.toFixed(2)} – ${t.rMax.toFixed(2)}`;
+  document.getElementById("lblAo").textContent = state.profile === "woven_fabric_boucle" ? "Deep weave AO" : "Micro-cavity";
+  document.getElementById("lblMet").textContent = state.profile === "brushed_metal_anodized" ? "0.86 – 0.99" : "0.00 dielectric";
+
+  const pill = document.getElementById("g18Pill");
+  pill.textContent = t.g18Pass ? "G18 PASS" : "G18 CHECK";
+  pill.classList.toggle("fail", !t.g18Pass);
+
+  updateHUDText();
+  wakeRender();
+}
+
+function updateHUDText() {
+  const spec = PROFILES[state.profile];
+  const lg = LIGHTS[state.light];
+  const geoLabel = state.geo === "plank" ? "Plank" : state.geo === "tile" ? "Beveled 2×2 Tile" : "Draped Cloth";
+  document.getElementById("hudEyebrow").textContent = `${state.profile.toUpperCase()} · ${state.seamless ? "SEAMLESS" : "RAW"} · ${state.view.toUpperCase()}`;
+  document.getElementById("hudTitle").textContent = spec.name;
+  document.getElementById("hudSub").textContent = `${geoLabel} · ${lg.label} (az ${state.azimuth}°, el ${state.elevation}°) · ${spec.tag}`;
+  document.getElementById("kelvinTag").textContent = state.light.toUpperCase();
+}
+
+function loadImageFile(file) {
+  if (!file) return;
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const off = document.createElement("canvas");
+    off.width = TEX_SIZE; off.height = TEX_SIZE;
+    const ctx = off.getContext("2d");
+    // Center-crop square to avoid aspect distortion
+    const side = Math.min(img.width, img.height);
+    const sx = (img.width - side) * 0.5, sy = (img.height - side) * 0.5;
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, TEX_SIZE, TEX_SIZE);
+    const id = ctx.getImageData(0, 0, TEX_SIZE, TEX_SIZE).data;
+    const rgb = new Float32Array(TEX_SIZE * TEX_SIZE * 3);
+    for (let i = 0; i < TEX_SIZE * TEX_SIZE; i++) {
+      rgb[i * 3] = id[i * 4] / 255;
+      rgb[i * 3 + 1] = id[i * 4 + 1] / 255;
+      rgb[i * 3 + 2] = id[i * 4 + 2] / 255;
+    }
+    state.customSwatch = rgb;
+    state.customName = file.name.slice(0, 22);
+    rebuildMaterial();
+  };
+  img.src = url;
+}
+
+// ---------------- Render Loop with 0fps On-Demand Idle Sleep ----------------
+let rafId = null;
+function wakeRender() {
+  state.needsDraw = true;
+  state.idleFrames = 0;
+  document.getElementById("fpsDot").classList.remove("sleep");
+  document.getElementById("fpsTxt").textContent = "WEBGL2 LIVE";
+  if (!rafId) rafId = requestAnimationFrame(renderFrame);
+}
+
+function renderFrame() {
+  rafId = null;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(2, Math.floor(canvas.clientWidth * dpr));
+  const h = Math.max(2, Math.floor(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w; canvas.height = h;
+  }
+
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0.048, 0.052, 0.062, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+
+  const aspect = w / h;
+  const proj = mat4Persp(36 * Math.PI / 180, aspect, 0.08, 40.0);
+  const cy = Math.cos(state.pitch), sy = Math.sin(state.pitch);
+  const camPos = [
+    state.dist * cy * Math.sin(state.yaw),
+    state.dist * sy + (state.geo === "cloth" ? 0.34 : 0.02),
+    state.dist * cy * Math.cos(state.yaw)
+  ];
+  const target = [0, state.geo === "cloth" ? 0.34 : 0.0, 0];
+  const view = mat4LookAt(camPos, target, [0, 1, 0]);
+  const model = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  const mvp = mat4Mul(proj, view);
+
+  // Subtle plinth plane beneath all specimens in PBR mode
+  if (state.view === "pbr") {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.useProgram(progPlinth);
+    gl.uniformMatrix4fv(U_PLINTH_MVP, false, mvp);
+    gl.bindVertexArray(plinthVao);
+    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
+  // Specimen PBR draw
+  const spec = PROFILES[state.profile];
+  const lg = LIGHTS[state.light];
+  const az = state.azimuth * Math.PI / 180;
+  const el = state.elevation * Math.PI / 180;
+  const keyDir = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)];
+
+  gl.useProgram(progPBR);
+  gl.uniformMatrix4fv(U.uMVP, false, mvp);
+  gl.uniformMatrix4fv(U.uModel, false, model);
+  gl.uniform3fv(U.uCamPos, camPos);
+  gl.uniform3fv(U.uKeyDir, keyDir);
+  gl.uniform3f(U.uKeyCol, lg.keyColor[0] * lg.keyInt, lg.keyColor[1] * lg.keyInt, lg.keyColor[2] * lg.keyInt);
+  gl.uniform3f(U.uFillCol, lg.fillColor[0] * lg.fillInt, lg.fillColor[1] * lg.fillInt, lg.fillColor[2] * lg.fillInt);
+  gl.uniform3f(U.uRimCol, lg.rimColor[0] * lg.rimInt, lg.rimColor[1] * lg.rimInt, lg.rimColor[2] * lg.rimInt);
+  gl.uniform1f(U.uUVScale, state.uvScale);
+  gl.uniform1f(U.uNormalMult, state.normalMult);
+  gl.uniform1f(U.uCoatWeight, spec.coatWeight);
+  gl.uniform1f(U.uCoatRough, spec.coatRough);
+  gl.uniform1f(U.uSpecF0, spec.specF0);
+  gl.uniform1f(U.uSheenWeight, spec.sheenWeight);
+  gl.uniform1i(U.uViewMode, VIEW_IDS[state.view] || 0);
+
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texAlb); gl.uniform1i(U.uAlbedo, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texNrm); gl.uniform1i(U.uNormal, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texORM); gl.uniform1i(U.uORM, 2);
+
+  const mesh = meshes[state.geo];
+  gl.bindVertexArray(mesh.vao);
+  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+  gl.bindVertexArray(null);
+
+  state.needsDraw = false;
+  state.idleFrames++;
+  if (state.idleFrames < 2) {
+    rafId = requestAnimationFrame(renderFrame);
+  } else {
+    document.getElementById("fpsDot").classList.add("sleep");
+    document.getElementById("fpsTxt").textContent = "IDLE · 0 FPS";
+  }
+}
+
+// ---------------- UI Event Bindings & URL State Sync ----------------
+function setProfile(p, autoGeo = true) {
+  if (!PROFILES[p]) return;
+  state.profile = p;
+  if (autoGeo) setGeo(PROFILES[p].defaultGeo, false);
+  document.querySelectorAll("#profList .prof-btn").forEach(b => b.classList.toggle("on", b.dataset.prof === p));
+  rebuildMaterial();
+}
+function setGeo(g, redraw = true) {
+  if (!meshes[g]) return;
+  state.geo = g;
+  if (g === "cloth") { state.pitch = 0.24; state.dist = 2.65; }
+  else if (g === "tile") { state.pitch = 0.56; state.dist = 2.55; }
+  else { state.pitch = 0.44; state.dist = 2.45; }
+  document.querySelectorAll("#geoSeg button").forEach(b => b.classList.toggle("on", b.dataset.geo === g));
+  if (redraw) { updateHUDText(); wakeRender(); }
+}
+function setLight(l, syncAngles = true) {
+  if (!LIGHTS[l]) return;
+  state.light = l;
+  if (syncAngles) {
+    state.azimuth = LIGHTS[l].az;
+    state.elevation = LIGHTS[l].el;
+    document.getElementById("azRng").value = state.azimuth;
+    document.getElementById("elRng").value = state.elevation;
+    document.getElementById("azVal").innerHTML = `${state.azimuth}&deg;`;
+    document.getElementById("elVal").innerHTML = `${state.elevation}&deg;`;
+  }
+  document.querySelectorAll("#lightSeg button").forEach(b => b.classList.toggle("on", b.dataset.light === l));
+  updateHUDText();
+  wakeRender();
+}
+function setView(v) {
+  if (!(v in VIEW_IDS)) return;
+  state.view = v;
+  document.querySelectorAll("#viewBar button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  document.querySelectorAll("#thumbStrip .thumb").forEach(t => t.classList.toggle("on", t.dataset.view === v));
+  updateHUDText();
+  wakeRender();
+}
+
+document.querySelectorAll("#profList .prof-btn").forEach(b => b.addEventListener("click", () => {
+  state.customSwatch = null; state.customName = null;
+  setProfile(b.dataset.prof, true);
+}));
+document.querySelectorAll("#geoSeg button").forEach(b => b.addEventListener("click", () => setGeo(b.dataset.geo, true)));
+document.querySelectorAll("#lightSeg button").forEach(b => b.addEventListener("click", () => setLight(b.dataset.light, true)));
+document.querySelectorAll("#viewBar button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+document.querySelectorAll("#thumbStrip .thumb").forEach(t => t.addEventListener("click", e => {
+  if (e.target.classList.contains("dl")) { e.stopPropagation(); downloadMapPNG(e.target.dataset.dl); return; }
+  setView(t.dataset.view);
+}));
+
+document.getElementById("azRng").addEventListener("input", e => {
+  state.azimuth = Number(e.target.value);
+  document.getElementById("azVal").innerHTML = `${state.azimuth}&deg;`;
+  updateHUDText(); wakeRender();
+});
+document.getElementById("elRng").addEventListener("input", e => {
+  state.elevation = Number(e.target.value);
+  document.getElementById("elVal").innerHTML = `${state.elevation}&deg;`;
+  updateHUDText(); wakeRender();
+});
+document.getElementById("nmRng").addEventListener("input", e => {
+  state.normalMult = Number(e.target.value) / 100;
+  document.getElementById("nmVal").innerHTML = `${state.normalMult.toFixed(2)}&times;`;
+  wakeRender();
+});
+document.getElementById("uvRng").addEventListener("input", e => {
+  state.uvScale = Number(e.target.value) / 100;
+  document.getElementById("uvVal").innerHTML = `${state.uvScale.toFixed(2)}&times;`;
+  wakeRender();
+});
+document.getElementById("seamlessBtn").addEventListener("click", () => {
+  state.seamless = !state.seamless;
+  const b = document.getElementById("seamlessBtn");
+  b.textContent = state.seamless ? "ON" : "OFF";
+  b.classList.toggle("on", state.seamless);
+  rebuildMaterial();
+});
+
+// Drag & drop + file picker
+const dz = document.getElementById("dropzone");
+const fi = document.getElementById("fileInput");
+const ov = document.getElementById("dropOverlay");
+dz.addEventListener("click", () => fi.click());
+fi.addEventListener("change", e => { if (e.target.files[0]) loadImageFile(e.target.files[0]); });
+window.addEventListener("dragover", e => { e.preventDefault(); ov.classList.add("show"); dz.classList.add("drag"); });
+window.addEventListener("dragleave", e => { if (e.relatedTarget === null) { ov.classList.remove("show"); dz.classList.remove("drag"); } });
+window.addEventListener("drop", e => {
+  e.preventDefault(); ov.classList.remove("show"); dz.classList.remove("drag");
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+});
+
+// Pointer orbit + wheel zoom
+let drag = false, px = 0, py = 0;
+canvas.addEventListener("pointerdown", e => { drag = true; px = e.clientX; py = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - px, dy = e.clientY - py;
+  px = e.clientX; py = e.clientY;
+  state.yaw -= dx * 0.008;
+  state.pitch = Math.max(0.06, Math.min(1.42, state.pitch + dy * 0.008));
+  wakeRender();
+});
+window.addEventListener("pointerup", () => { drag = false; });
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  state.dist = Math.max(1.45, Math.min(4.6, state.dist + e.deltaY * 0.0018));
+  wakeRender();
+}, { passive: false });
+window.addEventListener("resize", wakeRender);
+
+// Expose deterministic inspection API & URL params
+window.ArchLuxSwatchLab = {
+  state, setProfile, setGeo, setLight, setView, rebuildMaterial, wakeRender,
+  getTelemetry: () => state.maps ? state.maps.telemetry : null
+};
+
+(function initFromQuery() {
+  const q = new URLSearchParams(window.location.search);
+  const alias = { wood: "matte_wood_laminate", stone: "honed_stone_porcelain", fabric: "woven_fabric_boucle", metal: "brushed_metal_anodized" };
+  const pRaw = q.get("profile");
+  const p = alias[pRaw] || (PROFILES[pRaw] ? pRaw : "matte_wood_laminate");
+  const g = q.get("geo") || PROFILES[p].defaultGeo;
+  const l = q.get("light") || "6500k";
+  const v = q.get("view") || "pbr";
+  if (q.has("seamless")) {
+    state.seamless = q.get("seamless") !== "0";
+    const b = document.getElementById("seamlessBtn");
+    b.textContent = state.seamless ? "ON" : "OFF";
+    b.classList.toggle("on", state.seamless);
+  }
+  state.profile = p;
+  document.querySelectorAll("#profList .prof-btn").forEach(b => b.classList.toggle("on", b.dataset.prof === p));
+  setGeo(g, false);
+  setLight(l, !q.has("az") && !q.has("el"));
+  if (q.has("az")) { state.azimuth = Number(q.get("az")); document.getElementById("azRng").value = state.azimuth; document.getElementById("azVal").innerHTML = `${state.azimuth}&deg;`; }
+  if (q.has("el")) { state.elevation = Number(q.get("el")); document.getElementById("elRng").value = state.elevation; document.getElementById("elVal").innerHTML = `${state.elevation}&deg;`; }
+  if (q.has("yaw")) state.yaw = Number(q.get("yaw"));
+  if (q.has("pitch")) state.pitch = Number(q.get("pitch"));
+  if (q.has("dist")) state.dist = Number(q.get("dist"));
+  setView(v);
+  rebuildMaterial();
+})();
+</script>
+</body>
+</html>

@@ -1439,3 +1439,277 @@ def lint_architectural_plan(
     if strict and not report.passed:
         raise ArchLuxGateError(report)
     return report
+
+
+# ---------------------------------------------------------------------------
+# G18 (v0.6 pre-research) — Swatch-to-PBR Physical Energy, Normal & Flatness Gate
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class SwatchPBRLintThresholds:
+    """Deterministic engineering thresholds for G18 (Swatch-to-PBR physical validity)."""
+
+    max_albedo_p99: float = 0.82
+    max_albedo_mean: float = 0.76
+    max_normal_unit_error: float = 1e-3
+    max_normal_unit_error_u8_mean: float = 0.005
+    max_normal_unit_error_u8_max: float = 0.015
+    min_normal_nz_mean: float = 0.50
+    min_honed_stone_flatness_pct: float = 92.0
+    max_honed_stone_vein_height_drop: float = 0.10
+    min_honed_stone_vein_edge_nz: float = 0.980
+    min_fabric_roughness_p05: float = 0.84
+    min_metal_metallic_mean: float = 0.85
+    max_seamless_albedo_edge_jump: float = 0.08
+    max_seamless_normal_edge_jump: float = 0.08
+    max_seamless_height_edge_jump: float = 0.08
+    max_seamless_edge_to_interior_ratio: float = 3.5
+    seamless_edge_ratio_floor: float = 0.035
+
+
+def lint_swatch_pbr_maps(
+    result_or_maps: Any,
+    *,
+    profile: str | None = None,
+    require_seamless: bool | None = None,
+    thresholds: SwatchPBRLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G18 Hard Gate (``G18_SWATCH_PBR_ENERGY_AND_FLATNESS``):
+      * Physical albedo energy conservation: ``p99 <= 0.82`` and ``mean <= 0.76``
+      * Tangent-space OpenGL normal map unit-vector accuracy (``< 1e-3`` on float
+        normal maps; bounded quantization tolerance on 8-bit PNG reload) & ``nz > 0``
+      * ``honed_stone_porcelain`` explicit vein-depth suppression (macro flatness
+        ``>= 92%`` and zero fake craters/cliffs along dark mineral veins)
+      * ``woven_fabric_boucle`` ultra-matte roughness alignment (``G11``)
+      * ``brushed_metal_anodized`` high metallic conductance
+      * Seamless tile boundary continuity across top/bottom & left/right edges
+        when ``require_seamless=True``
+    """
+    from archlux.swatch_pbr import MaterialProfile, SwatchPBRResult, compute_swatch_pbr_metrics, resolve_profile
+
+    th = thresholds or SwatchPBRLintThresholds()
+    is_u8_normal = False
+
+    if isinstance(result_or_maps, SwatchPBRResult):
+        prof = resolve_profile(profile) if profile is not None else result_or_maps.profile
+        seamless_req = bool(result_or_maps.seamless) if require_seamless is None else bool(require_seamless)
+        alb = np.asarray(result_or_maps.albedo, dtype=np.float32)
+        nxyz = np.asarray(result_or_maps.normal_xyz, dtype=np.float32)
+        rgh = np.asarray(result_or_maps.roughness, dtype=np.float32)
+        met = np.asarray(result_or_maps.metallic, dtype=np.float32)
+        ao_a = np.asarray(result_or_maps.ao, dtype=np.float32)
+        hgt = np.asarray(result_or_maps.height, dtype=np.float32)
+    elif isinstance(result_or_maps, dict):
+        prof = resolve_profile(profile or "matte_wood_laminate")
+        seamless_req = bool(require_seamless) if require_seamless is not None else False
+        alb_raw = np.asarray(result_or_maps["albedo"])
+        alb = (alb_raw.astype(np.float32) / 255.0) if alb_raw.dtype == np.uint8 else alb_raw.astype(np.float32)
+
+        if "normal_xyz" in result_or_maps and result_or_maps["normal_xyz"] is not None:
+            nxyz = np.asarray(result_or_maps["normal_xyz"], dtype=np.float32)
+        else:
+            ngl_raw = np.asarray(result_or_maps["normal_gl"])
+            if ngl_raw.dtype == np.uint8:
+                is_u8_normal = True
+                ngl = ngl_raw.astype(np.float32) / 255.0
+            else:
+                ngl = ngl_raw.astype(np.float32)
+            nxyz = ngl * 2.0 - 1.0
+
+        def _norm01(key: str, default_val: float) -> np.ndarray:
+            if key not in result_or_maps or result_or_maps[key] is None:
+                return np.full(alb.shape[:2], default_val, dtype=np.float32)
+            raw = np.asarray(result_or_maps[key])
+            if raw.ndim == 3:
+                raw = raw[..., 0]
+            return (raw.astype(np.float32) / 255.0) if raw.dtype == np.uint8 else raw.astype(np.float32)
+
+        rgh = _norm01("roughness", 0.5)
+        met = _norm01("metallic", 0.0)
+        ao_a = _norm01("ao", 1.0)
+        hgt = _norm01("height", 0.5)
+    else:
+        raise TypeError("result_or_maps must be a SwatchPBRResult or dict of map arrays")
+
+    metrics = compute_swatch_pbr_metrics(alb, nxyz, rgh, met, ao_a, hgt)
+    violations: list[GateViolation] = []
+    code = "G18_SWATCH_PBR_ENERGY_AND_FLATNESS"
+
+    # 1. Physical Albedo Energy Conservation (p99 <= 0.82 and mean <= 0.76)
+    if metrics["albedo_p99"] > th.max_albedo_p99 or metrics["albedo_mean"] > th.max_albedo_mean:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target=f"Albedo:{prof.value}",
+                message="Swatch albedo violates physical energy-conservation ceiling (p99 <= 0.82, mean <= 0.76).",
+                observed={"albedo_p99": metrics["albedo_p99"], "albedo_mean": metrics["albedo_mean"]},
+                threshold={"max_albedo_p99": th.max_albedo_p99, "max_albedo_mean": th.max_albedo_mean},
+            )
+        )
+
+    # 2. Normal Map Unit-Vector Normalization & Positive Hemisphere
+    nz_min = float(np.min(nxyz[..., 2]))
+    if is_u8_normal:
+        unit_bad = (
+            metrics["normal_unit_error_mean"] > th.max_normal_unit_error_u8_mean
+            or metrics["normal_unit_error_max"] > th.max_normal_unit_error_u8_max
+        )
+        unit_thresh: Any = {
+            "u8_mean": th.max_normal_unit_error_u8_mean,
+            "u8_max": th.max_normal_unit_error_u8_max,
+        }
+    else:
+        unit_bad = metrics["normal_unit_error_max"] >= th.max_normal_unit_error
+        unit_thresh = f"< {th.max_normal_unit_error}"
+
+    if unit_bad or metrics["normal_nz_mean"] < th.min_normal_nz_mean or nz_min <= 0.0:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target=f"NormalGL:{prof.value}",
+                message="Tangent-space normal map failed unit-vector normalization or positive-Z hemisphere check.",
+                observed={
+                    "unit_error_max": metrics["normal_unit_error_max"],
+                    "unit_error_mean": metrics["normal_unit_error_mean"],
+                    "nz_mean": metrics["normal_nz_mean"],
+                    "nz_min": round(nz_min, 5),
+                },
+                threshold={"unit_error": unit_thresh, "min_nz_mean": th.min_normal_nz_mean, "nz_min": "> 0.0"},
+            )
+        )
+
+    # 3. Profile-Specific Physics Rules
+    if prof == MaterialProfile.HONED_STONE_PORCELAIN:
+        if metrics["normal_flatness_pct"] < th.min_honed_stone_flatness_pct:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target="HonedStone:Flatness",
+                    message="Honed stone/porcelain macro normal flatness fell below 92% (excessive fake surface bumps).",
+                    observed={"normal_flatness_pct": metrics["normal_flatness_pct"]},
+                    threshold=f">= {th.min_honed_stone_flatness_pct}%",
+                )
+            )
+        if metrics["vein_area_pct"] >= 1.0 and (
+            metrics["vein_height_drop"] > th.max_honed_stone_vein_height_drop
+            or metrics["vein_edge_nz_mean"] < th.min_honed_stone_vein_edge_nz
+        ):
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target="HonedStone:VeinSuppression",
+                    message="Dark veins on honed stone/porcelain were carved into fake depth pits or steep normal cliffs.",
+                    observed={
+                        "vein_area_pct": metrics["vein_area_pct"],
+                        "vein_height_drop": metrics["vein_height_drop"],
+                        "vein_edge_nz_mean": metrics["vein_edge_nz_mean"],
+                    },
+                    threshold={
+                        "max_vein_height_drop": th.max_honed_stone_vein_height_drop,
+                        "min_vein_edge_nz": th.min_honed_stone_vein_edge_nz,
+                    },
+                )
+            )
+
+    if prof == MaterialProfile.WOVEN_FABRIC_BOUCLE:
+        if metrics["roughness_p05"] < th.min_fabric_roughness_p05:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target="WovenFabric:RoughnessG11",
+                    message="Woven fabric roughness dropped below G11 ultra-matte threshold (risk of synthetic satin sheen).",
+                    observed={"roughness_p05": metrics["roughness_p05"], "roughness_min": metrics["roughness_min"]},
+                    threshold=f"p05 >= {th.min_fabric_roughness_p05}",
+                )
+            )
+
+    if prof == MaterialProfile.BRUSHED_METAL_ANODIZED:
+        if metrics["metallic_mean"] < th.min_metal_metallic_mean:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target="BrushedMetal:Metallic",
+                    message="Brushed/anodized metal metallic map fell below physical conductor floor.",
+                    observed={"metallic_mean": metrics["metallic_mean"]},
+                    threshold=f">= {th.min_metal_metallic_mean}",
+                )
+            )
+
+    # 4. Seamless Tile Boundary Continuity (when make_seamless=True)
+    if seamless_req:
+        se = metrics["seamless_edge"]
+        for map_key, abs_lim in (
+            ("albedo", th.max_seamless_albedo_edge_jump),
+            ("normal_gl", th.max_seamless_normal_edge_jump),
+            ("height", th.max_seamless_height_edge_jump),
+        ):
+            edge_val = float(se[map_key]["max_edge"])
+            int_step = float(se[map_key]["interior_step"])
+            rel_lim = max(th.seamless_edge_ratio_floor, th.max_seamless_edge_to_interior_ratio * int_step)
+            eff_abs_lim = min(0.14, max(abs_lim, 1.85 * int_step))
+            if edge_val > eff_abs_lim or edge_val > rel_lim:
+                violations.append(
+                    GateViolation(
+                        code=code,
+                        severity="ERROR",
+                        target=f"SeamlessBoundary:{map_key}",
+                        message=f"Tile boundary discontinuity on '{map_key}' exceeds seamless quilting threshold.",
+                        observed=se[map_key],
+                        threshold={"abs_max": round(eff_abs_lim, 5), "rel_max": round(rel_lim, 5)},
+                    )
+                )
+
+    report = GateReport(
+        gate_type="swatch_pbr",
+        passed=len(violations) == 0,
+        violations=violations,
+        checks_run=[code],
+        summary={
+            "profile": prof.value,
+            "require_seamless": seamless_req,
+            "metrics": metrics,
+        },
+    )
+    if strict and not report.passed:
+        raise ArchLuxGateError(report)
+    return report
+
+
+def lint_swatch_pbr_dir(
+    out_dir: str | Path,
+    *,
+    profile: str,
+    require_seamless: bool = False,
+    thresholds: SwatchPBRLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """Load an exported 6-map Swatch-to-PBR directory and enforce G18 hard gate."""
+    base = Path(out_dir)
+    required = {
+        "albedo": ("albedo.png", "RGB"),
+        "normal_gl": ("normal_gl.png", "RGB"),
+        "roughness": ("roughness.png", "L"),
+        "metallic": ("metallic.png", "L"),
+        "ao": ("ao.png", "L"),
+        "height": ("height.png", "L"),
+    }
+    maps: dict[str, np.ndarray] = {}
+    for key, (fname, mode) in required.items():
+        p = base / fname
+        if not p.is_file():
+            raise FileNotFoundError(f"Missing required PBR map '{fname}' in {base}")
+        maps[key] = np.asarray(Image.open(p).convert(mode))
+    return lint_swatch_pbr_maps(
+        maps,
+        profile=profile,
+        require_seamless=require_seamless,
+        thresholds=thresholds,
+        strict=strict,
+    )

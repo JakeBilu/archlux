@@ -45,4 +45,5 @@ __all__ = [
     "micro_realism",
     "evolver",
     "lint_gate",
+    "swatch_pbr",
 ]
