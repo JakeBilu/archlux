@@ -85,12 +85,14 @@ When Blender 5.2+ is available on a GPU worker:
    archlux lint-image renders/master_final.png
    ```
 
-### Phase 6 — Export Single-File Offline WebGL2 Baked-GI VR Walkthrough
-Package the entire plan, 5-layer MEP X-Ray network, BQ takeoff, style switcher, and optional local `.glb` binary into a **100% self-contained, zero-CDN, double-click `.html` file** with automatic `0fps` idle sleep:
+### Phase 6 — Bake Dual-State Cycles GI & Export Zero-CDN WebGL2 VR Walkthrough
+Bake the high-poly Blender 5.2+ `.blend` into a compact (`< 8 MiB`) dual-state Daylight (`128 spp`) + Night `3000K` (`96 spp`) WebP Baked-GI `.glb` via `archlux/bake_vr_glb.py`, then package the plan, 5-layer 3D tubular MEP X-Ray network, BQ takeoff, and `.glb` into a zero-CDN interactive WebGL2 walkthrough `.html` (either streaming a sibling `.glb` for web hosting OR base64-embedded for 100% offline `file://` double-click):
 ```bash
-archlux vr-export --plan my_plan.json --out-html out/walkthrough_vr.html
-# Optionally embed Blender .glb geometry:
-archlux vr-export --plan my_plan.json --glb out/scene.glb --out-html out/walkthrough_vr.html
+# Streaming web/GitHub Pages mode (fast <90 KB HTML + sibling baked-GI .glb):
+archlux vr-export --plan my_plan.json --glb-url media/demo01_baked_gi.glb --out-html docs/viewer_demo.html
+
+# 100% zero-CDN single-file offline double-click HTML (--embed-glb):
+archlux vr-export --plan my_plan.json --glb out/scene_baked_gi.glb --embed-glb --out-html out/walkthrough_offline.html
 ```
 
 ---

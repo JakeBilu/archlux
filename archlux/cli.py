@@ -134,7 +134,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_vr = sub.add_parser("vr-export", help="Export a 100% offline, zero-CDN, single-file WebGL2 Baked-GI VR walkthrough HTML")
     p_vr.add_argument("--plan", default="demo01", help="Plan JSON path or built-in preset (demo01 | demo02)")
     p_vr.add_argument("--out-html", required=True, help="Output standalone .html file path")
-    p_vr.add_argument("--glb", default=None, help="Optional local .glb asset to embed base64 inside the offline HTML")
+    p_vr.add_argument("--glb", default=None, help="Optional local Cycles Baked-GI .glb asset path")
+    p_vr.add_argument("--glb-url", default=None, help="Optional relative/sibling URL for the .glb (e.g. media/demo01_baked_gi.glb for GitHub Pages)")
+    p_vr.add_argument("--embed-glb", action="store_true", help="Embed --glb binary inline as base64 for 100% offline file:// double-click single-file HTML")
 
     p_lint_plan = sub.add_parser("lint-plan", help="Hard-gate check an ArchitecturalPlan against G16 (MEP) & G17 (Scale/Clearance)")
     p_lint_plan.add_argument("plan", help="Plan JSON path or built-in preset (demo01 | demo02)")
@@ -283,13 +285,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         plan = _load_plan_arg(args.plan)
         mep = route_mep_for_plan(plan)
         bq = compute_bill_of_quantities(plan, mep_layout=mep)
-        out = export_vr_html(plan, args.out_html, mep_layout=mep, bq_report=bq, glb_path=args.glb)
+        embed_flag = bool(args.embed_glb) or (args.glb is not None and not args.glb_url)
+        out = export_vr_html(
+            plan,
+            args.out_html,
+            mep_layout=mep,
+            bq_report=bq,
+            glb_path=args.glb,
+            glb_url=args.glb_url,
+            embed_glb=embed_flag,
+        )
         print(
             json.dumps(
                 {
                     "project_id": plan.project_id,
                     "exported_html": str(out),
                     "size_bytes": out.stat().st_size,
+                    "glb_url": args.glb_url,
+                    "embedded_glb": bool(embed_flag and args.glb),
                     "mep_runs": len(mep.runs),
                     "bq_total_usd": bq.total_usd,
                 },

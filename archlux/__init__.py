@@ -35,6 +35,7 @@ __all__ = [
     "cad_bq",
     "prompt_compiler",
     "vr_exporter",
+    "bake_vr_glb",
     "lighting",
     "materials",
     "multipass",

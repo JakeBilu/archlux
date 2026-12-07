@@ -82,7 +82,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 <div class="wrap hero">
   <div class="eyebrow">Full-Stack Archviz · Blender 5.2 Cycles · Offline WebGL2 VR · DXF/MEP · MIT · 17 Code Gates</div>
   <h1>Architecture that grades itself.</h1>
-  <p class="lede">One clean-room single-source engine spanning <b>calibrated floorplans &amp; 5-layer 3D MEP routing (G16)</b>, <b>pure-Python AutoCAD R2000 DXF &amp; Bill of Quantities (G17)</b>, <b>Corona-grade Blender 5.2 Cycles multi-layer raytracing &amp; Cloth Wind (G1–G15)</b>, <b>Two-Stage photography prompt compilation</b>, and a <b>zero-CDN 84&nbsp;KB offline WebGL2 Baked-GI VR walkthrough</b>.</p>
+  <p class="lede">One clean-room single-source engine spanning <b>calibrated floorplans &amp; 5-layer 3D MEP routing (G16)</b>, <b>pure-Python AutoCAD R2000 DXF &amp; Bill of Quantities (G17)</b>, <b>Corona-grade Blender 5.2 Cycles multi-layer raytracing &amp; Cloth Wind (G1–G15)</b>, <b>Two-Stage photography prompt compilation</b>, and a <b>zero-CDN Cycles Baked-GI high-poly WebGL2 VR walkthrough (154k tris · 7.8 MiB)</b>.</p>
   <p class="lede" style="margin-top:14px;color:var(--mute)">全栈自主建筑设计与光追引擎：17 道可执行代码硬门禁贯通平面校准、五层 3D 机电水电、AutoCAD DXF/工程量清单、Corona 级 Cycles 多通道光追与零 CDN 离线 WebGL2 VR 漫游。</p>
   <div class="cta"><a class="btn sig" href="viewer_demo.html">Launch Offline 3D VR Walkthrough &rarr;</a><a class="btn pri" href="#start">Quick Start</a><a class="btn" href="#gate">All 17 Gates</a><a class="btn" href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub Repo</a></div>
   <div style="margin-top:40px;border:1px solid var(--hair);background:#141414;overflow:hidden">
@@ -106,18 +106,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 </div></section>
 
 <section id="vr"><div class="wrap">
-  <h2><span>02</span> Offline single-file WebGL2 Baked-GI VR walkthrough (zero CDN · 84 KB)</h2>
+  <h2><span>02</span> Real high-poly Cycles Baked-GI WebGL2 VR walkthrough (154k tris · 7.8 MiB · zero CDN)</h2>
   <div class="vr-stage">
-    <iframe src="viewer_demo.html" title="ArchLux v0.5.0 Offline Baked-GI VR Walkthrough" loading="lazy"></iframe>
+    <iframe src="viewer_demo.html" title="ArchLux v0.5.0 Cycles Baked-GI High-Poly VR Walkthrough" loading="lazy"></iframe>
   </div>
   <div class="vr-bar">
-    <span>Split 2D/3D CAD minimap + click-to-teleport · Hinged doors (0&deg;&harr;85&deg;) · Per-room circuits · Day/Night 3000K LightMix · 5-Layer 3D MEP X-Ray · Automatic 0&nbsp;fps idle sleep</span>
+    <span>Real sculpted bed, billowing sheer curtains &amp; braided ficus baked in Cycles (Day 128spp + Night 3000K 96spp WebP) · Split 2D/3D CAD teleport · 5-Layer 3D tubular MEP X-Ray · 0&nbsp;fps sleep</span>
     <a class="btn pri" href="viewer_demo.html" target="_blank" rel="noopener">Open Fullscreen VR &nearr;</a>
   </div>
 </div></section>
 
 <section id="modules"><div class="wrap">
-  <h2><span>03</span> Fourteen modules, one single source of truth</h2>
+  <h2><span>03</span> Fifteen modules, one single source of truth</h2>
   <svg class="flow" viewBox="0 0 1124 150" role="img" aria-label="Pipeline: plan schema and 5-layer MEP, G16 and G17 gates, Cycles GPU multilayer EXR and DXF/BQ, studio stack and VFB, offline VR HTML and post gates">
     <g fill="none" stroke="#111" stroke-width="1">
       <rect x="1" y="30" width="170" height="70"/><rect x="211" y="30" width="170" height="70"/><rect x="421" y="30" width="170" height="70"/>
@@ -138,7 +138,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     <div class="mod"><h3>archlux.plan_schema</h3><p>Canonical right-handed Z-up SI-meter <code>ArchitecturalPlan</code> SSOT with rooms, walls, hinged doors, glazing, wet zones, scale calibration anchors and dimension chains.</p></div>
     <div class="mod"><h3>archlux.mep_router</h3><p>Automated 5-layer 3D orthogonal MEP routing (<code>lighting</code>, <code>power</code>, <code>data_elv</code>, <code>water_supply</code>, <code>drainage</code>), latch-side 1,300 mm switches, EMI separation and <code>G16</code> enforcement.</p></div>
     <div class="mod"><h3>archlux.cad_bq</h3><p>Pure-Python AutoCAD R2000 (<code>AC1015</code>) layered millimeter <code>.dxf</code> exporter, Swiss-minimalist bilingual SVG dimension-chain floorplan, indicative USD BQ (JSON/MD/HTML) and <code>G17</code> auditor.</p></div>
-    <div class="mod"><h3>archlux.vr_exporter</h3><p>Single-file, zero-CDN offline WebGL2 Baked-GI VR walkthrough: Split 2D/3D CAD minimap, click teleport, hinged doors, room light switches, Day/Night 3000K, 5-layer MEP X-Ray, optional <code>.glb</code> unpacker and 0 fps sleep.</p></div>
+    <div class="mod"><h3>archlux.bake_vr_glb</h3><p>Blender 5.2+ Cycles GPU Dual-State GI Lightmap Baker: preserves sculpted beds, Cloth-Physics drapes &amp; botanical leaves (~154k tris) while baking uniform ACES 2.0 Day (128 spp) + Night 3000K (96 spp) WebP atlases into a &lt; 8 MiB <code>.glb</code>.</p></div>
+    <div class="mod"><h3>archlux.vr_exporter</h3><p>Zero-CDN WebGL2 Cycles Baked-GI VR engine: zero-copy GPU <code>.glb</code> + <code>EXT_texture_webp</code> loader (<code>--glb-url</code> or <code>--embed-glb</code> offline single-file HTML), Split 2D/3D CAD minimap, real Day/Night 3000K crossfade, 5-layer tubular MEP X-Ray and 0 fps sleep.</p></div>
     <div class="mod"><h3>archlux.prompt_compiler</h3><p>Two-Stage architectural photography prompt compiler (1.35 m tilt-shift, 45&deg; sun, 3000K cove / 4000K downlight, 6 luxury style presets, optional Stage-2 <code>1/15s</code> slow-shutter <code>Motion-Blurred Occupants</code> + VLM QA rubric).</p></div>
     <div class="mod"><h3>archlux.lighting</h3><p>6650 K cool sky + 5500 K sun vs. localised 3000 K champagne LEDs, automatic LightGroups (<code>LG_Sky/Sun/CoveLED/Pendant</code>), auto-snapped Portals and wall-grazing hot-spot softening.</p></div>
     <div class="mod"><h3>archlux.materials</h3><p>Non-destructive PBR compiler: dual-scale surface imperfection, dual-coat 2K open-pore walnut/oak wood upgrades, bevel normal chaining and physical albedo ceiling (&le; 0.76).</p></div>

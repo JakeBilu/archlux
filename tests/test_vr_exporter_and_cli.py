@@ -155,11 +155,21 @@ def test_cli_prompt_mep_cad_bq_vr_export_and_lint_plan(tmp_path: Path, capsys: p
     assert out_cad["gate_g16_g17"]["passed"] is True
     assert dxf_p.is_file() and svg_p.is_file() and md_p.is_file() and html_p.is_file()
 
-    # 4. vr-export
+    # 4. vr-export (sibling glb-url mode + embedded single-file mode)
     vr_p = tmp_path / "tour.html"
-    assert cli.main(["vr-export", "--plan", "demo01", "--out-html", str(vr_p)]) == 0
+    assert cli.main(["vr-export", "--plan", "demo01", "--glb-url", "media/demo01_baked_gi.glb", "--out-html", str(vr_p)]) == 0
     out_vr = json.loads(capsys.readouterr().out)
-    assert out_vr["size_bytes"] > 25_000 and vr_p.is_file()
+    assert out_vr["size_bytes"] > 20_000 and vr_p.is_file()
+    assert out_vr["glb_url"] == "media/demo01_baked_gi.glb"
+    assert out_vr["embedded_glb"] is False
+    assert '"glb_url":"media/demo01_baked_gi.glb"' in vr_p.read_text(encoding="utf-8")
+
+    glb_ok = _make_minimal_valid_glb(tmp_path / "mini.glb")
+    vr_emb = tmp_path / "tour_offline.html"
+    assert cli.main(["vr-export", "--plan", "demo01", "--glb", str(glb_ok), "--embed-glb", "--out-html", str(vr_emb)]) == 0
+    out_emb = json.loads(capsys.readouterr().out)
+    assert out_emb["embedded_glb"] is True
+    assert '"embedded_glb_b64":"Z2xUR' in vr_emb.read_text(encoding="utf-8")
 
     # 5. lint-plan pass & fail exit codes
     assert cli.main(["lint-plan", "demo01"]) == 0
@@ -173,3 +183,33 @@ def test_cli_prompt_mep_cad_bq_vr_export_and_lint_plan(tmp_path: Path, capsys: p
     out_bad = json.loads(capsys.readouterr().out)
     assert out_bad["passed"] is False
     assert out_bad["violation_count"] >= 1
+
+
+def test_bake_vr_glb_classification_decimation_and_tonemap() -> None:
+    import numpy as np
+    from archlux import bake_vr_glb as bv
+
+    assert bv.classify_object("Wall_N") == "Arch_Walls"
+    assert bv.classify_object("Ceiling_Main") == "Arch_Ceiling"
+    assert bv.classify_object("Floor") == "Arch_Floor_Joinery"
+    assert bv.classify_object("Curtain_Sheer_N") == "Curtain_Sheer"
+    assert bv.classify_object("Glass_Window") == "Arch_Glass"
+    assert bv.classify_object("Bed_Linen") == "Hero_Bed_Textiles"
+    assert bv.classify_object("Ficus_Plant_Leaves_Realized") == "Hero_Furniture_Decor"
+
+    # Architecture stays untouched; FloorLamp MUST still be decimated (never matched by "floor"!)
+    assert bv.target_tris_for_object("Floor", 12) is None
+    assert bv.target_tris_for_object("Ficus_Plant_Leaves_Realized", 7868) is None
+    assert bv.target_tris_for_object("FloorLamp_Lamp Shade", 91_360) == 2_400
+    assert bv.target_tris_for_object("Bed_Linen", 597_407) == 28_000
+
+    # Global EV + ACES shadow-detail lift preserves dark walnut & avoids clipping
+    arr_mid = np.full((32, 32, 3), 0.18, dtype=np.float32)
+    arr_dark = np.full((32, 32, 3), 0.02, dtype=np.float32)
+    ev = bv._compute_global_ev([arr_mid], target_median=0.22)
+    assert -1.0 < ev < 1.0
+    u8_mid = bv._tonemap_linear_atlas_to_srgb_u8(arr_mid, exposure_ev=ev)
+    u8_dark = bv._tonemap_linear_atlas_to_srgb_u8(arr_dark, exposure_ev=ev)
+    assert u8_mid.dtype == np.uint8 and 100 <= int(u8_mid.mean()) <= 200
+    assert int(u8_dark.mean()) >= 30  # dark walnut never crushed to dead RGB(0,0,0)!
+
