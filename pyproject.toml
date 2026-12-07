@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "archlux"
-version = "0.4.0"
-description = "Clean-room open-source architectural path-tracing lighting, PBR material compiler, irradiance-separated multipass denoiser, ACES 2.0 optical VFB, and closed-loop A/B evolution engine for Blender Cycles."
+version = "0.5.0"
+description = "Clean-room open-source full-stack autonomous architectural design, Blender Cycles Corona-grade path-tracing, offline single-file WebGL2 Baked-GI VR walkthrough, 5-layer 3D MEP routing (G16), AutoCAD DXF + BQ engine (G17), and two-stage photography prompt compiler."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
@@ -21,6 +21,14 @@ keywords = [
     "multipass-denoising",
     "pbr",
     "photorealism",
+    "webgl2",
+    "offline-vr",
+    "dxf",
+    "cad",
+    "mep",
+    "bill-of-quantities",
+    "prompt-compiler",
+    "agent-skill",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",

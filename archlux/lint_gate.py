@@ -1292,3 +1292,150 @@ def lint_blend_file_via_subprocess(
             payload = json.loads(line.split(marker, 1)[1].strip())
             return (0 if payload.get("passed") else 1), payload
     return 1, {"passed": False, "error": (proc.stderr or proc.stdout)[-800:]}
+
+
+# ---------------------------------------------------------------------------
+# G16 & G17 (v0.5.0) — Architectural Plan, MEP Construction Rules & Reconciliation
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class PlanLintThresholds:
+    """Deterministic engineering thresholds for G16 (MEP) & G17 (CAD/Clearance) gates."""
+
+    # G16 — MEP construction rules
+    min_wet_outlet_z_m: float = 1.20
+    min_wet_horizontal_clearance_m: float = 0.60
+    min_drainage_slope_pct: float = 1.0
+    min_power_data_separation_m: float = 0.10
+    # G17 — Calibration, dimension chains, walkways & door swing collisions
+    max_calibration_error_pct: float = 1.5
+    max_chain_closure_error_m: float = 0.015
+    min_walkway_clearance_m: float = 0.85
+
+
+def lint_mep_layout(
+    plan: Any,
+    mep_layout: Any,
+    *,
+    thresholds: PlanLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G16 Hard Gate: enforce MEP construction rules on an ``ArchitecturalPlan`` + ``MEPLayout``:
+      * No light switches behind hinged door swing arcs
+      * No wet-zone outlets below 1,200mm, without IP44 splash cover, or < 600mm from shower/tub
+      * No drainage lines with gravity slope < 1.0%
+      * No unshielded parallel power + data/ELV runs closer than 100mm
+    """
+    from archlux.mep_router import audit_mep_construction_rules
+
+    th = thresholds or PlanLintThresholds()
+    raw = audit_mep_construction_rules(
+        plan,
+        mep_layout,
+        min_wet_outlet_z_m=th.min_wet_outlet_z_m,
+        min_wet_horizontal_clearance_m=th.min_wet_horizontal_clearance_m,
+        min_drainage_slope_pct=th.min_drainage_slope_pct,
+        min_power_data_separation_m=th.min_power_data_separation_m,
+    )
+    violations = [
+        GateViolation(
+            code="G16_MEP_CONSTRUCTION_RULES",
+            severity="ERROR",
+            target=item["target"],
+            message=f"[{item['rule']}] {item['message']}",
+            observed=item.get("observed"),
+            threshold=item.get("threshold"),
+        )
+        for item in raw
+    ]
+    report = GateReport(
+        gate_type="mep",
+        passed=len(violations) == 0,
+        violations=violations,
+        checks_run=["G16_MEP_CONSTRUCTION_RULES"],
+        summary={
+            "points_checked": len(mep_layout.points),
+            "runs_checked": len(mep_layout.runs),
+            "length_by_system_m": mep_layout.length_by_system(),
+        },
+    )
+    if strict and not report.passed:
+        raise ArchLuxGateError(report)
+    return report
+
+
+def lint_plan_geometry(
+    plan: Any,
+    *,
+    thresholds: PlanLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G17 Hard Gate: enforce drawing scale calibration, dimension-chain closure,
+    minimum 850mm walkway clearance, and zero hinged-door swing collisions.
+    """
+    from archlux.cad_bq import audit_plan_calibration_and_clearance
+
+    th = thresholds or PlanLintThresholds()
+    raw = audit_plan_calibration_and_clearance(
+        plan,
+        max_calibration_error_pct=th.max_calibration_error_pct,
+        max_chain_closure_error_m=th.max_chain_closure_error_m,
+        min_walkway_clearance_m=th.min_walkway_clearance_m,
+    )
+    violations = [
+        GateViolation(
+            code="G17_PLAN_CALIBRATION_AND_CLEARANCE",
+            severity="ERROR",
+            target=item["target"],
+            message=f"[{item['rule']}] {item['message']}",
+            observed=item.get("observed"),
+            threshold=item.get("threshold"),
+        )
+        for item in raw
+    ]
+    report = GateReport(
+        gate_type="plan_geometry",
+        passed=len(violations) == 0,
+        violations=violations,
+        checks_run=["G17_PLAN_CALIBRATION_AND_CLEARANCE"],
+        summary={
+            "rooms_checked": len(plan.rooms),
+            "doors_checked": len(plan.doors),
+            "furniture_checked": len(plan.furniture),
+            "calibrations_checked": len(plan.calibrations),
+            "dimension_chains_checked": len(plan.dimension_chains),
+        },
+    )
+    if strict and not report.passed:
+        raise ArchLuxGateError(report)
+    return report
+
+
+def lint_architectural_plan(
+    plan: Any,
+    *,
+    mep_layout: Any | None = None,
+    thresholds: PlanLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """Run combined v0.5.0 G16 (MEP) + G17 (Calibration/Clearance/Doors) hard gates."""
+    from archlux.mep_router import route_mep_for_plan
+
+    mep = mep_layout or route_mep_for_plan(plan)
+    r16 = lint_mep_layout(plan, mep, thresholds=thresholds, strict=False)
+    r17 = lint_plan_geometry(plan, thresholds=thresholds, strict=False)
+    violations = list(r16.violations) + list(r17.violations)
+    report = GateReport(
+        gate_type="architectural_plan",
+        passed=len(violations) == 0,
+        violations=violations,
+        checks_run=r16.checks_run + r17.checks_run,
+        summary={
+            "g16_mep": r16.summary,
+            "g17_geometry": r17.summary,
+        },
+    )
+    if strict and not report.passed:
+        raise ArchLuxGateError(report)
+    return report

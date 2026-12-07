@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.1.0."""
+"""Command-line interface for ArchLux v0.5.0."""
 
 from __future__ import annotations
 
@@ -9,16 +9,52 @@ from pathlib import Path
 from typing import Sequence
 
 from archlux import __version__
+from archlux.cad_bq import (
+    compute_bill_of_quantities,
+    export_bq_html,
+    export_bq_markdown,
+    export_plan_to_dxf,
+    render_plan_svg,
+)
 from archlux.evolver import evaluate_image_file, evolve_vfb_on_exr, save_evolution_report
-from archlux.lint_gate import lint_blend_file_via_subprocess, lint_image_file
+from archlux.lint_gate import (
+    lint_architectural_plan,
+    lint_blend_file_via_subprocess,
+    lint_image_file,
+    lint_mep_layout,
+)
+from archlux.mep_router import route_mep_for_plan
+from archlux.plan_schema import (
+    ArchitecturalPlan,
+    build_demo_milan_suite_plan,
+    build_demo_roman_loft_plan,
+)
+from archlux.prompt_compiler import (
+    compile_architectural_prompts,
+    format_prompt_pack,
+    list_style_presets,
+)
 from archlux.studio_stack import evolve_studio_multilayer_exr
 from archlux.vfb import VFBConfig, generate_editorial_cube_lut, process_vfb_file, save_cube_lut
+from archlux.vr_exporter import export_vr_html
+
+
+def _load_plan_arg(spec: str) -> ArchitecturalPlan:
+    key = spec.strip().lower()
+    if key in {"demo01", "milan", "milan-suite"}:
+        return build_demo_milan_suite_plan()
+    if key in {"demo02", "roman", "roman-loft"}:
+        return build_demo_roman_loft_plan()
+    return ArchitecturalPlan.load_json(spec)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="archlux",
-        description="ArchLux — Open-Source Architectural Path-Tracing & A/B Evolution Engine",
+        description=(
+            "ArchLux v0.5.0 — Autonomous Full-Stack Architectural Design, Corona-Grade "
+            "Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP Engine"
+        ),
     )
     parser.add_argument("--version", action="version", version=f"archlux {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -40,7 +76,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_evolve.add_argument("--out-png", required=True, help="Champion output PNG path")
     p_evolve.add_argument("--report", required=True, help="Output evolution telemetry JSON path")
 
-    p_studio = sub.add_parser("studio-evolve", help="Run v0.4.0 Studio Masterclass LightMix/AO/Cryptomatte + VFB optimization on a Multi-Layer EXR")
+    p_studio = sub.add_parser(
+        "studio-evolve",
+        help="Run Studio Masterclass LightMix/AO/Cryptomatte + VFB optimization on a Multi-Layer EXR",
+    )
     p_studio.add_argument("--exr", required=True, help="Input Blender 5.2+ Multi-Layer EXR path")
     p_studio.add_argument("--out-png", required=True, help="Champion output PNG path")
     p_studio.add_argument("--report", required=True, help="Output studio telemetry JSON path")
@@ -53,10 +92,52 @@ def build_parser() -> argparse.ArgumentParser:
     p_lint_img = sub.add_parser("lint-image", help="Hard-gate check an sRGB deliverable (exit 1 on violation)")
     p_lint_img.add_argument("image", help="Path to sRGB PNG/WebP/JPG render")
 
-    p_lint_blend = sub.add_parser("lint-blend", help="Hard-gate check a .blend scene pre-render via headless Blender (exit 1 on violation)")
+    p_lint_blend = sub.add_parser(
+        "lint-blend",
+        help="Hard-gate check a .blend scene pre-render via headless Blender (exit 1 on violation)",
+    )
     p_lint_blend.add_argument("blend", help="Path to .blend file")
     p_lint_blend.add_argument("--blender", default="blender", help="Blender executable path")
-    p_lint_blend.add_argument("--allow-no-multipass", action="store_true", help="Skip G4 compositor check on raw base blends")
+    p_lint_blend.add_argument(
+        "--allow-no-multipass",
+        action="store_true",
+        help="Skip G4 compositor check on raw base blends",
+    )
+
+    # ---- v0.5.0 Full-Stack Architectural Commands ----
+    p_prompt = sub.add_parser(
+        "prompt",
+        help="Compile Two-Stage Editorial Architectural Photography prompts & 6 luxury style presets",
+    )
+    p_prompt.add_argument("--room", default="living", help="Room type (living, bedroom, kitchen, bathroom, dining, study, entryway)")
+    p_prompt.add_argument("--style", default="milanese-quiet-luxury", help="Style preset slug")
+    p_prompt.add_argument("--stage2-occupants", action="store_true", help="Enable 1/15s tripod slow-shutter motion-blurred occupants in Stage-2")
+    p_prompt.add_argument("--time-of-day", default="afternoon_sun", choices=["afternoon_sun", "morning_mist", "blue_hour_cove"])
+    p_prompt.add_argument("--lens", type=int, default=None, help="Override lens focal length in mm")
+    p_prompt.add_argument("--aperture", type=float, default=2.4, help="Optical aperture f-stop (default 2.4)")
+    p_prompt.add_argument("--notes", default="", help="Optional custom architectural styling notes")
+    p_prompt.add_argument("--format", dest="fmt", default="markdown", choices=["markdown", "json", "text"])
+    p_prompt.add_argument("--list-styles", action="store_true", help="List all 6 luxury architectural style presets and exit")
+
+    p_mep = sub.add_parser("mep", help="Auto-route 5-layer 3D MEP conduits/plumbing and enforce G16 code gate")
+    p_mep.add_argument("--plan", default="demo01", help="Plan JSON path or built-in preset (demo01 | demo02)")
+    p_mep.add_argument("--out-json", default=None, help="Optional output path to save full 5-layer MEP layout JSON")
+
+    p_cad = sub.add_parser("cad-bq", help="Export layered AutoCAD R2000 .dxf, bilingual SVG floorplan, and indicative USD BQ (G16+G17)")
+    p_cad.add_argument("--plan", default="demo01", help="Plan JSON path or built-in preset (demo01 | demo02)")
+    p_cad.add_argument("--out-dxf", default=None, help="Output AutoCAD R2000 .dxf path")
+    p_cad.add_argument("--out-svg", default=None, help="Output Swiss-minimalist bilingual .svg path")
+    p_cad.add_argument("--out-bq-md", default=None, help="Output BQ Markdown report path")
+    p_cad.add_argument("--out-bq-html", default=None, help="Output BQ clean editorial HTML report path")
+    p_cad.add_argument("--out-bq-json", default=None, help="Output BQ JSON data path")
+
+    p_vr = sub.add_parser("vr-export", help="Export a 100% offline, zero-CDN, single-file WebGL2 Baked-GI VR walkthrough HTML")
+    p_vr.add_argument("--plan", default="demo01", help="Plan JSON path or built-in preset (demo01 | demo02)")
+    p_vr.add_argument("--out-html", required=True, help="Output standalone .html file path")
+    p_vr.add_argument("--glb", default=None, help="Optional local .glb asset to embed base64 inside the offline HTML")
+
+    p_lint_plan = sub.add_parser("lint-plan", help="Hard-gate check an ArchitecturalPlan against G16 (MEP) & G17 (Scale/Clearance)")
+    p_lint_plan.add_argument("plan", help="Plan JSON path or built-in preset (demo01 | demo02)")
 
     return parser
 
@@ -115,6 +196,114 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         print(json.dumps(payload, indent=2))
         return rc
+
+    if args.command == "prompt":
+        if args.list_styles:
+            print(json.dumps(list_style_presets(), indent=2, ensure_ascii=False))
+            return 0
+        pack = compile_architectural_prompts(
+            room=args.room,
+            style=args.style,
+            stage2_occupants=args.stage2_occupants,
+            time_of_day=args.time_of_day,
+            lens_mm=args.lens,
+            aperture_f=args.aperture,
+            custom_notes=args.notes,
+        )
+        print(format_prompt_pack(pack, fmt=args.fmt))
+        return 0
+
+    if args.command == "mep":
+        plan = _load_plan_arg(args.plan)
+        mep = route_mep_for_plan(plan)
+        rep = lint_mep_layout(plan, mep, strict=False)
+        if args.out_json:
+            out_p = Path(args.out_json)
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_text(json.dumps(mep.to_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
+        print(
+            json.dumps(
+                {
+                    "project_id": plan.project_id,
+                    "points": len(mep.points),
+                    "runs": len(mep.runs),
+                    "length_by_system_m": mep.length_by_system(),
+                    "gate_g16": rep.to_dict(),
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0 if rep.passed else 1
+
+    if args.command == "cad-bq":
+        plan = _load_plan_arg(args.plan)
+        mep = route_mep_for_plan(plan)
+        rep = lint_architectural_plan(plan, mep_layout=mep, strict=False)
+        bq = compute_bill_of_quantities(plan, mep_layout=mep)
+        exported: dict[str, str] = {}
+        if args.out_dxf:
+            exported["dxf"] = str(export_plan_to_dxf(plan, args.out_dxf, mep_layout=mep))
+        if args.out_svg:
+            p_svg = Path(args.out_svg)
+            p_svg.parent.mkdir(parents=True, exist_ok=True)
+            p_svg.write_text(render_plan_svg(plan, mep_layout=mep), encoding="utf-8")
+            exported["svg"] = str(p_svg)
+        if args.out_bq_md:
+            p_md = Path(args.out_bq_md)
+            p_md.parent.mkdir(parents=True, exist_ok=True)
+            p_md.write_text(export_bq_markdown(bq), encoding="utf-8")
+            exported["bq_markdown"] = str(p_md)
+        if args.out_bq_html:
+            p_html = Path(args.out_bq_html)
+            p_html.parent.mkdir(parents=True, exist_ok=True)
+            p_html.write_text(export_bq_html(bq), encoding="utf-8")
+            exported["bq_html"] = str(p_html)
+        if args.out_bq_json:
+            p_js = Path(args.out_bq_json)
+            p_js.parent.mkdir(parents=True, exist_ok=True)
+            p_js.write_text(json.dumps(bq.to_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
+            exported["bq_json"] = str(p_js)
+        print(
+            json.dumps(
+                {
+                    "project_id": plan.project_id,
+                    "total_floor_area_m2": bq.total_floor_area_m2,
+                    "total_usd": bq.total_usd,
+                    "exported": exported,
+                    "gate_g16_g17": rep.to_dict(),
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0 if rep.passed else 1
+
+    if args.command == "vr-export":
+        plan = _load_plan_arg(args.plan)
+        mep = route_mep_for_plan(plan)
+        bq = compute_bill_of_quantities(plan, mep_layout=mep)
+        out = export_vr_html(plan, args.out_html, mep_layout=mep, bq_report=bq, glb_path=args.glb)
+        print(
+            json.dumps(
+                {
+                    "project_id": plan.project_id,
+                    "exported_html": str(out),
+                    "size_bytes": out.stat().st_size,
+                    "mep_runs": len(mep.runs),
+                    "bq_total_usd": bq.total_usd,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if args.command == "lint-plan":
+        plan = _load_plan_arg(args.plan)
+        rep = lint_architectural_plan(plan, strict=False)
+        print(json.dumps(rep.to_dict(), indent=2, ensure_ascii=False))
+        return 0 if rep.passed else 1
 
     return 1
 

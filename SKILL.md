@@ -1,0 +1,111 @@
+---
+name: archlux
+description: Autonomous full-stack architectural design, Corona-grade Blender 5.2+ Cycles raytracing, offline single-file WebGL2 Baked-GI VR walkthroughs, 5-layer 3D MEP routing (G16), AutoCAD R2000 DXF + Bill of Quantities (G17), and Two-Stage editorial photography prompt compiler. Use whenever an agent is asked to design a floorplan, verify clearances or MEP compliance, compile luxury architectural photography prompts, build or enhance a Blender Cycles interior render, export AutoCAD DXF/BQ deliverables, or package an offline interactive 3D VR walkthrough HTML.
+license: MIT
+compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
+metadata:
+  version: "0.5.0"
+  repository: "https://github.com/JakeBilu/archlux"
+---
+
+# ArchLux v0.5.0 — Autonomous Architectural Design, Raytracing, Offline VR, CAD & MEP Skill
+
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an architectural brief or floorplan and drives it end-to-end through deterministic code gates (`G1–G17`) to five synchronized deliverables:
+
+1. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
+2. **AutoCAD R2000 Layered `.dxf` + Swiss Bilingual SVG + Indicative USD Bill of Quantities** (`archlux.cad_bq`)
+3. **Corona-Grade Blender 5.2+ Cycles Single-Source Master & Multi-Layer EXR** (`archlux.lighting`, `archlux.materials`, `archlux.curtain_wind`, `archlux.micro_realism`, `archlux.multipass`, `G1–G15`)
+4. **ACES 2.0 Studio Darkroom + Two-Stage Architectural Photography Prompts** (`archlux.vfb`, `archlux.studio_stack`, `archlux.prompt_compiler`)
+5. **100% Offline, Zero-CDN, Single-File WebGL2 Baked-GI VR Walkthrough `.html`** (`archlux.vr_exporter`)
+
+---
+
+## End-to-End Autonomous Execution Workflow
+
+Follow these 6 phases in strict order. **Never bypass a failing `G1–G17` hard gate** — fix the underlying plan, MEP route, material, or lighting parameter and re-run until `violation_count == 0`.
+
+### Phase 1 — Define & Calibrate Single-Source Plan (`G17`)
+1. Model rooms, structural walls, hinged doors (with explicit `hinge_at` & `swing_side`), glazing, furniture/joinery footprints, wet zones, `CalibrationRef` anchors, and `DimensionChainSpec` totals in SI meters right-handed Z-up (`+X` East, `+Y` North, `+Z` Up) using `archlux.plan_schema.ArchitecturalPlan`.
+2. Run deterministic calibration, dimension-chain closure, `>= 850mm` walkway clearance, and zero door-swing collision verification:
+   ```bash
+   archlux lint-plan my_plan.json
+   # Built-in reference plans: archlux lint-plan demo01 | demo02
+   ```
+   *Exit code `1` blocks delivery if scale drift `> 1.5%`, dimension chain mismatch `> 5mm`, walkway `< 850mm`, or a hinged door leaf collides with furniture.*
+
+### Phase 2 — Route 5-Layer 3D MEP Network (`G16`)
+1. Generate orthogonal 3D conduit & plumbing paths across 5 segregated systems (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), placing lighting switches automatically on the **door latch/handle side at `1,300mm` height** and routing data/fiber cables with `>= 300mm` EMI separation from parallel power trunks:
+   ```bash
+   archlux mep --plan my_plan.json --out-json out/mep_5layer.json
+   ```
+2. Verify `G16_MEP_CONSTRUCTION_RULES`:
+   - Zero switches hidden behind hinged door swing arcs.
+   - Zero unprotected low outlets inside wet-zone splash envelopes (`>= 1,400mm` height or `IP44+` & `>= 600mm` from shower/basin).
+   - Gravity drainage runs strictly `>= 1.0%` downward slope toward the stack.
+   - Zero parallel `< 100mm` power/data EMI clashes.
+
+### Phase 3 — Export AutoCAD DXF, Swiss Bilingual SVG & Bill of Quantities
+Export millimeter AutoCAD R2000 (`AC1015`, `$INSUNITS = 4`) layered CAD (`01_SHELL`, `02_FURNITURE`, `03_LIGHTING_RCP`, `04_ELECTRICAL_MEP` + 5 MEP sub-layers, `05_DIMENSIONS`), Swiss-minimalist bilingual SVG dimension-chain plans, and indicative international USD Bill of Quantities from the exact same SSOT:
+```bash
+archlux cad-bq --plan my_plan.json \
+  --out-dxf out/floorplan_mep.dxf \
+  --out-svg out/floorplan_bilingual.svg \
+  --out-bq-md out/bq_report.md \
+  --out-bq-html out/bq_report.html \
+  --out-bq-json out/bq_report.json
+```
+
+### Phase 4 — Compile Two-Stage Editorial Photography Prompts & Style Recipe
+Select one of 6 curated luxury architectural style presets (`milanese-quiet-luxury`, `roman-travertine-wabi-sabi`, `swiss-minimalist`, `nordic-warm-oak`, `tokyo-japandi`, `tropical-modern`):
+```bash
+archlux prompt --list-styles
+archlux prompt \
+  --room living \
+  --style milanese-quiet-luxury \
+  --time-of-day afternoon_sun \
+  --stage2-occupants \
+  --format markdown
+```
+- **Stage 1**: Enforces `1.35m` eye-level two-point tilt-shift perspective (`35–50mm`, `f/2.2–2.8`), `45°` oblique natural sun, `3000K` localized cove/under-cabinet LEDs + `4000K` neutral ceiling downlights + `6500K+` north sky, and `albedo <= 0.76`.
+- **Stage 2**: Produces a **100% geometry-locked** image-to-image photography refinement prompt (zero wall/joinery distortion) with optional **`1/15s` tripod slow-shutter `Motion-Blurred Occupants`** plus a structured `G1–G15` VLM QA audit prompt.
+
+### Phase 5 — Blender 5.2+ Cycles Corona-Grade Render & Studio Darkroom (`G1–G15`)
+When Blender 5.2+ is available on a GPU worker:
+1. Apply `archlux.lighting.apply_dual_temp_daylight`, `archlux.materials.compile_scene_materials`, `archlux.curtain_wind.simulate_breeze_curtain`, `archlux.micro_realism.apply_micro_realism_pass`, and `archlux.multipass.build_irradiance_separated_compositor`.
+2. Enforce pre-render scene gates `G1–G4`, `G7`, `G8`, `G11`, `G13–G15`:
+   ```bash
+   archlux lint-blend scene_master.blend
+   ```
+3. Run unattended Studio Masterclass Multi-Layer EXR optimization (`LightMix + AO + Cryptomatte + ACES 2.0 VFB`) and enforce post-render optical gates `G5`, `G6`, `G9`, `G10`, `G12`:
+   ```bash
+   archlux studio-evolve \
+     --exr renders/master_multilayer.exr \
+     --out-png renders/master_final.png \
+     --report renders/studio_telemetry.json
+   archlux lint-image renders/master_final.png
+   ```
+
+### Phase 6 — Export Single-File Offline WebGL2 Baked-GI VR Walkthrough
+Package the entire plan, 5-layer MEP X-Ray network, BQ takeoff, style switcher, and optional local `.glb` binary into a **100% self-contained, zero-CDN, double-click `.html` file** with automatic `0fps` idle sleep:
+```bash
+archlux vr-export --plan my_plan.json --out-html out/walkthrough_vr.html
+# Optionally embed Blender .glb geometry:
+archlux vr-export --plan my_plan.json --glb out/scene.glb --out-html out/walkthrough_vr.html
+```
+
+---
+
+## Deterministic Code-Gate Reference (`G1–G17`)
+
+| Gate | Scope | Mechanical Invariant Enforced |
+|---|---|---|
+| `G1–G4` | Pre-render `.blend` | Zero stripped 4K PBR textures, dual-temp sun/sky balance, Cycles Skylight Portals attached, irradiance-separated multipass compositor active |
+| `G5–G6`, `G9–G10`, `G12` | Post-render image | Zero clipped flat-white sheer curtains, zero global yellow tungsten soup or coral LED wash, zero dead-black crushed walnut/leather shadows |
+| `G7–G8`, `G11`, `G13–G15` | Pre-render geometry/mats | Zero floating soft furniture/planters, zero low-poly proxy soft goods, non-repeating bespoke relief/art UVs, open-pore clearcoat wood roughness, `1.0–2.5mm` micro-bevels |
+| `G16` | 5-Layer 3D MEP | Door latch-side `1,300mm` switches, wet-zone `IP44+` & `>=600mm` splash clearance, `>=1.0%` gravity drainage slope, `>=100mm` power/data EMI separation |
+| `G17` | Plan & CAD Geometry | Scale calibration drift `<=1.5%`, dimension-chain closure `<=5mm`, primary walkways `>=850mm`, zero hinged-door swing collisions |
+
+## Hard Agent Guardrails
+- **Zero External CDN in VR Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs; they must open with zero console errors via local `file://` double-click.
+- **Zero Hardcoded Studio Pricing or PII**: Keep all BQ templates strictly on generic international indicative USD rates unless the caller supplies their own local rate table.
+- **Always Verify with Exit Codes**: Treat `archlux lint-plan`, `archlux lint-blend`, and `archlux lint-image` returning exit code `0` as the mandatory definition of done.

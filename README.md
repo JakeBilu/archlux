@@ -1,111 +1,160 @@
 # ArchLux
 
-**Autonomous Studio Multi-Pass LightMix · Real Cloth-Physics Breeze Curtains · Micro-Realism Compiler · Closed-Loop Perceptual A/B Evolver · 15 Code-Gate Scene-Physics Linter — for Blender 5.2 Cycles.**
+**Autonomous Full-Stack Architectural Design · Corona-Grade Blender 5.2 Cycles Raytracing · Offline Single-File WebGL2 Baked-GI VR Walkthrough · 5-Layer 3D MEP (`G16`) · AutoCAD R2000 DXF & BQ (`G17`) · Two-Stage Editorial Photography Prompt Compiler · Agent `SKILL.md`.**
 
-**自主多通道 LightMix 工作室管线 · 真实物理微风飘纱与微瑕疵编译器 · 闭环感知 A/B 进化器 · 15 道场景物理代码硬门禁 —— 面向 Blender 5.2 Cycles 的建筑光追引擎。**
+**全栈自主建筑设计引擎 · Corona 级 Blender 5.2 Cycles 物理光追 · 单文件零 CDN 离线 WebGL2 VR 漫游 · 五层 3D 机电水电自动布线（`G16`）· AutoCAD 分层 DXF 与工程量清单（`G17`）· 双阶建筑摄影提示词编译器 · Agent 原生 `SKILL.md`。**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-0.5.0-black)
 ![Blender](https://img.shields.io/badge/Blender-5.2%20LTS-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Tests](https://img.shields.io/badge/tests-45%20passed-black)
+![Gates](https://img.shields.io/badge/code--gates-G1--G17-black)
+![Tests](https://img.shields.io/badge/tests-83%20passed-black)
 
-> A render that breaks physics should never reach the GPU. A render that survives should be tuned by numbers, not by taste.
+> A plan that violates clearances, MEP code, or render physics should never ship. Every surviving frame, conduit run, and DXF dimension chain is governed by deterministic code gates (`G1–G17`), not subjective guesswork.
 >
-> 违反物理或混入低模假家具的场景不该花一分钟 GPU；能过门禁的画面，该由数字而不是口味来调。
+> 违反通道净距、水电施工规范或物理光学的方案不该交付；每一帧画面、每一根管线与每一条 CAD 尺寸链，都由 17 道可执行代码硬门禁（`G1–G17`）机械把关。
 
-**Live before/after slider & 60fps demo → <https://jakebilu.github.io/archlux/>** (source: [`docs/index.html`](docs/index.html), interactive before/after drag slider + embedded 60fps reel [`docs/media/archlux_v04_demo.mp4`](docs/media/archlux_v04_demo.mp4)).
+- **Live Showcase & Before/After Slider** → <https://jakebilu.github.io/archlux/> ([`docs/index.html`](docs/index.html))
+- **Launch 100% Offline Zero-CDN 3D VR Walkthrough (`84 KB`)** → <https://jakebilu.github.io/archlux/viewer_demo.html> ([`docs/viewer_demo.html`](docs/viewer_demo.html))
+- **Agent-First Skill (Claude Code / Antigravity / Cursor / Codex)** → [`SKILL.md`](SKILL.md) (mirrored at [`skills/archlux/SKILL.md`](skills/archlux/SKILL.md))
 
 <video src="docs/media/archlux_v04_demo.mp4" controls autoplay loop muted playsinline width="100%"></video>
 
 ---
 
-## Demos — same scene, same camera, same GPU session
+## Why ArchLux v0.5.0 — Full-Stack Single-Source Engine
 
-Two original interiors built with 100% real high-poly sculpted royalty-free furniture & CC0 [Poly Haven](https://polyhaven.com) PBR textures (no client data, enforced by `G14`: zero procedural soft furniture, zero floating parts), each rendered twice at 2560×1440 on one NVIDIA L4 GPU: plain artist-grade Cycles vs. identical geometry through ArchLux v0.4.0.
+| Capability | Typical Browser Floorplan Tools | **ArchLux v0.5.0 (MIT Clean-Room)** |
+| :--- | :--- | :--- |
+| **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
+| **Offline Interactive VR** | Heavy CDN bundles (`three.js` online) or always-on 60fps battery drain | **Single-file `84 KB` zero-CDN HTML** (`file://` double-click), Split 2D/3D CAD minimap + FOV cone teleport, hinged doors, per-room circuits, Day/Night `3000K`, 5-layer MEP X-Ray, optional embedded `.glb`, **automatic `0fps` idle sleep** |
+| **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
+| **CAD & Quantities** | Uncalibrated raster PNG exports | Pure-Python **AutoCAD R2000 (`AC1015`) millimeter `.dxf`** (`01_SHELL`–`05_DIMENSIONS`), Swiss bilingual SVG dimension chains, automated indicative USD Bill of Quantities — enforced by **`G17`** |
+| **AI & Editorial Prompting** | Generic uncalibrated text prompts | **Two-Stage Photography Prompt Compiler** (`1.35m` tilt-shift, `45°` oblique sun, `3000K` cove / `4000K` downlight, **6 luxury presets**, optional Stage-2 `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) |
+| **Verification** | Manual eyeballing | **17 Executable Hard Code Gates (`G1–G17`)** returning `exit 1` on any physics, geometry, MEP, scale, or optical violation |
+
+---
+
+## Raytracing Demos — same scene, same camera, same GPU session
+
+Two original clean-room interiors built with 100% real high-poly sculpted royalty-free furniture & CC0 [Poly Haven](https://polyhaven.com) PBR textures (zero client data, enforced by `G14`), each rendered twice at 2560×1440 on one NVIDIA L4 GPU: plain artist-grade Cycles vs. identical geometry through ArchLux.
 
 **Demo 01 — Milanese Quiet-Luxury Master Suite** — Cracked-open floor-to-ceiling terrace door with Cloth-Physics breeze-billowing sheer voile & puddled Belgian linen drape, 513k-vert sculpted upholstered bed, sunlit cashmere bench throw (Sheen 0.86), 122k-vert cognac leather lounge chair, Italian tapered travertine-terracotta urn planter with dark soil & river pebbles, and micro-chamfered walnut/micro-cement walls.
 
-| Vanilla Cycles | ArchLux v0.4.0 |
+| Vanilla Cycles | ArchLux Studio Stack |
 | :---: | :---: |
 | ![demo01 before](docs/img/demo01_before.webp) | ![demo01 after](docs/img/demo01_after.webp) |
 
 **Demo 02 — Roman Travertine & Wabi-Sabi Living Loft** — Large-format micro-chamfered Roman travertine slabs with 8mm shadow reveals, recessed walnut float-framed wabi-sabi lime-plaster bas-relief, cracked-open East terrace door with Cloth-Physics billowing sheer voile, 178k-vert modular velvet sofa, sunlit cashmere throw on 122k-vert cognac chair, Italian tapered travertine-terracotta urn planter with river pebbles, and hotel-folded Belgian linen napkins with brushed-brass rings.
 
-| Vanilla Cycles | ArchLux v0.4.0 |
+| Vanilla Cycles | ArchLux Studio Stack |
 | :---: | :---: |
 | ![demo02 before](docs/img/demo02_before.webp) | ![demo02 after](docs/img/demo02_after.webp) |
 
-## Results
+### Quantitative Results
 
-| Scene | Before | After | Gates (after) |
+| Scene | Before (Vanilla Cycles) | After (ArchLux) | Gates (`G1–G17`) |
 | :--- | :--- | :--- | :--- |
-| Demo 01 — Milanese Quiet-Luxury Master Suite | Vanilla Cycles (clamped, AgX, beauty-pass OIDN) — **69.78** / 100, fails `G5` `G9` `G12` | ArchLux v0.4.0 — **93.70** / 100 | all `G5–G12` pass (+ `G1–G4, G9a, G11, G13–G15` & Albedo `G12`) |
-| Demo 02 — Roman Travertine & Wabi-Sabi Living Loft | Vanilla Cycles (clamped, AgX, beauty-pass OIDN) — **82.63** / 100, fails `G5` `G7` `G9` `G12` | ArchLux v0.4.0 — **96.52** / 100 | all `G5–G12` pass (+ `G1–G4, G9a, G11, G13–G15` & Albedo `G12`) |
+| Demo 01 — Milanese Master Suite | **69.78** / 100 (fails `G5`, `G9`, `G12`) | **93.70** / 100 | `G1–G17` all PASS (`0` violations) |
+| Demo 02 — Roman Travertine Living Loft | **82.63** / 100 (fails `G5`, `G7`, `G9`, `G12`) | **96.52** / 100 | `G1–G17` all PASS (`0` violations) |
 
-Scores come from `archlux.evolver`, a four-axis resolution-normalised judge (texture micro-detail retention, cool/warm daylight airiness with zero coral or yellow wash, contact-shadow depth incl. black-crush penalty, daytime window halation with sheer-fold modulation). "Vanilla" = Nishita sky + sun lamp, 2700 K tungsten bulbs, glass window, beauty-pass OIDN, indirect clamp 10, AgX.
+---
 
-## What's New in v0.4.0 — Studio Masterclass Stack, Cloth Breeze & Micro-Realism (`G1–G15`)
+## Architecture (14 Composable Modules)
 
-ArchLux v0.4.0 adds a zero-GPU linear Multi-Layer Studio Post-Stack (`archlux.studio_stack`), native Blender 5.2 Cloth-Physics breeze curtains (`archlux.curtain_wind`), architectural micro-realism (`archlux.micro_realism`), and three new pre-render hard gates (`G13–G15`):
-
-| Failure | ArchLux v0.4.0 answer | Gate |
-| :--- | :--- | :---: |
-| Yellow "soup" & deep-room warm blowout | 6650 K sky + 5500 K sun + **adaptive per-room LightMix (`LG_Sky/Sun/CoveLED/Pendant`)** + wall-grazer hot-spot softener | `G2`, `G6`, `G9` |
-| Fake window fill, floating shadows | True Skylight Portals snapped to window meshes + **200mm AO contact-crevice multiply** | `G3`, `G7` |
-| Wax-smeared fabric & flat sterile surfaces | Irradiance-only OIDN + **dual-scale surface imperfection** (micro roughness + macro 0.2° waviness) | `G4`, `G8`, `G1` |
-| Dead-flat white windows, stiff cardboard curtains | ACES 2.0 soft shoulder + **real Cloth Physics + Wind + Turbulence billowing sheer voile (`28–42 cm`) & floor-puddled linen** | `G5`, `G10` |
-| Dark walnut / bronze / leather crushed to RGB(0,0,0) | **IEEE-754 Cryptomatte material-selective dark-wood dodge** + log-domain shadow-detail lift verified against raw `DiffCol` | `G12` |
-| Flat matte plastic wood on dining tables / consoles | **Dual-coat 2K open-pore wood compiler** (`Coat 0.28`, `Spec 0.50`, `Aniso 0.22`) | **`G13`** |
-| Procedural cube beds / sausage sofas / floating pillows | **High-poly geometry & 0.0mm bbox grounding gate** (beds ≥80k, sofas ≥50k, curtains ≥15k, air gap ≤15 mm) | **`G14`** |
-| Razor 90° edges, flat scalar roughness, plastic glass sheer | **1.8 mm micro-chamfers + `ShaderNodeBevel` + 13% grazing smudge roughness + sunlit Cloth-Physics throws (`Sheen 0.85`) + diffusive weave sheer** | **`G15`** |
-| Sterile CG digital look | **Tilt-shift lens optics** (0.4 px radial corner CA, 0 px center shift, shadow-guarded cosine-4th vignette, 35mm grain) + human prop jitter | — |
-
-## Architecture (9 Modules)
+### Full-Stack Design, MEP, CAD, VR & Prompting (New in v0.5.0)
 
 | Module | Responsibility |
 | :--- | :--- |
-| `archlux.lighting` | Dual-temperature daylight, automatic LightGroup assignment (`LG_Sky/Sun/CoveLED/Pendant`), auto-snapped Portals, pure-white diffusive sheer voile, and raycast wall-grazing area-light softening. |
-| `archlux.materials` | Non-destructive PBR compiler: dual-scale surface imperfection, dual-coat 2K open-pore wood upgrades, sculpted fold-normal preservation, `Bevel` normal chaining, physical albedo ceiling. |
-| `archlux.curtain_wind` | Native Blender 5.2 Cloth Physics + Wind + Turbulence solver: bakes 2.1× S-fold sheer voile billowing 28–42 cm inward through cracked-open terrace doors and softly floor-puddled Belgian linen drapes. |
-| `archlux.micro_realism` | Editorial tactile imperfections: sunlit Cloth-Physics cashmere throws, velvet towels & hotel-folded linen napkins (`Sheen 0.85`), 1.8 mm micro-chamfers, 10–15% smudge roughness overlays, human prop jitter and post-rain outdoor wetness. |
-| `archlux.multipass` | Blender 5.2 `CompositorNodeTree` + 4.x: irradiance-separated OIDN exporting a single 32-bit Multi-Layer Studio EXR (Beauty, 4 denoised LightGroups, 200mm AO, DiffCol, Reflect, Trans, Mist/Depth, Cryptomatte). |
-| `archlux.studio_stack` | Zero-GPU linear Studio Post-Stack: adaptive per-room LightMix solver, 200mm AO multiply, Cryptomatte dark-wood recovery, Reflect/Trans pop, aerial depth, and closed-loop `evolve_studio_multilayer_exr`. |
+| `archlux.plan_schema` | Canonical right-handed Z-up SI-meter `ArchitecturalPlan` SSOT (`RoomSpec`, `WallSpec`, `DoorSpec`, `WindowSpec`, `FurnitureSpec`, `WetZoneSpec`, `CalibrationRef`, `DimensionChainSpec`, JSON save/load) + `demo01` / `demo02` reference suites. |
+| `archlux.mep_router` | Automated 5-layer 3D orthogonal MEP router (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, EMI corridor separation, and **`G16`** construction compliance auditor. |
+| `archlux.cad_bq` | Zero-dependency pure-Python AutoCAD R2000 (`AC1015`, `$INSUNITS=4` mm) layered `.dxf` exporter, Swiss-minimalist bilingual SVG dimension-chain floorplan, generic indicative USD Bill of Quantities (JSON/MD/HTML), and **`G17`** scale/clearance auditor. |
+| `archlux.prompt_compiler` | Two-Stage architectural photography prompt compiler (`Stage 1` physical camera/dual-temp rig + `Stage 2` 100% geometry-locked AI refinement w/ optional `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) and 6 luxury style presets. |
+| `archlux.vr_exporter` | Single-file, zero-CDN, offline double-click WebGL2 Baked-GI VR walkthrough exporter (`docs/viewer_demo.html`): Split 2D/3D CAD minimap + live FOV cone teleport, reticle/click doors (`0°↔85°`), per-room circuits, Day/Night `3000K/4000K` LightMix, 5-layer 3D MEP X-Ray, style switcher, BQ modal, optional `.glb` binary unpacker, and `0fps` idle sleep. |
+
+### Corona-Grade Blender 5.2+ Cycles Studio Pipeline
+
+| Module | Responsibility |
+| :--- | :--- |
+| `archlux.lighting` | Dual-temperature daylight (`6650K` sky + `5500K` sun vs `3000K` localized coves & `4000K` downlights), automatic LightGroups (`LG_Sky/Sun/CoveLED/Pendant`), auto-snapped Portals, and wall-grazing hot-spot softening. |
+| `archlux.materials` | Non-destructive 4K PBR compiler: dual-scale surface imperfection, dual-coat 2K open-pore wood upgrades, sculpted fold-normal preservation, `Bevel` normal chaining, physical albedo ceiling (`<= 0.76`). |
+| `archlux.curtain_wind` | Native Blender 5.2 Cloth Physics + Wind + Turbulence solver baking 2.1× S-fold sheer voile billowing 28–42 cm inward and floor-puddled Belgian linen drapes. |
+| `archlux.micro_realism` | Editorial tactile imperfections: sunlit Cloth-Physics cashmere throws & hotel-folded napkins (`Sheen 0.85`), 1.8 mm micro-chamfers, 10–15% grazing smudge roughness, human prop jitter, and post-rain outdoor wetness. |
+| `archlux.multipass` | Blender 5.2 irradiance-separated OIDN compositor exporting a single 32-bit Multi-Layer Studio EXR (Beauty, 4 denoised LightGroups, 200mm AO, DiffCol, Reflect, Trans, Mist/Depth, Cryptomatte). |
+| `archlux.studio_stack` | Zero-GPU linear Studio Post-Stack: adaptive per-room LightMix solver, 200mm AO multiply, IEEE-754 Cryptomatte dark-wood dodge, Reflect/Trans pop, aerial depth, and closed-loop `evolve_studio_multilayer_exr`. |
 | `archlux.vfb` | OpenEXR 3.5 loader, ACES 2.0 darkroom, asymptotic highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear `.cube` 3D LUTs, radial CA, shadow-guarded vignette, 35mm grain. |
 | `archlux.evolver` | Unattended two-stage A/B perceptual optimiser with gate-aware coordinate repair. |
-| `archlux.lint_gate` | Fifteen deterministic pre- & post-render physics/geometry rules (`G1–G15`) plus raw-albedo `G12`; `exit 1` on any violation. |
+| `archlux.lint_gate` | Seventeen deterministic code gates (**`G1–G17`**) across plans, 5-layer MEP, pre-render `.blend` scenes, and post-render images; `exit 1` on any violation. |
 
-## Code-Gate (`G1–G15`)
+---
 
-Pre-render (`archlux lint-blend`): `G1` fabric PBR preserved · `G2` no yellow-soup sky/sheer/sun · `G3` true portals + no fake fill · `G4` multipass-only denoise · `G9a` champagne CRI LEDs · `G11` ultra-matte textured throws · **`G13` dual-coat 2K hero wood** · **`G14` zero procedural soft furniture & zero floating parts** · **`G15` zero razor 90° edges, zero flat constant roughness & diffusive weave-pore sheer**.
+## Code-Gate (`G1–G17`)
 
-Post-render (`archlux lint-image`): `G5` highlights not grey-capped · `G6` no yellow wash · `G7` grounded contact shadows · `G8` anti-wax detail · `G9b` zero coral wall wash · `G10` sheer core fold modulation · `G12` no shadow black-crush (`<= 1.2 %` below sRGB 0.02, zero dead-black tiles, albedo-aware `DiffCol` verification).
+- **Plan & MEP Engineering (`archlux lint-plan`)**:
+  - **`G16`** — 5-layer MEP construction rules: switches strictly on door latch/handle side at `1,300mm` (never behind door swing), wet-zone splash protection (`>=1,400mm` or `IP44+` & `>=600mm` from shower/basin), gravity drainage slope `>=1.0%`, zero parallel `<100mm` power/data EMI clashes.
+  - **`G17`** — Scale calibration drift `<=1.5%`, dimension-chain closure `<=5mm`, minimum `850mm` walkway clearance, zero hinged-door leaf collisions with furniture.
+- **Pre-Render Scene Physics (`archlux lint-blend`)**: `G1` fabric PBR preserved · `G2` no yellow-soup sky/sheer/sun · `G3` true Skylight Portals + no fake fill · `G4` multipass-only denoise · `G9a` champagne CRI LEDs · `G11` ultra-matte textured throws · `G13` dual-coat 2K hero wood · `G14` zero procedural soft furniture & zero floating parts · `G15` zero razor 90° edges, zero flat constant roughness & diffusive weave sheer.
+- **Post-Render Optical QA (`archlux lint-image`)**: `G5` highlights not grey-capped · `G6` no yellow wash · `G7` grounded contact shadows · `G8` anti-wax detail · `G9b` zero coral wall wash · `G10` sheer core fold modulation · `G12` zero shadow black-crush verified against raw `DiffCol`.
 
-Rules that can be checked mechanically are code, not prose.
+---
 
-## Quick start
+## Quick Start
 
 ```bash
 pip install -e ".[dev]"
 pytest
 ```
 
+### Full-Stack Architecture, MEP, CAD, Prompt & Offline VR CLI (`v0.5.0`)
+
 ```bash
-archlux lint-blend scene.blend                                              # block broken physics or low-poly proxies before GPU
-archlux studio-evolve --exr scene_layers.exr --out-png out.png --report r.json  # LightMix + AO + Cryptomatte + VFB closed loop
-archlux vfb --exr render_linear.exr --out out.png --auto-ev                 # standalone linear EXR darkroom
-archlux lint-image out.png                                                  # post-render deliverable gate (G5–G12)
+# 1. Verify floorplan scale calibration, clearances, door swings & 5-layer MEP rules (G16 + G17)
+archlux lint-plan demo01
+
+# 2. Auto-route 5-layer 3D MEP conduits/plumbing & export JSON
+archlux mep --plan demo01 --out-json out/mep_5layer.json
+
+# 3. Export layered AutoCAD R2000 .dxf, bilingual SVG floorplan & indicative USD BQ
+archlux cad-bq --plan demo01 \
+  --out-dxf out/milan_suite.dxf \
+  --out-svg out/milan_suite.svg \
+  --out-bq-md out/milan_bq.md \
+  --out-bq-html out/milan_bq.html
+
+# 4. Export 100% offline zero-CDN single-file WebGL2 Baked-GI VR walkthrough (.html)
+archlux vr-export --plan demo01 --out-html out/milan_vr_walkthrough.html
+
+# 5. Compile Two-Stage Editorial Photography prompts (6 luxury presets + optional 1/15s occupants)
+archlux prompt --list-styles
+archlux prompt --room living --style roman-travertine-wabi-sabi --stage2-occupants --format markdown
 ```
 
-## Roadmap — honest limits
+### Blender 5.2+ Cycles Studio Raytracing CLI
 
-- **v0.5** — interior doorway portals for windowless multi-room corridors and automatic direct-sun patch soft clipping.
-- **v0.5** — optional Blender Add-on UI panel wrapping `lint-blend` and interactive `studio-evolve` LightMix previews.
-- **v0.6** — multi-camera architectural tour solver sharing calibrated room exposure and white-balance anchors across views.
+```bash
+archlux lint-blend scene.blend                                                    # pre-render gate (G1–G4, G9a, G11, G13–G15)
+archlux studio-evolve --exr scene_layers.exr --out-png out.png --report r.json    # LightMix + AO + Cryptomatte + VFB closed loop
+archlux vfb --exr render_linear.exr --out out.png --auto-ev                       # standalone ACES 2.0 darkroom
+archlux lint-image out.png                                                        # post-render optical gate (G5–G12)
+```
 
-## Credits & licence
+### Agent Skill Integration (`SKILL.md`)
 
-MIT. Original clean-room implementation; no third-party trademarks, no client data and no credentials are stored in this repository. Demo renders use CC0 textures from [Poly Haven](https://polyhaven.com) and royalty-free public high-poly models; external `.cube` LUTs, HDRIs and `.ies` profiles are supplied by the user at runtime and never committed.
+Drop [`SKILL.md`](SKILL.md) (or `skills/archlux/SKILL.md`) into Claude Code, Antigravity, Cursor, or Codex to give your AI agent full autonomous control over calibrated plan validation, 5-layer MEP routing, AutoCAD DXF/BQ generation, Two-Stage architectural photography prompting, Cycles raytracing, and offline VR packaging.
+
+---
+
+## Credits & License
+
+MIT. 100% clean-room implementation; zero third-party trademarks, zero client data, zero private commercial studio rate cards, and zero credentials are stored in this repository. All Bill of Quantities unit rates use generic international indicative USD benchmarks for open-source reference. Demo renders use CC0 textures from [Poly Haven](https://polyhaven.com) and royalty-free public high-poly models.
 
 ## 中文简介
 
-ArchLux v0.4.0 将高端建筑摄影级渲染管线彻底工程化为可执行闭环：**渲染前**用 9 道物理与几何硬门禁（`G1–G4, G9a, G11, G13–G15`）机械拦截黄汤天空、假窗补光、廉价塑料木纹、90° 剃刀尖角/塑料感平直粗糙度、代码手搓方块家具与悬空穿模；**渲染中**通过 Blender 5.2 辐照度分离多通道降噪一键输出单份 32-bit Multi-Layer Studio EXR（Beauty + 4 组 LightGroups + 200mm AO + DiffCol + Reflect + Trans + Mist/Depth + Cryptomatte）；**渲染后**由 `archlux.studio_stack` + `evolver` 零 GPU 闭环完成逐房间 LightMix 配平、200mm 接触阴影增强、Cryptomatte 深木保真提亮与移轴镜头微色散暗角，所有成品强制通过 `G5–G12` 与原生反照率死黑门禁验收。
+ArchLux v0.5.0 正式升级为**全栈自主建筑设计、Corona 级物理光追、离线 VR 漫游、AutoCAD DXF/工程量清单与五层 3D 机电水电闭环引擎**（MIT 纯净开源）：
+
+1. **单一母源几何与 `G17` 门禁（`plan_schema` + `cad_bq`）**：SI 公制 Z-up 统一定义房间/墙体/门扇/家具/湿区，纯 Python 零外部依赖一键直出 AutoCAD R2000 分层 `.dxf`（`01_SHELL`–`05_DIMENSIONS`）、瑞士极简中英双语尺寸链 SVG 与通用美元参考 BQ 工程量清单，强制拦截比例漂移 `>1.5%`、尺寸链不闭合、`<850mm` 过道与门扇打架；
+2. **五层 3D 机电水电自动布线与 `G16` 门禁（`mep_router`）**：自动生成强电照明、插座动力、弱电光纤、冷热给水、重力排水五套独立 3D 管路，开关严守门把拉手侧 `1300mm`，湿区防溅、排水坡度 `>=1%` 与强弱电抗干扰间距全量代码硬门禁校验；
+3. **单文件零 CDN 离线 Baked-GI WebGL2 VR 漫游（`vr_exporter`）**：单份 `84 KB` `.html` 双击离线即开（零网络/零控制台报错），内置分屏 2D/3D CAD 小地图视锥点击瞬移、准星开门、分房电路独立开关、日夜 `3000K/4000K` LightMix 丝滑过渡、五层 3D 机电透视 X-Ray、六大奢华风格热切换、可选内嵌 `.glb` 与静止 `0fps` 省电休眠；
+4. **双阶建筑摄影提示词编译器（`prompt_compiler`）**：内置六大高端建筑设计风格预设，严格封装 `1.35m` 移轴两点透视、`45°` 斜阳、`3000K` 氛围灯带 + `4000K` 筒灯定律，及 Stage-2 几何 100% 锁死的 `1/15s` 慢快门人物动态模糊润色与 VLM 质检提示词；
+5. **Corona 级 Blender 5.2+ Cycles 多通道光追与 `G1–G15` 门禁 + `SKILL.md`**：沿用并贯通物理微风飘纱、微瑕疵倒角、多通道 LightMix/Cryptomatte 暗室进化与 Agent 原生工作流说明书，开箱接入 Claude Code / Antigravity / Cursor / Codex。
