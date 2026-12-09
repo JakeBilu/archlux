@@ -244,10 +244,36 @@ def clamp_hsv_albedo(
     return (round(r, 6), round(g, 6), round(b, 6), a)
 
 
+NON_TEXTILE_ARCHITECTURAL_TOKENS: tuple[str, ...] = (
+    "plaster",
+    "wall",
+    "stucco",
+    "paint",
+    "ceiling",
+    "drywall",
+    "tile",
+    "stone",
+    "marble",
+    "travertine",
+    "sintered",
+    "terrazzo",
+    "hpl",
+    "maica",
+    "topmix",
+    "vera",
+    "arborite",
+    "lamitak",
+    "concrete",
+    "cement",
+)
+
+
 def is_fabric_material_name(name: str) -> bool:
     """Return True if material name corresponds to a textile / soft-furnishing surface."""
     low = name.lower()
     if "sheer" in low or "voile" in low:
+        return False
+    if any(k in low for k in NON_TEXTILE_ARCHITECTURAL_TOKENS):
         return False
     return any(k in low for k in FABRIC_KEYWORDS)
 

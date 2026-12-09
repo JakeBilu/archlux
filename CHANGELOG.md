@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — Single-Swatch PBR Engine (`archlux.swatch_pbr`), Gate `G18` & Zero-CDN WebGL2 Swatch Lab
+- **`archlux.swatch_pbr`:** one flat material photo in, six energy-conserved PBR maps plus a Blender 5.2 Principled BSDF recipe out, pure Python + NumPy + Pillow on CPU. Four physics profiles (wood laminate, honed stone/porcelain, woven fabric, brushed metal). Dark marble veins and wood knots no longer get carved into fake normal-map craters.
+- **Gate `G18`:** albedo mean <= 0.76, p99 <= 0.82, unit-length OpenGL normals, vein-flatness >= 92%.
+- **`docs/swatch_lab.html`:** zero-CDN WebGL2 darkroom lab for inspecting the generated maps live.
+- **Fix:** `G11` / fabric detection no longer misreads plaster, stone, tile or HPL laminate names as textiles.
+- CLI: added `archlux swatch-pbr`.
+
 ## 0.5.0 — Full-Stack Autonomous Architecture, Offline Baked-GI VR, 5-Layer MEP (`G16`), DXF/BQ (`G17`) & Agent `SKILL.md`
 - **Canonical ArchitecturalPlan SSOT (`archlux.plan_schema`):** Unified SI-meter right-handed Z-up schema (`RoomSpec`, `WallSpec`, `DoorSpec`, `WindowSpec`, `FurnitureSpec`, `WetZoneSpec`, `CalibrationRef`, `DimensionChainSpec`, JSON save/load) with two clean-room showcase plans (`demo01` Milanese Master Suite & Ensuite, `demo02` Roman Travertine Living Loft & Open Galley Kitchen).
 - **Real High-Poly Cycles Dual-State GI Baker & Zero-CDN WebGL2 VR Walkthrough (`archlux.bake_vr_glb`, `archlux.vr_exporter`, `docs/viewer_demo.html`, `docs/media/demo01_baked_gi.glb`):** Bakes real sculpted high-poly Blender 5.2+ interiors (`153,980` tris preserving sculpted bed creases, Cloth-Physics billowing sheer voile, cashmere throw, cognac armchair, terracotta urn, and 1,967 realized botanical Ficus leaves) with uniform ACES 2.0 tone-mapped Daylight (`128 spp`) + Night `3000K` (`96 spp`) 2K WebP GI atlases (`7.82 MiB` `.glb`). Native zero-CDN WebGL2 viewer supports both `--glb-url` streaming and `--embed-glb` offline `file://` single-file HTML, Split 2D/3D CAD minimap + FOV teleport, real dual-lightmap Day/Night `3000K` crossfade, 5-layer 3D tubular MEP X-Ray with translucent wall cutaway, BQ drawer, and automatic `0fps` idle sleep.

@@ -411,6 +411,8 @@ def lint_scene_snapshot(
     # G11 (Pre-render): Throw blankets / knits must be ultra-matte with crisp weave relief (zero leather/satin sheen)
     for tmat in snapshot.get("throw_materials", []):
         mname = str(tmat.get("name", "unknown"))
+        if any(nt in mname.lower() for nt in ("plaster", "wall", "stucco", "paint", "ceiling", "drywall", "tile", "stone", "marble", "hpl", "concrete")):
+            continue
         rough_min = float(tmat.get("roughness_min", 0.0))
         spec_val = float(tmat.get("specular_ior_level", 0.5))
         norm_str = float(tmat.get("normal_strength", 0.0))
@@ -702,10 +704,14 @@ def extract_blender_scene_snapshot(
     # 5. Throw/blanket matte & micro-relief inspection (for G11)
     throw_materials = []
     throw_tokens = ("cashmere", "throw", "blanket", "waffle", "knit")
+    non_textile_tokens = ("plaster", "wall", "stucco", "paint", "ceiling", "drywall", "tile", "stone", "marble", "hpl", "maica", "topmix", "vera", "arborite", "concrete")
     for mat in bpy.data.materials:
         if mat is None or not mat.use_nodes or mat.node_tree is None:
             continue
-        if not any(tok in mat.name.lower() for tok in throw_tokens):
+        mlow = mat.name.lower()
+        if any(nt in mlow for nt in non_textile_tokens):
+            continue
+        if not any(tok in mlow for tok in throw_tokens):
             continue
         nt = mat.node_tree
         bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
