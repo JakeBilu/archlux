@@ -5,7 +5,7 @@
 - **Gate `G18`:** albedo mean <= 0.76, p99 <= 0.82, unit-length OpenGL normals, vein-flatness >= 92%.
 - **`docs/swatch_lab.html`:** zero-CDN WebGL2 darkroom lab for inspecting the generated maps live.
 - **Fix:** `G11` / fabric detection no longer misreads plaster, stone, tile or HPL laminate names as textiles.
-- CLI: added `archlux swatch-pbr`.
+- CLI: added `archlux swatch-to-pbr`.
 
 ## 0.5.0 — Full-Stack Autonomous Architecture, Offline Baked-GI VR, 5-Layer MEP (`G16`), DXF/BQ (`G17`) & Agent `SKILL.md`
 - **Canonical ArchitecturalPlan SSOT (`archlux.plan_schema`):** Unified SI-meter right-handed Z-up schema (`RoomSpec`, `WallSpec`, `DoorSpec`, `WindowSpec`, `FurnitureSpec`, `WetZoneSpec`, `CalibrationRef`, `DimensionChainSpec`, JSON save/load) with two clean-room showcase plans (`demo01` Milanese Master Suite & Ensuite, `demo02` Roman Travertine Living Loft & Open Galley Kitchen).
