@@ -1,11 +1,17 @@
 # Changelog
 
-## 0.6.0 — Single-Swatch PBR Engine (`archlux.swatch_pbr`), Gate `G18` & Zero-CDN WebGL2 Swatch Lab
-- **`archlux.swatch_pbr`:** one flat material photo in, six energy-conserved PBR maps plus a Blender 5.2 Principled BSDF recipe out, pure Python + NumPy + Pillow on CPU. Four physics profiles (wood laminate, honed stone/porcelain, woven fabric, brushed metal). Dark marble veins and wood knots no longer get carved into fake normal-map craters.
-- **Gate `G18`:** albedo mean <= 0.76, p99 <= 0.82, unit-length OpenGL normals, vein-flatness >= 92%.
-- **`docs/swatch_lab.html`:** zero-CDN WebGL2 darkroom lab for inspecting the generated maps live.
-- **Fix:** `G11` / fabric detection no longer misreads plaster, stone, tile or HPL laminate names as textiles.
-- CLI: added `archlux swatch-to-pbr`.
+## 0.6.0 — Single-Swatch PBR (`G18`), Walkthrough Video-to-Layout (`VGGT` + `SpatialLM` + Laser + X-Ray) & Dual WebGL2 Live Demos
+- **`archlux.swatch_pbr`:** one flat material photo in, six energy-conserved PBR maps (`albedo`, `normal_gl`, `roughness`, `metallic`, `ao`, `height`) plus a Blender 5.2 Principled BSDF recipe out, pure Python + NumPy + Pillow on CPU (`<0.2 s` at 512px). Four physics profiles (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`). Dark marble veins and wood knots no longer get carved into fake normal-map craters.
+- **Gate `G18`:** albedo `mean <= 0.76`, `p99 <= 0.82`, unit-length OpenGL `+Y` normals, vein-flatness `>= 92%`, and seamless boundary continuity.
+- **`docs/swatch_lab.html`:** zero-CDN WebGL2 darkroom lab for inspecting local swatch JPEGs/PNGs under 3000K/4000K/6500K grazing light, checking live `G18` metrics, and exporting all 6 PNG maps without uploading anything.
+- **`archlux.video_to_layout`:** three-stage indoor walkthrough `.mp4` / `.ply` to millimeter CAD layout pipeline:
+  - **Stage A:** sharp Laplacian + parallax keyframing (`24–40` frames sized for a single 24 GB NVIDIA L4) -> `facebook/VGGT-1B-Commercial` depth unprojection -> dual layout extractor (`manycore-research/SpatialLM1.1-Qwen-0.5B` or zero-weight pure-NumPy Manhattan horizontal-slice RANSAC).
+  - **Stage B (`LaserScaleSolver`):** closed-form weighted isotropic global scale `s*` from 1..N handheld laser distance anchors plus optional bounded orthogonal `(sx*, sy*)` refinement (`--allow-piecewise-axis`), outputting millimeter residual reports, calibrated `LayoutTopology` JSON, layered AutoCAD R2000 `.dxf`, and point-cloud/vector overlay PNG.
+  - **Stage C (`ReprojectionAlignmentVerifier`):** clean-room same-camera 3D wireframe projection with analytical wall Z-buffer, photometric + depth/normal crease alignment scoring, red/amber/green `reprojection_xray.png` anomaly overlay, and closed-loop 1D wall-tangent opening pose refinement.
+- **`docs/index.html`:** upgraded showcase landing page with dual zero-CDN live interactive WebGL2 hero cards (`viewer_demo.html` & `swatch_lab.html`), all 17 modules, and `G1–G18` gate table.
+- **Fix:** `G11` / fabric detection no longer misreads plaster, stone, tile, or HPL laminate names as textiles.
+- **CLI:** added `archlux swatch-to-pbr` and `archlux video-to-layout`.
+- **Tests:** `107 passed` across `tests/` (including `tests/test_swatch_pbr.py` and `tests/test_video_to_layout.py`).
 
 ## 0.5.0 — Full-Stack Autonomous Architecture, Offline Baked-GI VR, 5-Layer MEP (`G16`), DXF/BQ (`G17`) & Agent `SKILL.md`
 - **Canonical ArchitecturalPlan SSOT (`archlux.plan_schema`):** Unified SI-meter right-handed Z-up schema (`RoomSpec`, `WallSpec`, `DoorSpec`, `WindowSpec`, `FurnitureSpec`, `WetZoneSpec`, `CalibrationRef`, `DimensionChainSpec`, JSON save/load) with two clean-room showcase plans (`demo01` Milanese Master Suite & Ensuite, `demo02` Roman Travertine Living Loft & Open Galley Kitchen).

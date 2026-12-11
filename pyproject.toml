@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "archlux"
-version = "0.5.0"
-description = "Clean-room open-source full-stack autonomous architectural design, Blender Cycles Corona-grade path-tracing, offline single-file WebGL2 Baked-GI VR walkthrough, 5-layer 3D MEP routing (G16), AutoCAD DXF + BQ engine (G17), and two-stage photography prompt compiler."
+version = "0.6.0"
+description = "Clean-room open-source full-stack autonomous architectural design, physics-banded single-swatch PBR engine (G18), Blender Cycles Corona-grade path-tracing, offline single-file WebGL2 Baked-GI VR walkthrough, 5-layer 3D MEP routing (G16), AutoCAD DXF + BQ engine (G17), and two-stage photography prompt compiler."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArchLux v0.5.0 — Autonomous full-stack architectural design, Cycles raytracing, offline VR, DXF &amp; MEP engine</title>
-<meta name="description" content="ArchLux v0.5.0: full-stack autonomous architectural design engine — Blender 5.2 Cycles Studio Stack, single-file zero-CDN WebGL2 Baked-GI VR walkthrough, 5-layer 3D MEP routing (G16), AutoCAD R2000 DXF + BQ (G17), Two-Stage photography prompt compiler, and 17 deterministic code gates. MIT.">
+<title>ArchLux v0.6.0 — Autonomous architectural design, single-swatch PBR (G18), video-to-layout, Cycles raytracing, offline VR &amp; DXF/MEP</title>
+<meta name="description" content="ArchLux v0.6.0 (MIT): clean-room architectural design &amp; graphics engine — physics-banded single-swatch PBR darkroom (G18), walkthrough video-to-layout (VGGT + SpatialLM + laser scale + X-Ray reprojection), Blender 5.2 Cycles studio stack (G1–G15), 7.82 MiB zero-CDN WebGL2 Baked-GI VR, 5-layer 3D MEP (G16), AutoCAD R2000 DXF + BQ (G17).">
 <style>
 :root{--ink:#111;--paper:#fff;--mute:#6b6b6b;--rule:#d9d9d9;--hair:#111;--sig:#d93a1c;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter","Helvetica Neue",Helvetica,Arial,"Noto Sans","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box}
@@ -14,23 +14,39 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--sig)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
 header.top{border-bottom:1px solid var(--hair)}
-header.top .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-top:20px;padding-bottom:16px}
+header.top .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-top:20px;padding-bottom:16px}
 .mark{font-weight:700;letter-spacing:-.02em;font-size:20px}
 .mark i{font-style:normal;color:var(--sig)}
-nav a{margin-left:22px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;text-decoration:none}
-.hero{padding:80px 0 56px}
-.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-h1{font-weight:700;font-size:clamp(38px,6.0vw,82px);line-height:1.02;letter-spacing:-.035em;margin:20px 0 28px;max-width:15ch}
-.lede{font-size:clamp(17px,2vw,20px);line-height:1.5;max-width:66ch;color:#222;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:12px 20px}
+nav a{font-size:13px;text-transform:uppercase;letter-spacing:.08em;text-decoration:none}
+.hero{padding:64px 0 52px}
+.eyebrow{font:500 12px/1.35 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--mute)}
+h1{font-weight:700;font-size:clamp(38px,6.0vw,80px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 24px;max-width:15ch}
+.lede{font-size:clamp(16px,1.9vw,19px);line-height:1.52;max-width:72ch;color:#222;margin:0}
 .lede b{font-weight:600}
-.cta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:11px 18px;border:1px solid var(--hair);font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.cta{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 17px;border:1px solid var(--hair);font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .btn.pri{background:var(--ink);color:#fff}
 .btn.sig{background:var(--sig);border-color:var(--sig);color:#fff}
 .btn:hover{background:var(--sig);border-color:var(--sig);color:#fff}
 .btn.sig:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.hook-grid{margin-top:28px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.hook-card{border:1px solid var(--hair);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:#fafafa}
+.hook-card.dark{background:#101216;color:#f3f4f6}
+.hook-card .hk-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.hook-card.dark .hk-top{color:#9aa0aa}
+.hook-card h3{margin:8px 0 6px;font:700 20px/1.2 var(--sans);letter-spacing:-.02em}
+.hook-card p{margin:0;font-size:14px;line-height:1.5;color:#333}
+.hook-card.dark p{color:#c7ccd4}
+.hook-card .hk-spec{font:500 12px/1.45 var(--mono);color:var(--mute);margin-top:8px}
+.hook-card.dark .hk-spec{color:#9aa0aa}
+.hook-card .hk-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hook-card.dark .btn{border-color:rgba(255,255,255,.32);color:#f3f4f6}
+.hook-card.dark .btn.sig{border-color:var(--sig);color:#fff}
+.hook-card.dark .btn:hover{background:var(--sig);border-color:var(--sig);color:#fff}
+.hook-card.dark .btn.sig:hover{background:#fff;border-color:#fff;color:#111}
 section{padding:56px 0;border-top:1px solid var(--hair)}
-section>.wrap>h2{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 28px;display:flex;gap:16px}
+section>.wrap>h2{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 28px;display:flex;gap:16px;flex-wrap:wrap}
 section>.wrap>h2 span{color:var(--mute);font-family:var(--mono);font-weight:500}
 .tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-bottom:18px}
 .tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 18px 10px 0;margin-right:18px;font:500 14px var(--sans);color:var(--mute);cursor:pointer}
@@ -49,14 +65,18 @@ section>.wrap>h2 span{color:var(--mute);font-family:var(--mono);font-weight:500}
 .meta small{display:block;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
 .meta b{font-size:26px;letter-spacing:-.02em;font-weight:600}
 .meta em{font-style:normal;color:var(--mute);font-size:13px;display:block}
-.cap{font-size:14px;color:var(--mute);margin:16px 0 0;max-width:86ch}
+.cap{font-size:14px;color:var(--mute);margin:16px 0 0;max-width:88ch}
 .vr-stage{border:1px solid var(--hair);background:#101113;overflow:hidden}
 .vr-stage iframe{display:block;width:100%;height:620px;border:0}
-.vr-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--rule);font-size:13px}
+.vr-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--rule);font-size:13px;background:#fff;color:var(--ink)}
+.vr-bar .links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill-link{display:inline-block;padding:6px 10px;border:1px solid var(--rule);font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;text-decoration:none}
+.pill-link:hover{border-color:var(--sig);color:var(--sig)}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px}
 .mod{padding:18px 0;border-top:1px solid var(--rule)}
 .mod h3{margin:0 0 4px;font:600 15px var(--mono);letter-spacing:-.01em}
-.mod p{margin:0;font-size:15px;color:#333;max-width:54ch}
+.mod h3 .new{display:inline-block;margin-left:8px;padding:2px 6px;font:600 10px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--sig);color:#fff;vertical-align:middle}
+.mod p{margin:0;font-size:15px;color:#333;max-width:56ch}
 svg.flow{width:100%;height:auto;display:block;margin-bottom:32px}
 svg.flow text{font-family:var(--mono);fill:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -68,24 +88,62 @@ pre{margin:0;padding:20px 0;border-top:1px solid var(--hair);border-bottom:1px s
 pre .c{color:var(--mute)}
 footer{border-top:1px solid var(--hair);padding:28px 0 56px;font-size:13px;color:var(--mute)}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-@media(max-width:760px){.grid2{grid-template-columns:1fr}.meta{grid-template-columns:repeat(2,1fr)}nav a{margin-left:14px}.hero{padding:56px 0 36px}.vr-stage iframe{height:480px}}
+@media(max-width:860px){.hook-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.meta{grid-template-columns:repeat(2,1fr)}.hero{padding:48px 0 36px}.vr-stage iframe{height:480px}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:background .15s,color .15s,border-color .15s}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v0.5.0</span></div>
-  <nav><a href="#proof">Proof</a><a href="#vr">3D VR</a><a href="#modules">Modules</a><a href="#gate">17 Gates</a><a href="#start">Start</a><a href="viewer_demo.html">Launch VR</a><a href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub</a></nav>
+  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v0.6.0</span></div>
+  <nav><a href="#proof">Proof</a><a href="#vr">3D VR</a><a href="#swatch">Swatch Lab</a><a href="#modules">17 Modules</a><a href="#gate">18 Gates</a><a href="#start">Start</a><a href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub</a></nav>
 </div></header>
 
 <main>
 <div class="wrap hero">
-  <div class="eyebrow">Full-Stack Archviz · Blender 5.2 Cycles · Offline WebGL2 VR · DXF/MEP · MIT · 17 Code Gates</div>
+  <div class="eyebrow">Full-Stack Archviz · Swatch PBR Lab (G18) · Video-to-Layout · Blender 5.2 Cycles · Offline WebGL2 VR · DXF/MEP · MIT · 18 Code Gates</div>
   <h1>Architecture that grades itself.</h1>
-  <p class="lede">One clean-room single-source engine spanning <b>calibrated floorplans &amp; 5-layer 3D MEP routing (G16)</b>, <b>pure-Python AutoCAD R2000 DXF &amp; Bill of Quantities (G17)</b>, <b>Corona-grade Blender 5.2 Cycles multi-layer raytracing &amp; Cloth Wind (G1–G15)</b>, <b>Two-Stage photography prompt compilation</b>, and a <b>zero-CDN Cycles Baked-GI high-poly WebGL2 VR walkthrough (154k tris · 7.8 MiB)</b>.</p>
-  <p class="lede" style="margin-top:14px;color:var(--mute)">全栈自主建筑设计与光追引擎：17 道可执行代码硬门禁贯通平面校准、五层 3D 机电水电、AutoCAD DXF/工程量清单、Corona 级 Cycles 多通道光追与零 CDN 离线 WebGL2 VR 漫游。</p>
-  <div class="cta"><a class="btn sig" href="viewer_demo.html">Launch Offline 3D VR Walkthrough &rarr;</a><a class="btn pri" href="#start">Quick Start</a><a class="btn" href="#gate">All 17 Gates</a><a class="btn" href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub Repo</a></div>
-  <div style="margin-top:40px;border:1px solid var(--hair);background:#141414;overflow:hidden">
+  <p class="lede">Clean-room MIT architectural design &amp; graphics engine governed by <b>18 deterministic code gates (G1–G18)</b>: <b>physics-banded single-swatch 6-map PBR synthesis (G18)</b> without dark-vein craters, <b>walkthrough video-to-layout</b> (VGGT + SpatialLM / Manhattan RANSAC + laser scale + same-camera 3D X-Ray), <b>5-layer 3D MEP routing (G16)</b>, <b>pure-Python AutoCAD R2000 DXF &amp; BQ (G17)</b>, <b>Blender 5.2 Cycles multi-layer raytracing (G1–G15)</b>, and a <b>7.82&nbsp;MiB zero-CDN WebGL2 Baked-GI VR walkthrough</b>.</p>
+  <p class="lede" style="margin-top:12px;color:var(--mute)">MIT 纯净开源建筑设计与光追引擎：18 道可执行代码硬门禁（G1–G18）贯通物理分频单图转 PBR 暗室实验室、实拍视频转毫米级 CAD 平面（VGGT + SpatialLM + 激光锚定 + 3D X-Ray 重投影）、五层 3D 机电水电、AutoCAD DXF/工程量清单、Cycles 多通道光追与 7.82 MiB 零 CDN WebGL2 VR 漫游。</p>
+
+  <div class="cta">
+    <a class="btn sig" href="viewer_demo.html">Launch Baked-GI 3D VR (7.82 MiB) &rarr;</a>
+    <a class="btn pri" href="swatch_lab.html">Open Single-Swatch PBR Darkroom (G18) &rarr;</a>
+    <a class="btn" href="#gate">All 18 Gates</a>
+    <a class="btn" href="#start">Quick Start</a>
+    <a class="btn" href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub Repo</a>
+  </div>
+
+  <div class="hook-grid" aria-label="Live zero-CDN interactive browser demos">
+    <div class="hook-card dark">
+      <div>
+        <div class="hk-top"><span>Live Browser Demo 01 · Zero CDN</span><span>viewer_demo.html</span></div>
+        <h3>Cycles Baked-GI 3D VR + 5-Layer MEP X-Ray</h3>
+        <p>Walk a real sculpted high-poly interior in native WebGL2 (no three.js CDN). Crossfade Day 128&nbsp;spp and Night 3000K 96&nbsp;spp baked lightmaps, teleport from the 2D CAD minimap, and toggle 5-layer tubular MEP X-Ray.</p>
+        <div class="hk-spec">153,980 tris · 7.82 MiB WebP .glb · 0 fps idle sleep · works offline via --embed-glb</div>
+      </div>
+      <div class="hk-actions">
+        <a class="btn sig" href="viewer_demo.html">Launch Fullscreen VR &rarr;</a>
+        <a class="btn" href="#vr">Embedded Preview &darr;</a>
+      </div>
+    </div>
+
+    <div class="hook-card">
+      <div>
+        <div class="hk-top"><span>Live Browser Demo 02 · Zero CDN</span><span>swatch_lab.html</span></div>
+        <h3>Single-Swatch PBR Darkroom (Gate G18)</h3>
+        <p>Drop any flat supplier JPG/PNG locally (zero upload) to generate 6 energy-conserved PBR maps in &lt;0.2&nbsp;s. Stops naive Luma&rarr;Sobel from carving dark marble veins and wood knots into fake normal-map canyons.</p>
+        <div class="hk-spec">4 physical profiles · vein flatness &ge;92% · albedo &le;0.76 · 3000K/4000K/6500K rig · PNG export</div>
+      </div>
+      <div class="hk-actions">
+        <a class="btn pri" href="swatch_lab.html">Open PBR Darkroom &rarr;</a>
+        <a class="btn" href="swatch_lab.html?profile=stone">Try Honed Stone</a>
+        <a class="btn" href="#swatch">Embedded Preview &darr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:32px;border:1px solid var(--hair);background:#141414;overflow:hidden">
     <video src="media/archlux_v04_demo.mp4" poster="img/demo01_after.webp" autoplay loop muted playsinline controls style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover"></video>
   </div>
 </div>
@@ -106,55 +164,74 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 </div></section>
 
 <section id="vr"><div class="wrap">
-  <h2><span>02</span> Real high-poly Cycles Baked-GI WebGL2 VR walkthrough (154k tris · 7.8 MiB · zero CDN)</h2>
+  <h2><span>02</span> Live Demo A — Cycles Baked-GI WebGL2 VR walkthrough (153,980 tris · 7.82 MiB · zero CDN)</h2>
   <div class="vr-stage">
-    <iframe src="viewer_demo.html" title="ArchLux v0.5.0 Cycles Baked-GI High-Poly VR Walkthrough" loading="lazy"></iframe>
+    <iframe src="viewer_demo.html" title="ArchLux v0.6.0 Cycles Baked-GI High-Poly VR Walkthrough" loading="lazy"></iframe>
   </div>
   <div class="vr-bar">
-    <span>Real sculpted bed, billowing sheer curtains &amp; braided ficus baked in Cycles (Day 128spp + Night 3000K 96spp WebP) · Split 2D/3D CAD teleport · 5-Layer 3D tubular MEP X-Ray · 0&nbsp;fps sleep</span>
+    <span>Real sculpted bed, billowing sheer curtains &amp; braided ficus baked in Cycles (Day 128&nbsp;spp + Night 3000K 96&nbsp;spp WebP) · Split 2D/3D CAD teleport · 5-Layer 3D tubular MEP X-Ray · 0&nbsp;fps sleep</span>
     <a class="btn pri" href="viewer_demo.html" target="_blank" rel="noopener">Open Fullscreen VR &nearr;</a>
   </div>
 </div></section>
 
+<section id="swatch"><div class="wrap">
+  <h2><span>03</span> Live Demo B — Zero-CDN WebGL2 Single-Swatch PBR Darkroom (G18 · &lt;0.2 s local synthesis)</h2>
+  <div class="vr-stage">
+    <iframe src="swatch_lab.html" title="ArchLux v0.6.0 Single-Swatch PBR Darkroom Lab" loading="lazy"></iframe>
+  </div>
+  <div class="vr-bar">
+    <span>Drop any local swatch JPG/PNG · 4 physical profiles (wood, honed stone, boucle fabric, brushed metal) · Blocks Luma&rarr;Sobel dark-vein craters (flatness &ge;92%) · Live G18 telemetry &amp; 6-map PNG download</span>
+    <div class="links">
+      <a class="pill-link" href="swatch_lab.html?profile=wood" target="_blank" rel="noopener">Wood</a>
+      <a class="pill-link" href="swatch_lab.html?profile=stone" target="_blank" rel="noopener">Stone</a>
+      <a class="pill-link" href="swatch_lab.html?profile=fabric" target="_blank" rel="noopener">Fabric</a>
+      <a class="pill-link" href="swatch_lab.html?profile=metal" target="_blank" rel="noopener">Metal</a>
+      <a class="btn sig" href="swatch_lab.html" target="_blank" rel="noopener">Open Fullscreen PBR Lab &nearr;</a>
+    </div>
+  </div>
+</div></section>
+
 <section id="modules"><div class="wrap">
-  <h2><span>03</span> Fifteen modules, one single source of truth</h2>
-  <svg class="flow" viewBox="0 0 1124 150" role="img" aria-label="Pipeline: plan schema and 5-layer MEP, G16 and G17 gates, Cycles GPU multilayer EXR and DXF/BQ, studio stack and VFB, offline VR HTML and post gates">
+  <h2><span>04</span> Seventeen modules, one single source of truth</h2>
+  <svg class="flow" viewBox="0 0 1124 150" role="img" aria-label="Pipeline: video-to-layout and plan SSOT, G16 G17 G18 gates, single-swatch PBR and Cycles GPU multilayer EXR, studio stack and VFB, offline VR HTML DXF BQ and X-Ray">
     <g fill="none" stroke="#111" stroke-width="1">
-      <rect x="1" y="30" width="170" height="70"/><rect x="211" y="30" width="170" height="70"/><rect x="421" y="30" width="170" height="70"/>
-      <rect x="631" y="30" width="170" height="70"/><rect x="841" y="30" width="170" height="70"/>
-      <path d="M171 65h40M381 65h40M591 65h40M801 65h40"/>
-      <path d="M1011 65h40v60H86V100" stroke-dasharray="4 4"/>
+      <rect x="1" y="30" width="180" height="70"/><rect x="216" y="30" width="180" height="70"/><rect x="431" y="30" width="180" height="70"/>
+      <rect x="646" y="30" width="180" height="70"/><rect x="861" y="30" width="180" height="70"/>
+      <path d="M181 65h35M396 65h35M611 65h35M826 65h35"/>
+      <path d="M1041 65h35v60H91V100" stroke-dasharray="4 4"/>
     </g>
-    <g font-size="13" text-anchor="middle">
-      <text x="86" y="60">plan · mep · cad</text><text x="86" y="80" fill="#6b6b6b">SSOT + 5-layer MEP</text>
-      <text x="296" y="60">PLAN GATES</text><text x="296" y="80" fill="#d93a1c">G16 MEP · G17 CAD</text>
-      <text x="506" y="60">Cycles · Cloth</text><text x="506" y="80" fill="#6b6b6b">G1–G15 · Multi-EXR</text>
-      <text x="716" y="60">studio_stack · prompt</text><text x="716" y="80" fill="#6b6b6b">LightMix · VFB · 2-Stage</text>
-      <text x="926" y="60">DELIVERY</text><text x="926" y="80" fill="#d93a1c">VR HTML · DXF · BQ</text>
-      <text x="560" y="143" fill="#6b6b6b">single ArchitecturalPlan &amp; SKILL.md drive CAD, MEP, raytracing &amp; offline VR in sync</text>
+    <g font-size="12.5" text-anchor="middle">
+      <text x="91" y="59">video · plan · mep</text><text x="91" y="80" fill="#6b6b6b">VGGT · SSOT · 5-MEP</text>
+      <text x="306" y="59">HARD GATES</text><text x="306" y="80" fill="#d93a1c">G16 MEP · G17 · G18</text>
+      <text x="521" y="59">swatch · Cycles</text><text x="521" y="80" fill="#6b6b6b">6-Map PBR · G1–G15</text>
+      <text x="736" y="59">studio_stack · vfb</text><text x="736" y="80" fill="#6b6b6b">LightMix · ACES 2.0</text>
+      <text x="951" y="59">DELIVERY</text><text x="951" y="80" fill="#d93a1c">VR · DXF · BQ · X-Ray</text>
+      <text x="560" y="143" fill="#6b6b6b">one calibrated ArchitecturalPlan &amp; SKILL.md drive video capture, PBR, CAD/MEP, Cycles &amp; offline VR</text>
     </g>
   </svg>
   <div class="grid2">
+    <div class="mod"><h3>archlux.swatch_pbr <span class="new">v0.6</span></h3><p>Pure-Python + NumPy + Pillow CPU physics-banded single-swatch PBR synthesizer (<code>&lt;0.2 s</code> at 512px): 6 energy-conserved maps + Blender 5.2 <code>Principled BSDF</code> recipe across 4 profiles, vein-depth suppression (<code>&ge;92%</code> flatness), two-band seamless quilting, <code>G18</code> gate &amp; live <a href="swatch_lab.html">WebGL2 darkroom</a>.</p></div>
+    <div class="mod"><h3>archlux.video_to_layout <span class="new">v0.6</span></h3><p>Walkthrough <code>.mp4</code> / <code>.ply</code> to calibrated millimeter floorplan DXF: anti-drift sharp parallax keyframing, <code>facebook/VGGT-1B-Commercial</code> depth unprojection, dual layout extraction (<code>SpatialLM1.1</code> + zero-weight Manhattan RANSAC), closed-form <code>LaserScaleSolver</code>, and same-camera 3D wireframe X-Ray reprojection verification.</p></div>
     <div class="mod"><h3>archlux.plan_schema</h3><p>Canonical right-handed Z-up SI-meter <code>ArchitecturalPlan</code> SSOT with rooms, walls, hinged doors, glazing, wet zones, scale calibration anchors and dimension chains.</p></div>
-    <div class="mod"><h3>archlux.mep_router</h3><p>Automated 5-layer 3D orthogonal MEP routing (<code>lighting</code>, <code>power</code>, <code>data_elv</code>, <code>water_supply</code>, <code>drainage</code>), latch-side 1,300 mm switches, EMI separation and <code>G16</code> enforcement.</p></div>
+    <div class="mod"><h3>archlux.mep_router</h3><p>Automated 5-layer 3D orthogonal MEP routing (<code>lighting</code>, <code>power</code>, <code>data_elv</code>, <code>water_supply</code>, <code>drainage</code>), latch-side 1,300&nbsp;mm switches, EMI separation and <code>G16</code> enforcement.</p></div>
     <div class="mod"><h3>archlux.cad_bq</h3><p>Pure-Python AutoCAD R2000 (<code>AC1015</code>) layered millimeter <code>.dxf</code> exporter, Swiss-minimalist bilingual SVG dimension-chain floorplan, indicative USD BQ (JSON/MD/HTML) and <code>G17</code> auditor.</p></div>
-    <div class="mod"><h3>archlux.bake_vr_glb</h3><p>Blender 5.2+ Cycles GPU Dual-State GI Lightmap Baker: preserves sculpted beds, Cloth-Physics drapes &amp; botanical leaves (~154k tris) while baking uniform ACES 2.0 Day (128 spp) + Night 3000K (96 spp) WebP atlases into a &lt; 8 MiB <code>.glb</code>.</p></div>
-    <div class="mod"><h3>archlux.vr_exporter</h3><p>Zero-CDN WebGL2 Cycles Baked-GI VR engine: zero-copy GPU <code>.glb</code> + <code>EXT_texture_webp</code> loader (<code>--glb-url</code> or <code>--embed-glb</code> offline single-file HTML), Split 2D/3D CAD minimap, real Day/Night 3000K crossfade, 5-layer tubular MEP X-Ray and 0 fps sleep.</p></div>
-    <div class="mod"><h3>archlux.prompt_compiler</h3><p>Two-Stage architectural photography prompt compiler (1.35 m tilt-shift, 45&deg; sun, 3000K cove / 4000K downlight, 6 luxury style presets, optional Stage-2 <code>1/15s</code> slow-shutter <code>Motion-Blurred Occupants</code> + VLM QA rubric).</p></div>
-    <div class="mod"><h3>archlux.lighting</h3><p>6650 K cool sky + 5500 K sun vs. localised 3000 K champagne LEDs, automatic LightGroups (<code>LG_Sky/Sun/CoveLED/Pendant</code>), auto-snapped Portals and wall-grazing hot-spot softening.</p></div>
+    <div class="mod"><h3>archlux.bake_vr_glb</h3><p>Blender 5.2+ Cycles GPU Dual-State GI Lightmap Baker: preserves sculpted beds, Cloth-Physics drapes &amp; botanical leaves (<code>153,980</code> tris) while baking uniform ACES 2.0 Day (128&nbsp;spp) + Night 3000K (96&nbsp;spp) WebP atlases into a <code>7.82 MiB</code> <code>.glb</code>.</p></div>
+    <div class="mod"><h3>archlux.vr_exporter</h3><p>Zero-CDN WebGL2 Cycles Baked-GI VR engine: zero-copy GPU <code>.glb</code> + <code>EXT_texture_webp</code> loader (<code>--glb-url</code> or <code>--embed-glb</code> offline single-file HTML), Split 2D/3D CAD minimap, real Day/Night 3000K crossfade, 5-layer tubular MEP X-Ray and 0&nbsp;fps sleep.</p></div>
+    <div class="mod"><h3>archlux.prompt_compiler</h3><p>Two-Stage architectural photography prompt compiler (1.35&nbsp;m tilt-shift, 45&deg; sun, 3000K cove / 4000K downlight, 6 luxury style presets, optional Stage-2 <code>1/15s</code> slow-shutter <code>Motion-Blurred Occupants</code> + VLM QA rubric).</p></div>
+    <div class="mod"><h3>archlux.lighting</h3><p>6650&nbsp;K cool sky + 5500&nbsp;K sun vs. localised 3000&nbsp;K champagne LEDs, automatic LightGroups (<code>LG_Sky/Sun/CoveLED/Pendant</code>), auto-snapped Portals and wall-grazing hot-spot softening.</p></div>
     <div class="mod"><h3>archlux.materials</h3><p>Non-destructive PBR compiler: dual-scale surface imperfection, dual-coat 2K open-pore walnut/oak wood upgrades, bevel normal chaining and physical albedo ceiling (&le; 0.76).</p></div>
-    <div class="mod"><h3>archlux.curtain_wind</h3><p>Native Blender 5.2 Cloth Physics + Wind + Turbulence solver: bakes 2.1&times; S-fold sheer voile billowing 28–42 cm inward through cracked-open terrace doors plus floor-puddled Belgian linen drapes.</p></div>
-    <div class="mod"><h3>archlux.micro_realism</h3><p>Editorial tactile imperfections: sunlit Cloth-Physics cashmere throws &amp; hotel-folded napkins (<code>Sheen=0.85</code>), 1.8 mm hard-surface micro-chamfers, 10–15 % grazing smudges and prop jitter.</p></div>
+    <div class="mod"><h3>archlux.curtain_wind</h3><p>Native Blender 5.2 Cloth Physics + Wind + Turbulence solver: bakes 2.1&times; S-fold sheer voile billowing 28–42&nbsp;cm inward through cracked-open terrace doors plus floor-puddled Belgian linen drapes.</p></div>
+    <div class="mod"><h3>archlux.micro_realism</h3><p>Editorial tactile imperfections: sunlit Cloth-Physics cashmere throws &amp; hotel-folded napkins (<code>Sheen=0.85</code>), 1.8&nbsp;mm hard-surface micro-chamfers, 10–15&nbsp;% grazing smudges and prop jitter.</p></div>
     <div class="mod"><h3>archlux.multipass</h3><p>Blender 5.2 irradiance-separated OIDN compositor exporting a single 32-bit Multi-Layer Studio EXR (Beauty, 4 denoised LightGroups, 200mm AO, DiffCol, Reflect, Trans, Mist/Depth, Cryptomatte).</p></div>
     <div class="mod"><h3>archlux.studio_stack</h3><p>Zero-GPU linear post-stack: adaptive per-room LightMix solver, 200mm AO contact-crevice multiply, IEEE-754 Cryptomatte dark-wood dodge, Reflect/Trans pop and subtle aerial depth.</p></div>
-    <div class="mod"><h3>archlux.vfb</h3><p>ACES 2.0 darkroom: soft highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear .cube LUTs, tilt-shift 0.4 px radial CA, shadow-guarded vignette and 35mm optical grain.</p></div>
+    <div class="mod"><h3>archlux.vfb</h3><p>ACES 2.0 darkroom: soft highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear .cube LUTs, tilt-shift 0.4&nbsp;px radial CA, shadow-guarded vignette and 35mm optical grain.</p></div>
     <div class="mod"><h3>archlux.evolver</h3><p>Four-axis, resolution-normalised perceptual judge and gate-aware closed-loop optimiser (<code>evolve_studio_multilayer_exr</code>): accepts an improvement only when every gate stays green.</p></div>
-    <div class="mod"><h3>archlux.lint_gate</h3><p>Seventeen deterministic code gates (<code>G1–G17</code>) covering floorplan geometry, 5-layer MEP construction rules, pre-render Blender scenes, and post-render optical outputs. Any violation exits 1.</p></div>
+    <div class="mod"><h3>archlux.lint_gate</h3><p>Eighteen deterministic code gates (<code>G1–G18</code>) covering floorplan geometry, 5-layer MEP construction rules, single-swatch PBR energy &amp; vein flatness, pre-render Blender scenes, and post-render optical outputs. Any violation exits 1.</p></div>
   </div>
 </div></section>
 
 <section id="gate"><div class="wrap">
-  <h2><span>04</span> Code-Gate &gt; prose (G1–G17)</h2>
+  <h2><span>05</span> Code-Gate &gt; prose (G1–G18)</h2>
   <table>
     <thead><tr><th>Gate</th><th>Rule</th><th>Phase</th></tr></thead>
     <tbody>
@@ -171,37 +248,45 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
       <tr><td>G11</td><td>Throws and blankets are ultra-matte with tactile normal/bump relief — no satin or leather sheen.</td><td class="ph">pre-render</td></tr>
       <tr><td>G12</td><td>No shadow black-crush: dark walnut, bronze and leather keep their grain (&le; 1.2&nbsp;% below sRGB 0.02, zero dead-black tiles, verified against raw <code>DiffCol</code> albedo).</td><td class="ph">post-render</td></tr>
       <tr><td>G13</td><td>Hero dining/console wood requires dual-coat satin sheen (<code>Coat &ge; 0.15</code>, <code>Spec &ge; 0.45</code>, <code>Aniso &ge; 0.10</code>) and &ge; 2K open-pore textures.</td><td class="ph">pre-render</td></tr>
-      <tr><td>G14</td><td>Zero procedural soft furniture &amp; zero floating parts: beds (&ge; 80k verts), sofas (&ge; 50k), curtains (&ge; 15k), armchairs (&ge; 8k) must be sculpted high-poly assets grounded within &le; 15 mm.</td><td class="ph">pre-render</td></tr>
-      <tr><td>G15</td><td>Zero razor 90&deg; edges, zero flat constant roughness &amp; zero plastic glass-refraction sheer: hard-surface architecture must carry &ge; 0.5 mm bevels or <code>ShaderNodeBevel</code>, semi-gloss surfaces require roughness variation, and sheer voile must use diffusive translucency.</td><td class="ph">pre-render</td></tr>
-      <tr><td>G16</td><td>5-layer 3D MEP construction compliance: switches strictly on door latch/handle side at 1,300 mm (never behind door swing), wet-zone splash guard (<code>IP44+</code> &amp; &ge; 600 mm from shower/basin), gravity drainage slope &ge; 1.0 %, and &ge; 100 mm parallel power/data EMI separation.</td><td class="ph">plan / mep</td></tr>
-      <tr><td>G17</td><td>Floorplan calibration &amp; spatial clearance: drawing scale error &le; 1.5 %, dimension-chain closure &le; 5 mm, primary walkways &ge; 850 mm, and zero hinged-door leaf swing collisions with furniture.</td><td class="ph">plan / cad</td></tr>
+      <tr><td>G14</td><td>Zero procedural soft furniture &amp; zero floating parts: beds (&ge; 80k verts), sofas (&ge; 50k), curtains (&ge; 15k), armchairs (&ge; 8k) must be sculpted high-poly assets grounded within &le; 15&nbsp;mm.</td><td class="ph">pre-render</td></tr>
+      <tr><td>G15</td><td>Zero razor 90&deg; edges, zero flat constant roughness &amp; zero plastic glass-refraction sheer: hard-surface architecture must carry &ge; 0.5&nbsp;mm bevels or <code>ShaderNodeBevel</code>, semi-gloss surfaces require roughness variation, and sheer voile must use diffusive translucency.</td><td class="ph">pre-render</td></tr>
+      <tr><td>G16</td><td>5-layer 3D MEP construction compliance: switches strictly on door latch/handle side at 1,300&nbsp;mm (never behind door swing), wet-zone splash guard (<code>IP44+</code> &amp; &ge; 600&nbsp;mm from shower/basin), gravity drainage slope &ge; 1.0&nbsp;%, and &ge; 100&nbsp;mm parallel power/data EMI separation.</td><td class="ph">plan / mep</td></tr>
+      <tr><td>G17</td><td>Floorplan calibration &amp; spatial clearance: drawing scale error &le; 1.5&nbsp;%, dimension-chain closure &le; 5&nbsp;mm, primary walkways &ge; 850&nbsp;mm, and zero hinged-door leaf swing collisions with furniture.</td><td class="ph">plan / cad</td></tr>
+      <tr><td>G18</td><td>Single-swatch PBR energy conservation &amp; vein flatness: albedo <code>mean &le; 0.76</code> and <code>p99 &le; 0.82</code>, unit-length OpenGL <code>+Y</code> normals, honed-stone/wood vein flatness <code>&ge; 92&nbsp;%</code> (blocks fake <code>Luma&rarr;Sobel</code> dark-vein craters), profile-banded roughness/metallic, and seamless edge continuity.</td><td class="ph">swatch / pbr</td></tr>
     </tbody>
   </table>
   <p class="cap">Every gate is executable code with a numeric threshold. A prose guideline is a hope; a gate is a wall.</p>
 </div></section>
 
 <section id="start"><div class="wrap">
-  <h2><span>05</span> Quick start</h2>
-<pre><span class="c"># install + run full unit &amp; G1–G17 gate test suite</span>
+  <h2><span>06</span> Quick start</h2>
+<pre><span class="c"># install + run full 107-test unit &amp; G1–G18 gate suite</span>
 pip install -e ".[dev]" &amp;&amp; pytest
 
-<span class="c"># v0.5.0 full-stack plan, 5-layer MEP, AutoCAD DXF, BQ &amp; offline VR export</span>
+<span class="c"># v0.6.0 single-swatch physics-banded 6-map PBR synthesizer (CPU, G18)</span>
+archlux swatch-to-pbr calacatta_swatch.jpg --profile honed_stone_porcelain --make-seamless --out-dir out/calacatta_pbr
+
+<span class="c"># v0.6.0 walkthrough video / point cloud -&gt; laser-calibrated DXF &amp; 3D X-Ray</span>
+archlux video-to-layout --point-cloud room.ply --backend manhattan_ransac \
+  --laser-anchors '[{"wall_id_or_pair":"wall_0","measured_mm":4200.0}]' --out-dir out/site_layout
+
+<span class="c"># plan validation, 5-layer MEP, AutoCAD R2000 DXF/BQ &amp; offline Baked-GI VR</span>
 archlux lint-plan demo01
 archlux mep --plan demo01 --out-json out/mep_5layer.json
 archlux cad-bq --plan demo01 --out-dxf out/suite.dxf --out-svg out/suite.svg --out-bq-md out/bq.md
 archlux vr-export --plan demo01 --out-html out/walkthrough_vr.html
 archlux prompt --room living --style milanese-quiet-luxury --stage2-occupants
 
-<span class="c"># Blender 5.2+ Cycles Studio Masterclass raytracing gates &amp; darkroom evolution</span>
+<span class="c"># Blender 5.2+ Cycles studio gates &amp; darkroom evolution</span>
 archlux lint-blend scene.blend
 archlux studio-evolve --exr scene_layers.exr --out-png champion.png --report studio.json</pre>
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>MIT License · 100 % clean-room · no trademarks, no client data, no private studio pricing in the repository.</span><span>ArchLux v0.5.0</span></div></footer>
+<footer><div class="wrap"><span>MIT License · 100&nbsp;% clean-room · no trademarks, no client data, no private studio pricing in the repository.</span><span>ArchLux v0.6.0</span></div></footer>
 
 <script>
-const SCENES=[{"title": "Milanese master suite", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.5.0 · Studio Stack", "stats": [["Score", "69.8 → 93.7", "of 100, four-axis judge"], ["Gates G1–G17", "PASS", "before: fail G5 G9 G12"], ["Texture pore", "75.4 → 77.5", "1 px weave & open-pore wood"], ["Black crush", "2.61% → 0.56%", "albedo-aware G12: 0.47%"]], "caption": "Cracked-open floor-to-ceiling terrace door with Cloth-Physics breeze-billowing sheer voile & puddled Belgian linen drape, 513k-vert sculpted upholstered bed, sunlit cashmere bench throw (Sheen 0.86), 122k-vert cognac leather lounge chair, Italian tapered travertine-terracotta urn planter with dark soil & river pebbles, and micro-chamfered walnut/micro-cement walls. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}, {"title": "Roman travertine living loft", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.5.0 · Studio Stack", "stats": [["Score", "82.6 → 96.5", "of 100, four-axis judge"], ["Gates G1–G17", "PASS", "before: fail G5 G7 G9 G12"], ["Texture pore", "75.4 → 87.6", "1 px weave & open-pore wood"], ["Black crush", "1.89% → 0.85%", "albedo-aware G12: 0.75%"]], "caption": "Large-format micro-chamfered Roman travertine slabs with 8mm shadow reveals, recessed walnut float-framed wabi-sabi lime-plaster bas-relief, cracked-open East terrace door with Cloth-Physics billowing sheer voile, 178k-vert modular velvet sofa, sunlit cashmere throw on 122k-vert cognac chair, Italian tapered travertine-terracotta urn planter with river pebbles, and hotel-folded Belgian linen napkins with brushed-brass rings. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}];
+const SCENES=[{"title": "Milanese master suite", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.6.0 · Studio Stack", "stats": [["Score", "69.8 → 93.7", "of 100, four-axis judge"], ["Gates G1–G18", "PASS", "before: fail G5 G9 G12"], ["Texture pore", "75.4 → 77.5", "1 px weave & open-pore wood"], ["Black crush", "2.61% → 0.56%", "albedo-aware G12: 0.47%"]], "caption": "Cracked-open floor-to-ceiling terrace door with Cloth-Physics breeze-billowing sheer voile & puddled Belgian linen drape, 513k-vert sculpted upholstered bed, sunlit cashmere bench throw (Sheen 0.86), 122k-vert cognac leather lounge chair, Italian tapered travertine-terracotta urn planter with dark soil & river pebbles, and micro-chamfered walnut/micro-cement walls. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}, {"title": "Roman travertine living loft", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.6.0 · Studio Stack", "stats": [["Score", "82.6 → 96.5", "of 100, four-axis judge"], ["Gates G1–G18", "PASS", "before: fail G5 G7 G9 G12"], ["Texture pore", "75.4 → 87.6", "1 px weave & open-pore wood"], ["Black crush", "1.89% → 0.85%", "albedo-aware G12: 0.75%"]], "caption": "Large-format micro-chamfered Roman travertine slabs with 8mm shadow reveals, recessed walnut float-framed wabi-sabi lime-plaster bas-relief, cracked-open East terrace door with Cloth-Physics billowing sheer voile, 178k-vert modular velvet sofa, sunlit cashmere throw on 122k-vert cognac chair, Italian tapered travertine-terracotta urn planter with river pebbles, and hotel-folded Belgian linen napkins with brushed-brass rings. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}];
 const IMGS=[{"b": "img/demo01_before.webp", "a": "img/demo01_after.webp"}, {"b": "img/demo02_before.webp", "a": "img/demo02_after.webp"}];
 (function(){
   const $=id=>document.getElementById(id);

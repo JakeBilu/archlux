@@ -1,38 +1,43 @@
 # ArchLux
 
-**Autonomous Full-Stack Architectural Design · Corona-Grade Blender 5.2 Cycles Raytracing · Offline Single-File WebGL2 Baked-GI VR Walkthrough · 5-Layer 3D MEP (`G16`) · AutoCAD R2000 DXF & BQ (`G17`) · Two-Stage Editorial Photography Prompt Compiler · Agent `SKILL.md`.**
+**Autonomous Full-Stack Architectural Design · Physics-Banded Single-Swatch PBR (`G18`) · Walkthrough Video-to-Layout (`VGGT` + `SpatialLM` + Laser Scale + 3D X-Ray) · Blender 5.2 Cycles Studio Stack (`G1–G15`) · Zero-CDN WebGL2 Baked-GI VR · 5-Layer 3D MEP (`G16`) · AutoCAD R2000 DXF & BQ (`G17`) · Agent `SKILL.md`.**
 
-**全栈自主建筑设计引擎 · Corona 级 Blender 5.2 Cycles 物理光追 · 单文件零 CDN 离线 WebGL2 VR 漫游 · 五层 3D 机电水电自动布线（`G16`）· AutoCAD 分层 DXF 与工程量清单（`G17`）· 双阶建筑摄影提示词编译器 · Agent 原生 `SKILL.md`。**
+**全栈自主建筑设计引擎 · 物理分频单图转 PBR（`G18`）· 实拍视频转毫米级 CAD 平面（`VGGT` + `SpatialLM` + 激光锚定 + 3D X-Ray 重投影）· Blender 5.2 Cycles 多通道光追（`G1–G15`）· 零 CDN 离线 WebGL2 VR 漫游 · 五层 3D 机电水电（`G16`）· AutoCAD 分层 DXF 与工程量清单（`G17`）· Agent 原生 `SKILL.md`。**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.5.0-black)
+![Version](https://img.shields.io/badge/version-0.6.0-black)
 ![Blender](https://img.shields.io/badge/Blender-5.2%20LTS-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Gates](https://img.shields.io/badge/code--gates-G1--G17-black)
-![Tests](https://img.shields.io/badge/tests-84%20passed-black)
+![Gates](https://img.shields.io/badge/code--gates-G1--G18-black)
+![Tests](https://img.shields.io/badge/tests-107%20passed-black)
 
-> A plan that violates clearances, MEP code, or render physics should never ship. Every surviving frame, conduit run, and DXF dimension chain is governed by deterministic code gates (`G1–G17`), not subjective guesswork.
->
-> 违反通道净距、水电施工规范或物理光学的方案不该交付；每一帧画面、每一根管线与每一条 CAD 尺寸链，都由 17 道可执行代码硬门禁（`G1–G17`）机械把关。
+### Live Zero-CDN Interactive Demos (No Install, No Upload)
 
-- **Live Showcase & Before/After Slider** → <https://jakebilu.github.io/archlux/> ([`docs/index.html`](docs/index.html))
-- **Launch Real High-Poly Cycles Baked-GI 3D VR Walkthrough (`154k tris · 7.8 MiB` WebP GI `.glb`, zero CDN)** → <https://jakebilu.github.io/archlux/viewer_demo.html> ([`docs/viewer_demo.html`](docs/viewer_demo.html))
+- **Cycles Baked-GI 3D VR Walkthrough (`153,980 tris · 7.82 MiB` WebP `.glb`, Day 128spp / Night 3000K 96spp, 5-layer MEP X-Ray, `0 fps` idle sleep)** → <https://jakebilu.github.io/archlux/viewer_demo.html> ([`docs/viewer_demo.html`](docs/viewer_demo.html))
+- **Single-Swatch PBR Darkroom Lab (`G18` live vein-flatness & albedo check, `<0.2 s` local CPU/WebGL2 synthesis, 6-map PNG export)** → <https://jakebilu.github.io/archlux/swatch_lab.html> ([`docs/swatch_lab.html`](docs/swatch_lab.html))
+- **Full Showcase & Before/After Sliders** → <https://jakebilu.github.io/archlux/> ([`docs/index.html`](docs/index.html))
 - **Agent-First Skill (Claude Code / Antigravity / Cursor / Codex)** → [`SKILL.md`](SKILL.md) (mirrored at [`skills/archlux/SKILL.md`](skills/archlux/SKILL.md))
+
+> A plan that violates clearances, MEP code, or render physics should never ship. Every surviving frame, PBR swatch, floorplan layout, conduit run, and DXF dimension chain is checked by deterministic code gates (`G1–G18`) that exit 1 on failure.
+>
+> 违反通道净距、水电施工规范或物理光学的方案不该交付；每一帧画面、每一张 PBR 贴图、每一套实拍重构平面、每一根管线与每一条 CAD 尺寸链，都由 18 道可执行代码硬门禁（`G1–G18`）机械把关。
 
 <video src="docs/media/archlux_v04_demo.mp4" controls autoplay loop muted playsinline width="100%"></video>
 
 ---
 
-## Why ArchLux v0.5.0 — Full-Stack Single-Source Engine
+## Why ArchLux v0.6.0 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v0.5.0 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v0.6.0 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
+| **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): 4 material physics profiles, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
+| **Walkthrough Video-to-Layout** | Unscaled monocular point clouds with drifted doors and walls | **3-Stage Calibrated Layout Engine** (`archlux.video_to_layout`): Stage A sharp parallax keyframing (`24–40` frames for 24 GB L4) + `VGGT-1B-Commercial` depth unprojection + `SpatialLM1.1` / zero-weight Manhattan RANSAC; Stage B closed-form `LaserScaleSolver` (`s*` + optional `(sx*, sy*)`); Stage C `ReprojectionAlignmentVerifier` same-camera 3D wireframe X-Ray & 1D wall-tangent opening refinement -> millimeter AutoCAD R2000 `.dxf` |
 | **Offline Interactive VR** | Heavy CDN bundles (`three.js` online) or flat browser cubes | **Zero-CDN native WebGL2 Cycles Baked-GI GLB engine**: streams `7.8 MiB` `154k-tri` dual-state (Daylight 128spp + Night 3000K 96spp WebP) `.glb` on GitHub Pages **or** packs single-file offline `file://` `.html` via `--embed-glb`, with Split 2D/3D CAD minimap + FOV teleport, 5-layer 3D tubular MEP X-Ray & **automatic `0fps` idle sleep** |
 | **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
 | **CAD & Quantities** | Uncalibrated raster PNG exports | Pure-Python **AutoCAD R2000 (`AC1015`) millimeter `.dxf`** (`01_SHELL`–`05_DIMENSIONS`), Swiss bilingual SVG dimension chains, automated indicative USD Bill of Quantities — enforced by **`G17`** |
 | **AI & Editorial Prompting** | Generic uncalibrated text prompts | **Two-Stage Photography Prompt Compiler** (`1.35m` tilt-shift, `45°` oblique sun, `3000K` cove / `4000K` downlight, **6 luxury presets**, optional Stage-2 `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) |
-| **Verification** | Manual eyeballing | **17 Executable Hard Code Gates (`G1–G17`)** returning `exit 1` on any physics, geometry, MEP, scale, or optical violation |
+| **Verification** | Manual eyeballing | **18 Executable Hard Code Gates (`G1–G18`)** returning `exit 1` on any physics, PBR energy, geometry, MEP, scale, or optical violation |
 
 ---
 
@@ -61,9 +66,16 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 
 ---
 
-## Architecture (15 Composable Modules)
+## Architecture (17 Composable Modules)
 
-### Full-Stack Design, MEP, CAD, Baked-GI VR & Prompting (New in v0.5.0)
+### Single-Swatch PBR & Walkthrough Video-to-Layout (New in v0.6.0)
+
+| Module | Responsibility |
+| :--- | :--- |
+| `archlux.swatch_pbr` | Pure-Python + NumPy + Pillow CPU physics-banded single-swatch PBR synthesizer (`<0.2 s` at 512px): converts one flat material photo into 6 energy-conserved maps (`albedo`, `normal_gl`, `roughness`, `metallic`, `ao`, `height`) + Blender 5.2 `Principled BSDF` recipe across 4 profiles (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`) with optional two-band seamless quilting, **`G18`** enforcement, and zero-CDN WebGL2 live inspector ([`docs/swatch_lab.html`](docs/swatch_lab.html)). |
+| `archlux.video_to_layout` | Three-stage indoor walkthrough `.mp4` / `.ply` to millimeter CAD layout engine: **Stage A** sharp Laplacian + parallax keyframing (`24–40` frames for single 24 GB L4) + `facebook/VGGT-1B-Commercial` depth unprojection + dual layout extractor (`manycore-research/SpatialLM1.1-Qwen-0.5B` or zero-weight pure-NumPy Manhattan RANSAC); **Stage B** closed-form weighted `LaserScaleSolver` (`s*` isotropic + optional bounded orthogonal `(sx*, sy*)` refinement) exporting millimeter AutoCAD R2000 `.dxf` & overlay PNG; **Stage C** `ReprojectionAlignmentVerifier` projecting calibrated 3D walls/doors/windows back onto original keyframes with analytical wall Z-buffering, red/amber/green X-Ray diagnostics, and 1D wall-tangent opening pose refinement. |
+
+### Full-Stack Design, MEP, CAD, Baked-GI VR & Prompting (v0.5.0+)
 
 | Module | Responsibility |
 | :--- | :--- |
@@ -86,12 +98,14 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 | `archlux.studio_stack` | Zero-GPU linear Studio Post-Stack: adaptive per-room LightMix solver, 200mm AO multiply, IEEE-754 Cryptomatte dark-wood dodge, Reflect/Trans pop, aerial depth, and closed-loop `evolve_studio_multilayer_exr`. |
 | `archlux.vfb` | OpenEXR 3.5 loader, ACES 2.0 darkroom, asymptotic highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear `.cube` 3D LUTs, radial CA, shadow-guarded vignette, 35mm grain. |
 | `archlux.evolver` | Unattended two-stage A/B perceptual optimiser with gate-aware coordinate repair. |
-| `archlux.lint_gate` | Seventeen deterministic code gates (**`G1–G17`**) across plans, 5-layer MEP, pre-render `.blend` scenes, and post-render images; `exit 1` on any violation. |
+| `archlux.lint_gate` | Eighteen deterministic code gates (**`G1–G18`**) across plans, 5-layer MEP, single-swatch PBR maps, pre-render `.blend` scenes, and post-render images; `exit 1` on any violation. |
 
 ---
 
-## Code-Gate (`G1–G17`)
+## Code-Gate (`G1–G18`)
 
+- **Single-Swatch PBR Synthesis (`archlux swatch-to-pbr` & [`docs/swatch_lab.html`](docs/swatch_lab.html))**:
+  - **`G18`** — Architectural albedo energy conservation (`mean <= 0.76`, `p99 <= 0.82`), unit-length OpenGL `+Y` tangent normals, honed-stone/wood vein-flatness `>= 92%` (blocks fake `Luma -> Sobel` dark-vein/knot craters), profile-banded roughness/metallic ranges, and seamless boundary continuity.
 - **Plan & MEP Engineering (`archlux lint-plan`)**:
   - **`G16`** — 5-layer MEP construction rules: switches strictly on door latch/handle side at `1,300mm` (never behind door swing), wet-zone splash protection (`>=1,400mm` or `IP44+` & `>=600mm` from shower/basin), gravity drainage slope `>=1.0%`, zero parallel `<100mm` power/data EMI clashes.
   - **`G17`** — Scale calibration drift `<=1.5%`, dimension-chain closure `<=5mm`, minimum `850mm` walkway clearance, zero hinged-door leaf collisions with furniture.
@@ -107,9 +121,25 @@ pip install -e ".[dev]"
 pytest
 ```
 
-### Full-Stack Architecture, MEP, CAD, Prompt & Offline VR CLI (`v0.5.0`)
+### Single-Swatch PBR Engine & Full-Stack Architectural CLI (`v0.6.0`)
 
 ```bash
+# 0a. Convert a single flat swatch photo into 6 physics-banded PBR maps + Blender 5.2 recipe (G18)
+archlux swatch-to-pbr calacatta_swatch.jpg \
+  --profile honed_stone_porcelain \
+  --make-seamless \
+  --out-dir out/calacatta_pbr
+# Or inspect live in the zero-CDN WebGL2 darkroom lab: https://jakebilu.github.io/archlux/swatch_lab.html
+
+# 0b. Reconstruct a laser-calibrated millimeter DXF + 3D X-Ray verification from video or .ply point cloud
+archlux video-to-layout \
+  --point-cloud site_scan.ply \
+  --backend manhattan_ransac \
+  --laser-anchors '[{"wall_id_or_pair":"wall_0","measured_mm":4200.0}]' \
+  --out-dir out/site_layout
+# With Stage-A GPU video (VGGT + SpatialLM) and Stage-C same-camera X-Ray:
+# archlux video-to-layout --video walkthrough.mp4 --backend dual --laser-anchors anchors.json --out-dir out/site_layout
+
 # 1. Verify floorplan scale calibration, clearances, door swings & 5-layer MEP rules (G16 + G17)
 archlux lint-plan demo01
 
@@ -153,10 +183,12 @@ MIT. 100% clean-room implementation; zero third-party trademarks, zero client da
 
 ## 中文简介
 
-ArchLux v0.5.0 正式升级为**全栈自主建筑设计、Corona 级物理光追、离线 VR 漫游、AutoCAD DXF/工程量清单与五层 3D 机电水电闭环引擎**（MIT 纯净开源）：
+ArchLux v0.6.0 在**全栈自主建筑设计、Corona 级物理光追、离线 VR 漫游、AutoCAD DXF/工程量清单与五层 3D 机电水电闭环引擎**基础上，新增**物理分频单图转 PBR 材质引擎（`G18`）+ 零 CDN WebGL2 暗室实验室**与**三阶段实拍视频转毫米级 CAD 平面引擎（`video-to-layout`）**（MIT 纯净开源，共 17 个模块、107 项 CPU 测试全部通过）：
 
-1. **单一母源几何与 `G17` 门禁（`plan_schema` + `cad_bq`）**：SI 公制 Z-up 统一定义房间/墙体/门扇/家具/湿区，纯 Python 零外部依赖一键直出 AutoCAD R2000 分层 `.dxf`（`01_SHELL`–`05_DIMENSIONS`）、瑞士极简中英双语尺寸链 SVG 与通用美元参考 BQ 工程量清单，强制拦截比例漂移 `>1.5%`、尺寸链不闭合、`<850mm` 过道与门扇打架；
-2. **五层 3D 机电水电自动布线与 `G16` 门禁（`mep_router`）**：自动生成强电照明、插座动力、弱电光纤、冷热给水、重力排水五套独立 3D 管路，开关严守门把拉手侧 `1300mm`，湿区防溅、排水坡度 `>=1%` 与强弱电抗干扰间距全量代码硬门禁校验；
-3. **真高模 Cycles 烘焙光追 GI WebGL2 VR 漫游（`bake_vr_glb` + `vr_exporter`）**：直接由 `v04_pro_demo01_after.blend` 在云端 L4 GPU 上完成 15.4 万三角面保形减面 + 双态 Cycles GI 烘焙（日间 `128spp` + 夜间 `3000K` `96spp` 2K WebP 图集，整包仅 `7.82 MiB`），零外部 CDN 原生加载（支持 `--glb-url` 网页秒开与 `--embed-glb` 双击离线单文件 `.html`），内置分屏 2D/3D CAD 小地图视锥瞬移、5 层 3D 立体管道 MEP X-Ray、BQ 抽屉与静止 `0fps` 省电休眠；
-4. **双阶建筑摄影提示词编译器（`prompt_compiler`）**：内置六大高端建筑设计风格预设，严格封装 `1.35m` 移轴两点透视、`45°` 斜阳、`3000K` 氛围灯带 + `4000K` 筒灯定律，及 Stage-2 几何 100% 锁死的 `1/15s` 慢快门人物动态模糊润色与 VLM 质检提示词；
-5. **Corona 级 Blender 5.2+ Cycles 多通道光追与 `G1–G15` 门禁 + `SKILL.md`**：沿用并贯通物理微风飘纱、微瑕疵倒角、多通道 LightMix/Cryptomatte 暗室进化与 Agent 原生工作流说明书，开箱接入 Claude Code / Antigravity / Cursor / Codex。
+1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
+2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；
+3. **单一母源几何与 `G17` 门禁（`plan_schema` + `cad_bq`）**：SI 公制 Z-up 统一定义房间/墙体/门扇/家具/湿区，纯 Python 零外部依赖一键直出 AutoCAD R2000 分层 `.dxf`（`01_SHELL`–`05_DIMENSIONS`）、瑞士极简中英双语尺寸链 SVG 与通用美元参考 BQ 工程量清单，强制拦截比例漂移 `>1.5%`、尺寸链不闭合、`<850mm` 过道与门扇打架；
+4. **五层 3D 机电水电自动布线与 `G16` 门禁（`mep_router`）**：自动生成强电照明、插座动力、弱电光纤、冷热给水、重力排水五套独立 3D 管路，开关严守门把拉手侧 `1300mm`，湿区防溅、排水坡度 `>=1%` 与强弱电抗干扰间距全量代码硬门禁校验；
+5. **真高模 Cycles 烘焙光追 GI WebGL2 VR 漫游（`bake_vr_glb` + `vr_exporter`）**：直接由 `v04_pro_demo01_after.blend` 在云端 L4 GPU 上完成 15.4 万三角面保形减面 + 双态 Cycles GI 烘焙（日间 `128spp` + 夜间 `3000K` `96spp` 2K WebP 图集，整包仅 `7.82 MiB`），零外部 CDN 原生加载（支持 `--glb-url` 网页秒开 `https://jakebilu.github.io/archlux/viewer_demo.html` 与 `--embed-glb` 双击离线单文件 `.html`），内置分屏 2D/3D CAD 小地图视锥瞬移、5 层 3D 立体管道 MEP X-Ray、BQ 抽屉与静止 `0fps` 省电休眠；
+6. **双阶建筑摄影提示词编译器（`prompt_compiler`）**：内置六大高端建筑设计风格预设，严格封装 `1.35m` 移轴两点透视、`45°` 斜阳、`3000K` 氛围灯带 + `4000K` 筒灯定律，及 Stage-2 几何 100% 锁死的 `1/15s` 慢快门人物动态模糊润色与 VLM 质检提示词；
+7. **Corona 级 Blender 5.2+ Cycles 多通道光追与 `G1–G15` 门禁 + `SKILL.md`**：沿用并贯通物理微风飘纱、微瑕疵倒角、多通道 LightMix/Cryptomatte 暗室进化与 Agent 原生工作流说明书，开箱接入 Claude Code / Antigravity / Cursor / Codex。

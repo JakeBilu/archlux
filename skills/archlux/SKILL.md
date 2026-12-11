@@ -1,28 +1,51 @@
 ---
 name: archlux
-description: Autonomous full-stack architectural design, Corona-grade Blender 5.2+ Cycles raytracing, offline single-file WebGL2 Baked-GI VR walkthroughs, 5-layer 3D MEP routing (G16), AutoCAD R2000 DXF + Bill of Quantities (G17), and Two-Stage editorial photography prompt compiler. Use whenever an agent is asked to design a floorplan, verify clearances or MEP compliance, compile luxury architectural photography prompts, build or enhance a Blender Cycles interior render, export AutoCAD DXF/BQ deliverables, or package an offline interactive 3D VR walkthrough HTML.
+description: Autonomous full-stack architectural design, physics-banded single-swatch PBR engine (G18), walkthrough video-to-layout (VGGT + SpatialLM / Manhattan RANSAC + laser scale + 3D X-Ray), Corona-grade Blender 5.2+ Cycles raytracing, offline single-file WebGL2 Baked-GI VR walkthroughs, 5-layer 3D MEP routing (G16), AutoCAD R2000 DXF + Bill of Quantities (G17), and Two-Stage editorial photography prompt compiler. Use whenever an agent is asked to reconstruct a floorplan from walkthrough video or point cloud, design a floorplan, convert a material swatch photo to seamless PBR textures, verify clearances or MEP compliance, compile luxury architectural photography prompts, build or enhance a Blender Cycles interior render, export AutoCAD DXF/BQ deliverables, or package an offline interactive 3D VR walkthrough HTML.
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.5.0 — Autonomous Architectural Design, Raytracing, Offline VR, CAD & MEP Skill
+# ArchLux v0.6.0 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an architectural brief or floorplan and drives it end-to-end through deterministic code gates (`G1–G17`) to five synchronized deliverables:
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G18`) to seven synchronized deliverables:
 
-1. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
-2. **AutoCAD R2000 Layered `.dxf` + Swiss Bilingual SVG + Indicative USD Bill of Quantities** (`archlux.cad_bq`)
-3. **Corona-Grade Blender 5.2+ Cycles Single-Source Master & Multi-Layer EXR** (`archlux.lighting`, `archlux.materials`, `archlux.curtain_wind`, `archlux.micro_realism`, `archlux.multipass`, `G1–G15`)
-4. **ACES 2.0 Studio Darkroom + Two-Stage Architectural Photography Prompts** (`archlux.vfb`, `archlux.studio_stack`, `archlux.prompt_compiler`)
-5. **100% Offline, Zero-CDN, Single-File WebGL2 Baked-GI VR Walkthrough `.html`** (`archlux.vr_exporter`)
+1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
+2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
+3. **AutoCAD R2000 Layered `.dxf` + Swiss Bilingual SVG + Indicative USD Bill of Quantities** (`archlux.cad_bq`)
+4. **Physics-Banded Single-Swatch 6-Map PBR Pack, Blender 5.2 Recipe & Zero-CDN WebGL2 Swatch Lab** (`archlux.swatch_pbr`, `docs/swatch_lab.html`, `G18`)
+5. **Corona-Grade Blender 5.2+ Cycles Single-Source Master & Multi-Layer EXR** (`archlux.lighting`, `archlux.materials`, `archlux.curtain_wind`, `archlux.micro_realism`, `archlux.multipass`, `G1–G15`)
+6. **ACES 2.0 Studio Darkroom + Two-Stage Architectural Photography Prompts** (`archlux.vfb`, `archlux.studio_stack`, `archlux.prompt_compiler`)
+7. **100% Offline, Zero-CDN, Single-File WebGL2 Baked-GI VR Walkthrough `.html`** (`archlux.vr_exporter`)
 
 ---
 
 ## End-to-End Autonomous Execution Workflow
 
-Follow these 6 phases in strict order. **Never bypass a failing `G1–G17` hard gate** — fix the underlying plan, MEP route, material, or lighting parameter and re-run until `violation_count == 0`.
+Follow these phases in strict order. **Never bypass a failing `G1–G18` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
+
+### Phase 0 (Optional) — Reconstruct Site Floorplan from Walkthrough Video or `.ply` (`video-to-layout`)
+When starting from a real-world site walkthrough `.mp4` or Z-up `.ply` point cloud plus handheld laser measurements:
+1. **Stage A (Keyframing + 3D + Layout)**: Sharp Laplacian + parallax keyframing (`24–40` frames for single 24 GB NVIDIA L4) -> `facebook/VGGT-1B-Commercial` depth unprojection -> `manycore-research/SpatialLM1.1-Qwen-0.5B` or zero-weight pure-NumPy Manhattan RANSAC (`--backend manhattan_ransac | spatiallm | dual`).
+2. **Stage B (`LaserScaleSolver`)**: Solves closed-form weighted isotropic scale `s*` (plus optional bounded orthogonal `(sx*, sy*)` refinement via `--allow-piecewise-axis`) from 1..N laser anchors and exports millimeter AutoCAD R2000 `.dxf`, `LayoutTopology` JSON, residual report, and top-down overlay PNG.
+3. **Stage C (`ReprojectionAlignmentVerifier`)**: When VGGT `--cameras-json` and `--keyframe-dir` are supplied, projects calibrated 3D walls, doors, and windows back into original keyframes with an analytical wall Z-buffer, writes red/amber/green `reprojection_xray.png`, and refines shifted openings along their parent wall tangent only when multi-view alignment strictly improves.
+```bash
+# Pure CPU point-cloud + laser-anchor calibration (zero extra LLM weights):
+archlux video-to-layout \
+  --point-cloud site_scan.ply \
+  --backend manhattan_ransac \
+  --laser-anchors '[{"wall_id_or_pair":"wall_0","measured_mm":4200.0}]' \
+  --out-dir out/site_layout
+
+# Full Stage A/B/C GPU video run (VGGT + SpatialLM + Laser + 3D X-Ray):
+archlux video-to-layout \
+  --video walkthrough.mp4 \
+  --backend dual \
+  --laser-anchors anchors.json \
+  --out-dir out/site_layout
+```
 
 ### Phase 1 — Define & Calibrate Single-Source Plan (`G17`)
 1. Model rooms, structural walls, hinged doors (with explicit `hinge_at` & `swing_side`), glazing, furniture/joinery footprints, wet zones, `CalibrationRef` anchors, and `DimensionChainSpec` totals in SI meters right-handed Z-up (`+X` East, `+Y` North, `+Z` Up) using `archlux.plan_schema.ArchitecturalPlan`.
@@ -55,7 +78,17 @@ archlux cad-bq --plan my_plan.json \
   --out-bq-json out/bq_report.json
 ```
 
-### Phase 4 — Compile Two-Stage Editorial Photography Prompts & Style Recipe
+### Phase 4 — Convert Custom Material Swatches to Physics-Banded PBR (`G18`)
+Convert any flat architectural swatch photo into 6 energy-conserved PBR maps (`albedo.png`, `normal_gl.png`, `roughness.png`, `metallic.png`, `ao.png`, `height.png`) plus `blender_material.json` & `apply_blender_material.py` across 4 profiles (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`), and inspect live in `docs/swatch_lab.html`:
+```bash
+archlux swatch-to-pbr swatch.jpg \
+  --profile honed_stone_porcelain \
+  --make-seamless \
+  --out-dir out/pbr_swatch
+```
+- Enforces **`G18_SWATCH_PBR_ENERGY_AND_FLATNESS`**: albedo `mean <= 0.76` & `p99 <= 0.82`, unit-length OpenGL `+Y` normals, and vein-flatness `>= 92%` (preventing dark marble veins or wood knots from becoming fake normal-map craters).
+
+### Phase 5 — Compile Two-Stage Editorial Photography Prompts & Style Recipe
 Select one of 6 curated luxury architectural style presets (`milanese-quiet-luxury`, `roman-travertine-wabi-sabi`, `swiss-minimalist`, `nordic-warm-oak`, `tokyo-japandi`, `tropical-modern`):
 ```bash
 archlux prompt --list-styles
@@ -69,7 +102,7 @@ archlux prompt \
 - **Stage 1**: Enforces `1.35m` eye-level two-point tilt-shift perspective (`35–50mm`, `f/2.2–2.8`), `45°` oblique natural sun, `3000K` localized cove/under-cabinet LEDs + `4000K` neutral ceiling downlights + `6500K+` north sky, and `albedo <= 0.76`.
 - **Stage 2**: Produces a **100% geometry-locked** image-to-image photography refinement prompt (zero wall/joinery distortion) with optional **`1/15s` tripod slow-shutter `Motion-Blurred Occupants`** plus a structured `G1–G15` VLM QA audit prompt.
 
-### Phase 5 — Blender 5.2+ Cycles Corona-Grade Render & Studio Darkroom (`G1–G15`)
+### Phase 6 — Blender 5.2+ Cycles Corona-Grade Render & Studio Darkroom (`G1–G15`)
 When Blender 5.2+ is available on a GPU worker:
 1. Apply `archlux.lighting.apply_dual_temp_daylight`, `archlux.materials.compile_scene_materials`, `archlux.curtain_wind.simulate_breeze_curtain`, `archlux.micro_realism.apply_micro_realism_pass`, and `archlux.multipass.build_irradiance_separated_compositor`.
 2. Enforce pre-render scene gates `G1–G4`, `G7`, `G8`, `G11`, `G13–G15`:
@@ -85,7 +118,7 @@ When Blender 5.2+ is available on a GPU worker:
    archlux lint-image renders/master_final.png
    ```
 
-### Phase 6 — Bake Dual-State Cycles GI & Export Zero-CDN WebGL2 VR Walkthrough
+### Phase 7 — Bake Dual-State Cycles GI & Export Zero-CDN WebGL2 VR Walkthrough
 Bake the high-poly Blender 5.2+ `.blend` into a compact (`< 8 MiB`) dual-state Daylight (`128 spp`) + Night `3000K` (`96 spp`) WebP Baked-GI `.glb` via `archlux/bake_vr_glb.py`, then package the plan, 5-layer 3D tubular MEP X-Ray network, BQ takeoff, and `.glb` into a zero-CDN interactive WebGL2 walkthrough `.html` (either streaming a sibling `.glb` for web hosting OR base64-embedded for 100% offline `file://` double-click):
 ```bash
 # Streaming web/GitHub Pages mode (fast <90 KB HTML + sibling baked-GI .glb):
@@ -97,7 +130,7 @@ archlux vr-export --plan my_plan.json --glb out/scene_baked_gi.glb --embed-glb -
 
 ---
 
-## Deterministic Code-Gate Reference (`G1–G17`)
+## Deterministic Code-Gate Reference (`G1–G18`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -106,8 +139,9 @@ archlux vr-export --plan my_plan.json --glb out/scene_baked_gi.glb --embed-glb -
 | `G7–G8`, `G11`, `G13–G15` | Pre-render geometry/mats | Zero floating soft furniture/planters, zero low-poly proxy soft goods, non-repeating bespoke relief/art UVs, open-pore clearcoat wood roughness, `1.0–2.5mm` micro-bevels |
 | `G16` | 5-Layer 3D MEP | Door latch-side `1,300mm` switches, wet-zone `IP44+` & `>=600mm` splash clearance, `>=1.0%` gravity drainage slope, `>=100mm` power/data EMI separation |
 | `G17` | Plan & CAD Geometry | Scale calibration drift `<=1.5%`, dimension-chain closure `<=5mm`, primary walkways `>=850mm`, zero hinged-door swing collisions |
+| `G18` | Single-Swatch PBR | Albedo energy conservation (`mean <= 0.76`, `p99 <= 0.82`), unit-length OpenGL normals, vein-flatness `>= 92%`, seamless tile continuity |
 
 ## Hard Agent Guardrails
-- **Zero External CDN in VR Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs; they must open with zero console errors via local `file://` double-click.
+- **Zero External CDN in VR & Swatch Lab Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.
 - **Zero Hardcoded Studio Pricing or PII**: Keep all BQ templates strictly on generic international indicative USD rates unless the caller supplies their own local rate table.
-- **Always Verify with Exit Codes**: Treat `archlux lint-plan`, `archlux lint-blend`, and `archlux lint-image` returning exit code `0` as the mandatory definition of done.
+- **Always Verify with Exit Codes**: Treat `archlux lint-plan`, `archlux swatch-to-pbr`, `archlux lint-blend`, and `archlux lint-image` returning exit code `0` as the mandatory definition of done.

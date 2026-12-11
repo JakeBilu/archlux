@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.5.0."""
+"""Command-line interface for ArchLux v0.6.0."""
 
 from __future__ import annotations
 
@@ -38,6 +38,12 @@ from archlux.prompt_compiler import (
 )
 from archlux.studio_stack import evolve_studio_multilayer_exr
 from archlux.vfb import VFBConfig, generate_editorial_cube_lut, process_vfb_file, save_cube_lut
+from archlux.video_to_layout import (
+    L4_24GB_PRESET,
+    OFFICIAL_SPATIALLM_HF_QWEN_1_1,
+    OFFICIAL_VGGT_HF_COMMERCIAL,
+    run_video_to_layout_pipeline,
+)
 from archlux.vr_exporter import export_vr_html
 
 
@@ -54,8 +60,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="archlux",
         description=(
-            "ArchLux v0.5.0 — Autonomous Full-Stack Architectural Design, Corona-Grade "
-            "Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP Engine"
+            "ArchLux v0.6.0 — Autonomous Full-Stack Architectural Design, Physics-Banded "
+            "Single-Swatch PBR (G18), Corona-Grade Raytracing, Offline VR, CAD/DXF & 5-Layer MEP Engine"
         ),
     )
     parser.add_argument("--version", action="version", version=f"archlux {__version__}")
@@ -133,17 +139,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_cad.add_argument("--out-bq-html", default=None, help="Output BQ clean editorial HTML report path")
     p_cad.add_argument("--out-bq-json", default=None, help="Output BQ JSON data path")
 
-    p_vr = sub.add_parser("vr-export", help="Export a 100% offline, zero-CDN, single-file WebGL2 Baked-GI VR walkthrough HTML")
+    p_vr = sub.add_parser("vr-export", help="Export a 100%% offline, zero-CDN, single-file WebGL2 Baked-GI VR walkthrough HTML")
     p_vr.add_argument("--plan", default="demo01", help="Plan JSON path or built-in preset (demo01 | demo02)")
     p_vr.add_argument("--out-html", required=True, help="Output standalone .html file path")
     p_vr.add_argument("--glb", default=None, help="Optional local Cycles Baked-GI .glb asset path")
     p_vr.add_argument("--glb-url", default=None, help="Optional relative/sibling URL for the .glb (e.g. media/demo01_baked_gi.glb for GitHub Pages)")
-    p_vr.add_argument("--embed-glb", action="store_true", help="Embed --glb binary inline as base64 for 100% offline file:// double-click single-file HTML")
+    p_vr.add_argument("--embed-glb", action="store_true", help="Embed --glb binary inline as base64 for 100%% offline file:// double-click single-file HTML")
 
     p_lint_plan = sub.add_parser("lint-plan", help="Hard-gate check an ArchitecturalPlan against G16 (MEP) & G17 (Scale/Clearance)")
     p_lint_plan.add_argument("plan", help="Plan JSON path or built-in preset (demo01 | demo02)")
 
-    # ---- v0.6 Pre-Research: Physics-Banded Single-Swatch to PBR ----
+    # ---- v0.6.0 Physics-Banded Single-Swatch to PBR ----
     p_swatch = sub.add_parser(
         "swatch-to-pbr",
         help="Convert a single architectural swatch image into 6 physics-banded PBR maps + Blender bpy recipe (G18)",
@@ -164,6 +170,56 @@ def build_parser() -> argparse.ArgumentParser:
     p_swatch.add_argument("--max-size", type=int, default=1024, help="Max texture dimension in pixels (0 keeps original)")
     p_swatch.add_argument("--normal-strength", type=float, default=None, help="Optional override for normal map strength")
     p_swatch.add_argument("--material-name", default=None, help="Optional Blender material name")
+
+    # ---- Video-to-Layout: VGGT + SpatialLM / Manhattan RANSAC + Laser Scale Solver ----
+    p_v2l = sub.add_parser(
+        "video-to-layout",
+        help="Reconstruct calibrated Wall/Door/Window layout, AutoCAD DXF & overlay PNG from walkthrough video or 3D point cloud",
+    )
+    p_v2l.add_argument("--video", default=None, help="Input indoor walkthrough .mp4 video or image directory (Stage A GPU VGGT)")
+    p_v2l.add_argument("--point-cloud", default=None, help="Existing Z-up .ply point cloud path (skips VGGT GPU stage)")
+    p_v2l.add_argument("--spatiallm-script", default=None, help="Existing SpatialLM SceneScript .txt path")
+    p_v2l.add_argument(
+        "--backend",
+        default="manhattan_ransac",
+        choices=["manhattan_ransac", "spatiallm", "dual"],
+        help="Layout extraction engine (manhattan_ransac requires zero extra weights; dual runs SpatialLM + RANSAC backup)",
+    )
+    p_v2l.add_argument(
+        "--laser-anchors",
+        default=None,
+        help="JSON array string or path to JSON file of laser measurements, e.g. '[{\"wall_id_or_pair\":\"wall_0\",\"measured_mm\":4200.0}]'",
+    )
+    p_v2l.add_argument(
+        "--allow-piecewise-axis",
+        action="store_true",
+        help="Refine bounded orthogonal (sx*, sy*) axis scales in addition to global isotropic scale s*",
+    )
+    p_v2l.add_argument(
+        "--cameras-json",
+        default=None,
+        help="Optional VGGT .cameras.json path to run Stage-C 3D reprojection X-Ray verification & opening refinement",
+    )
+    p_v2l.add_argument(
+        "--keyframe-dir",
+        default=None,
+        help="Optional directory of keyframe RGB images paired with --cameras-json for Stage-C X-Ray overlay",
+    )
+    p_v2l.add_argument(
+        "--no-auto-refine-openings",
+        action="store_true",
+        help="Disable Stage-C closed-loop 1D wall-tangent opening pose refinement",
+    )
+    p_v2l.add_argument("--vggt-model", default=OFFICIAL_VGGT_HF_COMMERCIAL, help="HuggingFace VGGT checkpoint ID")
+    p_v2l.add_argument("--spatiallm-model", default=OFFICIAL_SPATIALLM_HF_QWEN_1_1, help="HuggingFace SpatialLM checkpoint ID")
+    p_v2l.add_argument("--spatiallm-dir", default=None, help="Local directory of cloned manycore-research/SpatialLM repo")
+    p_v2l.add_argument(
+        "--max-keyframes",
+        type=int,
+        default=L4_24GB_PRESET.max_keyframes_single_pass,
+        help="Max sharp parallax keyframes sampled for single-card 24GB L4 VRAM budget",
+    )
+    p_v2l.add_argument("--out-dir", required=True, help="Output directory for JSON, calibrated .dxf, and overlay .png")
 
     return parser
 
@@ -369,6 +425,33 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         )
         return 0 if rep.passed else 1
+
+    if args.command == "video-to-layout":
+        anchors = None
+        if args.laser_anchors:
+            raw_anc = args.laser_anchors.strip()
+            if raw_anc.startswith("["):
+                anchors = json.loads(raw_anc)
+            else:
+                anchors = json.loads(Path(raw_anc).read_text(encoding="utf-8"))
+        res = run_video_to_layout_pipeline(
+            out_dir=args.out_dir,
+            video_path=args.video,
+            point_cloud_ply=args.point_cloud,
+            spatiallm_script_path=args.spatiallm_script,
+            backend=args.backend,
+            laser_anchors=anchors,
+            allow_piecewise_axis=bool(args.allow_piecewise_axis),
+            cameras_json_path=args.cameras_json,
+            keyframe_dir=args.keyframe_dir,
+            auto_refine_openings=not bool(args.no_auto_refine_openings),
+            vggt_model_id=args.vggt_model,
+            spatiallm_model_id=args.spatiallm_model,
+            spatiallm_repo_dir=args.spatiallm_dir,
+            max_keyframes=int(args.max_keyframes),
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
 
     return 1
 

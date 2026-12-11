@@ -111,7 +111,8 @@ def test_repo_viewer_demo_and_agent_skill_files_exist_and_stay_synced() -> None:
     assert skill_root.is_file() and skill_mirror.is_file()
     assert skill_root.read_text(encoding="utf-8") == skill_mirror.read_text(encoding="utf-8")
     assert "name: archlux" in skill_root.read_text(encoding="utf-8")
-    assert __version__ == "0.5.0"
+    assert __version__ == "0.6.0"
+    assert "swatch-to-pbr" in cli.build_parser().format_help()
 
 
 def test_cli_prompt_mep_cad_bq_vr_export_and_lint_plan(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
