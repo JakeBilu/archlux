@@ -22,6 +22,8 @@ from archlux.lint_gate import (
     lint_blend_file_via_subprocess,
     lint_image_file,
     lint_mep_layout,
+    lint_lightmap_atlas,
+    lint_shapekey_guard,
     lint_swatch_pbr_maps,
 )
 from archlux.swatch_pbr import MaterialProfile, swatch_file_to_pbr
@@ -99,6 +101,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_lint_img = sub.add_parser("lint-image", help="Hard-gate check an sRGB deliverable (exit 1 on violation)")
     p_lint_img.add_argument("image", help="Path to sRGB PNG/WebP/JPG render")
+
+    p_atlas = sub.add_parser("lint-lightmap-atlas", help="Check baked UV2 and atlas isolation (G19)")
+    p_atlas.add_argument("scene", help="Path to a glTF 2.0 .glb or .gltf scene")
+
+    p_keys = sub.add_parser("lint-shapekey-guard", help="Check shape keys and modifier visibility (G20)")
+    p_keys.add_argument("manifest", help="Path to an object export manifest JSON")
 
     p_lint_blend = sub.add_parser(
         "lint-blend",
@@ -265,8 +273,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"exported": str(out), "title": lut.title, "size": lut.size}, indent=2))
         return 0
 
-    if args.command == "lint-image":
-        rep = lint_image_file(args.image, strict=False)
+    if args.command in ("lint-image", "lint-lightmap-atlas", "lint-shapekey-guard"):
+        if args.command == "lint-lightmap-atlas":
+            rep = lint_lightmap_atlas(args.scene, strict=False)
+        elif args.command == "lint-shapekey-guard":
+            rep = lint_shapekey_guard(args.manifest, strict=False)
+        else:
+            rep = lint_image_file(args.image, strict=False)
         print(json.dumps(rep.to_dict(), indent=2))
         return 0 if rep.passed else 1
 

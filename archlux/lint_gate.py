@@ -105,7 +105,7 @@ class GateViolation:
 class GateReport:
     """Structured pass/fail report produced by ArchLux lint gates."""
 
-    gate_type: str  # "scene" or "image"
+    gate_type: str
     passed: bool
     violations: list[GateViolation] = field(default_factory=list)
     checks_run: list[str] = field(default_factory=list)
@@ -1719,3 +1719,163 @@ def lint_swatch_pbr_dir(
         thresholds=thresholds,
         strict=strict,
     )
+
+
+# G19 & G20 — CPU-only export checks
+def _export_report(gate_type, code, violations, summary, strict):
+    report = GateReport(gate_type, not violations, violations, [code], summary)
+    if strict and not report.passed:
+        raise ArchLuxGateError(report)
+    return report
+
+
+def lint_lightmap_atlas(path: str | Path, *, strict: bool = True) -> GateReport:
+    """G19: check baked UV2 samples and atlas ownership on glTF 2.0 / GLB exports."""
+    from archlux._lightmap import Scene, bindings
+
+    code = "G19_LIGHTMAP_ATLAS"
+    violations = []
+    summary = {"lightmapped_primitives": 0, "uv_pairs": 0, "zero_pairs": 0}
+
+    def fail(target, message):
+        violations.append(GateViolation(code, "ERROR", target, message))
+
+    target = Path(path).name
+    try:
+        scene = Scene(Path(path))
+        doc = scene.doc
+        instances = {}
+        nodes = doc.get("nodes", [])
+        parents = {}
+        for parent, node in enumerate(nodes):
+            for child in node.get("children", []):
+                parents[child] = parent
+        for node_index, node in enumerate(nodes):
+            name = node.get("name", "")
+            if "shadowback" in name.lower():
+                fail(name, "Remove residual ShadowBack node")
+            if "mesh" in node:
+                labels = instances.setdefault(node["mesh"], [])
+                labels.append(name)
+                seen = {node_index}
+                while node_index in parents:
+                    node_index = parents[node_index]
+                    if node_index in seen:
+                        raise ValueError("cyclic node hierarchy")
+                    seen.add(node_index)
+                    labels.append(nodes[node_index].get("name", ""))
+
+        owners = {}
+        for i, mesh in enumerate(doc["meshes"]):
+            name = mesh.get("name", f"mesh[{i}]")
+            if "shadowback" in name.lower():
+                fail(name, "Remove residual ShadowBack mesh")
+            for j, prim in enumerate(mesh["primitives"]):
+                target = f"{name}/primitive[{j}]"
+                if "material" not in prim:
+                    continue
+                index = prim["material"]
+                if type(index) is not int or index < 0:
+                    raise ValueError("invalid material index")
+                names = [name, *instances.get(i, []), prim.get("name", "")]
+                mapped, scopes, resources = bindings(doc, doc["materials"][index], names)
+                if not mapped:
+                    continue
+                summary["lightmapped_primitives"] += 1
+                if len(scopes) == 1:
+                    # Never infer ownership from position in a material or texture list.
+                    scope = next(iter(scopes))
+                    for key in sorted(resources | {("material", index)}):
+                        scopes.add(owners.setdefault(key, scope))
+                if len(scopes) > 1:
+                    fail(target, "Cross-atlas lightmap binding: " + ", ".join(sorted(scopes)))
+                attrs = prim["attributes"]
+                if "TEXCOORD_1" not in attrs:
+                    fail(target, "Missing TEXCOORD_1 on lightmapped primitive")
+                    continue
+                uv = scene.uv2(attrs)
+                zeros = int(np.count_nonzero((uv == 0).all(axis=1)))
+                summary["uv_pairs"] += len(uv)
+                summary["zero_pairs"] += zeros
+                if zeros:
+                    fail(target, f"TEXCOORD_1 contains {zeros} collapsed (0, 0) pair(s)")
+                if not np.isfinite(uv).all() or np.any((uv < 0.0005) | (uv > 0.9995)):
+                    fail(target, "TEXCOORD_1 must be finite and within [0.0005, 0.9995]")
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, OverflowError) as exc:
+        fail(target, f"Invalid lightmap input: {exc}")
+    return _export_report("lightmap_atlas", code, violations, summary, strict)
+
+
+def lint_shapekey_guard(
+    manifest: dict[str, Any] | str | Path, *, strict: bool = True
+) -> GateReport:
+    """G20: compare intended shape weights, exported dimensions and modifier flags.
+
+    An active key needs evidence of evaluated geometry or a matching exported
+    morph weight. Never mutate the source object to make an export pass.
+    """
+    code = "G20_SHAPEKEY_EXPORT"
+    violations = []
+    summary = {"objects": 0, "active_shape_keys": 0, "modifiers": 0}
+
+    def fail(target, message):
+        violations.append(GateViolation(code, "ERROR", target, message))
+
+    def number(value):
+        if type(value) not in (int, float) or not np.isfinite(float(value)):
+            raise ValueError("expected a finite number")
+        return float(value)
+
+    def flag(value):
+        if type(value) is not bool:
+            raise ValueError("expected a boolean flag")
+        return value
+
+    target = "manifest"
+    try:
+        if isinstance(manifest, (str, Path)):
+            manifest = json.loads(Path(manifest).read_bytes())
+        objects = manifest["objects"]
+        if not isinstance(objects, list) or not objects:
+            raise ValueError("expected a non-empty objects list")
+        for obj in objects:
+            if not isinstance(obj["name"], str) or not obj["name"].strip():
+                raise ValueError("missing object name")
+            target = obj["name"]
+            if not isinstance(obj["shape_keys"], list) or not isinstance(obj["modifiers"], list):
+                raise ValueError("expected shape_keys and modifiers lists")
+            summary["objects"] += 1
+            evaluated = flag(obj.get("evaluated_mesh", False))
+            for key in obj["shape_keys"]:
+                if not isinstance(key["name"], str) or not key["name"].strip():
+                    raise ValueError("missing shape key name")
+                if key["name"] == "Basis":
+                    continue
+                label = f"{target}/{key['name']}"
+                value = number(key["value"])
+                expected = number(key.get("expected_value", value))
+                if abs(expected) > 1e-6:
+                    summary["active_shape_keys"] += 1
+                if flag(key.get("mute", False)) and abs(expected) > 1e-6:
+                    fail(label, "Active shape key is muted")
+                if abs(value - expected) > 1e-6:
+                    fail(label, "Current shape weight differs from intended weight")
+                if "export_value" in key:
+                    if abs(number(key["export_value"]) - expected) > 1e-6:
+                        fail(label, "Exported shape weight differs from intended weight")
+                elif not evaluated and abs(expected) > 1e-6:
+                    fail(label, "Basis snap-back risk: export evaluated geometry or verify the morph weight")
+            for modifier in obj["modifiers"]:
+                summary["modifiers"] += 1
+                if flag(modifier["show_viewport"]) != flag(modifier["show_render"]):
+                    fail(f"{target}/{modifier['name']}", "Modifier viewport/render visibility mismatch")
+            if "expected_dimensions" in obj or "exported_dimensions" in obj:
+                expected_dims = obj["expected_dimensions"]
+                actual_dims = obj["exported_dimensions"]
+                if any(not isinstance(d, (list, tuple)) or len(d) != 3 for d in (expected_dims, actual_dims)):
+                    raise ValueError("expected XYZ dimensions in meters")
+                if any(abs(number(a) - number(b)) > 1e-6 for a, b in zip(expected_dims, actual_dims)):
+                    fail(target, "Exported dimensions differ from intended dimensions (possible Basis snap-back)")
+    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+        fail(target, f"Invalid export manifest: {exc}")
+    return _export_report("shapekey_guard", code, violations, summary, strict)
