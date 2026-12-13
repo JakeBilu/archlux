@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.6.0."""
+"""Command-line interface for ArchLux v0.6.1."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="archlux",
         description=(
-            "ArchLux v0.6.0 — Autonomous Full-Stack Architectural Design, Physics-Banded "
+            f"ArchLux v{__version__} — Autonomous Full-Stack Architectural Design, Physics-Banded "
             "Single-Swatch PBR (G18), Corona-Grade Raytracing, Offline VR, CAD/DXF & 5-Layer MEP Engine"
         ),
     )
@@ -157,7 +157,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lint_plan = sub.add_parser("lint-plan", help="Hard-gate check an ArchitecturalPlan against G16 (MEP) & G17 (Scale/Clearance)")
     p_lint_plan.add_argument("plan", help="Plan JSON path or built-in preset (demo01 | demo02)")
 
-    # ---- v0.6.0 Physics-Banded Single-Swatch to PBR ----
+    # ---- Physics-Banded Single-Swatch to PBR ----
     p_swatch = sub.add_parser(
         "swatch-to-pbr",
         help="Convert a single architectural swatch image into 6 physics-banded PBR maps + Blender bpy recipe (G18)",

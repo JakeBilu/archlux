@@ -35,6 +35,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from archlux import __version__
 from archlux.cad_bq import BQReport, compute_bill_of_quantities
 from archlux.mep_router import MEP_SYSTEM_META, MEPLayout, route_mep_for_plan
 from archlux.plan_schema import ArchitecturalPlan, build_demo_milan_suite_plan
@@ -79,7 +80,7 @@ def _build_viewer_payload(
         r_dict["area_m2"] = round(r_obj.area_m2, 4)
 
     return {
-        "engine": "ArchLux v0.5.0 Cycles Baked-GI WebGL2 Walkthrough",
+        "engine": f"ArchLux v{__version__} Cycles Baked-GI WebGL2 Walkthrough",
         "plan": plan_dict,
         "mep": mep.to_dict(),
         "bq": bq.to_dict(),
@@ -97,7 +98,7 @@ _VIEWER_HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>__TITLE__ — ArchLux v0.5.0 Cycles Baked-GI VR</title>
+__PRELOAD__<title>__TITLE__ — ArchLux v__VERSION__ Cycles Baked-GI VR</title>
 <style>
 :root{--bg:#101113;--glass:rgba(18,18,21,.84);--line:rgba(255,255,255,.15);--ink:#f5f5f7;--mute:#9aa0aa;--acc:#22c55e;--warn:#f59e0b;--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
@@ -171,7 +172,7 @@ select option{background:#18181b;color:#f5f5f7}
     <div id="loadOverlay">Loading Cycles Baked-GI High-Poly Scene…</div>
     <div class="hud-top">
       <div class="bar">
-        <div class="brand"><span class="dot" id="statusDot"></span><div><b>ArchLux v0.5</b><span id="modeSub">CYCLES BAKED-GI</span></div></div>
+        <div class="brand"><span class="dot" id="statusDot"></span><div><b>ArchLux v__VERSION__</b><span id="modeSub">CYCLES BAKED-GI</span></div></div>
         <button id="btn2d" class="on">Split 2D</button>
         <button id="btnWalk" class="on">Walk 1.3m</button>
         <button id="btnOrbit">Orbit 3D</button>
@@ -1461,8 +1462,14 @@ def export_vr_html(
     )
 
     raw_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    page = _VIEWER_HTML_TEMPLATE.replace("__TITLE__", html.escape(eff_plan.title)).replace(
-        "__JSON_PAYLOAD__", raw_json
+    preload = ""
+    if glb_url and not payload["embedded_glb_b64"]:
+        preload = f'<link rel="preload" as="fetch" href="{html.escape(glb_url)}" crossorigin>\n'
+    page = (
+        _VIEWER_HTML_TEMPLATE.replace("__VERSION__", __version__)
+        .replace("__PRELOAD__", preload)
+        .replace("__TITLE__", html.escape(eff_plan.title))
+        .replace("__JSON_PAYLOAD__", raw_json)
     )
 
     out = Path(out_html)

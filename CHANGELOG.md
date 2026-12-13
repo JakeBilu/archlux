@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 — Lightmap isolation, shape-key export checks and monocular drift · 2026-12-14
+
+- `archlux lint-lightmap-atlas` (G19) checks dual-UV glTF and GLB primitives for collapsed or out-of-range coordinates, cross-atlas bindings and leftover shadow backplates.
+- `archlux lint-shapekey-guard` (G20) checks export manifests for lost shape weights, changed dimensions and modifier visibility mismatches. Both commands run on CPU and return JSON. See the [export guide](docs/export-guards.md).
+- [VGGT-1B walkthrough field note](docs/vggt-monocular-drift.md) documents roughly 20% median unanchored multi-room drift and why a measured anchor and independent checks matter.
+- The two WebGL2 demos now open directly from the README and Pages hero. The suite adds 47 CPU cases for 154 total.
+
 ## 0.6.0 — Single-Swatch PBR (`G18`), Walkthrough Video-to-Layout (`VGGT` + `SpatialLM` + Laser + X-Ray) & Dual WebGL2 Live Demos
 - **`archlux.swatch_pbr`:** one flat material photo in, six energy-conserved PBR maps (`albedo`, `normal_gl`, `roughness`, `metallic`, `ao`, `height`) plus a Blender 5.2 Principled BSDF recipe out, pure Python + NumPy + Pillow on CPU (`<0.2 s` at 512px). Four physics profiles (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`). Dark marble veins and wood knots no longer get carved into fake normal-map craters.
 - **Gate `G18`:** albedo `mean <= 0.76`, `p99 <= 0.82`, unit-length OpenGL `+Y` normals, vein-flatness `>= 92%`, and seamless boundary continuity.

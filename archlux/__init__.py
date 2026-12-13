@@ -1,12 +1,12 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Single-Swatch PBR Engine,
-Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.0)
+Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.1)
 ==============================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 18 hard code gates
-(``G1–G18``):
+interactive delivery through composable modules and 20 hard code gates
+(``G1–G20``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -31,7 +31,7 @@ interactive delivery through composable modules and 18 hard code gates
 
 from __future__ import annotations
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 __all__ = [
     "__version__",
     "plan_schema",

@@ -1,34 +1,29 @@
-# ArchLux
+# ArchLux v0.6.1
 
-**Autonomous Full-Stack Architectural Design · Physics-Banded Single-Swatch PBR (`G18`) · Walkthrough Video-to-Layout (`VGGT` + `SpatialLM` + Laser Scale + 3D X-Ray) · Blender 5.2 Cycles Studio Stack (`G1–G15`) · Zero-CDN WebGL2 Baked-GI VR · 5-Layer 3D MEP (`G16`) · AutoCAD R2000 DXF & BQ (`G17`) · Agent `SKILL.md`.**
+**Why ArchLux: Code-Gates (`G1–G20`) > Prompt Prose**
 
-**全栈自主建筑设计引擎 · 物理分频单图转 PBR（`G18`）· 实拍视频转毫米级 CAD 平面（`VGGT` + `SpatialLM` + 激光锚定 + 3D X-Ray 重投影）· Blender 5.2 Cycles 多通道光追（`G1–G15`）· 零 CDN 离线 WebGL2 VR 漫游 · 五层 3D 机电水电（`G16`）· AutoCAD 分层 DXF 与工程量清单（`G17`）· Agent 原生 `SKILL.md`。**
+Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightmap. ArchLux flags the object and exits 1 so the build stops before delivery.
+
+**Try two live WebGL2 demos** · Zero install · Zero CDN · <3 s startup target on a fast connection
+
+- [**Walk through a Cycles baked-GI interior →**](https://jakebilu.github.io/archlux/viewer_demo.html) Switch day to night, inspect hidden pipes, then stop moving for **0 fps idle sleep** (7.82 MiB GLB).
+- [**Open the single-swatch PBR darkroom →**](https://jakebilu.github.io/archlux/swatch_lab.html) Drop in one photo, inspect **G18** under grazing light and export six physics-banded maps locally.
+
+[Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Before and after](https://jakebilu.github.io/archlux/) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.6.0-black)
-![Blender](https://img.shields.io/badge/Blender-5.2%20LTS-black)
+![Version](https://img.shields.io/badge/version-0.6.1-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Gates](https://img.shields.io/badge/code--gates-G1--G18-black)
-![Tests](https://img.shields.io/badge/tests-107%20passed-black)
-
-### Live Zero-CDN Interactive Demos (No Install, No Upload)
-
-- **Cycles Baked-GI 3D VR Walkthrough (`153,980 tris · 7.82 MiB` WebP `.glb`, Day 128spp / Night 3000K 96spp, 5-layer MEP X-Ray, `0 fps` idle sleep)** → <https://jakebilu.github.io/archlux/viewer_demo.html> ([`docs/viewer_demo.html`](docs/viewer_demo.html))
-- **Single-Swatch PBR Darkroom Lab (`G18` live vein-flatness & albedo check, `<0.2 s` local CPU/WebGL2 synthesis, 6-map PNG export)** → <https://jakebilu.github.io/archlux/swatch_lab.html> ([`docs/swatch_lab.html`](docs/swatch_lab.html))
-- **Full Showcase & Before/After Sliders** → <https://jakebilu.github.io/archlux/> ([`docs/index.html`](docs/index.html))
-- **Agent-First Skill (Claude Code / Antigravity / Cursor / Codex)** → [`SKILL.md`](SKILL.md) (mirrored at [`skills/archlux/SKILL.md`](skills/archlux/SKILL.md))
-
-> A plan that violates clearances, MEP code, or render physics should never ship. Every surviving frame, PBR swatch, floorplan layout, conduit run, and DXF dimension chain is checked by deterministic code gates (`G1–G18`) that exit 1 on failure.
->
-> 违反通道净距、水电施工规范或物理光学的方案不该交付；每一帧画面、每一张 PBR 贴图、每一套实拍重构平面、每一根管线与每一条 CAD 尺寸链，都由 18 道可执行代码硬门禁（`G1–G18`）机械把关。
+![Gates](https://img.shields.io/badge/code--gates-G1--G20-black)
+![Tests](https://img.shields.io/badge/tests-154%20passed-black)
 
 <video src="docs/media/archlux_v04_demo.mp4" controls autoplay loop muted playsinline width="100%"></video>
 
 ---
 
-## Why ArchLux v0.6.0 — Full-Stack Single-Source Engine
+## Why ArchLux v0.6.1 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v0.6.0 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v0.6.1 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
 | **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): 4 material physics profiles, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
@@ -37,7 +32,7 @@
 | **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
 | **CAD & Quantities** | Uncalibrated raster PNG exports | Pure-Python **AutoCAD R2000 (`AC1015`) millimeter `.dxf`** (`01_SHELL`–`05_DIMENSIONS`), Swiss bilingual SVG dimension chains, automated indicative USD Bill of Quantities — enforced by **`G17`** |
 | **AI & Editorial Prompting** | Generic uncalibrated text prompts | **Two-Stage Photography Prompt Compiler** (`1.35m` tilt-shift, `45°` oblique sun, `3000K` cove / `4000K` downlight, **6 luxury presets**, optional Stage-2 `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) |
-| **Verification** | Manual eyeballing | **18 Executable Hard Code Gates (`G1–G18`)** returning `exit 1` on any physics, PBR energy, geometry, MEP, scale, or optical violation |
+| **Verification** | Manual eyeballing | **20 Executable Hard Code Gates (`G1–G20`)** returning `exit 1` on any physics, PBR energy, geometry, MEP, scale, or optical violation |
 
 ---
 
@@ -68,12 +63,18 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 
 ## Architecture (17 Composable Modules)
 
-### Single-Swatch PBR & Walkthrough Video-to-Layout (New in v0.6.0)
+### Single-Swatch PBR & Walkthrough Video-to-Layout
 
 | Module | Responsibility |
 | :--- | :--- |
 | `archlux.swatch_pbr` | Pure-Python + NumPy + Pillow CPU physics-banded single-swatch PBR synthesizer (`<0.2 s` at 512px): converts one flat material photo into 6 energy-conserved maps (`albedo`, `normal_gl`, `roughness`, `metallic`, `ao`, `height`) + Blender 5.2 `Principled BSDF` recipe across 4 profiles (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`) with optional two-band seamless quilting, **`G18`** enforcement, and zero-CDN WebGL2 live inspector ([`docs/swatch_lab.html`](docs/swatch_lab.html)). |
 | `archlux.video_to_layout` | Three-stage indoor walkthrough `.mp4` / `.ply` to millimeter CAD layout engine: **Stage A** sharp Laplacian + parallax keyframing (`24–40` frames for single 24 GB L4) + `facebook/VGGT-1B-Commercial` depth unprojection + dual layout extractor (`manycore-research/SpatialLM1.1-Qwen-0.5B` or zero-weight pure-NumPy Manhattan RANSAC); **Stage B** closed-form weighted `LaserScaleSolver` (`s*` isotropic + optional bounded orthogonal `(sx*, sy*)` refinement) exporting millimeter AutoCAD R2000 `.dxf` & overlay PNG; **Stage C** `ReprojectionAlignmentVerifier` projecting calibrated 3D walls/doors/windows back onto original keyframes with analytical wall Z-buffering, red/amber/green X-Ray diagnostics, and 1D wall-tangent opening pose refinement. |
+
+#### `video-to-layout` · VGGT-1B monocular drift
+
+Short 1× portrait phone clips recovered a **4×3 window grid**, stair turns and fixture walls. Continuous multi-room sweeps through doorways showed **~20% median metric drift** unanchored (errors in either direction, **8%–68%** in magnitude). Confidence dropped on blank white tile and reflective surfaces.
+
+Use **at least one laser-measured anchor span**, check independent room dimensions and run the applicable G1–G20 gates. A global scale fit cannot fix local drift. Verify fabrication dimensions on site. [Read the field observations and limitations](docs/vggt-monocular-drift.md).
 
 ### Full-Stack Design, MEP, CAD, Baked-GI VR & Prompting (v0.5.0+)
 
@@ -98,11 +99,15 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 | `archlux.studio_stack` | Zero-GPU linear Studio Post-Stack: adaptive per-room LightMix solver, 200mm AO multiply, IEEE-754 Cryptomatte dark-wood dodge, Reflect/Trans pop, aerial depth, and closed-loop `evolve_studio_multilayer_exr`. |
 | `archlux.vfb` | OpenEXR 3.5 loader, ACES 2.0 darkroom, asymptotic highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear `.cube` 3D LUTs, radial CA, shadow-guarded vignette, 35mm grain. |
 | `archlux.evolver` | Unattended two-stage A/B perceptual optimiser with gate-aware coordinate repair. |
-| `archlux.lint_gate` | Eighteen deterministic code gates (**`G1–G18`**) across plans, 5-layer MEP, single-swatch PBR maps, pre-render `.blend` scenes, and post-render images; `exit 1` on any violation. |
+| `archlux.lint_gate` | Twenty deterministic code gates (**`G1–G20`**) across plans, 5-layer MEP, single-swatch PBR maps, pre-render `.blend` scenes, post-render images, lightmap atlases and export manifests; `exit 1` on any violation. |
 
 ---
 
-## Code-Gate (`G1–G18`)
+## Code-Gate (`G1–G20`)
+
+- **[Export checks](docs/export-guards.md)** run on CPU and return a JSON report.
+  - **`G19`** — `archlux lint-lightmap-atlas scene.glb` checks finite, inset UV2 pairs, cross-atlas texture leaks and residual `ShadowBack` geometry in dual-UV glTF exports.
+  - **`G20`** — `archlux lint-shapekey-guard export.json` checks for a silent return to Basis dimensions and viewport/render modifier mismatches without editing the mesh.
 
 - **Single-Swatch PBR Synthesis (`archlux swatch-to-pbr` & [`docs/swatch_lab.html`](docs/swatch_lab.html))**:
   - **`G18`** — Architectural albedo energy conservation (`mean <= 0.76`, `p99 <= 0.82`), unit-length OpenGL `+Y` tangent normals, honed-stone/wood vein-flatness `>= 92%` (blocks fake `Luma -> Sobel` dark-vein/knot craters), profile-banded roughness/metallic ranges, and seamless boundary continuity.
@@ -121,7 +126,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-### Single-Swatch PBR Engine & Full-Stack Architectural CLI (`v0.6.0`)
+### Single-Swatch PBR Engine & Full-Stack Architectural CLI (`v0.6.1`)
 
 ```bash
 # 0a. Convert a single flat swatch photo into 6 physics-banded PBR maps + Blender 5.2 recipe (G18)
@@ -183,7 +188,7 @@ MIT. 100% clean-room implementation; zero third-party trademarks, zero client da
 
 ## 中文简介
 
-ArchLux v0.6.0 在**全栈自主建筑设计、Corona 级物理光追、离线 VR 漫游、AutoCAD DXF/工程量清单与五层 3D 机电水电闭环引擎**基础上，新增**物理分频单图转 PBR 材质引擎（`G18`）+ 零 CDN WebGL2 暗室实验室**与**三阶段实拍视频转毫米级 CAD 平面引擎（`video-to-layout`）**（MIT 纯净开源，共 17 个模块、107 项 CPU 测试全部通过）：
+ArchLux v0.6.1 新增 UV2 图集隔离（G19）与形态键导出检查（G20）。在**全栈自主建筑设计、Corona 级物理光追、离线 VR 漫游、AutoCAD DXF/工程量清单与五层 3D 机电水电闭环引擎**基础上，新增**物理分频单图转 PBR 材质引擎（`G18`）+ 零 CDN WebGL2 暗室实验室**与**三阶段实拍视频转毫米级 CAD 平面引擎（`video-to-layout`）**（MIT 纯净开源，共 17 个模块、154 项 CPU 测试全部通过）：
 
 1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
 2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；

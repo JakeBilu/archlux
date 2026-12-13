@@ -4,13 +4,13 @@ description: Autonomous full-stack architectural design, physics-banded single-s
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.6.0 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
+# ArchLux v0.6.1 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G18`) to seven synchronized deliverables:
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G20`) to seven synchronized deliverables:
 
 1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
 2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
@@ -24,7 +24,7 @@ ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit th
 
 ## End-to-End Autonomous Execution Workflow
 
-Follow these phases in strict order. **Never bypass a failing `G1–G18` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
+Follow these phases in strict order. **Never bypass a failing `G1–G20` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
 
 ### Phase 0 (Optional) — Reconstruct Site Floorplan from Walkthrough Video or `.ply` (`video-to-layout`)
 When starting from a real-world site walkthrough `.mp4` or Z-up `.ply` point cloud plus handheld laser measurements:
@@ -130,7 +130,9 @@ archlux vr-export --plan my_plan.json --glb out/scene_baked_gi.glb --embed-glb -
 
 ---
 
-## Deterministic Code-Gate Reference (`G1–G18`)
+Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` with intended and evaluated weights or dimensions. After a dual-UV bake, run `archlux lint-lightmap-atlas scene.glb`. Inspect the lightmapped primitive count. The compact single-UV viewer uses a different layout. See [export manifest and UV2 conventions](https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md).
+
+## Deterministic Code-Gate Reference (`G1–G20`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -140,6 +142,8 @@ archlux vr-export --plan my_plan.json --glb out/scene_baked_gi.glb --embed-glb -
 | `G16` | 5-Layer 3D MEP | Door latch-side `1,300mm` switches, wet-zone `IP44+` & `>=600mm` splash clearance, `>=1.0%` gravity drainage slope, `>=100mm` power/data EMI separation |
 | `G17` | Plan & CAD Geometry | Scale calibration drift `<=1.5%`, dimension-chain closure `<=5mm`, primary walkways `>=850mm`, zero hinged-door swing collisions |
 | `G18` | Single-Swatch PBR | Albedo energy conservation (`mean <= 0.76`, `p99 <= 0.82`), unit-length OpenGL normals, vein-flatness `>= 92%`, seamless tile continuity |
+| `G19` | Lightmapped glTF | Bounded finite UV2, isolated atlas bindings, no ShadowBack geometry |
+| `G20` | Object export manifest | Verify active shape weights, dimensions and modifier visibility parity |
 
 ## Hard Agent Guardrails
 - **Zero External CDN in VR & Swatch Lab Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.
