@@ -9,7 +9,7 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 - [**Walk through a Cycles baked-GI interior →**](https://jakebilu.github.io/archlux/viewer_demo.html) Switch day to night, inspect hidden pipes, then stop moving for **0 fps idle sleep** (7.82 MiB GLB).
 - [**Open the single-swatch PBR darkroom →**](https://jakebilu.github.io/archlux/swatch_lab.html) Drop in one photo, inspect **G18** under grazing light and export six physics-banded maps locally.
 
-[Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 60s showcase](https://jakebilu.github.io/archlux/#showcase) · [Download 60s MP4 (v0.6.1)](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_GoogleFlow_60s_Showcase.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
+[Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-0.6.1-black)
@@ -17,9 +17,9 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 ![Gates](https://img.shields.io/badge/code--gates-G1--G20-black)
 ![Tests](https://img.shields.io/badge/tests-154%20passed-black)
 
-[![ArchLux v0.6.1 — 60s Architecture Showcase (Cycles 69.8 to 93.7, G18 Swatch PBR, 5-Layer MEP X-Ray, Stage-C Wireframe)](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
+[![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
-**60s Architecture Showcase (`v0.6.1`):** [Watch in browser (zero-CDN player)](https://jakebilu.github.io/archlux/#showcase) · [Direct MP4 release asset (`7.54 MiB`, 1280×720p24)](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_GoogleFlow_60s_Showcase.mp4)
+**40s Flagship Film · v0.6.1** · [Watch in browser at 1080p60](https://jakebilu.github.io/archlux/#showcase) · [Download 1440p60 Master MP4 (29.8 MiB)](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4)
 
 ---
 
