@@ -1,0 +1,44 @@
+# Multi-Scene Studio Post-Stack Benchmark & Gate `G21`
+
+ArchLux `v0.6.2` adds deterministic CPU verification for multi-layer Blender 5.2+ Studio EXR pipelines and a reproducible 4-room lighting benchmark (`archlux.studio_benchmark`).
+
+## Gate `G21` · Multi-Layer Studio EXR Integrity
+
+Run `archlux lint-studio-exr scene_layers.exr` before burning post-processing or evolution loops. It prints JSON and exits `1` on any violation:
+
+- **Finite float32 radiance**: rejects `NaN`/`Inf` values across `Beauty`, `LG_*`, `Reflect`, `Trans`, `AO`, and `DiffCol`.
+- **LightGroup energy conservation**: sums all `LG_*` layers and flags empty LightGroups or `>35%` missing/ungrouped light energy relative to `Beauty`.
+- **Non-degenerate AO pass**: catches unplugged constant-black (`0.0`) or constant-white (`1.0`) ambient occlusion passes.
+- **Physical `DiffCol` ceiling**: blocks whitewashed diffuse albedo passes (`mean > 0.85`).
+- **Cryptomatte IEEE-754 float32 check**: decodes the `cryptomatte/*/manifest` header hashes against `CryptoMaterial00..02`. Exporting a Multi-Layer EXR at 16-bit half-float silently truncates Cryptomatte IDs so every mask returns `0%` coverage; `G21` catches this immediately on CPU.
+
+## Per-Room Dynamic LightMix Solver & 6-Pass Linear Post-Stack
+
+`archlux.studio_stack` solves lighting room-by-room in linear HDR space without re-rendering:
+
+1. **Room archetype classification**: separates `daylit_window_hero`, `semi_daylit_deep_room` (attenuated ambient skylight `LG_Sky < 0.11`, even when a localized direct sun patch hits a wall), and `windowless_boutique_zone`.
+2. **4000K downlight vs. 3000K accent balance (`LG_Downlight`)**: in windowless walk-in closets and deep rooms, boosts neutral `4000K` ceiling downlights while trimming overpowering `3000K` shelf/cove strips.
+3. **Closed-form neutral-wall warm-cast guard**: uses raw `DiffCol` to locate bright neutral plaster walls (`albedo >= 0.45`, low chroma) and attenuates warm accents whenever their `R - B` wall bias exceeds the neutral ceiling (`G6` / `G9b`).
+4. **Localized sun-patch soft shoulder (`soft_compress_sun_hotspot`)**: asymptotically rolls off clipped direct-sun patches (`LG_Sun > 1.65` linear) while leaving interior sunlight below the knee 1:1 linear.
+5. **Linear post-stack (`AO` + `Cryptomatte` + `Reflect` + `Trans` + `Depth`)**: highlight-masked 200 mm crevice AO multiply, IEEE-754 Cryptomatte selective dark-walnut/leather shadow recovery, grazing specular `Reflect` pop, backlit sheer/foliage `Trans` glow, and `>5.5 m` `Depth`/`Mist` aerial perspective.
+
+## Reproducible 4-Room CPU Benchmark (`archlux benchmark-studio`)
+
+Run on CPU (`~3.6 s` with 7-stage ablation, `<2.0 s` with `--no-ablation`):
+
+```bash
+archlux benchmark-studio --out-json out/bench.json --out-md out/bench.md --out-dir out/compare_pngs
+# Or benchmark your own directory of real Blender 5.2+ Multi-Layer .exr renders:
+archlux benchmark-studio --exr-dir /path/to/studio_exrs --out-md out/real_bench.md
+```
+
+### Clean-Room 4-Room Results (`256×144`, CPU, `G21` + `G5–G12` + Albedo `G12`)
+
+| Scene | Archetype | Before | After | Delta | Gates (`G5–G12`) | Solved LightMix Gains | Wood Lift |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- | :---: |
+| `S01_Daylit_Master_Suite` | `daylit_window_hero` | `70.48` | **`89.43`** | `+18.95` | `1 fail` → **`0 fail`** | `Sky:1.00, Sun:1.00, CoveLED:1.00, Pendant:1.00, Downlight:1.00` | `1.20×` |
+| `S02_Deep_Dining_DryKitchen` | `semi_daylit_deep_room` | `49.95` | **`83.45`** | `+33.50` | `5 fail` → **`0 fail`** | `Sky:2.60, Sun:1.00, CoveLED:0.28, Pendant:0.28, Downlight:1.00` | `1.35×` |
+| `S03_Windowless_WalkIn_Closet` | `windowless_boutique_zone` | `72.81` | **`87.29`** | `+14.48` | `1 fail` → **`0 fail`** | `Sky:2.60, Sun:1.00, CoveLED:0.30, Pendant:0.35, Downlight:1.67` | `1.29×` |
+| `S04_Travertine_Living_Loft` | `daylit_window_hero` | `69.39` | **`88.46`** | `+19.07` | `1 fail` → **`0 fail`** | `Sky:1.00, Sun:1.00, CoveLED:1.00, Pendant:1.00, Downlight:1.00` | `1.14×` |
+
+- **Aggregate**: Mean perceptual score **`65.66 → 87.16 (+21.50 pts)`**, **`G21` `4/4 PASS`**, **`G5–G12` `0/4 (8 violations) → 4/4 (0 violations)`**, and **`DiffCol` Albedo-aware `G12` `4/4 PASS`**.

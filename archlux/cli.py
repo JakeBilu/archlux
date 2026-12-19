@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.6.1."""
+"""Command-line interface for ArchLux v0.6.2."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ from archlux.lint_gate import (
     lint_mep_layout,
     lint_lightmap_atlas,
     lint_shapekey_guard,
+    lint_studio_exr,
     lint_swatch_pbr_maps,
 )
 from archlux.swatch_pbr import MaterialProfile, swatch_file_to_pbr
@@ -38,6 +39,7 @@ from archlux.prompt_compiler import (
     format_prompt_pack,
     list_style_presets,
 )
+from archlux.studio_benchmark import format_benchmark_markdown, run_multi_scene_benchmark
 from archlux.studio_stack import evolve_studio_multilayer_exr
 from archlux.vfb import VFBConfig, generate_editorial_cube_lut, process_vfb_file, save_cube_lut
 from archlux.video_to_layout import (
@@ -107,6 +109,24 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_keys = sub.add_parser("lint-shapekey-guard", help="Check shape keys and modifier visibility (G20)")
     p_keys.add_argument("manifest", help="Path to an object export manifest JSON")
+
+    p_exr_gate = sub.add_parser(
+        "lint-studio-exr",
+        help="Check Multi-Layer Studio EXR LightGroup energy, AO, DiffCol & Cryptomatte float32 integrity (G21)",
+    )
+    p_exr_gate.add_argument("exr", help="Path to a Blender 5.2+ Multi-Layer Studio EXR")
+
+    p_bench = sub.add_parser(
+        "benchmark-studio",
+        help="Run the multi-scene per-room LightMix + AO/Reflect/Cryptomatte post-stack A/B benchmark",
+    )
+    p_bench.add_argument("--exr-dir", default=None, help="Optional directory of real Multi-Layer .exr renders (defaults to 4-room clean-room suite)")
+    p_bench.add_argument("--width", type=int, default=256, help="Synthetic benchmark width in pixels (default 256)")
+    p_bench.add_argument("--height", type=int, default=144, help="Synthetic benchmark height in pixels (default 144)")
+    p_bench.add_argument("--no-ablation", action="store_true", help="Skip per-stage 6-pass ablation telemetry for faster runs")
+    p_bench.add_argument("--out-json", default=None, help="Optional output JSON benchmark report path")
+    p_bench.add_argument("--out-md", default=None, help="Optional output Markdown benchmark summary path")
+    p_bench.add_argument("--out-dir", default=None, help="Optional output directory for side-by-side PNG comparisons")
 
     p_lint_blend = sub.add_parser(
         "lint-blend",
@@ -273,15 +293,36 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"exported": str(out), "title": lut.title, "size": lut.size}, indent=2))
         return 0
 
-    if args.command in ("lint-image", "lint-lightmap-atlas", "lint-shapekey-guard"):
+    if args.command in ("lint-image", "lint-lightmap-atlas", "lint-shapekey-guard", "lint-studio-exr"):
         if args.command == "lint-lightmap-atlas":
             rep = lint_lightmap_atlas(args.scene, strict=False)
         elif args.command == "lint-shapekey-guard":
             rep = lint_shapekey_guard(args.manifest, strict=False)
+        elif args.command == "lint-studio-exr":
+            rep = lint_studio_exr(args.exr, strict=False)
         else:
             rep = lint_image_file(args.image, strict=False)
         print(json.dumps(rep.to_dict(), indent=2))
         return 0 if rep.passed else 1
+
+    if args.command == "benchmark-studio":
+        rep = run_multi_scene_benchmark(
+            exr_dir=args.exr_dir,
+            width=int(args.width),
+            height=int(args.height),
+            include_ablation=not bool(args.no_ablation),
+            out_dir=args.out_dir,
+        )
+        if args.out_json:
+            p_js = Path(args.out_json)
+            p_js.parent.mkdir(parents=True, exist_ok=True)
+            p_js.write_text(json.dumps(rep, indent=2), encoding="utf-8")
+        if args.out_md:
+            p_md = Path(args.out_md)
+            p_md.parent.mkdir(parents=True, exist_ok=True)
+            p_md.write_text(format_benchmark_markdown(rep), encoding="utf-8")
+        print(json.dumps(rep["aggregate"], indent=2))
+        return 0 if rep["aggregate"]["all_passed"] else 1
 
     if args.command == "lint-blend":
         rc, payload = lint_blend_file_via_subprocess(

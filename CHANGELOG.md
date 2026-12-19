@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.2 — Per-room LightMix solver, Multi-Layer Studio EXR integrity gate (`G21`) & 4-room benchmark · 2026-12-19
+
+- **Per-Room Dynamic LightMix & 6-Pass Linear Post-Stack (`archlux.studio_stack`)**:
+  - Upgraded `solve_adaptive_lightmix` with explicit room-archetype classification (`daylit_window_hero`, `semi_daylit_deep_room`, `windowless_boutique_zone`), `LG_Downlight` (`4000K`) vs. `LG_CoveLED` (`3000K`) neutral balancing, closed-form neutral-wall `DiffCol` warm-cast guarding, and arbitrary custom `LG_*` preservation.
+  - Added `soft_compress_sun_hotspot` for asymptotic roll-off of clipped direct-sun wall patches without darkening interior rooms, `write_multilayer_exr` for 32-bit float32 OpenEXR round-trips, `compose_studio_stack_ablation` for 7-stage linear pass ablation, and 2-stage coordinate refinement in `evolve_studio_multilayer_exr`.
+- **New Gate `G21_MULTIPASS_LIGHTMIX_INTEGRITY` (`archlux lint-studio-exr`)**:
+  - CPU-only pre-evolution audit of Blender 5.2+ Multi-Layer Studio EXRs verifying finite float32 radiance, `Beauty` vs. `sum(LG_*)` energy decomposition (`<= 35%` residual), non-degenerate `AO` passes, physical `DiffCol` ceiling (`<= 0.85`), and IEEE-754 float32 Cryptomatte manifest-to-ID integrity (catching 16-bit half-float EXR exports that silently zero out Cryptomatte masks).
+- **Multi-Scene Studio Benchmark Engine (`archlux.studio_benchmark`, CLI `archlux benchmark-studio`)**:
+  - Deterministic 4-room clean-room HDR suite (`S01_Daylit_Master_Suite`, `S02_Deep_Dining_DryKitchen`, `S03_Windowless_WalkIn_Closet`, `S04_Travertine_Living_Loft`) plus `--exr-dir` runner for real Blender 5.2+ Multi-Layer EXRs, exporting JSON, Markdown summary tables, and side-by-side PNG comparisons (`65.66 -> 87.16 / 100`, `+21.50` pts, `G21` `4/4` PASS, `G5–G12` `0/4 (8 fail) -> 4/4 (0 fail)` in `~3.6 s` CPU). See [studio benchmark guide](docs/studio-benchmark.md).
+- **Tests**: adds 10 CPU tests (`tests/test_studio_benchmark_and_g21.py`) for **164 passed** total.
+
 ## 0.6.1 — Lightmap isolation, shape-key export checks and monocular drift · 2026-12-14
 
 - `archlux lint-lightmap-atlas` (G19) checks dual-UV glTF and GLB primitives for collapsed or out-of-range coordinates, cross-atlas bindings and leftover shadow backplates.

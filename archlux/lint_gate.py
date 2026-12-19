@@ -1879,3 +1879,274 @@ def lint_shapekey_guard(
     except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
         fail(target, f"Invalid export manifest: {exc}")
     return _export_report("shapekey_guard", code, violations, summary, strict)
+
+
+@dataclass
+class StudioExrLintThresholds:
+    """Deterministic thresholds for Gate G21 (Multi-Layer Studio EXR Integrity)."""
+
+    max_lightgroup_energy_residual: float = 0.35
+    min_lightgroup_mean_luma: float = 1e-4
+    min_ao_std: float = 0.005
+    max_diffcol_mean_luma: float = 0.85
+    min_crypto_matched_coverage: float = 1e-4
+
+
+def lint_studio_layers(
+    layers: Any,
+    *,
+    label: str = "<studio_layers>",
+    thresholds: StudioExrLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G21_MULTIPASS_LIGHTMIX_INTEGRITY — Deterministic CPU audit of a Multi-Layer
+    Studio EXR / `StudioLayers` bundle before LightMix and VFB optimization:
+      1. Finite radiance across Beauty, LightGroups, Reflect, and Trans passes.
+      2. LightGroup energy decomposition integrity (blocks empty LightGroups or
+         >35% missing/ungrouped light energy relative to Beauty).
+      3. Non-degenerate AO pass (blocks unplugged constant 0.0 or 1.0 AO).
+      4. DiffCol physical albedo ceiling (blocks >0.85 mean whitewash).
+      5. Cryptomatte IEEE-754 float32 manifest-to-ID match (catches 16-bit
+         half-float EXR exports that silently corrupt Cryptomatte hashes).
+    """
+    from archlux.studio_stack import extract_cryptomatte_mask
+
+    th = thresholds or StudioExrLintThresholds()
+    code = "G21_MULTIPASS_LIGHTMIX_INTEGRITY"
+    violations: list[GateViolation] = []
+
+    def _luma3(arr: np.ndarray) -> np.ndarray:
+        return (0.2126 * arr[:, :, 0] + 0.7152 * arr[:, :, 1] + 0.0722 * arr[:, :, 2]).astype(np.float32)
+
+    beauty = np.asarray(layers.beauty, dtype=np.float32)
+    beauty_finite = bool(np.isfinite(beauty).all())
+    if not beauty_finite:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target=f"{label}:Beauty",
+                message="Beauty pass contains NaN or Inf pixels.",
+                observed={"finite": False},
+                threshold="100% finite float32",
+            )
+        )
+    beauty_luma = _luma3(np.nan_to_num(beauty, nan=0.0, posinf=0.0, neginf=0.0))
+    beauty_mean = float(np.mean(beauty_luma))
+
+    # 1. LightGroups check
+    lg_dict: dict[str, np.ndarray] = dict(getattr(layers, "lightgroups", {}) or {})
+    lg_means: dict[str, float] = {}
+    lg_residual: float | None = None
+    if not lg_dict:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target=f"{label}:LightGroups",
+                message="No LG_* LightGroup passes found in StudioLayers bundle.",
+                observed={"lightgroup_count": 0},
+                threshold=">= 1 LG_* pass",
+            )
+        )
+    else:
+        lg_sum = np.zeros_like(beauty, dtype=np.float32)
+        for lg_name, lg_arr in lg_dict.items():
+            a = np.asarray(lg_arr, dtype=np.float32)
+            if not bool(np.isfinite(a).all()):
+                violations.append(
+                    GateViolation(
+                        code=code,
+                        severity="ERROR",
+                        target=f"{label}:{lg_name}",
+                        message=f"LightGroup '{lg_name}' contains NaN or Inf values.",
+                        observed={"finite": False},
+                        threshold="100% finite float32",
+                    )
+                )
+                a = np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0)
+            lg_means[lg_name] = round(float(np.mean(_luma3(a))), 5)
+            lg_sum += np.maximum(a, 0.0)
+
+        sum_mean = float(np.mean(_luma3(lg_sum)))
+        if sum_mean < th.min_lightgroup_mean_luma:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{label}:LightGroups",
+                    message="All LG_* LightGroup passes are effectively black/empty.",
+                    observed={"sum_mean_luma": round(sum_mean, 6)},
+                    threshold=f">= {th.min_lightgroup_mean_luma}",
+                )
+            )
+        elif beauty_mean > th.min_lightgroup_mean_luma:
+            lg_residual = abs(beauty_mean - sum_mean) / max(beauty_mean, 1e-5)
+            if lg_residual > th.max_lightgroup_energy_residual:
+                violations.append(
+                    GateViolation(
+                        code=code,
+                        severity="ERROR",
+                        target=f"{label}:LightGroupEnergy",
+                        message=(
+                            "LightGroup sum diverges from Beauty radiance (unassigned lights or "
+                            "missing LightGroup channels)."
+                        ),
+                        observed={
+                            "beauty_mean_luma": round(beauty_mean, 5),
+                            "lg_sum_mean_luma": round(sum_mean, 5),
+                            "relative_residual": round(lg_residual, 4),
+                        },
+                        threshold=f"<= {th.max_lightgroup_energy_residual}",
+                    )
+                )
+
+    # 2. AO pass validity
+    ao = getattr(layers, "ao", None)
+    ao_summary: dict[str, float] | None = None
+    if ao is not None:
+        ao_arr = np.asarray(ao, dtype=np.float32)
+        if not bool(np.isfinite(ao_arr).all()):
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{label}:AO",
+                    message="AO pass contains NaN or Inf values.",
+                    observed={"finite": False},
+                    threshold="100% finite in [0, 1]",
+                )
+            )
+        else:
+            ao_mean = float(np.mean(ao_arr))
+            ao_std = float(np.std(ao_arr))
+            ao_summary = {"mean": round(ao_mean, 4), "std": round(ao_std, 4)}
+            if ao_std < th.min_ao_std and (ao_mean <= 0.01 or ao_mean >= 0.995):
+                violations.append(
+                    GateViolation(
+                        code=code,
+                        severity="ERROR",
+                        target=f"{label}:AO",
+                        message="AO pass is degenerate (constant black or constant white; likely unplugged).",
+                        observed=ao_summary,
+                        threshold=f"std >= {th.min_ao_std} or interior range (0.01, 0.995)",
+                    )
+                )
+
+    # 3. DiffCol albedo sanity
+    diff_col = getattr(layers, "diff_col", None)
+    diffcol_mean: float | None = None
+    if diff_col is not None:
+        dc_arr = np.asarray(diff_col, dtype=np.float32)
+        if not bool(np.isfinite(dc_arr).all()):
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{label}:DiffCol",
+                    message="DiffCol pass contains NaN or Inf values.",
+                    observed={"finite": False},
+                    threshold="100% finite",
+                )
+            )
+        else:
+            diffcol_mean = float(np.mean(_luma3(dc_arr)))
+            if diffcol_mean > th.max_diffcol_mean_luma:
+                violations.append(
+                    GateViolation(
+                        code=code,
+                        severity="ERROR",
+                        target=f"{label}:DiffCol",
+                        message="DiffCol mean albedo exceeds physical ceiling (whitewashed scene).",
+                        observed={"diffcol_mean_luma": round(diffcol_mean, 4)},
+                        threshold=f"<= {th.max_diffcol_mean_luma}",
+                    )
+                )
+
+    # 4. Reflect & Trans finiteness
+    for opt_name in ("reflect", "trans"):
+        opt_arr = getattr(layers, opt_name, None)
+        if opt_arr is not None and not bool(np.isfinite(np.asarray(opt_arr, dtype=np.float32)).all()):
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{label}:{opt_name}",
+                    message=f"{opt_name} pass contains NaN or Inf values.",
+                    observed={"finite": False},
+                    threshold="100% finite",
+                )
+            )
+
+    # 5. Cryptomatte IEEE-754 float32 manifest match (catches 16-bit half-float truncation)
+    crypto_layers = list(getattr(layers, "crypto_layers", []) or [])
+    crypto_manifest = dict(getattr(layers, "crypto_manifest", {}) or {})
+    crypto_matched_pct: float | None = None
+    if crypto_layers and crypto_manifest:
+        all_mask = extract_cryptomatte_mask(crypto_layers, crypto_manifest, list(crypto_manifest.keys()))
+        matched_cov = float(np.mean(all_mask)) if all_mask is not None else 0.0
+        crypto_matched_pct = round(matched_cov * 100.0, 2)
+        # Check if layer actually holds non-zero coverage pixels
+        has_nonzero_cov = any(
+            float(np.max(np.abs(np.asarray(cl, dtype=np.float32)[:, :, 1]))) > 1e-4
+            for cl in crypto_layers
+            if np.asarray(cl).ndim == 3 and np.asarray(cl).shape[2] >= 2
+        )
+        if has_nonzero_cov and matched_cov < th.min_crypto_matched_coverage:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{label}:Cryptomatte",
+                    message=(
+                        "Cryptomatte manifest hashes decoded 0% coverage despite active coverage channel "
+                        "(likely 16-bit half-float EXR truncation; export 32-bit float32 OpenEXR)."
+                    ),
+                    observed={
+                        "manifest_entries": len(crypto_manifest),
+                        "matched_coverage_pct": crypto_matched_pct,
+                    },
+                    threshold=f">= {th.min_crypto_matched_coverage * 100.0:.2f}%",
+                )
+            )
+    elif crypto_layers and not crypto_manifest:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target=f"{label}:Cryptomatte",
+                message="CryptoMaterial layers present without Cryptomatte header manifest metadata.",
+                observed={"crypto_layers": len(crypto_layers), "manifest_entries": 0},
+                threshold="non-empty cryptomatte/*/manifest header",
+            )
+        )
+
+    summary = {
+        "label": label,
+        "beauty_mean_luma": round(beauty_mean, 5),
+        "lightgroups": lg_means,
+        "lightgroup_energy_residual": round(lg_residual, 4) if lg_residual is not None else None,
+        "ao": ao_summary,
+        "diffcol_mean_luma": round(diffcol_mean, 4) if diffcol_mean is not None else None,
+        "cryptomatte_matched_pct": crypto_matched_pct,
+    }
+    return _export_report("studio_exr", code, violations, summary, strict)
+
+
+def lint_studio_exr(
+    exr_path: str | Path,
+    *,
+    thresholds: StudioExrLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """Load a Blender 5.2+ Multi-Layer Studio EXR and run Gate G21 on CPU."""
+    from archlux.studio_stack import load_multilayer_exr
+
+    layers = load_multilayer_exr(exr_path)
+    return lint_studio_layers(
+        layers,
+        label=Path(exr_path).name,
+        thresholds=thresholds,
+        strict=strict,
+    )

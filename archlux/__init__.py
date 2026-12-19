@@ -1,12 +1,12 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Single-Swatch PBR Engine,
-Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.1)
+Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.2)
 ==============================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 20 hard code gates
-(``G1–G20``):
+interactive delivery through composable modules and 21 hard code gates
+(``G1–G21``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -20,18 +20,21 @@ interactive delivery through composable modules and 20 hard code gates
     true Cycles Skylight Portals.
 7.  ``archlux.materials``       — Non-destructive 4K architectural PBR compiler.
 8.  ``archlux.multipass``       — Irradiance-separated multipass denoiser.
-9.  ``archlux.vfb`` & ``studio_stack`` — ACES 2.0 optical darkroom, LightMix & AO.
-10. ``archlux.curtain_wind`` & ``micro_realism`` — Cloth physics & micro-bevels.
-11. ``archlux.prompt_compiler`` — Two-Stage editorial photography prompt compiler
+9.  ``archlux.vfb`` & ``studio_stack`` — ACES 2.0 optical darkroom, per-room LightMix,
+    sun-patch soft guard, AO, Reflect, Cryptomatte & ``G21`` multipass integrity.
+10. ``archlux.studio_benchmark`` — Multi-scene architectural LightMix & post-stack
+    A/B benchmark suite (4-room clean-room HDR suite + real ``--exr-dir`` runner).
+11. ``archlux.curtain_wind`` & ``micro_realism`` — Cloth physics & micro-bevels.
+12. ``archlux.prompt_compiler`` — Two-Stage editorial photography prompt compiler
     with 6 luxury style presets & ``1/15s`` slow-shutter motion-blurred occupants.
-12. ``archlux.vr_exporter``     — Single-file, zero-CDN offline WebGL2 Baked-GI VR
+13. ``archlux.vr_exporter``     — Single-file, zero-CDN offline WebGL2 Baked-GI VR
     walkthrough (Split 2D/3D CAD minimap, doors, circuits, Day/Night, MEP X-Ray,
     and 0fps idle sleep).
 """
 
 from __future__ import annotations
 
-__version__ = "0.6.1"
+__version__ = "0.6.2"
 __all__ = [
     "__version__",
     "plan_schema",
@@ -45,6 +48,7 @@ __all__ = [
     "multipass",
     "vfb",
     "studio_stack",
+    "studio_benchmark",
     "curtain_wind",
     "micro_realism",
     "evolver",

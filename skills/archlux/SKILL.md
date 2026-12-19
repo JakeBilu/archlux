@@ -4,13 +4,13 @@ description: Autonomous full-stack architectural design, physics-banded single-s
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.6.1"
+  version: "0.6.2"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.6.1 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
+# ArchLux v0.6.2 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G20`) to seven synchronized deliverables:
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G21`) to seven synchronized deliverables:
 
 1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
 2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
@@ -24,7 +24,7 @@ ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit th
 
 ## End-to-End Autonomous Execution Workflow
 
-Follow these phases in strict order. **Never bypass a failing `G1–G20` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
+Follow these phases in strict order. **Never bypass a failing `G1–G21` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
 
 ### Phase 0 (Optional) — Reconstruct Site Floorplan from Walkthrough Video or `.ply` (`video-to-layout`)
 When starting from a real-world site walkthrough `.mp4` or Z-up `.ply` point cloud plus handheld laser measurements:
@@ -109,13 +109,15 @@ When Blender 5.2+ is available on a GPU worker:
    ```bash
    archlux lint-blend scene_master.blend
    ```
-3. Run unattended Studio Masterclass Multi-Layer EXR optimization (`LightMix + AO + Cryptomatte + ACES 2.0 VFB`) and enforce post-render optical gates `G5`, `G6`, `G9`, `G10`, `G12`:
+3. Run Gate `G21` multipass EXR verification (`archlux lint-studio-exr`), unattended Studio Masterclass Multi-Layer EXR optimization (`LightMix + AO + Cryptomatte + ACES 2.0 VFB`), and enforce post-render optical gates `G5`, `G6`, `G9`, `G10`, `G12`:
    ```bash
+   archlux lint-studio-exr renders/master_multilayer.exr
    archlux studio-evolve \
      --exr renders/master_multilayer.exr \
      --out-png renders/master_final.png \
      --report renders/studio_telemetry.json
    archlux lint-image renders/master_final.png
+   archlux benchmark-studio --out-md out/studio_benchmark.md
    ```
 
 ### Phase 7 — Bake Dual-State Cycles GI & Export Zero-CDN WebGL2 VR Walkthrough
@@ -132,7 +134,7 @@ archlux vr-export --plan my_plan.json --glb out/scene_baked_gi.glb --embed-glb -
 
 Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` with intended and evaluated weights or dimensions. After a dual-UV bake, run `archlux lint-lightmap-atlas scene.glb`. Inspect the lightmapped primitive count. The compact single-UV viewer uses a different layout. See [export manifest and UV2 conventions](https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md).
 
-## Deterministic Code-Gate Reference (`G1–G20`)
+## Deterministic Code-Gate Reference (`G1–G21`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -144,6 +146,7 @@ Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` wit
 | `G18` | Single-Swatch PBR | Albedo energy conservation (`mean <= 0.76`, `p99 <= 0.82`), unit-length OpenGL normals, vein-flatness `>= 92%`, seamless tile continuity |
 | `G19` | Lightmapped glTF | Bounded finite UV2, isolated atlas bindings, no ShadowBack geometry |
 | `G20` | Object export manifest | Verify active shape weights, dimensions and modifier visibility parity |
+| `G21` | Multi-Layer Studio EXR | Finite float32 radiance, LightGroup energy sum conservation (`<=35%` residual), non-degenerate AO, physical `DiffCol` ceiling, and IEEE-754 float32 Cryptomatte manifest match |
 
 ## Hard Agent Guardrails
 - **Zero External CDN in VR & Swatch Lab Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.

@@ -1,6 +1,6 @@
-# ArchLux v0.6.1
+# ArchLux v0.6.2
 
-**Why ArchLux: Code-Gates (`G1–G20`) > Prompt Prose**
+**Why ArchLux: Code-Gates (`G1–G21`) > Prompt Prose**
 
 Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightmap. ArchLux flags the object and exits 1 so the build stops before delivery.
 
@@ -9,13 +9,13 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 - [**Walk through a Cycles baked-GI interior →**](https://jakebilu.github.io/archlux/viewer_demo.html) Switch day to night, inspect hidden pipes, then stop moving for **0 fps idle sleep** (7.82 MiB GLB).
 - [**Open the single-swatch PBR darkroom →**](https://jakebilu.github.io/archlux/swatch_lab.html) Drop in one photo, inspect **G18** under grazing light and export six physics-banded maps locally.
 
-[Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
+[Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Studio benchmark (G21)](docs/studio-benchmark.md) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.6.1-black)
+![Version](https://img.shields.io/badge/version-0.6.2-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Gates](https://img.shields.io/badge/code--gates-G1--G20-black)
-![Tests](https://img.shields.io/badge/tests-154%20passed-black)
+![Gates](https://img.shields.io/badge/code--gates-G1--G21-black)
+![Tests](https://img.shields.io/badge/tests-164%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
@@ -23,9 +23,9 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 
 ---
 
-## Why ArchLux v0.6.1 — Full-Stack Single-Source Engine
+## Why ArchLux v0.6.2 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v0.6.1 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v0.6.2 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
 | **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): 4 material physics profiles, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
@@ -34,7 +34,7 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 | **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
 | **CAD & Quantities** | Uncalibrated raster PNG exports | Pure-Python **AutoCAD R2000 (`AC1015`) millimeter `.dxf`** (`01_SHELL`–`05_DIMENSIONS`), Swiss bilingual SVG dimension chains, automated indicative USD Bill of Quantities — enforced by **`G17`** |
 | **AI & Editorial Prompting** | Generic uncalibrated text prompts | **Two-Stage Photography Prompt Compiler** (`1.35m` tilt-shift, `45°` oblique sun, `3000K` cove / `4000K` downlight, **6 luxury presets**, optional Stage-2 `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) |
-| **Verification** | Manual eyeballing | **20 Executable Hard Code Gates (`G1–G20`)** returning `exit 1` on any physics, PBR energy, geometry, MEP, scale, or optical violation |
+| **Verification** | Manual eyeballing | **21 Executable Hard Code Gates (`G1–G21`)** returning `exit 1` on any physics, multipass EXR, PBR energy, geometry, MEP, scale, or optical violation |
 
 ---
 
@@ -63,7 +63,7 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 
 ---
 
-## Architecture (17 Composable Modules)
+## Architecture (18 Composable Modules)
 
 ### Single-Swatch PBR & Walkthrough Video-to-Layout
 
@@ -98,15 +98,18 @@ Use **at least one laser-measured anchor span**, check independent room dimensio
 | `archlux.curtain_wind` | Native Blender 5.2 Cloth Physics + Wind + Turbulence solver baking 2.1× S-fold sheer voile billowing 28–42 cm inward and floor-puddled Belgian linen drapes. |
 | `archlux.micro_realism` | Editorial tactile imperfections: sunlit Cloth-Physics cashmere throws & hotel-folded napkins (`Sheen 0.85`), 1.8 mm micro-chamfers, 10–15% grazing smudge roughness, human prop jitter, and post-rain outdoor wetness. |
 | `archlux.multipass` | Blender 5.2 irradiance-separated OIDN compositor exporting a single 32-bit Multi-Layer Studio EXR (Beauty, 4 denoised LightGroups, 200mm AO, DiffCol, Reflect, Trans, Mist/Depth, Cryptomatte). |
-| `archlux.studio_stack` | Zero-GPU linear Studio Post-Stack: adaptive per-room LightMix solver, 200mm AO multiply, IEEE-754 Cryptomatte dark-wood dodge, Reflect/Trans pop, aerial depth, and closed-loop `evolve_studio_multilayer_exr`. |
+| `archlux.studio_stack` | Zero-GPU linear Studio Post-Stack: room-archetype LightMix solver (`LG_Sky/Sun/CoveLED/Pendant/Downlight`), sun-patch hot-spot soft shoulder, `DiffCol` neutral-wall warm-cast guard, 200mm AO multiply, IEEE-754 Cryptomatte dark-wood dodge, Reflect/Trans pop, aerial depth, 32-bit EXR I/O, and 2-stage `evolve_studio_multilayer_exr`. |
+| `archlux.studio_benchmark` | Deterministic 4-room clean-room HDR benchmark suite + real `--exr-dir` runner evaluating Before vs. After LightMix + 6-pass post-stack (`65.66 → 87.16 / 100`, `G21` `4/4` PASS, `G5–G12` `0/4 → 4/4` PASS in `~3.6 s` CPU) with 7-stage ablation & Markdown/JSON/PNG export ([benchmark guide](docs/studio-benchmark.md)). |
 | `archlux.vfb` | OpenEXR 3.5 loader, ACES 2.0 darkroom, asymptotic highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear `.cube` 3D LUTs, radial CA, shadow-guarded vignette, 35mm grain. |
 | `archlux.evolver` | Unattended two-stage A/B perceptual optimiser with gate-aware coordinate repair. |
-| `archlux.lint_gate` | Twenty deterministic code gates (**`G1–G20`**) across plans, 5-layer MEP, single-swatch PBR maps, pre-render `.blend` scenes, post-render images, lightmap atlases and export manifests; `exit 1` on any violation. |
+| `archlux.lint_gate` | Twenty-one deterministic code gates (**`G1–G21`**) across plans, 5-layer MEP, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, lightmap atlases and export manifests; `exit 1` on any violation. |
 
 ---
 
-## Code-Gate (`G1–G20`)
+## Code-Gate (`G1–G21`)
 
+- **[Studio EXR integrity & multi-scene benchmark](docs/studio-benchmark.md)** run on CPU and return JSON / Markdown.
+  - **`G21`** — `archlux lint-studio-exr scene_layers.exr` verifies finite float32 radiance, `Beauty` vs. `sum(LG_*)` LightGroup energy conservation (`<= 35%` residual), non-degenerate `AO`, physical `DiffCol` ceiling, and IEEE-754 float32 Cryptomatte manifest-to-ID integrity (catching 16-bit half-float EXR truncation).
 - **[Export checks](docs/export-guards.md)** run on CPU and return a JSON report.
   - **`G19`** — `archlux lint-lightmap-atlas scene.glb` checks finite, inset UV2 pairs, cross-atlas texture leaks and residual `ShadowBack` geometry in dual-UV glTF exports.
   - **`G20`** — `archlux lint-shapekey-guard export.json` checks for a silent return to Basis dimensions and viewport/render modifier mismatches without editing the mesh.
@@ -173,6 +176,8 @@ archlux prompt --room living --style roman-travertine-wabi-sabi --stage2-occupan
 
 ```bash
 archlux lint-blend scene.blend                                                    # pre-render gate (G1–G4, G9a, G11, G13–G15)
+archlux lint-studio-exr scene_layers.exr                                          # multi-layer EXR integrity & float32 Cryptomatte gate (G21)
+archlux benchmark-studio --out-md out/studio_bench.md --out-dir out/compare       # 4-room CPU LightMix + post-stack A/B benchmark (or --exr-dir)
 archlux studio-evolve --exr scene_layers.exr --out-png out.png --report r.json    # LightMix + AO + Cryptomatte + VFB closed loop
 archlux vfb --exr render_linear.exr --out out.png --auto-ev                       # standalone ACES 2.0 darkroom
 archlux lint-image out.png                                                        # post-render optical gate (G5–G12)
@@ -190,7 +195,7 @@ MIT. 100% clean-room implementation; zero third-party trademarks, zero client da
 
 ## 中文简介
 
-ArchLux v0.6.1 新增 UV2 图集隔离（G19）与形态键导出检查（G20）。在**全栈自主建筑设计、Corona 级物理光追、离线 VR 漫游、AutoCAD DXF/工程量清单与五层 3D 机电水电闭环引擎**基础上，新增**物理分频单图转 PBR 材质引擎（`G18`）+ 零 CDN WebGL2 暗室实验室**与**三阶段实拍视频转毫米级 CAD 平面引擎（`video-to-layout`）**（MIT 纯净开源，共 17 个模块、154 项 CPU 测试全部通过）：
+ArchLux v0.6.2 新增分房间 LightMix 求解器升级、多层 Studio EXR 完整性门禁（G21，拦截 16-bit 半精度 Cryptomatte 损坏与 LightGroup 能量漏计）与 4 房间多场景 CPU 基准套件（`archlux benchmark-studio`），延续 UV2 图集隔离（G19）与形态键导出检查（G20），在**全栈自主建筑设计、Corona 级物理光追、离线 VR 漫游、AutoCAD DXF/工程量清单与五层 3D 机电水电闭环引擎**基础上（MIT 纯净开源，共 18 个模块、21 道代码硬门禁、164 项 CPU 测试全部通过）：
 
 1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
 2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；
