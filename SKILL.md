@@ -4,11 +4,11 @@ description: Autonomous full-stack architectural design, physics-banded single-s
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.6.2"
+  version: "0.6.3"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.6.2 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
+# ArchLux v0.6.3 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
 
 ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G21`) to seven synchronized deliverables:
 
@@ -118,6 +118,7 @@ When Blender 5.2+ is available on a GPU worker:
      --report renders/studio_telemetry.json
    archlux lint-image renders/master_final.png
    archlux benchmark-studio --out-md out/studio_benchmark.md
+   archlux lightmix-lab --exr renders/master_multilayer.exr --out-html out/client_lightmix.html
    ```
 
 ### Phase 7 — Bake Dual-State Cycles GI & Export Zero-CDN WebGL2 VR Walkthrough

@@ -103,6 +103,7 @@ class StudioStackConfig:
             "LG_Downlight": 1.0,
         }
     )
+    lightmix_tints: dict[str, tuple[float, float, float]] = field(default_factory=dict)
     max_artificial_to_daylight_ratio: float = 0.44
     deep_room_sky_boost_cap: float = 2.60
     min_accent_gain: float = 0.28
@@ -657,34 +658,59 @@ def solve_adaptive_lightmix(
     return gains, diag
 
 
+def kelvin_shift_multiplier(from_k: float, to_k: float) -> tuple[float, float, float]:
+    """
+    Compute a luminance-preserving linear RGB multiplier shifting a LightGroup's
+    correlated color temperature from `from_k` to `to_k` (e.g. `2700K -> 3100K`
+    to turn overly coral cove LEDs into creamy champagne without re-rendering).
+    """
+    from archlux.lighting import kelvin_to_linear_rgb
+
+    src = np.array(kelvin_to_linear_rgb(float(from_k), normalize="max"), dtype=np.float64)
+    dst = np.array(kelvin_to_linear_rgb(float(to_k), normalize="max"), dtype=np.float64)
+    ratio = dst / np.maximum(src, 1e-4)
+    luma = float(0.2126 * ratio[0] + 0.7152 * ratio[1] + 0.0722 * ratio[2])
+    norm = ratio / max(luma, 1e-4)
+    return (round(float(norm[0]), 4), round(float(norm[1]), 4), round(float(norm[2]), 4))
+
+
 def apply_lightmix(
     beauty: np.ndarray,
     lightgroups: dict[str, np.ndarray],
     gains: dict[str, float],
     *,
+    tints: dict[str, Sequence[float]] | None = None,
     sun_hotspot_cap: float | None = None,
     sun_hotspot_knee: float = 0.65,
 ) -> np.ndarray:
     """
-    Apply linear LightMix deltas to the irradiance-separated sharp `beauty` pass:
-      `out = max(beauty + sum((gain_k - 1.0) * LG_k), 0.0)`
-    Exact identity when all gains == 1.0 (and no sun hotspot clamp); preserves
-    100% of raw un-denoised 1px albedo detail. When `sun_hotspot_cap` is set
-    and `LG_Sun` is present, replaces extreme clipped sun patches with their
-    asymptotically rolled-off HDR values.
+    Apply linear LightMix gains & optional per-channel RGB/Kelvin tints to the
+    irradiance-separated sharp `beauty` pass:
+      `out = max(beauty + sum(gain_k * tint_k * LG_k - LG_k), 0.0)`
+    Exact identity when all gains == 1.0 and tints == (1, 1, 1) (and no sun
+    hotspot clamp); preserves 100% of raw un-denoised 1px albedo detail.
     """
     out = np.maximum(beauty, 0.0).astype(np.float32, copy=True)
+    tint_map = tints or {}
     for name, lg in lightgroups.items():
         g = float(gains.get(name, 1.0))
+        t_raw = tint_map.get(name)
+        if t_raw is not None and len(t_raw) >= 3:
+            t_vec = np.array([float(t_raw[0]), float(t_raw[1]), float(t_raw[2])], dtype=np.float32)
+            has_tint = bool(np.max(np.abs(t_vec - 1.0)) > 1e-4)
+        else:
+            t_vec = np.ones(3, dtype=np.float32)
+            has_tint = False
+
         if name == "LG_Sun" and sun_hotspot_cap is not None and sun_hotspot_cap > 0.0:
-            scaled_sun = g * lg
+            scaled_sun = g * lg * t_vec[None, None, :]
             clamped_sun, info = soft_compress_sun_hotspot(
                 scaled_sun, cap=sun_hotspot_cap, knee=sun_hotspot_knee
             )
-            if info["clamped"] > 0.5 or abs(g - 1.0) > 1e-4:
+            if info["clamped"] > 0.5 or abs(g - 1.0) > 1e-4 or has_tint:
                 out = out + (clamped_sun - lg)
-        elif abs(g - 1.0) > 1e-4:
-            out = out + (g - 1.0) * lg
+        elif abs(g - 1.0) > 1e-4 or has_tint:
+            out = out + (g * lg * t_vec[None, None, :] - lg)
     return np.maximum(out, 0.0).astype(np.float32)
 
 
@@ -901,6 +927,7 @@ def compose_studio_stack(
         layers.beauty,
         layers.lightgroups,
         gains,
+        tints=cfg.lightmix_tints,
         sun_hotspot_cap=sun_cap,
         sun_hotspot_knee=cfg.sun_hotspot_knee,
     )
@@ -988,7 +1015,14 @@ def compose_studio_stack_ablation(
     stages.append(("0_raw_beauty", cur))
 
     sun_cap = cfg.sun_hotspot_p99_cap if cfg.sun_hotspot_p99_cap > 0.0 else None
-    cur = apply_lightmix(cur, layers.lightgroups, gains, sun_hotspot_cap=sun_cap, sun_hotspot_knee=cfg.sun_hotspot_knee)
+    cur = apply_lightmix(
+        cur,
+        layers.lightgroups,
+        gains,
+        tints=cfg.lightmix_tints,
+        sun_hotspot_cap=sun_cap,
+        sun_hotspot_knee=cfg.sun_hotspot_knee,
+    )
     stages.append(("1_lightmix", cur))
 
     cur = apply_ao_contact_multiply(
@@ -1213,3 +1247,91 @@ def evolve_studio_multilayer_exr(
         rp.parent.mkdir(parents=True, exist_ok=True)
         rp.write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
+
+
+def solve_multi_room_batch(
+    scenes: dict[str, StudioLayers],
+    config: StudioStackConfig | None = None,
+    *,
+    target_midtone_clamp: tuple[float, float] = (0.16, 0.28),
+    max_ev_correction: float = 1.25,
+) -> dict[str, Any]:
+    """
+    Cross-room batch consistency solver for multi-room architectural deliverables
+    (e.g., an 8-room residence proposal book).
+
+    Solves per-room LightMix independently, measures each room's interior median
+    linear radiance before and after LightMix, and derives a shared project-wide
+    target exposure anchor (`shared_target_midtone_linear`) plus bounded per-room
+    `exposure_ev_offset` values so consecutive proposal pages share consistent
+    brightness and neutral ceiling/wall balance across daylit, semi-daylit, and
+    windowless rooms.
+    """
+    if not scenes:
+        raise ValueError("scenes must contain at least one room")
+    cfg = config or StudioStackConfig()
+
+    def _interior_median(rgb: np.ndarray) -> float:
+        l = _luma(rgb)
+        valid = l[(l > 0.004) & (l < 2.5)]
+        return float(np.median(valid)) if valid.size > 64 else float(np.median(l))
+
+    raw_medians: dict[str, float] = {}
+    post_medians: dict[str, float] = {}
+    per_room: dict[str, dict[str, Any]] = {}
+
+    for room_id, layers in scenes.items():
+        raw_med = _interior_median(layers.beauty)
+        raw_medians[room_id] = raw_med
+
+        gains, lm_diag = solve_adaptive_lightmix(layers, cfg)
+        room_cfg = StudioStackConfig(
+            auto_lightmix=False,
+            lightmix_gains=dict(gains),
+            lightmix_tints=dict(cfg.lightmix_tints),
+            ao_strength=cfg.ao_strength,
+            dark_wood_recovery_ev=cfg.dark_wood_recovery_ev,
+            reflect_pop=cfg.reflect_pop,
+            translucency_glow=cfg.translucency_glow,
+            atmospheric_depth_strength=cfg.atmospheric_depth_strength,
+            sun_hotspot_p99_cap=cfg.sun_hotspot_p99_cap,
+            sun_hotspot_knee=cfg.sun_hotspot_knee,
+        )
+        comp_lin, tele = compose_studio_stack(layers, room_cfg)
+        post_med = _interior_median(comp_lin)
+        post_medians[room_id] = post_med
+        per_room[room_id] = {
+            "room_archetype": lm_diag.get("room_archetype", "unknown"),
+            "raw_median_linear": round(raw_med, 5),
+            "post_stack_median_linear": round(post_med, 5),
+            "solved_gains": dict(gains),
+            "wall_neutral_rb_before": lm_diag.get("wall_neutral_rb_before"),
+            "wall_neutral_rb_after": lm_diag.get("wall_neutral_rb_after"),
+            "dark_wood_lift_ratio": tele.get("dark_wood_lift_ratio", 1.0),
+            "studio_config": room_cfg.to_dict(),
+        }
+
+    lo_t, hi_t = float(target_midtone_clamp[0]), float(target_midtone_clamp[1])
+    shared_target = float(np.clip(np.median(list(post_medians.values())), lo_t, hi_t))
+
+    aligned_medians: list[float] = []
+    for room_id, info in per_room.items():
+        med = post_medians[room_id]
+        ev = float(np.clip(math.log2(shared_target / max(med, 1e-4)), -max_ev_correction, max_ev_correction))
+        aligned_med = med * (2.0 ** ev)
+        aligned_medians.append(aligned_med)
+        info["exposure_ev_offset"] = round(ev, 3)
+        info["aligned_median_linear"] = round(aligned_med, 5)
+
+    def _ev_spread(vals: Sequence[float]) -> float:
+        safe = [max(float(v), 1e-4) for v in vals]
+        return round(float(math.log2(max(safe) / min(safe))), 3) if len(safe) >= 2 else 0.0
+
+    return {
+        "room_count": len(scenes),
+        "shared_target_midtone_linear": round(shared_target, 5),
+        "exposure_spread_ev_before": _ev_spread(list(raw_medians.values())),
+        "exposure_spread_ev_post_stack": _ev_spread(list(post_medians.values())),
+        "exposure_spread_ev_after_batch": _ev_spread(aligned_medians),
+        "rooms": per_room,
+    }

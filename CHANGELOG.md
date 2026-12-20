@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.3 — Zero-CDN Interactive LightMix Lab, Kelvin Tint Shifting, Batch Exposure Solver & 5-Channel `LG_Downlight` Wiring · 2026-12-20
+
+- **Zero-CDN Interactive LightMix & Studio Post-Stack Lab (`archlux.lightmix_lab`, CLI `archlux lightmix-lab`, live [`docs/lightmix_lab.html`](docs/lightmix_lab.html))**:
+  - Exports any Blender 5.2+ Multi-Layer `.exr` (`--exr` / `--exr-dir`) or the 4 clean-room benchmark rooms into a single `146 KiB` zero-CDN offline HTML5 darkroom (event-driven `0 fps` idle sleep, zero external scripts/fonts).
+  - Live browser sliders for all 5 linear LightMix channels (`LG_Sky`, `LG_Sun`, `LG_CoveLED`, `LG_Pendant`, `LG_Downlight`), `LG_CoveLED` Kelvin tint shifting, `LG_Sun` hot-spot soft cap, `200mm AO`, `Cryptomatte` dark-wood recovery (`+EV`), `Reflect` pop, `Trans` glow, `Depth` aerial veil, ACES 2.0 darkroom, Before/After drag split, 9-pass inspector, live `G5/G6/G12` optical HUD badges, and `StudioStackConfig` JSON export.
+- **Corona-Style Linear Kelvin Tint Shifting & Multi-Room Batch Solver (`archlux.studio_stack`)**:
+  - Added `kelvin_shift_multiplier(from_k, to_k)` and `StudioStackConfig.lightmix_tints` to shift individual LightGroup color temperatures (e.g., `2700K -> 3100K` champagne) in linear HDR space without re-rendering.
+  - Added `solve_multi_room_batch()` to align median exposure (`exposure_ev_offset`) and neutral wall balance consistently across multi-room project deliverables.
+- **End-to-End 5-Channel `LG_Downlight` & Custom `LG_*` Wiring (`archlux.lighting`, `archlux.multipass`)**:
+  - Updated `classify_lightgroup()`, `assign_scene_lightgroups()`, and `build_irradiance_separated_compositor()` so `4000K` ceiling downlights/recessed spots route to `LG_Downlight` (and any extra custom `Combined_LG_*` lightgroup sockets attach automatically in the Blender 5.2+ compositor).
+- **Tests**: adds 4 CPU test suites (`tests/test_lightmix_lab_and_batch.py`) for **168 passed** total.
+
 ## 0.6.2 — Per-room LightMix solver, Multi-Layer Studio EXR integrity gate (`G21`) & 4-room benchmark · 2026-12-19
 
 - **Per-Room Dynamic LightMix & 6-Pass Linear Post-Stack (`archlux.studio_stack`)**:

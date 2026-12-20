@@ -1,6 +1,6 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Single-Swatch PBR Engine,
-Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.2)
+Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.3)
 ==============================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
@@ -17,13 +17,14 @@ interactive delivery through composable modules and 21 hard code gates
 5.  ``archlux.video_to_layout`` — Walkthrough video / ``.ply`` -> VGGT / SpatialLM +
     Manhattan RANSAC -> ``LaserScaleSolver`` millimeter DXF + Stage-C 3D X-Ray loop.
 6.  ``archlux.lighting``        — Dual-temperature atmospheric daylight solver &
-    true Cycles Skylight Portals.
+    true Cycles Skylight Portals (5-channel LightGroups incl. ``LG_Downlight``).
 7.  ``archlux.materials``       — Non-destructive 4K architectural PBR compiler.
 8.  ``archlux.multipass``       — Irradiance-separated multipass denoiser.
 9.  ``archlux.vfb`` & ``studio_stack`` — ACES 2.0 optical darkroom, per-room LightMix,
-    sun-patch soft guard, AO, Reflect, Cryptomatte & ``G21`` multipass integrity.
-10. ``archlux.studio_benchmark`` — Multi-scene architectural LightMix & post-stack
-    A/B benchmark suite (4-room clean-room HDR suite + real ``--exr-dir`` runner).
+    Kelvin tint shifting, multi-room batch solver, sun-patch soft guard, AO, Reflect,
+    Cryptomatte & ``G21`` multipass integrity.
+10. ``archlux.studio_benchmark`` & ``lightmix_lab`` — 4-room multi-scene benchmark
+    engine & zero-CDN single-file interactive browser LightMix + Post-Stack Lab.
 11. ``archlux.curtain_wind`` & ``micro_realism`` — Cloth physics & micro-bevels.
 12. ``archlux.prompt_compiler`` — Two-Stage editorial photography prompt compiler
     with 6 luxury style presets & ``1/15s`` slow-shutter motion-blurred occupants.
@@ -34,7 +35,7 @@ interactive delivery through composable modules and 21 hard code gates
 
 from __future__ import annotations
 
-__version__ = "0.6.2"
+__version__ = "0.6.3"
 __all__ = [
     "__version__",
     "plan_schema",
@@ -49,6 +50,7 @@ __all__ = [
     "vfb",
     "studio_stack",
     "studio_benchmark",
+    "lightmix_lab",
     "curtain_wind",
     "micro_realism",
     "evolver",

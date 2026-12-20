@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.6.2."""
+"""Command-line interface for ArchLux v0.6.3."""
 
 from __future__ import annotations
 
@@ -39,6 +39,7 @@ from archlux.prompt_compiler import (
     format_prompt_pack,
     list_style_presets,
 )
+from archlux.lightmix_lab import export_lightmix_lab_html
 from archlux.studio_benchmark import format_benchmark_markdown, run_multi_scene_benchmark
 from archlux.studio_stack import evolve_studio_multilayer_exr
 from archlux.vfb import VFBConfig, generate_editorial_cube_lut, process_vfb_file, save_cube_lut
@@ -127,6 +128,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--out-json", default=None, help="Optional output JSON benchmark report path")
     p_bench.add_argument("--out-md", default=None, help="Optional output Markdown benchmark summary path")
     p_bench.add_argument("--out-dir", default=None, help="Optional output directory for side-by-side PNG comparisons")
+
+    p_lmlab = sub.add_parser(
+        "lightmix-lab",
+        help="Export a zero-CDN, single-file interactive browser LightMix & Studio Post-Stack Lab HTML",
+    )
+    p_lmlab.add_argument("--exr", default=None, help="Optional single Multi-Layer .exr file to embed")
+    p_lmlab.add_argument("--exr-dir", default=None, help="Optional directory of Multi-Layer .exr renders to embed")
+    p_lmlab.add_argument("--max-width", type=int, default=256, help="Max encoded pass width in pixels (default 256)")
+    p_lmlab.add_argument("--out-html", required=True, help="Output standalone .html file path")
 
     p_lint_blend = sub.add_parser(
         "lint-blend",
@@ -323,6 +333,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             p_md.write_text(format_benchmark_markdown(rep), encoding="utf-8")
         print(json.dumps(rep["aggregate"], indent=2))
         return 0 if rep["aggregate"]["all_passed"] else 1
+
+    if args.command == "lightmix-lab":
+        res = export_lightmix_lab_html(
+            args.out_html,
+            exr_path=args.exr,
+            exr_dir=args.exr_dir,
+            max_width=int(args.max_width),
+        )
+        print(json.dumps(res, indent=2))
+        return 0
 
     if args.command == "lint-blend":
         rc, payload = lint_blend_file_via_subprocess(

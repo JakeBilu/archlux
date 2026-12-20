@@ -338,21 +338,36 @@ LIGHTGROUP_SKY_TOKENS: tuple[str, ...] = (
     "sky",
 )
 
+LIGHTGROUP_DOWNLIGHT_TOKENS: tuple[str, ...] = (
+    "downlight",
+    "recessed",
+    "ceiling_dl",
+    "ceildl",
+    "trackspot",
+    "track_spot",
+    "spotlight",
+    "canlight",
+    "spot_4000k",
+)
+
 
 def classify_lightgroup(name: str, light_type: str, is_portal: bool = False) -> str:
     """
-    Classify any scene light into one of the four standard ArchLux v0.4.0
-    LightMix channels (pure Python, unit-testable without `bpy`):
-      * ``LG_Sun``     — Directional solar disc (`SUN`)
-      * ``LG_Sky``     — Skylight Portals & exterior daylight openings
-      * ``LG_CoveLED`` — Linear cove, cabinet, mirror, shelf & wall-wash LEDs
-      * ``LG_Pendant`` — Pendants, globes, sconces, ceiling downlights & accents
+    Classify any scene light into one of the five ArchLux LightMix channels
+    (pure Python, unit-testable without `bpy`):
+      * ``LG_Sun``       — Directional solar disc (`SUN`)
+      * ``LG_Sky``       — Skylight Portals & exterior daylight openings
+      * ``LG_CoveLED``   — Linear 3000K cove, cabinet, mirror, shelf & wall-wash LEDs
+      * ``LG_Downlight`` — 4000K neutral recessed ceiling downlights & track spots
+      * ``LG_Pendant``   — Pendants, globes, sconces & localized warm accents
     """
     if light_type.upper() == "SUN":
         return "LG_Sun"
     low = name.lower()
     if is_portal or any(tok in low for tok in LIGHTGROUP_SKY_TOKENS):
         return "LG_Sky"
+    if any(tok in low for tok in LIGHTGROUP_DOWNLIGHT_TOKENS):
+        return "LG_Downlight"
     if any(tok in low for tok in LIGHTGROUP_COVE_TOKENS):
         return "LG_CoveLED"
     return "LG_Pendant"
@@ -949,12 +964,12 @@ def assign_scene_lightgroups(
 ) -> dict[str, Any]:
     """
     Pillar 1 — Create Cycles LightGroups (`LG_Sky`, `LG_Sun`, `LG_CoveLED`,
-    `LG_Pendant`) on the active ViewLayer and assign World + every Light object
-    for zero-rerender per-room LightMix balancing.
+    `LG_Pendant`, `LG_Downlight`) on the active ViewLayer and assign World +
+    every Light object for zero-rerender per-room LightMix balancing.
     """
     _require_bpy()
     vl = view_layer or bpy.context.view_layer
-    groups = ("LG_Sky", "LG_Sun", "LG_CoveLED", "LG_Pendant")
+    groups = ("LG_Sky", "LG_Sun", "LG_CoveLED", "LG_Pendant", "LG_Downlight")
     existing = {lg.name for lg in vl.lightgroups}
     for g in groups:
         if g not in existing:

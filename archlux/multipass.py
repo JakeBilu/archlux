@@ -408,8 +408,14 @@ def build_multipass_compositor(scene: Any, config: MultipassConfig) -> dict[str,
             ("Trans", trans_beauty),
             ("DiffCol", resolve_pass_socket(rl.outputs, "diff_col")),
         ]
-        # Attach OIDN-denoised LightGroup channels for noise-free LightMix
-        for idx, lg_name in enumerate(("LG_Sky", "LG_Sun", "LG_CoveLED", "LG_Pendant")):
+        # Attach OIDN-denoised LightGroup channels for noise-free LightMix (standard 5 + any custom LG_*)
+        standard_lgs = ("LG_Sky", "LG_Sun", "LG_CoveLED", "LG_Pendant", "LG_Downlight")
+        extra_lgs = [
+            s.name[len("Combined_") :]
+            for s in rl.outputs
+            if s.name.startswith("Combined_LG_") and s.name[len("Combined_") :] not in standard_lgs
+        ]
+        for idx, lg_name in enumerate((*standard_lgs, *extra_lgs)):
             lg_sock = rl.outputs.get(f"Combined_{lg_name}")
             if lg_sock is not None:
                 lg_clean = _make_denoise(
