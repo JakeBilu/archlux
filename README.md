@@ -1,4 +1,4 @@
-# ArchLux v0.6.3
+# ArchLux v0.6.4
 
 **Why ArchLux: Code-Gates (`G1–G21`) > Prompt Prose**
 
@@ -13,10 +13,10 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 [Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Studio benchmark (G21)](docs/studio-benchmark.md) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.6.3-black)
+![Version](https://img.shields.io/badge/version-0.6.4-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
 ![Gates](https://img.shields.io/badge/code--gates-G1--G21-black)
-![Tests](https://img.shields.io/badge/tests-168%20passed-black)
+![Tests](https://img.shields.io/badge/tests-176%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
@@ -24,12 +24,12 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 
 ---
 
-## Why ArchLux v0.6.3 — Full-Stack Single-Source Engine
+## Why ArchLux v0.6.4 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v0.6.3 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v0.6.4 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
-| **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): 4 material physics profiles, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
+| **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): **6 material physics profiles** (incl. fluted wood slats & glossy glazed ceramic tile), phone-flash glare suppression, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
 | **Walkthrough Video-to-Layout** | Unscaled monocular point clouds with drifted doors and walls | **3-Stage Calibrated Layout Engine** (`archlux.video_to_layout`): Stage A sharp parallax keyframing (`24–40` frames for 24 GB L4) + `VGGT-1B-Commercial` depth unprojection + `SpatialLM1.1` / zero-weight Manhattan RANSAC; Stage B closed-form `LaserScaleSolver` (`s*` + optional `(sx*, sy*)`); Stage C `ReprojectionAlignmentVerifier` same-camera 3D wireframe X-Ray & 1D wall-tangent opening refinement -> millimeter AutoCAD R2000 `.dxf` |
 | **Offline Interactive VR** | Heavy CDN bundles (`three.js` online) or flat browser cubes | **Zero-CDN native WebGL2 Cycles Baked-GI GLB engine**: streams `7.8 MiB` `154k-tri` dual-state (Daylight 128spp + Night 3000K 96spp WebP) `.glb` on GitHub Pages **or** packs single-file offline `file://` `.html` via `--embed-glb`, with Split 2D/3D CAD minimap + FOV teleport, 5-layer 3D tubular MEP X-Ray & **automatic `0fps` idle sleep** |
 | **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
@@ -70,7 +70,7 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 
 | Module | Responsibility |
 | :--- | :--- |
-| `archlux.swatch_pbr` | Pure-Python + NumPy + Pillow CPU physics-banded single-swatch PBR synthesizer (`<0.2 s` at 512px): converts one flat material photo into 6 energy-conserved maps (`albedo`, `normal_gl`, `roughness`, `metallic`, `ao`, `height`) + Blender 5.2 `Principled BSDF` recipe across 4 profiles (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`) with optional two-band seamless quilting, **`G18`** enforcement, and zero-CDN WebGL2 live inspector ([`docs/swatch_lab.html`](docs/swatch_lab.html)). |
+| `archlux.swatch_pbr` | Pure-Python + NumPy + Pillow CPU physics-banded single-swatch PBR synthesizer (`<0.2 s` at 512px): converts one flat material photo into 6 energy-conserved maps (`albedo`, `normal_gl`, `roughness`, `metallic`, `ao`, `height`) + Blender 5.2 `Principled BSDF` recipe across **6 profiles** (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`, `fluted_wood_slats`, `glazed_ceramic_tile`) with phone-flash glare suppression, optional two-band seamless quilting, **`G18`** enforcement, and zero-CDN WebGL2 live inspector ([`docs/swatch_lab.html`](docs/swatch_lab.html)). |
 | `archlux.video_to_layout` | Three-stage indoor walkthrough `.mp4` / `.ply` to millimeter CAD layout engine: **Stage A** sharp Laplacian + parallax keyframing (`24–40` frames for single 24 GB L4) + `facebook/VGGT-1B-Commercial` depth unprojection + dual layout extractor (`manycore-research/SpatialLM1.1-Qwen-0.5B` or zero-weight pure-NumPy Manhattan RANSAC); **Stage B** closed-form weighted `LaserScaleSolver` (`s*` isotropic + optional bounded orthogonal `(sx*, sy*)` refinement) exporting millimeter AutoCAD R2000 `.dxf` & overlay PNG; **Stage C** `ReprojectionAlignmentVerifier` projecting calibrated 3D walls/doors/windows back onto original keyframes with analytical wall Z-buffering, red/amber/green X-Ray diagnostics, and 1D wall-tangent opening pose refinement. |
 
 #### `video-to-layout` · VGGT-1B monocular drift
@@ -198,7 +198,7 @@ MIT. 100% clean-room implementation; zero third-party trademarks, zero client da
 
 ## 中文简介
 
-ArchLux v0.6.3 新增**零 CDN 单文件交互式浏览器 LightMix 暗室实验室**（`archlux lightmix-lab` / [`docs/lightmix_lab.html`](docs/lightmix_lab.html)，仅 `146 KiB` 含 4 间样板房全部 HDR 通道，支持实时调 5 路灯光、色温偏移、200mm AO、Cryptomatte 暗木提亮、Reflect/Trans/Depth 与 `G5/G6/G12` 实时门禁），叠加分房间 LightMix 求解器、跨房间批量曝光对齐（`solve_multi_room_batch`）、`LG_Downlight` 端到端全链路打通与多层 Studio EXR 完整性门禁（`G21`）（MIT 纯净开源，共 19 个模块、21 道代码硬门禁、168 项 CPU 测试全部通过）：
+ArchLux v0.6.4 新增**单图转 PBR 手机闪光灯高光去眩光（`suppress_specular_flash_glare`）**及两大高频建筑材质预设（**实木长城板格栅 `fluted_wood_slats`** 与 **亮面釉面/手工窑变砖 `glazed_ceramic_tile`**，同步扩展 `G18` 门禁，共 6 大物理预设），叠加零 CDN 单文件交互式 LightMix 暗室（[`docs/lightmix_lab.html`](docs/lightmix_lab.html)）、分房间 LightMix 求解器、跨房间批量曝光对齐、`LG_Downlight` 全链路与多层 Studio EXR 完整性门禁（`G21`）（MIT 纯净开源，共 19 个模块、21 道代码硬门禁、176 项 CPU 测试全部通过）：
 
 1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
 2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；

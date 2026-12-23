@@ -247,7 +247,7 @@ def test_cli_swatch_to_pbr_end_to_end_and_blender_recipe(tmp_path: Path, capsys:
     compile(py_src, str(out_dir / "apply_blender_material.py"), "exec")
     assert "ShaderNodeBsdfPrincipled" in py_src
     assert "ShaderNodeNormalMap" in py_src
-    assert len(list_material_profiles()) == 4
+    assert len(list_material_profiles()) == 6
 
 
 def test_swatch_lab_html_is_zero_cdn_webgl2_and_clean_room() -> None:

@@ -1,6 +1,6 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Single-Swatch PBR Engine,
-Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.3)
+Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.4)
 ==============================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
@@ -35,7 +35,7 @@ interactive delivery through composable modules and 21 hard code gates
 
 from __future__ import annotations
 
-__version__ = "0.6.3"
+__version__ = "0.6.4"
 __all__ = [
     "__version__",
     "plan_schema",

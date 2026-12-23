@@ -1465,6 +1465,9 @@ class SwatchPBRLintThresholds:
     min_honed_stone_vein_edge_nz: float = 0.980
     min_fabric_roughness_p05: float = 0.84
     min_metal_metallic_mean: float = 0.85
+    min_fluted_height_std: float = 0.08
+    max_fluted_ao_min: float = 0.85
+    max_glazed_face_roughness_p10: float = 0.24
     max_seamless_albedo_edge_jump: float = 0.08
     max_seamless_normal_edge_jump: float = 0.08
     max_seamless_height_edge_jump: float = 0.08
@@ -1645,6 +1648,38 @@ def lint_swatch_pbr_maps(
                     message="Brushed/anodized metal metallic map fell below physical conductor floor.",
                     observed={"metallic_mean": metrics["metallic_mean"]},
                     threshold=f">= {th.min_metal_metallic_mean}",
+                )
+            )
+
+    if prof == MaterialProfile.FLUTED_WOOD_SLATS:
+        h_std = float(np.std(hgt))
+        ao_min = float(np.min(ao_a))
+        if h_std < th.min_fluted_height_std or ao_min > th.max_fluted_ao_min:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target="FlutedWood:RibRelief",
+                    message="Fluted wood panel lost cross-axis rib height relief or inter-flute valley AO.",
+                    observed={"height_std": round(h_std, 4), "ao_min": round(ao_min, 4)},
+                    threshold={
+                        "min_height_std": th.min_fluted_height_std,
+                        "max_ao_min": th.max_fluted_ao_min,
+                    },
+                )
+            )
+
+    if prof == MaterialProfile.GLAZED_CERAMIC_TILE:
+        r_p10 = float(np.percentile(rgh, 10))
+        if r_p10 > th.max_glazed_face_roughness_p10:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target="GlazedCeramic:GlossyFace",
+                    message="Glazed ceramic tile face roughness exceeded glossy glaze ceiling (chalky matte washout).",
+                    observed={"roughness_p10": round(r_p10, 4)},
+                    threshold=f"p10 <= {th.max_glazed_face_roughness_p10}",
                 )
             )
 

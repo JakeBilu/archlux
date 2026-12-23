@@ -4,11 +4,11 @@ description: Autonomous full-stack architectural design, physics-banded single-s
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.6.3"
+  version: "0.6.4"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.6.3 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
+# ArchLux v0.6.4 — Autonomous Architectural Design, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
 
 ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G21`) to seven synchronized deliverables:
 
@@ -79,7 +79,7 @@ archlux cad-bq --plan my_plan.json \
 ```
 
 ### Phase 4 — Convert Custom Material Swatches to Physics-Banded PBR (`G18`)
-Convert any flat architectural swatch photo into 6 energy-conserved PBR maps (`albedo.png`, `normal_gl.png`, `roughness.png`, `metallic.png`, `ao.png`, `height.png`) plus `blender_material.json` & `apply_blender_material.py` across 4 profiles (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`), and inspect live in `docs/swatch_lab.html`:
+Convert any flat architectural swatch photo into 6 energy-conserved PBR maps (`albedo.png`, `normal_gl.png`, `roughness.png`, `metallic.png`, `ao.png`, `height.png`) plus `blender_material.json` & `apply_blender_material.py` across **6 profiles** (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`, `fluted_wood_slats`, `glazed_ceramic_tile`) with automatic phone-flash glare suppression, and inspect live in `docs/swatch_lab.html`:
 ```bash
 archlux swatch-to-pbr swatch.jpg \
   --profile honed_stone_porcelain \

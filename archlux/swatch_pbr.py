@@ -65,6 +65,8 @@ class MaterialProfile(str, Enum):
     HONED_STONE_PORCELAIN = "honed_stone_porcelain"
     WOVEN_FABRIC_BOUCLE = "woven_fabric_boucle"
     BRUSHED_METAL_ANODIZED = "brushed_metal_anodized"
+    FLUTED_WOOD_SLATS = "fluted_wood_slats"
+    GLAZED_CERAMIC_TILE = "glazed_ceramic_tile"
 
 
 @dataclass(frozen=True)
@@ -169,6 +171,44 @@ PROFILE_SPECS: dict[MaterialProfile, ProfilePhysicsSpec] = {
         sheen_roughness=0.5,
         bevel_radius_mm=1.2,
     ),
+    MaterialProfile.FLUTED_WOOD_SLATS: ProfilePhysicsSpec(
+        profile=MaterialProfile.FLUTED_WOOD_SLATS,
+        label="Fluted / Ribbed Timber Wall Panel",
+        label_zh="实木长城板 / 格栅木饰面",
+        illum_sigma_frac=0.28,
+        illum_strength=0.80,
+        normal_strength=2.80,
+        roughness_base=0.42,
+        roughness_range=(0.30, 0.76),
+        metallic_base=0.0,
+        ao_strength=0.62,
+        coat_weight=0.18,
+        coat_roughness=0.24,
+        specular_ior_level=0.50,
+        anisotropic=0.22,
+        sheen_weight=0.0,
+        sheen_roughness=0.5,
+        bevel_radius_mm=1.2,
+    ),
+    MaterialProfile.GLAZED_CERAMIC_TILE: ProfilePhysicsSpec(
+        profile=MaterialProfile.GLAZED_CERAMIC_TILE,
+        label="Glossy Glazed Ceramic / Zellige Tile",
+        label_zh="亮面釉面砖 / 手工窑变瓷砖",
+        illum_sigma_frac=0.26,
+        illum_strength=0.82,
+        normal_strength=1.35,
+        roughness_base=0.12,
+        roughness_range=(0.06, 0.90),
+        metallic_base=0.0,
+        ao_strength=0.42,
+        coat_weight=0.78,
+        coat_roughness=0.05,
+        specular_ior_level=0.56,
+        anisotropic=0.0,
+        sheen_weight=0.0,
+        sheen_roughness=0.5,
+        bevel_radius_mm=0.8,
+    ),
 }
 
 
@@ -222,6 +262,14 @@ def resolve_profile(profile: str | MaterialProfile) -> MaterialProfile:
         "metal": MaterialProfile.BRUSHED_METAL_ANODIZED,
         "anodized": MaterialProfile.BRUSHED_METAL_ANODIZED,
         "brushed_metal": MaterialProfile.BRUSHED_METAL_ANODIZED,
+        "fluted": MaterialProfile.FLUTED_WOOD_SLATS,
+        "slats": MaterialProfile.FLUTED_WOOD_SLATS,
+        "ribbed_wood": MaterialProfile.FLUTED_WOOD_SLATS,
+        "fluted_wood": MaterialProfile.FLUTED_WOOD_SLATS,
+        "glazed": MaterialProfile.GLAZED_CERAMIC_TILE,
+        "ceramic": MaterialProfile.GLAZED_CERAMIC_TILE,
+        "zellige": MaterialProfile.GLAZED_CERAMIC_TILE,
+        "glossy_tile": MaterialProfile.GLAZED_CERAMIC_TILE,
     }
     if key in aliases:
         return aliases[key]
@@ -456,6 +504,69 @@ def detect_dominant_orientation_rad(luma: np.ndarray, *, periodic: bool = False)
 # ---------------------------------------------------------------------------
 # Homomorphic Illumination Flattening & Physical Albedo Conservation
 # ---------------------------------------------------------------------------
+
+
+def suppress_specular_flash_glare(
+    srgb: np.ndarray,
+    *,
+    strength: float = 0.85,
+    luma_excess_threshold: float = 0.14,
+) -> tuple[np.ndarray, dict[str, float]]:
+    """
+    Remove localized phone-flash or showroom overhead spotlight specular glare
+    blobs from flat swatch photographs without washing out real material albedo.
+
+    Physical signature of dielectric specular flash glare:
+      1. Linear luminance spikes strongly above the surrounding broad diffuse
+         estimate (``luma - broad_luma > luma_excess_threshold``).
+      2. Relative color saturation drops (white light adds an achromatic veil
+         ``R ≈ G ≈ B`` on top of pigmented wood/stone/tile).
+
+    On clean, glare-free scans the glare mask is identically zero so the image
+    passes through untouched.
+    """
+    img = np.clip(np.asarray(srgb, dtype=np.float32), 0.0, 1.0)
+    if strength <= 1e-4:
+        return img, {"glare_area_pct": 0.0, "glare_peak_reduction": 0.0}
+
+    lin = srgb_to_linear(img)
+    h, w = lin.shape[:2]
+    luma = _luma(lin)
+
+    broad_sigma = max(14.0, float(min(h, w)) * 0.20)
+    luma_broad = gaussian_blur(luma, broad_sigma, periodic=False)
+    lin_broad = gaussian_blur(lin, broad_sigma, periodic=False)
+
+    c_max = np.max(lin, axis=2)
+    c_min = np.min(lin, axis=2)
+    sat = (c_max - c_min) / np.maximum(c_max, 1e-4)
+    sat_broad = gaussian_blur(sat, broad_sigma, periodic=False)
+
+    excess = np.maximum(luma - luma_broad - float(luma_excess_threshold), 0.0)
+    sat_drop = np.clip((sat_broad - sat) / np.maximum(sat_broad + 0.04, 0.08), 0.0, 1.0)
+    bright_gate = np.clip(excess / 0.22, 0.0, 1.0)
+    chroma_or_extreme = np.maximum(sat_drop, np.clip((luma - luma_broad - 0.30) / 0.20, 0.0, 1.0))
+    raw_mask = np.clip(bright_gate * chroma_or_extreme, 0.0, 1.0)
+    glare_mask = np.clip(gaussian_blur(raw_mask, max(2.0, min(h, w) * 0.015), periodic=False), 0.0, 1.0)
+
+    glare_area_pct = float(np.mean(glare_mask > 0.08) * 100.0)
+    if glare_area_pct < 0.05:
+        return img, {"glare_area_pct": 0.0, "glare_peak_reduction": 0.0}
+
+    hf = lin - gaussian_blur(lin, max(2.5, min(h, w) * 0.012), periodic=False)
+    ref_luma = float(np.percentile(luma, 55))
+    target_luma = np.minimum(luma_broad, max(ref_luma * 1.15, 0.08))
+    broad_scale = target_luma / np.maximum(luma_broad, 1e-4)
+    reconstructed = np.clip(lin_broad * broad_scale[..., None] + hf, 0.0, 1.0)
+
+    blend = (float(strength) * glare_mask)[..., None]
+    out_lin = np.clip(lin * (1.0 - blend) + reconstructed * blend, 0.0, 1.0).astype(np.float32)
+    peak_before = float(np.percentile(luma[glare_mask > 0.15], 95)) if np.any(glare_mask > 0.15) else 0.0
+    peak_after = float(np.percentile(_luma(out_lin)[glare_mask > 0.15], 95)) if np.any(glare_mask > 0.15) else 0.0
+    return linear_to_srgb(out_lin), {
+        "glare_area_pct": round(glare_area_pct, 2),
+        "glare_peak_reduction": round(max(0.0, peak_before - peak_after), 4),
+    }
 
 
 def homomorphic_flatten_lighting(
@@ -987,6 +1098,94 @@ def _synthesize_brushed_metal_anodized(
     return normal_xyz, normal_gl, roughness, metallic, ao, height
 
 
+def _synthesize_fluted_wood_slats(
+    albedo: np.ndarray,
+    spec: ProfilePhysicsSpec,
+    *,
+    periodic: bool,
+    angle_rad: float,
+    normal_strength: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Fluted / ribbed architectural timber panel physics:
+    - Unlike flat wood laminate, preserves true macro periodic cross-axis flute
+      elevation (convex slat crests + recessed shadow troughs) into ``height``
+      and ``normal_gl``.
+    - Layers fine open-pore grain along the detected slat axis without carving
+      dark wood knots into false craters.
+    - Carves deep inter-flute valley ``ao`` and lifts roughness inside recessed
+      troughs while keeping slat crests satin-smooth.
+    """
+    h, w = albedo.shape[:2]
+    luma = _luma(albedo)
+
+    slat_profile = anisotropic_gaussian_blur(luma, 10.0, 1.2, angle_rad, periodic=periodic)
+    macro_base = gaussian_blur(slat_profile, max(10.0, min(h, w) * 0.08), periodic=periodic)
+    flute_band = _robust_normalize(slat_profile - macro_base, clip_sigma=2.4)
+
+    fine_hp = luma - gaussian_blur(luma, 2.2, periodic=periodic)
+    pores = _robust_normalize(
+        anisotropic_gaussian_blur(fine_hp, 4.5, 0.65, angle_rad, periodic=periodic),
+        clip_sigma=2.8,
+    )
+    height = np.clip(0.50 + 0.36 * flute_band + 0.08 * pores, 0.04, 0.96).astype(np.float32)
+    normal_xyz, normal_gl = _height_to_normal_gl(height, normal_strength, periodic=periodic)
+
+    trough = np.clip(-flute_band, 0.0, 1.0)
+    pore_pit = np.clip(-pores, 0.0, 1.0)
+    trough_ao = 0.72 * trough + 0.28 * gaussian_blur(trough, 2.2, periodic=periodic)
+    ao = np.clip(1.0 - spec.ao_strength * (0.82 * trough_ao + 0.18 * pore_pit), 0.26, 1.0).astype(np.float32)
+
+    smudge = _deterministic_periodic_noise(h, w, seed=505, sigma_y=18.0, sigma_x=18.0) * 0.018
+    roughness = spec.roughness_base + 0.24 * trough + 0.10 * pore_pit - 0.07 * np.clip(flute_band, 0.0, 1.0) + smudge
+    roughness = np.clip(roughness, spec.roughness_range[0], spec.roughness_range[1]).astype(np.float32)
+
+    metallic = np.zeros((h, w), dtype=np.float32)
+    return normal_xyz, normal_gl, roughness, metallic, ao, height
+
+
+def _synthesize_glazed_ceramic_tile(
+    albedo: np.ndarray,
+    spec: ProfilePhysicsSpec,
+    *,
+    periodic: bool,
+    normal_strength: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Glossy glazed ceramic / handmade zellige tile physics:
+    - Isolates recessed matte grout joints (sharp narrow low-luminance/low-chroma
+      grid lines) from glossy glazed tile faces.
+    - Tile faces stay ultra-smooth glossy (``roughness 0.06–0.20``) with gentle
+      kiln-fired glaze undulation; grout joints step down sharply in height,
+      carry deep cavity AO, and jump to matte mortar roughness (``0.76–0.90``).
+    """
+    h, w = albedo.shape[:2]
+    luma = _luma(albedo)
+
+    local_ref = gaussian_blur(luma, max(5.0, min(h, w) * 0.025), periodic=periodic)
+    dark_dip = np.clip((local_ref - luma) / np.maximum(local_ref + 0.05, 0.12), 0.0, 1.0)
+    grout_raw = np.clip((dark_dip - 0.16) / 0.28, 0.0, 1.0)
+    grout_mask = np.clip(gaussian_blur(grout_raw, 1.6, periodic=periodic), 0.0, 1.0)
+
+    glaze_wave = _deterministic_periodic_noise(h, w, seed=606, sigma_y=12.0, sigma_x=12.0) * 0.028
+    micro_glaze = _deterministic_periodic_noise(h, w, seed=607, sigma_y=2.2, sigma_x=2.2) * 0.008
+
+    face_height = 0.64 + glaze_wave + micro_glaze
+    height = np.clip(face_height * (1.0 - grout_mask) + 0.28 * grout_mask, 0.12, 0.90).astype(np.float32)
+    normal_xyz, normal_gl = _height_to_normal_gl(height, normal_strength, periodic=periodic)
+
+    face_rough = spec.roughness_base + 0.035 * np.abs(glaze_wave / 0.032) + micro_glaze * 1.5
+    grout_rough = 0.84 + _deterministic_periodic_noise(h, w, seed=608, sigma_y=1.4, sigma_x=1.4) * 0.04
+    roughness = face_rough * (1.0 - grout_mask) + grout_rough * grout_mask
+    roughness = np.clip(roughness, spec.roughness_range[0], spec.roughness_range[1]).astype(np.float32)
+
+    grout_ao = 0.65 * grout_mask + 0.35 * gaussian_blur(grout_mask, 2.0, periodic=periodic)
+    ao = np.clip(1.0 - spec.ao_strength * grout_ao, 0.45, 1.0).astype(np.float32)
+
+    metallic = np.zeros((h, w), dtype=np.float32)
+    return normal_xyz, normal_gl, roughness, metallic, ao, height
+
+
 # ---------------------------------------------------------------------------
 # Quantitative Self-Audit Metrics (Used by G18 & Telemetry)
 # ---------------------------------------------------------------------------
@@ -1084,6 +1283,7 @@ def synthesize_swatch_pbr(
     *,
     make_seamless: bool = False,
     normal_strength: float | None = None,
+    remove_glare: bool = True,
 ) -> SwatchPBRResult:
     """
     Synthesize a complete physics-banded 6-map PBR texture set from an sRGB
@@ -1103,6 +1303,11 @@ def synthesize_swatch_pbr(
         srgb = np.clip(arr.astype(np.float32) / 255.0, 0.0, 1.0)
     else:
         srgb = np.clip(arr.astype(np.float32), 0.0, 1.0)
+
+    # 0. Localized phone-flash / showroom spotlight specular glare suppression
+    glare_info = {"glare_area_pct": 0.0, "glare_peak_reduction": 0.0}
+    if remove_glare:
+        srgb, glare_info = suppress_specular_flash_glare(srgb)
 
     # 1. Ultra-low-frequency homomorphic lighting flattening (preserves macro contrast!)
     flat = homomorphic_flatten_lighting(
@@ -1144,10 +1349,19 @@ def synthesize_swatch_pbr(
         normal_xyz, normal_gl, roughness, metallic, ao, height = _synthesize_brushed_metal_anodized(
             albedo, spec, periodic=make_seamless, angle_rad=angle_rad, normal_strength=n_str
         )
+    elif prof == MaterialProfile.FLUTED_WOOD_SLATS:
+        normal_xyz, normal_gl, roughness, metallic, ao, height = _synthesize_fluted_wood_slats(
+            albedo, spec, periodic=make_seamless, angle_rad=angle_rad, normal_strength=n_str
+        )
+    elif prof == MaterialProfile.GLAZED_CERAMIC_TILE:
+        normal_xyz, normal_gl, roughness, metallic, ao, height = _synthesize_glazed_ceramic_tile(
+            albedo, spec, periodic=make_seamless, normal_strength=n_str
+        )
     else:
         raise ValueError(f"Unsupported profile: {prof}")
 
     metrics = compute_swatch_pbr_metrics(albedo, normal_xyz, roughness, metallic, ao, height)
+    metrics["glare_suppression"] = glare_info
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     h_px, w_px = albedo.shape[:2]
     return SwatchPBRResult(
@@ -1334,6 +1548,7 @@ def swatch_file_to_pbr(
     max_size: int = 1024,
     normal_strength: float | None = None,
     material_name: str | None = None,
+    remove_glare: bool = True,
 ) -> tuple[SwatchPBRResult, dict[str, Path]]:
     """
     Load a swatch image file from disk, synthesize the full 6-map PBR pack +
@@ -1353,6 +1568,7 @@ def swatch_file_to_pbr(
         profile=profile,
         make_seamless=make_seamless,
         normal_strength=normal_strength,
+        remove_glare=remove_glare,
     )
 
     out = Path(out_dir)
@@ -1452,6 +1668,33 @@ def generate_demo_swatch(
         macro_sheen = _deterministic_periodic_noise(size, size, seed + 32, sigma_y=26.0, sigma_x=64.0)
         base = np.array([0.68, 0.59, 0.46], dtype=np.float32)
         col = base * (1.0 + 0.075 * striae[..., None] + 0.04 * macro_sheen[..., None])
+
+    elif prof == MaterialProfile.FLUTED_WOOD_SLATS:
+        # Vertical architectural fluted smoked oak slats with shadow grooves & wood pores
+        n_flutes = 14.0
+        rib = 0.5 + 0.5 * np.cos(2.0 * np.pi * xx * n_flutes)
+        slat_shade = np.clip(0.32 + 0.68 * np.power(rib, 0.65), 0.18, 1.0)
+        pores = _deterministic_periodic_noise(size, size, seed + 41, sigma_y=10.0, sigma_x=0.7)
+        grain = _deterministic_periodic_noise(size, size, seed + 42, sigma_y=48.0, sigma_x=2.4)
+        base = np.array([0.48, 0.35, 0.24], dtype=np.float32)
+        col = base * slat_shade[..., None] * np.clip(
+            1.0 + 0.08 * grain[..., None] - 0.14 * np.clip(pores - 0.9, 0.0, 1.0)[..., None],
+            0.65,
+            1.2,
+        )
+
+    elif prof == MaterialProfile.GLAZED_CERAMIC_TILE:
+        # Handmade sage-ivory zellige glazed ceramic tiles with recessed matte mortar grout grid
+        n_cols, n_rows = 6.0, 6.0
+        gx = np.abs(((xx * n_cols) % 1.0) - 0.5) > 0.465
+        gy = np.abs(((yy * n_rows) % 1.0) - 0.5) > 0.465
+        grout = gx | gy
+        cell_id = (np.floor(xx * n_cols) * 13 + np.floor(yy * n_rows) * 7).astype(np.int32)
+        cell_var = ((cell_id * 37 % 19) / 19.0 - 0.5).astype(np.float32) * 0.06
+        kiln_mottle = _deterministic_periodic_noise(size, size, seed + 51, sigma_y=16.0, sigma_x=16.0) * 0.035
+        tile_col = np.array([0.66, 0.70, 0.65], dtype=np.float32) + cell_var[..., None] + kiln_mottle[..., None]
+        grout_col = np.array([0.34, 0.33, 0.31], dtype=np.float32)
+        col = np.where(grout[..., None], grout_col, tile_col)
     else:
         col = rng.uniform(0.3, 0.6, size=(size, size, 3)).astype(np.float32)
 
@@ -1465,7 +1708,7 @@ def generate_demo_swatch(
 
 
 def list_material_profiles() -> list[dict[str, Any]]:
-    """Return serializable metadata for all 4 architectural material profiles."""
+    """Return serializable metadata for all 6 architectural material profiles."""
     items = []
     for prof, spec in PROFILE_SPECS.items():
         d = asdict(spec)

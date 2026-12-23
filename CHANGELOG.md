@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.4 — Single-Swatch Phone-Flash Glare Suppression + Fluted Timber & Glazed Ceramic PBR Profiles (`G18`) · 2026-12-23
+
+- **Phone-Flash / Showroom Spotlight Specular Glare Suppression (`archlux.swatch_pbr.suppress_specular_flash_glare`)**:
+  - Pure-NumPy chromaticity-drop + luminance-excess glare detector removes localized white specular flash veils from handheld showroom swatch photos while preserving fine wood/stone micro-texture residuals and leaving glare-free scans bit-exact untouched. Enabled by default (`--no-remove-glare` opt-out on `archlux swatch-to-pbr`).
+- **Two New Architectural `MaterialProfile` Presets (4 → 6 profiles)**:
+  - `fluted_wood_slats`: preserves periodic cross-axis rib elevation and deep inter-flute valley AO (`0.26–1.0`) layered with longitudinal open wood pores and satin crest vs. matte trough roughness (`0.30–0.76`).
+  - `glazed_ceramic_tile`: isolates recessed matte mortar grout joints (beveled height drop, cavity AO, `0.78–0.90` mortar roughness) from glossy kiln-fired zellige tile faces (`0.06–0.18` roughness, `coat_weight=0.78`).
+- **Extended Gate `G18` (`archlux.lint_gate`)**:
+  - Enforces cross-axis rib height relief & valley AO on `fluted_wood_slats` and glossy face roughness ceiling (`p10 <= 0.24`) on `glazed_ceramic_tile` (blocking chalky matte washout).
+- **Tests**: expands single-swatch PBR coverage (+8 CPU cases across `tests/test_swatch_pbr.py` & `tests/test_swatch_v064.py`) for **176 passed** total.
+
 ## 0.6.3 — Zero-CDN Interactive LightMix Lab, Kelvin Tint Shifting, Batch Exposure Solver & 5-Channel `LG_Downlight` Wiring · 2026-12-20
 
 - **Zero-CDN Interactive LightMix & Studio Post-Stack Lab (`archlux.lightmix_lab`, CLI `archlux lightmix-lab`, live [`docs/lightmix_lab.html`](docs/lightmix_lab.html))**:

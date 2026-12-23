@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.6.3."""
+"""Command-line interface for ArchLux v0.6.4."""
 
 from __future__ import annotations
 
@@ -208,6 +208,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_swatch.add_argument("--max-size", type=int, default=1024, help="Max texture dimension in pixels (0 keeps original)")
     p_swatch.add_argument("--normal-strength", type=float, default=None, help="Optional override for normal map strength")
     p_swatch.add_argument("--material-name", default=None, help="Optional Blender material name")
+    p_swatch.add_argument(
+        "--no-remove-glare",
+        action="store_true",
+        help="Disable localized phone-flash / showroom spotlight specular glare suppression",
+    )
 
     # ---- Video-to-Layout: VGGT + SpatialLM / Manhattan RANSAC + Laser Scale Solver ----
     p_v2l = sub.add_parser(
@@ -481,6 +486,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_size=int(args.max_size),
             normal_strength=args.normal_strength,
             material_name=args.material_name,
+            remove_glare=not bool(args.no_remove_glare),
         )
         rep = lint_swatch_pbr_maps(result, strict=False)
         print(
@@ -490,6 +496,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "seamless": result.seamless,
                     "resolution": [result.width, result.height_px],
                     "dominant_angle_deg": result.dominant_angle_deg,
+                    "glare_suppression": result.metrics.get("glare_suppression"),
                     "elapsed_ms": result.elapsed_ms,
                     "files": {k: str(v) for k, v in files.items()},
                     "gate_g18": rep.to_dict(),
