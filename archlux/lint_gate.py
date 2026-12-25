@@ -2185,3 +2185,204 @@ def lint_studio_exr(
         thresholds=thresholds,
         strict=strict,
     )
+
+
+# ---------------------------------------------------------------------------
+# G22 (v0.7.0) — Pre-Exposure Optical Finish & CMOS Sensor Realism Gate
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class OpticalRealismLintThresholds:
+    """Deterministic thresholds for Gate G22 (Optical & CMOS Sensor Realism)."""
+
+    max_blown_white_pct: float = 0.80
+    max_posterized_shadow_tile_pct: float = 4.0
+    min_shadow_micro_variance_std: float = 0.0012
+    shadow_luma_min: float = 0.012
+    shadow_luma_max: float = 0.28
+    min_shadow_coverage_pct: float = 2.0
+    posterized_tile_max_std: float = 0.0014
+    posterized_tile_max_unique_u8: int = 2
+    required_receipt_stages: tuple[str, ...] = (
+        "dual_bloom_veil",
+        "lens_mtf_ca_vignette",
+        "cmos_shot_readout_noise",
+        "highlight_desat_tonemap",
+        "post_sharpen_tpdf_dither",
+    )
+
+
+def lint_optical_sensor_realism(
+    image_or_result: Any,
+    *,
+    optics_receipt: dict[str, Any] | str | Path | None = None,
+    label: str = "render",
+    thresholds: OpticalRealismLintThresholds | None = None,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G22 Hard Gate (``G22_OPTICAL_SENSOR_REALISM``):
+      1. Verifies pre-exposure optical finish receipt completeness when
+         supplied (or extracted from :class:`archlux.optics.OpticalFinishResult`).
+      2. Rejects blown unrolled pure-white RGB ``[255, 255, 255]`` patches
+         exceeding ``max_blown_white_pct``.
+      3. Rejects sterile posterized zero-variance plastic shadow patches
+         (8x8 shadow tiles with flat variance / ``<= 2`` quantized levels) and
+         verifies subtle CMOS readout / TPDF shadow micro-grain variance.
+    """
+    th = thresholds or OpticalRealismLintThresholds()
+    code = "G22_OPTICAL_SENSOR_REALISM"
+    violations: list[GateViolation] = []
+
+    receipt: dict[str, Any] | None = None
+    if isinstance(optics_receipt, (str, Path)):
+        raw_rcpt = json.loads(Path(optics_receipt).read_text(encoding="utf-8"))
+        receipt = raw_rcpt.get("receipt", raw_rcpt) if isinstance(raw_rcpt, dict) else None
+    elif isinstance(optics_receipt, dict):
+        receipt = optics_receipt.get("receipt", optics_receipt)
+
+    if isinstance(image_or_result, (str, Path)):
+        p = Path(image_or_result)
+        if not p.is_file():
+            raise FileNotFoundError(f"Image not found: {p}")
+        label = p.name if label == "render" else label
+        u8 = np.asarray(Image.open(p).convert("RGB"), dtype=np.uint8)
+        srgb = u8.astype(np.float32) / 255.0
+    elif hasattr(image_or_result, "srgb_u8") and hasattr(image_or_result, "receipt"):
+        u8 = np.asarray(image_or_result.srgb_u8, dtype=np.uint8)
+        srgb = u8.astype(np.float32) / 255.0
+        if receipt is None:
+            receipt = dict(image_or_result.receipt)
+    else:
+        arr = np.asarray(image_or_result)
+        if arr.ndim != 3 or arr.shape[2] < 3:
+            raise ValueError(f"Expected HxWx3 RGB image array, got shape {arr.shape}")
+        arr = arr[..., :3]
+        if arr.dtype == np.uint8:
+            u8 = arr
+            srgb = arr.astype(np.float32) / 255.0
+        else:
+            srgb = np.clip(arr.astype(np.float32), 0.0, 1.0)
+            u8 = np.rint(srgb * 255.0).astype(np.uint8)
+
+    # 1. Optional pre-exposure optical finish receipt verification
+    receipt_checked = receipt is not None
+    missing_stages: list[str] = []
+    if receipt is not None:
+        if not bool(receipt.get("pre_exposure_linear", False)):
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{label}:OpticsReceipt",
+                    message="Optical finish receipt indicates post-tonemap SDR hack rather than pre-exposure scene-linear optics.",
+                    observed={"pre_exposure_linear": receipt.get("pre_exposure_linear")},
+                    threshold="pre_exposure_linear=True",
+                )
+            )
+        stages = set(receipt.get("stages_applied", []) or [])
+        missing_stages = [st for st in th.required_receipt_stages if st not in stages]
+        if missing_stages:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{label}:OpticsReceipt",
+                    message=f"Pre-exposure optical pipeline receipt missing mandatory stages: {', '.join(missing_stages)}.",
+                    observed={"stages_applied": sorted(stages), "missing": missing_stages},
+                    threshold=list(th.required_receipt_stages),
+                )
+            )
+
+    # 2. Blown unrolled RGB [255, 255, 255] check
+    blown_mask = (u8[..., 0] >= 255) & (u8[..., 1] >= 255) & (u8[..., 2] >= 255)
+    blown_white_pct = float(np.mean(blown_mask) * 100.0)
+    if blown_white_pct > th.max_blown_white_pct:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target=f"{label}:BlownWhite",
+                message=(
+                    f"Blown unrolled [255, 255, 255] white pixels ({blown_white_pct:.2f}%) exceed "
+                    "asymptotic highlight shoulder ceiling."
+                ),
+                observed={"blown_white_pct": round(blown_white_pct, 4)},
+                threshold=f"<= {th.max_blown_white_pct}%",
+            )
+        )
+
+    # 3. Posterized zero-variance plastic shadow patch check (8x8 tiles + high-pass micro-grain)
+    luma = (0.2126 * srgb[..., 0] + 0.7152 * srgb[..., 1] + 0.0722 * srgb[..., 2]).astype(np.float32)
+    luma_u8 = np.rint(luma * 255.0).astype(np.uint8)
+    shadow_mask = (luma >= th.shadow_luma_min) & (luma <= th.shadow_luma_max)
+    shadow_coverage_pct = float(np.mean(shadow_mask) * 100.0)
+
+    h, w = luma.shape
+    th_n = h // 8
+    tw_n = w // 8
+    shadow_tiles = 0
+    posterized_tiles = 0
+    if th_n > 0 and tw_n > 0:
+        lf = luma[: th_n * 8, : tw_n * 8].reshape(th_n, 8, tw_n, 8).transpose(0, 2, 1, 3).reshape(-1, 64)
+        lu = luma_u8[: th_n * 8, : tw_n * 8].reshape(th_n, 8, tw_n, 8).transpose(0, 2, 1, 3).reshape(-1, 64)
+        t_mean = np.mean(lf, axis=1)
+        t_std = np.std(lf, axis=1)
+        in_shadow = (t_mean >= th.shadow_luma_min) & (t_mean <= th.shadow_luma_max)
+        shadow_idx = np.flatnonzero(in_shadow)
+        shadow_tiles = int(len(shadow_idx))
+        for idx in shadow_idx:
+            uniq = int(len(np.unique(lu[idx])))
+            if float(t_std[idx]) < th.posterized_tile_max_std or uniq <= th.posterized_tile_max_unique_u8:
+                posterized_tiles += 1
+
+    posterized_shadow_tile_pct = (
+        (100.0 * posterized_tiles / shadow_tiles) if shadow_tiles > 0 else 0.0
+    )
+
+    # High-pass 3x3 local residual std inside shadow pixels
+    pad = np.pad(luma, 1, mode="reflect")
+    local_mean = (
+        pad[:-2, :-2] + pad[:-2, 1:-1] + pad[:-2, 2:]
+        + pad[1:-1, :-2] + pad[1:-1, 1:-1] + pad[1:-1, 2:]
+        + pad[2:, :-2] + pad[2:, 1:-1] + pad[2:, 2:]
+    ) / 9.0
+    hp_resid = luma - local_mean
+    shadow_micro_std = float(np.std(hp_resid[shadow_mask])) if np.any(shadow_mask) else 0.0
+
+    if shadow_coverage_pct >= th.min_shadow_coverage_pct:
+        if (
+            posterized_shadow_tile_pct > th.max_posterized_shadow_tile_pct
+            or shadow_micro_std < th.min_shadow_micro_variance_std
+        ):
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{label}:ShadowRealism",
+                    message=(
+                        "Posterized zero-variance plastic shadow patches detected (missing full-frame "
+                        "CMOS readout noise / TPDF dither in dark gradients)."
+                    ),
+                    observed={
+                        "shadow_coverage_pct": round(shadow_coverage_pct, 2),
+                        "posterized_shadow_tile_pct": round(posterized_shadow_tile_pct, 2),
+                        "shadow_micro_variance_std": round(shadow_micro_std, 6),
+                    },
+                    threshold={
+                        "max_posterized_shadow_tile_pct": th.max_posterized_shadow_tile_pct,
+                        "min_shadow_micro_variance_std": th.min_shadow_micro_variance_std,
+                    },
+                )
+            )
+
+    summary = {
+        "label": label,
+        "receipt_checked": receipt_checked,
+        "missing_receipt_stages": missing_stages,
+        "blown_white_pct": round(blown_white_pct, 4),
+        "shadow_coverage_pct": round(shadow_coverage_pct, 2),
+        "shadow_tiles_checked": shadow_tiles,
+        "posterized_shadow_tile_pct": round(posterized_shadow_tile_pct, 2),
+        "shadow_micro_variance_std": round(shadow_micro_std, 6),
+    }
+    return _export_report("optical_sensor_realism", code, violations, summary, strict)

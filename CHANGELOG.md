@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0 — Pre-Exposure Camera Optics, World-Space Craft Weathering, Clay Silhouette Contract & Tropical Turf Presets (`G22`) · 2026-12-26
+
+- **Pre-Exposure Scene-Linear Camera Optics & CMOS Sensor Pipeline (`archlux.optics`, CLI `archlux optics`)**:
+  - Clean-room pure-NumPy scene-linear (`float32 >= 0.0`, pre-tonemap) physical camera pipeline eliminating sterile CG plastic gradients:
+    1. Energy-conserving dual-radius diffraction bloom (`r_tight ~ 9 px`, `r_mid ~ 36 px`) + wide lens veiling glare (`r_veil ~ 260 px` scaled to image diagonal) lifting interior wall air adjacent to bright window portals without clipping.
+    2. Radial lens MTF corner roll-off (`~ r^2`), sub-pixel cubic lateral chromatic aberration (`~ r^3`), and physical `cos^4(theta)` peripheral vignette.
+    3. Luminance-proportional photon shot noise (`sigma ~ sqrt(L)`) + full-frame CMOS readout noise floor for natural shadow gradient breath.
+    4. Asymptotic highlight desaturation shoulder + AgX-safe / extended-Reinhard tone compression with asymptotic white ceiling.
+    5. Post-tone `1.3 px` Rec.709 luma micro-sharpen + Triangular PDF (`TPDF`) dither before `uint8` / `uint16` quantization.
+- **UV-Free 3D World-Space Craft Weathering (`archlux.craft_weathering`)**:
+  - Reusable headless Blender 5.2+ `ShaderNodeTree` builders operating strictly in 3D Object/World coordinates (zero UV unwrapping required): `apply_panel_variation`, `apply_gravity_grime` (world-Z plinth + downward-normal contact dirt + optional vertical runoff streaks), `apply_damp_porosity` (`~35–45%` wet diffuse darkening & `0.08–0.15` specular roughness), and `apply_ceramic_glaze_undulation` (`Coat Normal` / `Normal` micro-bump).
+- **Pre-Render Clay Silhouette & Physical Contact Contract Checker (`archlux.clay_contract`)**:
+  - `audit_clay_contracts(scene_or_metrics)` detects floating furniture/planters (`> 3 mm` above floor slab without wall-mount tag), interpenetrating solid joinery AABBs, unsealed perimeter ceiling/wall daylight leak gaps, and ungrounded exterior downpipes, plus optional clay buffer silhouette checks.
+  - `apply_clay_override(bpy_scene)` prepares a neutral matte `0.55` albedo clay override with guaranteed automatic restore via `.restore()` or context-manager protocol.
+- **MIT + CC0 Tropical Residential Turf Scatter (`archlux.forest_lawn`)**:
+  - Parametric Blender 5.2+ Geometry Nodes / instanced tuft scatter with **`carpet_grass`** default (`blade_width_mm=2.2`, `height_mm=28..38`, `~86%` emerald velvet + `~14%` micro-dryness, `>98.5%` soil occlusion) and **`cow_grass`** (*Axonopus compressus*, `blade_width_mm=7.5`, `height_mm=42..58`), plus **`edge_inward_lean=True`** shortening tufts `20%` and tilting normals `18–28°` inward across the `0..90 mm` hardscape boundary band for zero curb or stepping-stone clipping.
+- **New Gate `G22_OPTICAL_SENSOR_REALISM` (`archlux.lint_gate`, CLI `archlux lint-optics`)**:
+  - Audits pre-exposure optical finish receipts, blocks blown unrolled `[255, 255, 255]` highlight regions, and rejects sterile posterized zero-variance plastic shadow patches lacking CMOS sensor / TPDF dither micro-variance.
+- **Research Acknowledgment**: Clean-room MIT mathematical and Blender/NumPy implementations inspired in part by procedural look-dev and optical finishing concepts studied in upstream Apache-2.0 [`NVlabs/nanolize`](https://github.com/NVlabs/nanolize) (zero GPL code, zero upstream code copied).
+- **Tests**: adds 12 deterministic CPU + headless Blender 5.2 tests (`tests/test_v070_optics_craft_clay_lawn.py`) for **188 passed** total.
+
 ## 0.6.4 — Single-Swatch Phone-Flash Glare Suppression + Fluted Timber & Glazed Ceramic PBR Profiles (`G18`) · 2026-12-23
 
 - **Phone-Flash / Showroom Spotlight Specular Glare Suppression (`archlux.swatch_pbr.suppress_specular_flash_glare`)**:

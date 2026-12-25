@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.6.4."""
+"""Command-line interface for ArchLux v0.7.0."""
 
 from __future__ import annotations
 
@@ -23,10 +23,12 @@ from archlux.lint_gate import (
     lint_image_file,
     lint_mep_layout,
     lint_lightmap_atlas,
+    lint_optical_sensor_realism,
     lint_shapekey_guard,
     lint_studio_exr,
     lint_swatch_pbr_maps,
 )
+from archlux.optics import OPTICS_PRESETS, process_optics_file
 from archlux.swatch_pbr import MaterialProfile, swatch_file_to_pbr
 from archlux.mep_router import route_mep_for_plan
 from archlux.plan_schema import (
@@ -116,6 +118,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="Check Multi-Layer Studio EXR LightGroup energy, AO, DiffCol & Cryptomatte float32 integrity (G21)",
     )
     p_exr_gate.add_argument("exr", help="Path to a Blender 5.2+ Multi-Layer Studio EXR")
+
+    p_optics = sub.add_parser(
+        "optics",
+        help="Apply pre-exposure scene-linear camera optics & CMOS sensor pipeline (bloom/veil, MTF/CA/cos4, shot+readout noise, TPDF dither)",
+    )
+    p_optics.add_argument("--input", "--exr", dest="input", required=True, help="Input linear float32 .exr / .npy (or fallback SDR image)")
+    p_optics.add_argument("--out", required=True, help="Output PNG (or .npy for 16-bit) path")
+    p_optics.add_argument(
+        "--preset",
+        default="architectural_fullframe",
+        choices=sorted(OPTICS_PRESETS.keys()),
+        help="Camera optics & sensor preset",
+    )
+    p_optics.add_argument("--seed", type=int, default=42, help="Deterministic sensor noise & TPDF dither seed")
+    p_optics.add_argument("--ev", type=float, default=None, help="Optional scene-linear exposure EV offset")
+    p_optics.add_argument("--bit-depth", type=int, default=8, choices=[8, 16], help="Output quantization bit depth (8 or 16)")
+    p_optics.add_argument("--receipt", default=None, help="Optional output JSON optical finish receipt path")
+
+    p_lint_opt = sub.add_parser(
+        "lint-optics",
+        help="Check sRGB deliverable & optional optical receipt against G22 (Optical & CMOS Sensor Realism)",
+    )
+    p_lint_opt.add_argument("image", help="Path to sRGB PNG/WebP/JPG deliverable")
+    p_lint_opt.add_argument("--receipt", default=None, help="Optional JSON optical finish receipt path")
 
     p_bench = sub.add_parser(
         "benchmark-studio",
@@ -307,6 +333,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         out = save_cube_lut(lut, args.out)
         print(json.dumps({"exported": str(out), "title": lut.title, "size": lut.size}, indent=2))
         return 0
+
+    if args.command == "optics":
+        res = process_optics_file(
+            args.input,
+            args.out,
+            preset=args.preset,
+            seed=int(args.seed),
+            exposure_ev=args.ev,
+            bit_depth=int(args.bit_depth),
+            receipt_path=args.receipt,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+
+    if args.command == "lint-optics":
+        rep = lint_optical_sensor_realism(
+            args.image,
+            optics_receipt=args.receipt,
+            strict=False,
+        )
+        print(json.dumps(rep.to_dict(), indent=2))
+        return 0 if rep.passed else 1
 
     if args.command in ("lint-image", "lint-lightmap-atlas", "lint-shapekey-guard", "lint-studio-exr"):
         if args.command == "lint-lightmap-atlas":

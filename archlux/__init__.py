@@ -1,12 +1,13 @@
 """
-ArchLux — Autonomous Full-Stack Architectural Design, Single-Swatch PBR Engine,
-Corona-Grade Raytracing, Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.6.4)
-==============================================================================
+ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
+World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.7.0)
+=================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 21 hard code gates
-(``G1–G21``):
+interactive delivery through composable modules and 22 hard code gates
+(``G1–G22``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -31,11 +32,22 @@ interactive delivery through composable modules and 21 hard code gates
 13. ``archlux.vr_exporter``     — Single-file, zero-CDN offline WebGL2 Baked-GI VR
     walkthrough (Split 2D/3D CAD minimap, doors, circuits, Day/Night, MEP X-Ray,
     and 0fps idle sleep).
+14. ``archlux.optics``          — Pre-exposure scene-linear camera lens & full-frame
+    CMOS sensor pipeline (dual-radius diffraction bloom, wide veiling glare, radial
+    MTF, cubic lateral CA, cos^4 vignette, photon shot + readout noise, asymptotic
+    highlight desaturation, 1.3px micro-sharpen, TPDF dither) & ``G22`` gate.
+15. ``archlux.craft_weathering``— UV-free 3D object/world-space Blender shader node
+    builders (panel variation, gravity grime, damp porosity, ceramic glaze undulation).
+16. ``archlux.clay_contract``   — Pre-render clay silhouette & physical contact audit
+    (floating furniture/planters >3mm, joinery interpenetration, perimeter daylight
+    leaks, ungrounded downpipes) + matte ``0.55`` clay override with automatic restore.
+17. ``archlux.forest_lawn``     — MIT+CC0 tropical residential turf scatter presets
+    (``carpet_grass`` default + ``cow_grass``) with ``edge_inward_lean`` curb clearance.
 """
 
 from __future__ import annotations
 
-__version__ = "0.6.4"
+__version__ = "0.7.0"
 __all__ = [
     "__version__",
     "plan_schema",
@@ -48,6 +60,10 @@ __all__ = [
     "materials",
     "multipass",
     "vfb",
+    "optics",
+    "craft_weathering",
+    "clay_contract",
+    "forest_lawn",
     "studio_stack",
     "studio_benchmark",
     "lightmix_lab",
