@@ -1,16 +1,16 @@
 ---
 name: archlux
-description: Autonomous full-stack architectural design, physics-banded single-swatch PBR engine (G18), walkthrough video-to-layout (VGGT + SpatialLM / Manhattan RANSAC + laser scale + 3D X-Ray), Corona-grade Blender 5.2+ Cycles raytracing, offline single-file WebGL2 Baked-GI VR walkthroughs, 5-layer 3D MEP routing (G16), AutoCAD R2000 DXF + Bill of Quantities (G17), and Two-Stage editorial photography prompt compiler. Use whenever an agent is asked to reconstruct a floorplan from walkthrough video or point cloud, design a floorplan, convert a material swatch photo to seamless PBR textures, verify clearances or MEP compliance, compile luxury architectural photography prompts, build or enhance a Blender Cycles interior render, export AutoCAD DXF/BQ deliverables, or package an offline interactive 3D VR walkthrough HTML.
+description: Architectural design, measured finishes and junctions, tropical GI and Malaysian room screening (G23–G26), physics-banded single-swatch PBR engine (G18), walkthrough video-to-layout (VGGT + SpatialLM / Manhattan RANSAC + laser scale + 3D X-Ray), Corona-grade Blender 5.2+ Cycles raytracing, offline single-file WebGL2 Baked-GI VR walkthroughs, 5-layer 3D MEP routing (G16), AutoCAD R2000 DXF + Bill of Quantities (G17), and Two-Stage editorial photography prompt compiler. Use whenever an agent is asked to reconstruct a floorplan from walkthrough video or point cloud, design a floorplan, convert a material swatch photo to seamless PBR textures, verify clearances or MEP compliance, compile luxury architectural photography prompts, build or enhance a Blender Cycles interior render, export AutoCAD DXF/BQ deliverables, or package an offline interactive 3D VR walkthrough HTML.
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.7.0 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
+# ArchLux v0.8.0 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G22`) to seven synchronized deliverables:
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G26`) to eight synchronized deliverables.
 
 1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
 2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
@@ -19,12 +19,13 @@ ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit th
 5. **Corona-Grade Blender 5.2+ Cycles Single-Source Master & Multi-Layer EXR** (`archlux.lighting`, `archlux.materials`, `archlux.curtain_wind`, `archlux.micro_realism`, `archlux.multipass`, `G1–G15`)
 6. **ACES 2.0 Studio Darkroom + Two-Stage Architectural Photography Prompts** (`archlux.vfb`, `archlux.studio_stack`, `archlux.prompt_compiler`)
 7. **100% Offline, Zero-CDN, Single-File WebGL2 Baked-GI VR Walkthrough `.html`** (`archlux.vr_exporter`)
+8. **Measured interior finish, transport and trade checks with six 1:1 mm construction sections** (`G23–G26`)
 
 ---
 
 ## End-to-End Autonomous Execution Workflow
 
-Follow these phases in strict order. **Never bypass a failing `G1–G22` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
+Follow these phases in strict order. **Never bypass a failing `G1–G26` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
 
 ### Phase 0 (Optional) — Reconstruct Site Floorplan from Walkthrough Video or `.ply` (`video-to-layout`)
 When starting from a real-world site walkthrough `.mp4` or Z-up `.ply` point cloud plus handheld laser measurements:
@@ -56,6 +57,8 @@ archlux video-to-layout \
    ```
    *Exit code `1` blocks delivery if scale drift `> 1.5%`, dimension chain mismatch `> 5mm`, walkway `< 850mm`, or a hinged door leaf collides with furniture.*
 
+For Malaysian residential work, run `archlux lint-malaysia spec.json`. Inspect `summary.checks` for measured values, thresholds, references and advisory warnings. Check the state gazette before approval. The ArchLux profile uses the original 255 mm stair going. The 2021 model amendment uses 275 mm.
+
 ### Phase 2 — Route 5-Layer 3D MEP Network (`G16`)
 1. Generate orthogonal 3D conduit & plumbing paths across 5 segregated systems (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), placing lighting switches automatically on the **door latch/handle side at `1,300mm` height** and routing data/fiber cables with `>= 300mm` EMI separation from parallel power trunks:
    ```bash
@@ -78,6 +81,8 @@ archlux cad-bq --plan my_plan.json \
   --out-bq-json out/bq_report.json
 ```
 
+Use `archlux export-junctions-dxf --out out/details.dxf` for standard sections and matching SVG. Run `lint_architectural_junction_detailing(scene)` and `lint_wet_area_drop_and_plinth(scene)` on the project assemblies. Check actual skirting height and depth before sizing a cabinet notch. Paths use metres and section dimensions use millimetres.
+
 ### Phase 4 — Convert Custom Material Swatches to Physics-Banded PBR (`G18`)
 Convert any flat architectural swatch photo into 6 energy-conserved PBR maps (`albedo.png`, `normal_gl.png`, `roughness.png`, `metallic.png`, `ao.png`, `height.png`) plus `blender_material.json` & `apply_blender_material.py` across **6 profiles** (`matte_wood_laminate`, `honed_stone_porcelain`, `woven_fabric_boucle`, `brushed_metal_anodized`, `fluted_wood_slats`, `glazed_ceramic_tile`) with automatic phone-flash glare suppression, and inspect live in `docs/swatch_lab.html`:
 ```bash
@@ -87,6 +92,8 @@ archlux swatch-to-pbr swatch.jpg \
   --out-dir out/pbr_swatch
 ```
 - Enforces **`G18_SWATCH_PBR_ENERGY_AND_FLATNESS`**: albedo `mean <= 0.76` & `p99 <= 0.82`, unit-length OpenGL `+Y` normals, and vein-flatness `>= 92%` (preventing dark marble veins or wood knots from becoming fake normal-map craters).
+
+For close-ups, pass a swatch result or a Blender material to `archlux.surface_imperfections`. Set the physical map span. Use a live shader for view-dependent wipes. Keep HPL seams off post-formed surfaces.
 
 ### Phase 5 — Compile Two-Stage Editorial Photography Prompts & Style Recipe
 Select one of 6 curated luxury architectural style presets (`milanese-quiet-luxury`, `roman-travertine-wabi-sabi`, `swiss-minimalist`, `nordic-warm-oak`, `tokyo-japandi`, `tropical-modern`):
@@ -103,6 +110,8 @@ archlux prompt \
 - **Stage 2**: Produces a **100% geometry-locked** image-to-image photography refinement prompt (zero wall/joinery distortion) with optional **`1/15s` tripod slow-shutter `Motion-Blurred Occupants`** plus a structured `G1–G15` VLM QA audit prompt.
 
 ### Phase 6 — Blender 5.2+ Cycles Corona-Grade Render & Studio Darkroom (`G1–G15`)
+Before rendering, call `solve_tropical_gi_profile(wfr, scene=scene, portal_specs=openings)` from `archlux.gi_transport` and save the returned JSON. Run `archlux lint-gi gi.json` on this measured receipt. Check `unsupported_settings` and `unmeasured`. Cycles path guiding requires CPU support. The profile preserves the selected compute device.
+
 When Blender 5.2+ is available on a GPU worker:
 1. Apply `archlux.lighting.apply_dual_temp_daylight`, `archlux.materials.compile_scene_materials`, `archlux.craft_weathering` (UV-free 3D panel variation, gravity grime, damp porosity, ceramic glaze undulation), `archlux.forest_lawn` (`carpet_grass` / `cow_grass` with `edge_inward_lean=True`), `archlux.curtain_wind.simulate_breeze_curtain`, `archlux.micro_realism.apply_micro_realism_pass`, and `archlux.multipass.build_irradiance_separated_compositor`.
 2. Run pre-render clay physical contact checks (`archlux.clay_contract.audit_clay_contracts` / `apply_clay_override`) and enforce pre-render scene gates `G1–G4`, `G7`, `G8`, `G11`, `G13–G15`:
@@ -137,7 +146,7 @@ archlux vr-export --plan my_plan.json --glb out/scene_baked_gi.glb --embed-glb -
 
 Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` with intended and evaluated weights or dimensions. After a dual-UV bake, run `archlux lint-lightmap-atlas scene.glb`. Inspect the lightmapped primitive count. The compact single-UV viewer uses a different layout. See [export manifest and UV2 conventions](https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md).
 
-## Deterministic Code-Gate Reference (`G1–G22`)
+## Deterministic Code-Gate Reference (`G1–G26`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -151,6 +160,10 @@ Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` wit
 | `G20` | Object export manifest | Verify active shape weights, dimensions and modifier visibility parity |
 | `G21` | Multi-Layer Studio EXR | Finite float32 radiance, LightGroup energy sum conservation (`<=35%` residual), non-degenerate AO, physical `DiffCol` ceiling, and IEEE-754 float32 Cryptomatte manifest match |
 | `G22` | Optical & CMOS Realism | Pre-exposure scene-linear optical finish receipt, blown `[255, 255, 255]` white ceiling (`<=0.8%`), and zero posterized zero-variance plastic shadow patches |
+| `G23` | Tropical GI | Zero direct clamp, at least 12 diffuse bounces, active portals, dielectric albedo and IOR limits, warm coves. |
+| `G24` | Malaysian screening | Measured residential dimensions, ventilation, stairs, guards, joinery, glazing and AC service space. |
+| `G25` | Construction junctions | Open shadow reveals, protected wiring voids, skirting relief and upward cove lips. |
+| `G26` | Wet areas | At least 20 mm drop, fall of at least 1:100, tiled plinth and drip edge. |
 
 ## Hard Agent Guardrails
 - **Zero External CDN in VR & Swatch Lab Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.

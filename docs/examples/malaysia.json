@@ -1,0 +1,39 @@
+{
+  "rooms": [
+    {
+      "id": "living", "room_type": "living",
+      "width_mm": 3000, "depth_mm": 4200, "ceiling_height_mm": 2700,
+      "window_area_m2": 2.8, "operable_area_m2": 1.4
+    },
+    {
+      "id": "bed", "room_type": "bedroom",
+      "width_mm": 3000, "depth_mm": 3100, "ceiling_height_mm": 2600,
+      "window_area_m2": 1.6, "operable_area_m2": 0.8
+    },
+    {
+      "id": "bath", "room_type": "bathroom", "ceiling_height_mm": 2300,
+      "width_mm": 1600, "depth_mm": 2100, "ducted_exhaust": true, "mechanical_ach": 10
+    },
+    {
+      "id": "cook", "room_type": "wet_kitchen",
+      "width_mm": 1800, "depth_mm": 2600, "ceiling_height_mm": 2600,
+      "window_area_m2": 1, "operable_area_m2": 0.5
+    }
+  ],
+  "stairs": [{"risers_mm": [170, 170, 170], "going_mm": 280, "headroom_mm": 2100}],
+  "balustrades": [{"height_mm": 1050, "clear_gap_mm": 95, "horizontal_rails": false}],
+  "joinery": [
+    {"id": "base", "room_id": "cook", "heavy_wet": true, "substrate": "SS304"},
+    {"id": "wardrobe", "zone": "dry_joinery", "substrate": "ENF multi-layer plywood",
+     "finish": "HPL", "panel_width_mm": 1100, "radius_mm": 75}
+  ],
+  "glazing": [
+    {"location": "balcony", "profile": "heavy-duty exterior aluminium",
+     "weather_rated": true, "multi_point_lock": true, "stepped_track": true,
+     "weep_drainage": true, "safety_glass": true}
+  ],
+  "ac_units": [
+    {"type": "4_way_cassette", "plenum_mm": 300, "beam_cut": false,
+     "condensate_run_mm": 4000, "condensate_fall_mm": 50, "pelmet_clearance_mm": 200}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "aperture_wfr": 0.15,
+  "window_count": 1,
+  "cycles": {
+    "use_guiding": true,
+    "use_light_tree": true,
+    "guiding_training_samples": 224,
+    "surface_guiding_probability": 0.65,
+    "volume_guiding_probability": 0.5,
+    "max_bounces": 36,
+    "diffuse_bounces": 18,
+    "glossy_bounces": 14,
+    "transmission_bounces": 18,
+    "sample_clamp_direct": 0,
+    "sample_clamp_indirect": 43.5,
+    "blur_glossy": 0.315
+  },
+  "lights": [
+    {"name": "Window", "type": "AREA", "is_portal": true},
+    {"name": "Cove", "kelvin": 3000},
+    {"name": "Downlight", "kelvin": 4000}
+  ],
+  "materials": [
+    {"name": "Plaster", "diffuse_albedo": [0.74, 0.73, 0.71], "ior": 1.5},
+    {"name": "Tile", "diffuse_albedo": [0.36, 0.33, 0.31], "ior": 1.53}
+  ]
+}

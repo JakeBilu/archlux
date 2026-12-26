@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.7.0)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.8.0)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 22 hard code gates
-(``G1–G22``):
+interactive delivery through composable modules and 26 hard code gates
+(``G1–G26``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -43,11 +43,15 @@ interactive delivery through composable modules and 22 hard code gates
     leaks, ungrounded downpipes) + matte ``0.55`` clay override with automatic restore.
 17. ``archlux.forest_lawn``     — MIT+CC0 tropical residential turf scatter presets
     (``carpet_grass`` default + ``cow_grass``) with ``edge_inward_lean`` curb clearance.
+18.  ``archlux.surface_imperfections`` — Measured macro finishes for maps and Blender.
+19.  ``archlux.gi_transport`` — Tropical sky, path guiding and cavity transport (G23).
+20.  ``archlux.malaysia_standards`` — Residential and tropical detail screening (G24).
+21.  ``archlux.architectural_junctions`` — Measured mesh, DXF and SVG details (G25–G26).
 """
 
 from __future__ import annotations
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 __all__ = [
     "__version__",
     "plan_schema",
@@ -62,6 +66,10 @@ __all__ = [
     "vfb",
     "optics",
     "craft_weathering",
+    "surface_imperfections",
+    "gi_transport",
+    "malaysia_standards",
+    "architectural_junctions",
     "clay_contract",
     "forest_lawn",
     "studio_stack",

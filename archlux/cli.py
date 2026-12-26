@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.7.0."""
+"""Command-line interface for ArchLux v0.8.0."""
 
 from __future__ import annotations
 
@@ -16,21 +16,29 @@ from archlux.cad_bq import (
     export_plan_to_dxf,
     render_plan_svg,
 )
-from archlux.evolver import evaluate_image_file, evolve_vfb_on_exr, save_evolution_report
+from archlux.evolver import (
+    evaluate_image_file,
+    evolve_vfb_on_exr,
+    save_evolution_report,
+)
+from archlux.lightmix_lab import export_lightmix_lab_html
 from archlux.lint_gate import (
+    lint_architectural_junction_detailing,
     lint_architectural_plan,
     lint_blend_file_via_subprocess,
     lint_image_file,
-    lint_mep_layout,
     lint_lightmap_atlas,
+    lint_malaysian_ubbl_tropical_compliance,
+    lint_mep_layout,
     lint_optical_sensor_realism,
+    lint_path_guiding_gi_transport,
     lint_shapekey_guard,
     lint_studio_exr,
     lint_swatch_pbr_maps,
+    lint_wet_area_drop_and_plinth,
 )
-from archlux.optics import OPTICS_PRESETS, process_optics_file
-from archlux.swatch_pbr import MaterialProfile, swatch_file_to_pbr
 from archlux.mep_router import route_mep_for_plan
+from archlux.optics import OPTICS_PRESETS, process_optics_file
 from archlux.plan_schema import (
     ArchitecturalPlan,
     build_demo_milan_suite_plan,
@@ -41,10 +49,18 @@ from archlux.prompt_compiler import (
     format_prompt_pack,
     list_style_presets,
 )
-from archlux.lightmix_lab import export_lightmix_lab_html
-from archlux.studio_benchmark import format_benchmark_markdown, run_multi_scene_benchmark
+from archlux.studio_benchmark import (
+    format_benchmark_markdown,
+    run_multi_scene_benchmark,
+)
 from archlux.studio_stack import evolve_studio_multilayer_exr
-from archlux.vfb import VFBConfig, generate_editorial_cube_lut, process_vfb_file, save_cube_lut
+from archlux.swatch_pbr import MaterialProfile, swatch_file_to_pbr
+from archlux.vfb import (
+    VFBConfig,
+    generate_editorial_cube_lut,
+    process_vfb_file,
+    save_cube_lut,
+)
 from archlux.video_to_layout import (
     L4_24GB_PRESET,
     OFFICIAL_SPATIALLM_HF_QWEN_1_1,
@@ -73,6 +89,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"archlux {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_gi = sub.add_parser("lint-gi", help="Audit a measured interior transport JSON receipt (G23)")
+    p_gi.add_argument("spec", type=Path, help="GI or Blender scene receipt JSON")
+    p_my = sub.add_parser("lint-malaysia", help="Screen residential room and trade measurements (G24)")
+    p_my.add_argument("spec", type=Path, help="Measured JSON specification or ArchitecturalPlan")
+    p_detail = sub.add_parser("export-junctions-dxf", help="Verify and draw six 1:1 mm DXF and SVG details (G25/G26)")
+    p_detail.add_argument("--out", type=Path, required=True, help="Output .dxf path, with matching .svg beside it")
 
     p_score = sub.add_parser("score", help="Score an sRGB render PNG/WebP across 4 photographic metrics")
     p_score.add_argument("image", help="Path to sRGB PNG/WebP/JPG image")
@@ -296,6 +319,47 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command in {"lint-malaysia", "lint-gi", "export-junctions-dxf"}:
+        try:
+            if args.command == "export-junctions-dxf":
+                from archlux.architectural_junctions import (
+                    export_junction_details_dxf,
+                    export_junction_details_svg,
+                    standard_junctions,
+                )
+
+                if args.out.suffix.lower() != ".dxf":
+                    raise ValueError("--out must name a .dxf file")
+                details = standard_junctions()
+                gates = [
+                    check(details, strict=False)
+                    for check in (lint_architectural_junction_detailing, lint_wet_area_drop_and_plinth)
+                ]
+                passed = all(gate.passed for gate in gates)
+                result = {
+                    "passed": passed,
+                    "verdict": "PASS" if passed else "FAIL",
+                    "gates": [gate.to_dict() for gate in gates],
+                }
+                if passed:
+                    result["dxf"] = str(export_junction_details_dxf(args.out, details=details))
+                    result["svg"] = str(export_junction_details_svg(args.out.with_suffix(".svg"), details=details))
+                    result.update(detail_count=6, units="mm", scale="1:1")
+            else:
+                check = (
+                    lint_malaysian_ubbl_tropical_compliance
+                    if args.command == "lint-malaysia"
+                    else lint_path_guiding_gi_transport
+                )
+                report = check(args.spec, strict=False)
+                result = report.to_dict()
+                result["verdict"] = report.summary["verdict"]
+            print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+            return 0 if result["passed"] else 1
+        except (OSError, ValueError, TypeError) as exc:
+            print(json.dumps({"passed": False, "verdict": "FAIL", "error": str(exc)}))
+            return 1
 
     if args.command == "score":
         sc = evaluate_image_file(args.image)

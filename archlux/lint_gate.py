@@ -2386,3 +2386,391 @@ def lint_optical_sensor_realism(
         "shadow_micro_variance_std": round(shadow_micro_std, 6),
     }
     return _export_report("optical_sensor_realism", code, violations, summary, strict)
+
+
+# Interior transport and construction gates (v0.8.0).
+G23_PATH_GUIDING_GI_TRANSPORT = "G23_PATH_GUIDING_GI_TRANSPORT"
+G24_MALAYSIAN_UBBL_TROPICAL_COMPLIANCE = "G24_MALAYSIAN_UBBL_TROPICAL_COMPLIANCE"
+G25_ARCHITECTURAL_JUNCTION_DETAILING = "G25_ARCHITECTURAL_JUNCTION_DETAILING"
+G26_WET_AREA_DROP_AND_PLINTH = "G26_WET_AREA_DROP_AND_PLINTH"
+
+
+def _read_spec(value: Any) -> Any:
+    if isinstance(value, (str, Path)):
+        return json.loads(Path(value).read_text(encoding="utf-8"))
+    return value
+
+
+def _metric(value: Any) -> float:
+    if isinstance(value, bool) or not np.isfinite(float(value)):
+        raise ValueError("Expected a finite numeric measurement")
+    return float(value)
+
+
+def _count(value: Any) -> int:
+    value = _metric(value)
+    if value < 0 or not value.is_integer():
+        raise ValueError("Expected a non-negative integer count")
+    return int(value)
+
+
+def _check_transport(receipt: dict[str, Any], violations: list[GateViolation]) -> dict[str, Any]:
+    def fail(key, message, value, limit):
+        violations.append(GateViolation(G23_PATH_GUIDING_GI_TRANSPORT, "ERROR", key, message, value, limit))
+
+    cycles = receipt.get("cycles", receipt)
+    if cycles.get("sample_clamp_direct") is None or _metric(cycles["sample_clamp_direct"]) != 0:
+        fail(
+            "sample_clamp_direct", "Preserve direct sun and photometric lights.", cycles.get("sample_clamp_direct"), 0
+        )
+    if cycles.get("diffuse_bounces") is None or _metric(cycles["diffuse_bounces"]) < 12:
+        fail("diffuse_bounces", "Allow at least 12 diffuse bounces.", cycles.get("diffuse_bounces"), 12)
+    for key in ("use_guiding", "use_light_tree"):
+        if key in cycles and cycles[key] is not True:
+            fail(key, f"Enable {key} when supported.", cycles[key], True)
+
+    albedos = []
+    iors = []
+
+    def collect(value, results):
+        if isinstance(value, dict):
+            value = list(value.values())
+        if isinstance(value, (list, tuple, np.ndarray)):
+            for entry in value:
+                collect(entry, results)
+        else:
+            results.append(_metric(value))
+
+    for key in ("room_albedos", "diffuse_albedo", "max_diffuse_albedo", "diffuse_albedos"):
+        collect(receipt.get(key, []), albedos)
+    for key in ("dielectric_ior", "min_dielectric_ior", "dielectric_iors"):
+        collect(receipt.get(key, []), iors)
+    for mat in receipt.get("materials", []):
+        if _metric(mat.get("metallic", 0)) >= 0.999 or mat.get("is_dielectric") is False:
+            continue
+        collect(mat.get("diffuse_albedo", mat.get("albedo", [])), albedos)
+        collect(mat.get("ior", []), iors)
+    if albedos and (max(albedos) > 0.78 or min(albedos) < 0):
+        fail("diffuse_albedo", "Keep linear diffuse reflectance in [0, 0.78].", [min(albedos), max(albedos)], 0.78)
+    if iors and min(iors) < 1.33:
+        fail("dielectric_ior", "Architectural dielectrics require IOR >= 1.33.", min(iors), 1.33)
+
+    cove, general = [], []
+    collect(receipt.get("cove_kelvin", []), cove)
+    collect(receipt.get("downlight_kelvin", []), general)
+    portals = 0
+    named_portals = set()
+    wfr = _metric(receipt.get("aperture_wfr", 0))
+    if wfr < 0:
+        fail("aperture_wfr", "Window area cannot be negative.", wfr, 0)
+    windows = _count(receipt.get("window_count", 0))
+    daylit = bool(receipt.get("daylit") or wfr > 0 or windows > 0)
+    for light in [*receipt.get("lights", []), *receipt.get("portals", [])]:
+        role = str(light.get("role", light.get("name", ""))).lower()
+        if light.get("is_window") or "window" in role:
+            daylit = True
+        if light.get("hide_render"):
+            continue
+        if light.get("type", "AREA") == "AREA" and light.get("is_portal") is True:
+            key = light.get("window_id") or light.get("name")
+            if not key or key not in named_portals:
+                portals += 1
+                named_portals.add(key)
+        elif light.get("is_window") or "window" in role:
+            fail(light.get("name", "window"), "Convert the window area light to a portal.", False, True)
+        if light.get("kelvin") is not None:
+            if "cove" in role:
+                cove.append(_metric(light["kelvin"]))
+            elif "downlight" in role or "general" in role:
+                general.append(_metric(light["kelvin"]))
+    if not ("lights" in receipt or "portals" in receipt):
+        portals = _count(receipt.get("portal_count", 0))
+    if daylit and portals < max(1, windows):
+        fail(
+            "window_portals",
+            "Provide an active Cycles area portal at each daylight opening.",
+            portals,
+            max(1, windows),
+        )
+    if any(v <= 0 for v in cove + general):
+        fail("kelvin", "Color temperatures must be positive.", min(cove + general), "> 0 K")
+    if cove and general and max(cove) > min(general):
+        fail("cove_kelvin", "Cove lights must be at least as warm as general downlights.", max(cove), min(general))
+    return {
+        "daylit": daylit,
+        "portal_count": portals,
+        "max_diffuse_albedo": max(albedos, default=None),
+        "min_dielectric_ior": min(iors, default=None),
+        "unmeasured": receipt.get("unmeasured", []),
+        "unsupported_settings": receipt.get("unsupported_settings", []),
+        "device": receipt.get("device"),
+    }
+
+
+def lint_path_guiding_gi_transport(scene_or_receipt: Any, *, strict: bool = True) -> GateReport:
+    """G23. Accept a live scene, receipt mapping or JSON file."""
+    from archlux.gi_transport import capture_gi_receipt
+
+    violations: list[GateViolation] = []
+    try:
+        spec = _read_spec(scene_or_receipt)
+        if hasattr(spec, "objects"):
+            spec = capture_gi_receipt(spec)
+        if not isinstance(spec, dict):
+            raise TypeError("Expected a GI receipt object")
+        summary = _check_transport(spec, violations)
+    except (ValueError, TypeError, AttributeError, OverflowError) as exc:
+        violations.append(GateViolation(G23_PATH_GUIDING_GI_TRANSPORT, "ERROR", "receipt", str(exc)))
+        summary = {}
+    summary["verdict"] = "FAIL" if violations else "PASS"
+    return _export_report("gi_transport", G23_PATH_GUIDING_GI_TRANSPORT, violations, summary, strict)
+
+
+def lint_malaysian_ubbl_tropical_compliance(spec: Any, *, strict: bool = True) -> GateReport:
+    """G24. Advisory targets remain visible without turning warnings into failures."""
+    from archlux.malaysia_standards import audit_malaysia_standards
+
+    summary = audit_malaysia_standards(spec)
+    code = G24_MALAYSIAN_UBBL_TROPICAL_COMPLIANCE
+    violations = [
+        GateViolation(
+            code,
+            "ERROR",
+            f"{c['target']}.{c['rule']}",
+            f"{c['clause']} requires {c['operator']} {c['threshold']} {c['unit']}".strip(),
+            c["observed"],
+            c["threshold"],
+        )
+        for c in summary["checks"]
+        if c["verdict"] == "FAIL"
+    ]
+    return _export_report("malaysia", code, violations, summary, strict)
+
+
+def _junction_input(value):
+    from archlux.architectural_junctions import Junction, capture_junction_receipt
+
+    spec = _read_spec(value)
+    if isinstance(spec, Junction):
+        spec = spec.to_dict()
+    if isinstance(spec, (tuple, list)):
+        spec = {"junctions": list(spec)}
+    if hasattr(spec, "objects"):
+        spec = capture_junction_receipt(spec)
+    if not isinstance(spec, dict):
+        raise TypeError("Expected a scene, junction or measured specification")
+    records = []
+    if "kind" in spec or "type" in spec:
+        records.append(spec)
+    for key, default in (
+        ("junctions", None),
+        ("cabinets", "cabinet"),
+        ("coves", "cove"),
+        ("shadow_gaps", "shadow_gap"),
+        ("wet_areas", "wet_area"),
+        ("wet_zones", "wet_area"),
+        ("plinths", "stove_plinth"),
+    ):
+        for row in spec.get(key, []):
+            row = row.to_dict() if isinstance(row, Junction) else row
+            records.append({**row, "kind": default or row.get("kind", row.get("type"))})
+    return spec, records
+
+
+def _overlap(box_a, box_b, axes=(0, 1, 2)):
+    return all(
+        min(box_a["max_xyz"][i], box_b["max_xyz"][i]) - max(box_a["min_xyz"][i], box_b["min_xyz"][i]) > 1e-6
+        for i in axes
+    )
+
+
+def _cabinet_boxes(cabinet):
+    """Decompose a stepped gable into two boxes so its void is never counted as solid."""
+    for part in cabinet.get("parts", [cabinet]):
+        if "min_xyz" not in part:
+            continue
+        if part.get("role") != "end_gable":
+            yield part
+            continue
+        lo, hi = list(part["min_xyz"]), list(part["max_xyz"])
+        notch_z = lo[2] + _metric(cabinet.get("notch_height_mm", 0)) / 1000
+        rear_y = lo[1] + (_metric(cabinet.get("notch_depth_mm", 0)) - 0.15) / 1000
+        yield {"min_xyz": [lo[0], lo[1], notch_z], "max_xyz": hi}
+        yield {"min_xyz": [lo[0], rear_y, lo[2]], "max_xyz": [hi[0], hi[1], notch_z]}
+
+
+def _check_detailing(spec, records, fail):
+    objects = spec.get("objects", [])
+    skirts = [o for o in objects if o.get("category") == "skirting"]
+    ceilings = [o for o in objects if o.get("category") == "ceiling"]
+    shelves = [o for o in objects if o.get("category") == "cove_shelf"]
+    outlets = [o for o in objects if o.get("category") == "outlet"]
+    for row in records:
+        if row.get("kind") == "wall_skirting":
+            for part in row.get("parts", []):
+                if part.get("role") != "flush_plaster":
+                    skirts.extend(part.get("run_bounds", [part]))
+    records.extend({"kind": o.get("category"), **o} for o in objects)
+    checked = 0
+    for i, row in enumerate(records):
+        kind = row.get("kind")
+        if kind not in {
+            "cabinet",
+            "joinery",
+            "cove",
+            "cove_lip",
+            "anti_darkband_cove",
+            "shadow_gap",
+            "gypsum_shadow_gap",
+            "wall_skirting",
+            "curtain_pelmet_pocket",
+        }:
+            continue
+        name = row.get("name", row.get("id", f"{kind}[{i}]"))
+        checked += 1
+        if "geometry_error" in row:
+            fail(name, row["geometry_error"], None, "intact geometry")
+        if kind in {"cabinet", "joinery"}:
+            gaps = [_metric(row[k]) for k in ("top_gap_mm", "ceiling_gap_mm", "top_reveal_mm") if k in row]
+            boxes = list(_cabinet_boxes(row))
+            gaps.extend(
+                1000 * (ceiling["min_xyz"][2] - box["max_xyz"][2])
+                for box in boxes
+                for ceiling in ceilings
+                if _overlap(box, ceiling, (0, 1))
+            )
+            if not gaps or min(gaps) <= 0:
+                fail(f"{name}.top_gap_mm", "Provide a cabinet-to-ceiling reveal.", min(gaps, default=None), "> 0 mm")
+            if _metric(row.get("door_reveal_mm", 1.8)) <= 0:
+                fail(f"{name}.door_reveal_mm", "Adjacent doors require a reveal.", row["door_reveal_mm"], "> 0 mm")
+            behind = any(row.get(k) for k in ("outlets_behind", "outlet_behind", "has_outlet_behind", "needs_power"))
+            behind = behind or any(
+                _overlap(box, outlet, (0, 2))
+                and box["min_xyz"][1] - 0.10 <= outlet["max_xyz"][1] <= box["max_xyz"][1]
+                for box in boxes
+                for outlet in outlets
+            )
+            void = _metric(row.get("rear_void_mm", row.get("service_void_mm", 0)))
+            if behind and void < 25:
+                fail(f"{name}.rear_void_mm", "Provide a wiring void behind the fixed cabinet.", void, ">= 25 mm")
+            clips = any(_overlap(box, skirt) for box in boxes for skirt in skirts)
+            for notch, skirt in (
+                ("notch_depth_mm", "skirting_thickness_mm"),
+                ("notch_height_mm", "skirting_height_mm"),
+            ):
+                if skirt in row and _metric(row.get(notch, 0)) < _metric(row[skirt]):
+                    clips = True
+            if clips or row.get("skirting_interpenetration") or _metric(row.get("skirting_overlap_mm", 0)) > 0:
+                fail(f"{name}.skirting", "Cabinet intersects the existing skirting.", True, False)
+        elif kind in {"shadow_gap", "gypsum_shadow_gap"}:
+            for key in ("gap_width_mm", "gap_depth_mm", "board_clearance_mm"):
+                if _metric(row.get(key, 1 if key == "board_clearance_mm" else 0)) <= 0:
+                    fail(f"{name}.{key}", "The ceiling reveal must be open.", row.get(key), "> 0 mm")
+        elif kind in {"anti_darkband_cove", "cove", "cove_lip"}:
+            down = _metric(row.get("lip_downstand_mm", row.get("downward_lip_mm", 0)))
+            if kind == "cove_lip" and "min_xyz" in row:
+                for shelf in shelves:
+                    if _overlap(shelf, row, (0, 1)):
+                        down = max(down, 1000 * (shelf["min_xyz"][2] - row["min_xyz"][2]))
+            if down > 0 or _metric(row.get("lip_upstand_mm", 0)) < 0 or row.get("downward_lip"):
+                fail(f"{name}.lip_downstand_mm", "Remove the downward hanging lip.", down, 0)
+            if _metric(row.get("wash_clearance_mm", 1)) <= 0:
+                fail(
+                    f"{name}.wash_clearance_mm",
+                    "The lip occludes the upper wash.",
+                    row["wash_clearance_mm"],
+                    "> 0 mm",
+                )
+        elif kind == "wall_skirting" and row.get("mode") == "flush_plaster_reveal":
+            if _metric(row.get("reveal_mm", 0)) <= 0:
+                fail(f"{name}.reveal_mm", "Flush skirting requires a plaster reveal.", row.get("reveal_mm"), "> 0 mm")
+        elif kind == "curtain_pelmet_pocket" and _metric(row.get("width_mm", 0)) <= 0:
+            fail(f"{name}.width_mm", "A pelmet must have clear width.", row.get("width_mm"), "> 0 mm")
+    return checked
+
+
+def _check_wet(spec, records, fail):
+    wet_types = {"wet_area", "wet_area_drop_curb", "wet_floor", "bath", "bathroom", "balcony", "wet_kitchen", "wash"}
+    rooms = spec.get("rooms", [])
+    for room in rooms:
+        kind = room.get("room_type", room.get("type"))
+        if kind in wet_types or room.get("is_wet_zone"):
+            records.append({**room, "kind": "wet_area", "wet_z": room.get("floor_z", room.get("wet_z"))})
+    dry = [
+        r["floor_z"]
+        for r in rooms
+        if r.get("room_type", r.get("type")) in {"hall", "bedroom", "corridor", "living"} and "floor_z" in r
+    ]
+    for obj in spec.get("objects", []):
+        if obj.get("category") == "dry_floor":
+            dry.append(obj["max_xyz"][2])
+        elif obj.get("category") == "wet_floor":
+            records.append({**obj, "kind": "wet_floor", "wet_z": obj["max_xyz"][2]})
+    dry_ref = spec.get("dry_z", min(dry, default=None))
+    checked = 0
+    for i, row in enumerate(records):
+        kind = row.get("kind")
+        if kind not in wet_types | {"stove_plinth"}:
+            continue
+        checked += 1
+        name = row.get("name", row.get("id", f"{kind}[{i}]"))
+        if "geometry_error" in row:
+            fail(name, row["geometry_error"], None, "intact geometry")
+        if kind == "stove_plinth":
+            for dimension, minimum in (("plinth_height_mm", 85), ("groove_depth_mm", 4), ("groove_width_mm", 4)):
+                if _metric(row.get(dimension, 0)) < minimum:
+                    fail(f"{name}.{dimension}", "Check the tiled plinth and drip kerf.", row.get(dimension), minimum)
+            continue
+        dry_z, wet_z = row.get("dry_z", dry_ref), row.get("wet_z")
+        drops = [_metric(row[k]) for k in ("drop_mm", "slab_drop_mm") if k in row]
+        if dry_z is not None and wet_z is not None:
+            drops.append(round((_metric(dry_z) - _metric(wet_z)) * 1000, 9))
+        slopes = [_metric(row[k]) for k in ("fall_slope", "slope", "drainage_slope", "measured_slope") if k in row]
+        run = _metric(row.get("run_mm", 0))
+        if "run_mm" in row and run <= 0:
+            fail(f"{name}.run_mm", "Drainage run must be positive.", run, "> 0 mm")
+        if "fall_mm" in row:
+            if run > 0:
+                slopes.append(_metric(row["fall_mm"]) / run)
+            else:
+                fail(f"{name}.run_mm", "A measured fall requires a run.", None, "> 0 mm")
+        if wet_z is not None and "drain_z" in row and run > 0:
+            slopes.append(round((_metric(wet_z) - _metric(row["drain_z"])) * 1000, 9) / run)
+        if not drops or min(drops) < 20:
+            fail(
+                f"{name}.drop_mm", "Dry-to-wet drop is missing or insufficient.", min(drops, default=None), ">= 20 mm"
+            )
+        if not slopes or min(slopes) < 0.01:
+            fail(f"{name}.fall_slope", "Fall must drain toward the trap.", min(slopes, default=None), ">= 0.01")
+    return checked
+
+
+def _lint_junctions(value, code, check, strict):
+    violations = []
+
+    def fail(target, message, observed, threshold):
+        violations.append(GateViolation(code, "ERROR", target, message, observed, threshold))
+
+    checked = 0
+    try:
+        spec, records = _junction_input(value)
+        # Numeric NaN values must never make a comparison silently succeed.
+        json.dumps([spec.get("objects", []), spec.get("rooms", []), records], allow_nan=False)
+        checked = check(spec, records, fail)
+        if not checked:
+            fail("junctions", "No applicable measurements supplied.", 0, ">= 1")
+    except (ValueError, TypeError, IndexError, KeyError, AttributeError, OverflowError) as exc:
+        fail("junctions", str(exc), None, "valid measured geometry")
+    return _export_report(
+        "junctions", code, violations, {"checked": checked, "verdict": "FAIL" if violations else "PASS"}, strict
+    )
+
+
+def lint_architectural_junction_detailing(scene_or_spec: Any, *, strict: bool = True) -> GateReport:
+    """G25. Check ceiling reveals, service voids, skirting intersections and cove lips."""
+    return _lint_junctions(scene_or_spec, G25_ARCHITECTURAL_JUNCTION_DETAILING, _check_detailing, strict)
+
+
+def lint_wet_area_drop_and_plinth(scene_or_spec: Any, *, strict: bool = True) -> GateReport:
+    """G26. Validate physical drops and gravity drainage along with any stove base."""
+    return _lint_junctions(scene_or_spec, G26_WET_AREA_DROP_AND_PLINTH, _check_wet, strict)

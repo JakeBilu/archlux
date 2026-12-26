@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 — Interior finishes, tropical GI and measured junctions (`G23–G26`) · 2026-12-26
+
+- Added NumPy swatch modifiers and reusable Blender groups for grazing-angle wipes, two-scale plaster, tile joints and HPL edge wear.
+- Added a tropical sky and Cycles guiding profile, scene receipts and a diffuse cavity solver with a power balance and CIE u′v′ color shift. `archlux lint-gi` checks G23.
+- Added `archlux lint-malaysia` for G24 room and trade screening. The report distinguishes model by-law references from ArchLux project limits and records measured values for every check.
+- Added measured mesh builders for gypsum, cabinetry, skirting, wet thresholds and tiled stove bases. `archlux export-junctions-dxf --out details.dxf` runs G25 and G26 and exports six details with native DXF dimensions plus a matching SVG.
+- Added [worked JSON examples and a measurement guide](docs/interior-details.md). The 282-test suite covers CPU calculations, command-line round trips and headless Blender 5.2 scene and mesh checks without raytracing.
+
 ## 0.7.0 — Pre-Exposure Camera Optics, World-Space Craft Weathering, Clay Silhouette Contract & Tropical Turf Presets (`G22`) · 2026-12-26
 
 - **Pre-Exposure Scene-Linear Camera Optics & CMOS Sensor Pipeline (`archlux.optics`, CLI `archlux optics`)**:
