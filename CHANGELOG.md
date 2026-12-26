@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.3 — European wainscoting pier culling (`G28`), 2-way switch loops & 48V magnetic track load physics (`G29`) & zero-CDN interactive lab · 2026-12-27
+
+- **Parametric European Wainscoting & Narrow-Pier Culling (`archlux.wainscoting_trim`, CLI `archlux lint-wainscoting`, Gate `G28_WAINSCOTING_PIER_CLEARANCE`)**:
+  - Partitions wall elevations into classical upper & lower moulding tiers around the golden ratio (`phi = 1.618`) chair-rail elevation (`compute_golden_chair_rail_top_mm`).
+  - Automatically culls illogical ultra-narrow faux sliver moulding frames on narrow piers/jambs (`pier_width < min_pier_width_mm` or clear inner cavity `< 160 mm`) while preserving continuous mitered chair-rail and baseboard skirting.
+  - Audits internal corner (inside miter), external corner (arris corner-bead), door/window casing setbacks, baseboard skirting breathing margin (`>= 80 mm`), chair-rail projection relief over skirting thickness, and upper/lower vertical axis continuity, plus Swiss-minimalist SVG elevation export (`--out-svg`).
+- **Residential Two-Way Switch Loop Auditor & 48V Magnetic Track Physics (`archlux.lighting_loops`, CLI `archlux lint-lighting-loops`, Gate `G29_SWITCH_LOOP_AND_48V_TRACK_LOAD`)**:
+  - Audits residential 1-way, 2-way, and intermediate (3+) switching loop parity, blocks orphaned fixtures/dead switches, enforces minimalist `<= 4`-gang plates, `>= 1,000 mm` multi-way switch separation, and zero mid-span schematic loop crossings.
+  - Computes exact two-part 48V DC round-trip voltage drop (remote driver-to-track feeder + discrete per-head copper busbar drop across `single_end`, `center_feed`, and `dual_end` topologies at 50 °C ceiling resistivity `0.0193 ohm*mm2/m`), enforcing `>= 20%` driver current/power headroom, `<= 3.0%` worst-case voltage drop (`<= 1.44 V`), `<= 10 A` busbar current ceiling, and `>= 150 mm` driver maintenance hatch clearance, with `--fix-48v` auto-sizing and Swiss-minimalist SVG export.
+- **Zero-CDN Interactive Browser Lab ([`docs/wainscoting_lab.html`](docs/wainscoting_lab.html))**:
+  - Wired into `docs/index.html` and `docs/mep_lab.html` navigation with accessible dual-tabbed workbenches for live `G28` wainscoting elevation partitioning/culling and `G29` 2-way switch loop & 48V track headroom/voltage-drop simulation, 3-fault stress injection, Auto-Fix, local JSON import, and clean SVG/JSON export.
+- **Tests**: adds 8 CPU + `node --check` suites (`tests/test_g28_g29_wainscoting_lighting_and_lab.py`) for **299 passed** total (`0` warnings).
+
 ## 0.8.2 — Perpendicular MEP symbol geometry, ST Malaysia wet-zone checks (`G27`) & zero-CDN MEP Lab · 2026-12-26
 
 - **Perpendicular Architectural MEP Symbol Engine (`archlux.electrical_layout`, CLI `archlux lint-mep`)**:

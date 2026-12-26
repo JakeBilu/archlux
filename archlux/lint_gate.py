@@ -2856,3 +2856,183 @@ def lint_perpendicular_mep_symbols(
             )
         )
     return _export_report("perpendicular_mep", code, violations, summary, strict)
+
+
+G28_WAINSCOTING_PIER_CLEARANCE = "G28_WAINSCOTING_PIER_CLEARANCE"
+G29_SWITCH_LOOP_AND_48V_TRACK_LOAD = "G29_SWITCH_LOOP_AND_48V_TRACK_LOAD"
+
+
+def lint_wainscoting_pier_clearance(
+    elevation_or_path: Any,
+    *,
+    min_golden_ratio: float = 1.25,
+    max_golden_ratio: float = 1.95,
+    max_sliver_aspect_ratio: float = 6.5,
+    max_axis_misalignment_mm: float = 2.0,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G28. Audit parametric European wainscoting elevations for:
+      1. Golden-ratio upper:lower chair-rail proportion (target phi = 1.618)
+      2. Automatic narrow-pier sliver frame culling (zero cramped faux frames)
+      3. Internal corner & external corner stile setbacks
+      4. Door/window architrave clearances & pier containment
+      5. Baseboard skirting breathing gap & chair-rail relief hierarchy
+      6. Zero frame overlaps & vertical upper/lower axis alignment
+    """
+    from archlux.wainscoting_trim import (
+        WainscotingElevationPlan,
+        audit_wainscoting_elevation,
+        build_demo_wainscoting_elevation,
+    )
+
+    code = G28_WAINSCOTING_PIER_CLEARANCE
+    violations: list[GateViolation] = []
+    summary: dict[str, Any] = {"verdict": "FAIL"}
+    try:
+        if isinstance(elevation_or_path, WainscotingElevationPlan):
+            plan = elevation_or_path
+        elif isinstance(elevation_or_path, dict):
+            plan = WainscotingElevationPlan.from_dict(elevation_or_path)
+        elif isinstance(elevation_or_path, (str, Path)):
+            s = str(elevation_or_path).strip()
+            if s.lower() in {"demo", "demo01"}:
+                plan = build_demo_wainscoting_elevation()
+            else:
+                plan = WainscotingElevationPlan.load_json(s)
+        else:
+            raise TypeError(f"Unsupported wainscoting elevation input: {type(elevation_or_path).__name__}")
+
+        audit = audit_wainscoting_elevation(
+            plan,
+            min_golden_ratio=min_golden_ratio,
+            max_golden_ratio=max_golden_ratio,
+            max_sliver_aspect_ratio=max_sliver_aspect_ratio,
+            max_axis_misalignment_mm=max_axis_misalignment_mm,
+        )
+        for item in audit["violations"]:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{item['rule']}:{item['target']}",
+                    message=item["message"],
+                    observed=item["observed"],
+                    threshold=item["threshold"],
+                )
+            )
+        summary = {
+            "project_id": audit["project_id"],
+            "tier_height_ratio": audit["tier_height_ratio"],
+            "pier_count": audit["pier_count"],
+            "active_pier_count": audit["active_pier_count"],
+            "culled_pier_count": audit["culled_pier_count"],
+            "frame_count": audit["frame_count"],
+            "min_corner_clearance_mm": audit["min_corner_clearance_mm"],
+            "min_skirting_gap_mm": audit["min_skirting_gap_mm"],
+            "verdict": "PASS" if not violations else "FAIL",
+        }
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target="wainscoting_trim",
+                message=f"Invalid wainscoting elevation input: {exc}",
+                observed=None,
+                threshold="valid WainscotingElevationPlan JSON",
+            )
+        )
+    return _export_report("wainscoting_trim", code, violations, summary, strict)
+
+
+def lint_switch_loop_and_48v_track_load(
+    plan_or_path: Any,
+    *,
+    max_gangs_per_plate: int = 4,
+    min_two_way_switch_separation_mm: float = 1000.0,
+    max_diagram_crossings: int = 0,
+    min_driver_headroom_pct: float = 20.0,
+    max_voltage_drop_pct: float = 3.0,
+    max_busbar_current_a: float = 10.0,
+    min_driver_access_clear_mm: float = 150.0,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G29. Audit residential two-way/intermediate switching loop diagrams and
+    48V DC magnetic track driver current headroom & voltage drop:
+      1. One-way (1), two-way (2), and intermediate (3+) switch parity + zero orphans
+      2. Minimalist <= 4-gang plate ceiling & >= 1,000 mm multi-way separation
+      3. Non-crossing minimalist switching loop diagram paths
+      4. 48V magnetic track driver >= 20% thermal/current headroom
+      5. Worst-case round-trip feeder + busbar voltage drop <= 3.0% (<= 1.44 V)
+      6. Busbar current <= 10 A & >= 150 mm driver maintenance hatch clearance
+    """
+    from archlux.lighting_loops import (
+        LightingLoopPlan,
+        audit_lighting_loops_and_48v_tracks,
+        build_demo_lighting_loop_plan,
+    )
+
+    code = G29_SWITCH_LOOP_AND_48V_TRACK_LOAD
+    violations: list[GateViolation] = []
+    summary: dict[str, Any] = {"verdict": "FAIL"}
+    try:
+        if isinstance(plan_or_path, LightingLoopPlan):
+            plan = plan_or_path
+        elif isinstance(plan_or_path, dict):
+            plan = LightingLoopPlan.from_dict(plan_or_path)
+        elif isinstance(plan_or_path, (str, Path)):
+            s = str(plan_or_path).strip()
+            if s.lower() in {"demo", "demo01"}:
+                plan = build_demo_lighting_loop_plan()
+            else:
+                plan = LightingLoopPlan.load_json(s)
+        else:
+            raise TypeError(f"Unsupported lighting loop input: {type(plan_or_path).__name__}")
+
+        audit = audit_lighting_loops_and_48v_tracks(
+            plan,
+            max_gangs_per_plate=max_gangs_per_plate,
+            min_two_way_switch_separation_mm=min_two_way_switch_separation_mm,
+            max_diagram_crossings=max_diagram_crossings,
+            min_driver_headroom_pct=min_driver_headroom_pct,
+            max_voltage_drop_pct=max_voltage_drop_pct,
+            max_busbar_current_a=max_busbar_current_a,
+            min_driver_access_clear_mm=min_driver_access_clear_mm,
+        )
+        for item in audit["violations"]:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{item['rule']}:{item['target']}",
+                    message=item["message"],
+                    observed=item["observed"],
+                    threshold=item["threshold"],
+                )
+            )
+        summary = {
+            "project_id": audit["project_id"],
+            "switch_count": audit["switch_count"],
+            "fixture_count": audit["fixture_count"],
+            "loop_count": audit["loop_count"],
+            "track_count": audit["track_count"],
+            "diagram_crossings": audit["diagram_crossings"],
+            "min_driver_headroom_pct": audit["min_driver_headroom_pct"],
+            "max_voltage_drop_pct": audit["max_voltage_drop_pct"],
+            "tracks": audit["tracks"],
+            "verdict": "PASS" if not violations else "FAIL",
+        }
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target="lighting_loops",
+                message=f"Invalid lighting loop input: {exc}",
+                observed=None,
+                threshold="valid LightingLoopPlan JSON",
+            )
+        )
+    return _export_report("lighting_loops_48v", code, violations, summary, strict)

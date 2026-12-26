@@ -69,8 +69,8 @@ def test_swatch_lab_html_has_6_profiles_glare_toggle_and_valid_js() -> None:
     assert res.returncode == 0, res.stderr
 
 
-def test_all_four_browser_labs_parse_cleanly_in_node() -> None:
-    for fname in ("viewer_demo.html", "swatch_lab.html", "lightmix_lab.html", "mep_lab.html"):
+def test_all_five_browser_labs_parse_cleanly_in_node() -> None:
+    for fname in ("viewer_demo.html", "swatch_lab.html", "lightmix_lab.html", "mep_lab.html", "wainscoting_lab.html"):
         txt = (REPO_ROOT / "docs" / fname).read_text(encoding="utf-8")
         assert "<script src=" not in txt, f"External script found in {fname}"
         scripts = re.findall(r"<script>([\s\S]*?)</script>", txt)

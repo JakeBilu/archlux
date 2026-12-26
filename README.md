@@ -1,23 +1,24 @@
-# ArchLux v0.8.2
+# ArchLux v0.8.3
 
-**Why ArchLux: Code-Gates (`G1–G27`) > Prompt Prose**
+**Why ArchLux: Code-Gates (`G1–G29`) > Prompt Prose**
 
 Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightmap. ArchLux flags the object and exits 1 so the build stops before delivery.
 
-**Try three live browser labs** · Zero install · Zero CDN · <3 s startup target on a fast connection
+**Try five live browser labs** · Zero install · Zero CDN · <3 s startup target on a fast connection
 
 - [**Walk through a Cycles baked-GI interior →**](https://jakebilu.github.io/archlux/viewer_demo.html) Switch day to night, inspect hidden pipes, then stop moving for **0 fps idle sleep** (7.82 MiB GLB).
 - [**Open the single-swatch PBR darkroom →**](https://jakebilu.github.io/archlux/swatch_lab.html) Drop in one photo, inspect **G18** under grazing light and export six physics-banded maps locally.
 - [**Open the interactive LightMix & Studio Post-Stack lab →**](https://jakebilu.github.io/archlux/lightmix_lab.html) Rebalance 5 linear LightGroups, Kelvin tint, 200mm AO, Cryptomatte walnut recovery, Reflect & Depth live in a `146 KiB` zero-CDN darkroom.
 - [**Open the perpendicular MEP symbol & G27 lab →**](https://jakebilu.github.io/archlux/mep_lab.html) Filter Existing/New/Cat6/20A points, stress-test 90° wall-normal symbols & ST Malaysia `>=300mm` wet clearances, and export clean vector SVG locally.
+- [**Open the European wainscoting (G28) & 48V magnetic track (G29) lab →**](https://jakebilu.github.io/archlux/wainscoting_lab.html) Partition golden-ratio chair-rail elevations with automatic narrow-pier sliver culling, verify 2-way switch loop simplicity & 48V magnetic track headroom/voltage drop, and export clean vector SVG locally.
 
 [Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Studio benchmark (G21)](docs/studio-benchmark.md) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.8.2-black)
+![Version](https://img.shields.io/badge/version-0.8.3-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Gates](https://img.shields.io/badge/code--gates-G1--G27-black)
-![Tests](https://img.shields.io/badge/tests-291%20passed-black)
+![Gates](https://img.shields.io/badge/code--gates-G1--G29-black)
+![Tests](https://img.shields.io/badge/tests-299%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
@@ -25,9 +26,9 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 
 ---
 
-## Why ArchLux v0.8.2 — Full-Stack Single-Source Engine
+## Why ArchLux v0.8.3 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v0.8.2 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v0.8.3 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
 | **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): **6 material physics profiles** (incl. fluted wood slats & glossy glazed ceramic tile), phone-flash glare suppression, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
@@ -36,7 +37,7 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 | **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
 | **CAD & Quantities** | Uncalibrated raster PNG exports | Pure-Python **AutoCAD R2000 (`AC1015`) millimeter `.dxf`** (`01_SHELL`–`05_DIMENSIONS`), Swiss bilingual SVG dimension chains, automated indicative USD Bill of Quantities — enforced by **`G17`** |
 | **AI & Editorial Prompting** | Generic uncalibrated text prompts | **Two-Stage Photography Prompt Compiler** (`1.35m` tilt-shift, `45°` oblique sun, `3000K` cove / `4000K` downlight, **6 luxury presets**, optional Stage-2 `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) |
-| **Verification** | Manual eyeballing | **26 Executable Hard Code Gates (`G1–G26`)** returning `exit 1` on any physics, camera optics/CMOS realism, multipass EXR, PBR energy, geometry, MEP, scale, or optical violation |
+| **Verification** | Manual eyeballing | **29 Executable Hard Code Gates (`G1–G29`)** returning `exit 1` on any physics, camera optics/CMOS realism, multipass EXR, PBR energy, wainscoting trim, 48V track load, perpendicular MEP, geometry, scale, or optical violation |
 
 ---
 
@@ -65,7 +66,21 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 
 ---
 
-## Architecture (27 Composable Modules)
+## Architecture (30 Composable Modules)
+
+### European Wainscoting Trim, 2-Way Lighting Loops, 48V Magnetic Track & Perpendicular MEP (v0.8.2–v0.8.3)
+
+| Module | Use |
+| --- | --- |
+| `archlux.wainscoting_trim` | Parametric European chair-rail (`φ = 1.618`) & upper/lower moulding partitioner: auto-culls narrow-pier faux sliver frames, verifies internal/external corner & baseboard skirting junctions (`G28`, CLI `archlux lint-wainscoting`) and drives [`docs/wainscoting_lab.html`](docs/wainscoting_lab.html). |
+| `archlux.lighting_loops` | Minimalist residential 2-way/intermediate switch-loop auditor (`<= 4` gangs, `0` crossings) and 48V DC magnetic track driver headroom (`>= 20%`) & round-trip voltage-drop (`<= 3.0%`) physics engine (`G29`, CLI `archlux lint-lighting-loops`). |
+| `archlux.electrical_layout` | 90° outward-normal `─∩(N)┼─` MEP symbol geometry, strictly `0°` upright quantity/code labels, Existing vs. New channel isolation, non-crossing local circuits, ST Malaysia `>= 300 mm` wet clearance (`G27`, CLI `archlux lint-mep`) and [`docs/mep_lab.html`](docs/mep_lab.html). |
+
+```sh
+archlux lint-wainscoting demo --out-svg out/wainscoting_g28.svg
+archlux lint-lighting-loops demo --out-svg out/lighting_48v_g29.svg
+archlux lint-mep demo --out-svg out/mep_g27.svg
+```
 
 ### Measured interior finishes, transport and construction (v0.8.0)
 
@@ -133,11 +148,16 @@ Use **at least one laser-measured anchor span**, check independent room dimensio
 | `archlux.lightmix_lab` | Zero-CDN single-file interactive browser LightMix & Studio Post-Stack Lab exporter (`archlux lightmix-lab` → [`docs/lightmix_lab.html`](docs/lightmix_lab.html), `146 KiB`, 0 fps idle sleep, live 5-channel LightMix + Kelvin + AO/Cryptomatte/Reflect/Trans/Depth + `G5/G6/G12` HUD + JSON export). |
 | `archlux.vfb` | OpenEXR 3.5 loader, ACES 2.0 darkroom, asymptotic highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear `.cube` 3D LUTs, radial CA, shadow-guarded vignette, 35mm grain. |
 | `archlux.evolver` | Unattended two-stage A/B perceptual optimiser with gate-aware coordinate repair. |
-| `archlux.lint_gate` | Twenty-six deterministic code gates (**`G1–G26`**) across plans, 5-layer MEP, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, pre-exposure optical/CMOS realism, lightmap atlases and export manifests; `exit 1` on any violation. |
+| `archlux.lint_gate` | Twenty-nine deterministic code gates (**`G1–G29`**) across plans, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops & 48V magnetic tracks, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, pre-exposure optical/CMOS realism, lightmap atlases and export manifests; `exit 1` on any violation. |
 
 ---
 
-## Code-Gate (`G1–G26`)
+## Code-Gate (`G1–G29`)
+
+- **Trim, Lighting Loops & Perpendicular MEP (`archlux lint-wainscoting`, `archlux lint-lighting-loops`, `archlux lint-mep`)**:
+  - **`G29`** — Residential 2-way/intermediate switch loop simplicity (`<= 4` gangs/plate, switch parity, `>= 1,000 mm` multi-way separation, `0` schematic crossings) & 48V DC magnetic track electrical audit (`>= 20%` driver thermal/current headroom, `<= 3.0%` worst-case round-trip feeder+busbar voltage drop, `<= 10 A` busbar limit, `>= 150 mm` driver maintenance hatch clearance).
+  - **`G28`** — Parametric European wainscoting chair-rail golden ratio (`φ = 1.618`), automatic narrow-pier faux sliver frame culling, internal/external corner setbacks, baseboard skirting breathing margin, and vertical upper/lower axis alignment.
+  - **`G27`** — Perpendicular `─∩(N)┼─` wall/cabinet outward-normal MEP symbols, strictly `0°` upright quantity/code labels, Existing vs. New channel isolation, `>= 120 mm` spacing, zero mid-span circuit crossings, and ST Malaysia `>= 300 mm` wet-zone clearance.
 
 - **[Interior transport and construction](docs/interior-details.md)** use measured JSON or a live Blender scene.
   - **G23** checks direct-light clamping, diffuse bounces, window portals, dielectric reflectance and light temperature order.
@@ -238,7 +258,7 @@ MIT. 100% clean-room implementation; zero third-party trademarks, zero client da
 
 ## 中文简介
 
-ArchLux v0.8.2 新增 `archlux.electrical_layout` 与门禁 **`G27_PERPENDICULAR_MEP_SYMBOLS`**（`archlux lint-mep`：墙/柜外法线 90° `─∩(N)┼─` 插座符号吸附、`0°` 正立标签、Existing/New 多色通道隔离、无交叉回路与 ST Malaysia `>=300mm` 湿区净距校验）及零 CDN 交互式浏览器实验室 [`docs/mep_lab.html`](docs/mep_lab.html)（一键筛选 Existing/New/Cat6/20A、法向量实时碰撞检测与 SVG 导出）。全库 28 个模块、27 道代码硬门禁、291 项 CPU/无头测试全绿；施工前请核对当地已颁布的法规及顾问要求。
+ArchLux v0.8.3 新增 `archlux.wainscoting_trim`（门禁 **`G28_WAINSCOTING_PIER_CLEARANCE`** / `archlux lint-wainscoting`：参数化欧式护墙板腰线与上下框 `φ = 1.618` 黄金比例切分器，自动剔除窄柱面不合逻辑的过幼假线框并校核阴阳角与踢脚线收口）、`archlux.lighting_loops`（门禁 **`G29_SWITCH_LOOP_AND_48V_TRACK_LOAD`** / `archlux lint-lighting-loops`：住宅双控/多控回路图极简化审计器 + 48V 磁吸轨道驱动器 `>=20%` 电流余量与 `<=3.0%` 压降物理校验）及零 CDN 交互式浏览器实验室 [`docs/wainscoting_lab.html`](docs/wainscoting_lab.html)。全库 30 个模块、29 道代码硬门禁、299 项 CPU/无头测试全绿；施工前请核对当地已颁布的法规及顾问要求。
 
 1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
 2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；

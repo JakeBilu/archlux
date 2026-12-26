@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.8.2."""
+"""Command-line interface for ArchLux v0.8.3."""
 
 from __future__ import annotations
 
@@ -36,6 +36,8 @@ from archlux.lint_gate import (
     lint_shapekey_guard,
     lint_studio_exr,
     lint_swatch_pbr_maps,
+    lint_switch_loop_and_48v_track_load,
+    lint_wainscoting_pier_clearance,
     lint_wet_area_drop_and_plinth,
 )
 from archlux.mep_router import route_mep_for_plan
@@ -105,6 +107,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_lmep.add_argument("layout", help="ElectricalLayoutPlan JSON path or built-in preset ('demo')")
     p_lmep.add_argument("--out-svg", type=Path, default=None, help="Optional Swiss-minimalist vector SVG export path")
     p_lmep.add_argument("--snap", action="store_true", help="Snap symbols perpendicular to host outward normals before auditing")
+
+    p_lwain = sub.add_parser(
+        "lint-wainscoting",
+        help="Audit European wainscoting golden-ratio chair-rail, narrow-pier frame culling & corner/skirting junctions (G28)",
+    )
+    p_lwain.add_argument("elevation", help="WainscotingElevationPlan JSON path or built-in preset ('demo')")
+    p_lwain.add_argument("--out-svg", type=Path, default=None, help="Optional Swiss-minimalist elevation SVG export path")
+    p_lwain.add_argument("--auto-cull", action="store_true", help="Re-partition and auto-cull narrow pier sliver frames before auditing")
+    p_lwain.add_argument("--golden-rail", action="store_true", help="Snap chair-rail top to exact phi (1.618) golden split before auditing")
+
+    p_lloop = sub.add_parser(
+        "lint-lighting-loops",
+        help="Audit residential 2-way/intermediate switch loops and 48V magnetic track driver headroom & voltage drop (G29)",
+    )
+    p_lloop.add_argument("plan", help="LightingLoopPlan JSON path or built-in preset ('demo')")
+    p_lloop.add_argument("--out-svg", type=Path, default=None, help="Optional Swiss-minimalist switch loop & 48V schedule SVG export path")
+    p_lloop.add_argument("--fix-48v", action="store_true", help="Auto-size 48V drivers & feed topology before auditing")
 
     p_score = sub.add_parser("score", help="Score an sRGB render PNG/WebP across 4 photographic metrics")
     p_score.add_argument("image", help="Path to sRGB PNG/WebP/JPG image")
@@ -389,6 +408,68 @@ def main(argv: Sequence[str] | None = None) -> int:
             payload["verdict"] = rep.summary.get("verdict", "FAIL")
             if args.out_svg is not None:
                 export_electrical_layout_svg(plan, args.out_svg)
+                payload["svg"] = str(args.out_svg)
+            print(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False))
+            return 0 if rep.passed else 1
+        except (OSError, ValueError, TypeError) as exc:
+            print(json.dumps({"passed": False, "verdict": "FAIL", "error": str(exc)}))
+            return 1
+
+    if args.command == "lint-wainscoting":
+        from archlux.wainscoting_trim import (
+            WainscotingElevationPlan,
+            build_demo_wainscoting_elevation,
+            export_wainscoting_svg,
+            partition_wainscoting_elevation,
+        )
+
+        try:
+            key = str(args.elevation).strip()
+            elev = (
+                build_demo_wainscoting_elevation()
+                if key.lower() in {"demo", "demo01"}
+                else WainscotingElevationPlan.load_json(key)
+            )
+            if args.auto_cull or args.golden_rail:
+                elev = partition_wainscoting_elevation(
+                    elev,
+                    auto_cull=bool(args.auto_cull),
+                    align_golden_chair_rail=bool(args.golden_rail),
+                )
+            rep = lint_wainscoting_pier_clearance(elev, strict=False)
+            payload = rep.to_dict()
+            payload["verdict"] = rep.summary.get("verdict", "FAIL")
+            if args.out_svg is not None:
+                export_wainscoting_svg(elev, args.out_svg)
+                payload["svg"] = str(args.out_svg)
+            print(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False))
+            return 0 if rep.passed else 1
+        except (OSError, ValueError, TypeError) as exc:
+            print(json.dumps({"passed": False, "verdict": "FAIL", "error": str(exc)}))
+            return 1
+
+    if args.command == "lint-lighting-loops":
+        from archlux.lighting_loops import (
+            LightingLoopPlan,
+            build_demo_lighting_loop_plan,
+            export_lighting_loops_svg,
+            recommend_48v_track_fix,
+        )
+
+        try:
+            key = str(args.plan).strip()
+            lplan = (
+                build_demo_lighting_loop_plan()
+                if key.lower() in {"demo", "demo01"}
+                else LightingLoopPlan.load_json(key)
+            )
+            if args.fix_48v:
+                lplan.magnetic_tracks = [recommend_48v_track_fix(t) for t in lplan.magnetic_tracks]
+            rep = lint_switch_loop_and_48v_track_load(lplan, strict=False)
+            payload = rep.to_dict()
+            payload["verdict"] = rep.summary.get("verdict", "FAIL")
+            if args.out_svg is not None:
+                export_lighting_loops_svg(lplan, args.out_svg)
                 payload["svg"] = str(args.out_svg)
             print(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False))
             return 0 if rep.passed else 1

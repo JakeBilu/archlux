@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.8.2)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.8.3)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 27 hard code gates
-(``G1–G27``):
+interactive delivery through composable modules and 29 hard code gates
+(``G1–G29``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -47,11 +47,14 @@ interactive delivery through composable modules and 27 hard code gates
 19.  ``archlux.gi_transport`` — Tropical sky, path guiding and cavity transport (G23).
 20.  ``archlux.malaysia_standards`` — Residential and tropical detail screening (G24).
 21.  ``archlux.architectural_junctions`` — Measured mesh, DXF and SVG details (G25–G26).
+22.  ``archlux.electrical_layout`` — 90 deg outward-normal MEP symbols & ST Malaysia wet gate (G27).
+23.  ``archlux.wainscoting_trim`` — Golden-ratio European wainscoting partitioner & narrow-pier culling (G28).
+24.  ``archlux.lighting_loops`` — Minimalist residential 2-way switch loops & 48V magnetic track physics (G29).
 """
 
 from __future__ import annotations
 
-__version__ = "0.8.2"
+__version__ = "0.8.3"
 __all__ = [
     "__version__",
     "plan_schema",
@@ -71,6 +74,8 @@ __all__ = [
     "malaysia_standards",
     "architectural_junctions",
     "electrical_layout",
+    "wainscoting_trim",
+    "lighting_loops",
     "clay_contract",
     "forest_lawn",
     "studio_stack",

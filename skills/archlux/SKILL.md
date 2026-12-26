@@ -4,13 +4,13 @@ description: Architectural design, measured finishes and junctions, tropical GI 
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.8.2"
+  version: "0.8.3"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.8.2 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
+# ArchLux v0.8.3 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD, Trim & MEP Skill
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G26`) to eight synchronized deliverables.
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G29`) to eight synchronized deliverables.
 
 1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
 2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
@@ -146,7 +146,7 @@ archlux vr-export --plan my_plan.json --glb out/scene_baked_gi.glb --embed-glb -
 
 Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` with intended and evaluated weights or dimensions. After a dual-UV bake, run `archlux lint-lightmap-atlas scene.glb`. Inspect the lightmapped primitive count. The compact single-UV viewer uses a different layout. See [export manifest and UV2 conventions](https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md).
 
-## Deterministic Code-Gate Reference (`G1–G26`)
+## Deterministic Code-Gate Reference (`G1–G29`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -164,6 +164,9 @@ Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` wit
 | `G24` | Malaysian screening | Measured residential dimensions, ventilation, stairs, guards, joinery, glazing and AC service space. |
 | `G25` | Construction junctions | Open shadow reveals, protected wiring voids, skirting relief and upward cove lips. |
 | `G26` | Wet areas | At least 20 mm drop, fall of at least 1:100, tiled plinth and drip edge. |
+| `G27` | Perpendicular MEP (`lint-mep`) | 90° outward-normal `─∩(N)┼─` symbol snap, `0°` upright quantity/code labels, Existing vs. New channel isolation, `>= 120 mm` spacing, zero mid-span circuit crossings & ST Malaysia `>= 300 mm` wet-zone clearance. |
+| `G28` | European wainscoting (`lint-wainscoting`) | Golden-ratio chair-rail proportion (`phi = 1.618`), automatic narrow-pier faux sliver frame culling, internal/external corner setbacks, baseboard skirting breathing margin & vertical column alignment. |
+| `G29` | 2-way loops & 48V track (`lint-lighting-loops`) | Residential 1/2/3-way switch parity & zero orphans, `<= 4` gangs/plate, `0` diagram crossings, `>= 20%` 48V magnetic track driver current/power headroom, `<= 3.0%` worst-case round-trip DC voltage drop & `>= 150 mm` driver hatch access. |
 
 ## Hard Agent Guardrails
 - **Zero External CDN in VR & Swatch Lab Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.
