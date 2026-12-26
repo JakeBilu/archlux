@@ -409,6 +409,8 @@ def evaluate_studio_scene(
     title: str = "",
     studio_config: StudioStackConfig | None = None,
     include_ablation: bool = True,
+    with_optics: bool = False,
+    optics_preset: str = "architectural_fullframe",
     out_compare_png: str | Path | None = None,
 ) -> dict[str, Any]:
     """
@@ -459,6 +461,18 @@ def evaluate_studio_scene(
         else None
     )
 
+    gate_g22_dict: dict[str, Any] | None = None
+    if with_optics:
+        from archlux.lint_gate import lint_optical_sensor_realism
+        from archlux.optics import finish_linear_frame
+
+        lum_after = 0.2126 * after_linear[:, :, 0] + 0.7152 * after_linear[:, :, 1] + 0.0722 * after_linear[:, :, 2]
+        valid_l = lum_after[(lum_after > 0.004) & (lum_after < 2.5)]
+        med_l = float(np.median(valid_l)) if valid_l.size > 64 else float(np.median(lum_after))
+        ev_norm = float(np.clip(np.log2(0.24 / max(med_l, 0.005)), -1.8, 2.2))
+        opt_res = finish_linear_frame(after_linear, preset=optics_preset, exposure_ev=ev_norm)
+        gate_g22_dict = lint_optical_sensor_realism(opt_res, label=f"{scene_id}:optics", strict=False).to_dict()
+
     ablation = compose_studio_stack_ablation(layers, cfg) if include_ablation else None
 
     saved_png: str | None = None
@@ -480,6 +494,7 @@ def evaluate_studio_scene(
         "resolution": [int(layers.beauty.shape[1]), int(layers.beauty.shape[0])],
         "elapsed_ms": elapsed_ms,
         "gate_g21": gate_g21.to_dict(),
+        "gate_g22_optics": gate_g22_dict,
         "before": {
             "total_score": round(float(before_score.total_score), 2),
             "axes": {
@@ -521,6 +536,8 @@ def run_multi_scene_benchmark(
     height: int = 144,
     studio_config: StudioStackConfig | None = None,
     include_ablation: bool = True,
+    with_optics: bool = False,
+    optics_preset: str = "architectural_fullframe",
     out_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """
@@ -551,6 +568,8 @@ def run_multi_scene_benchmark(
                     title=exr_p.name,
                     studio_config=studio_config,
                     include_ablation=include_ablation,
+                    with_optics=with_optics,
+                    optics_preset=optics_preset,
                     out_compare_png=cmp_png,
                 )
             )
@@ -572,6 +591,8 @@ def run_multi_scene_benchmark(
                 title=spec.title,
                 studio_config=studio_config,
                 include_ablation=include_ablation,
+                with_optics=with_optics,
+                optics_preset=optics_preset,
                 out_compare_png=cmp_png,
             )
             res["expected_archetype"] = spec.expected_archetype
@@ -582,26 +603,30 @@ def run_multi_scene_benchmark(
     mean_before = round(sum(r["before"]["total_score"] for r in results) / max(n, 1), 2)
     mean_after = round(sum(r["after"]["total_score"] for r in results) / max(n, 1), 2)
     g21_pass_count = sum(1 for r in results if r["gate_g21"]["passed"])
+    g22_pass_count = sum(1 for r in results if r["gate_g22_optics"] and r["gate_g22_optics"]["passed"])
     before_pass_count = sum(1 for r in results if r["before"]["gate_passed"])
     after_pass_count = sum(1 for r in results if r["after"]["gate_passed"])
     total_before_violations = sum(r["before"]["violation_count"] for r in results)
     total_after_violations = sum(r["after"]["violation_count"] for r in results)
 
+    all_ok = (g21_pass_count == n and after_pass_count == n and (not with_optics or g22_pass_count == n))
     return {
-        "benchmark_version": "0.6.2",
+        "benchmark_version": "0.8.1",
         "source_mode": source_mode,
         "scene_count": n,
+        "with_optics": bool(with_optics),
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
         "aggregate": {
             "mean_score_before": mean_before,
             "mean_score_after": mean_after,
             "mean_score_delta": round(mean_after - mean_before, 2),
             "g21_multipass_passed": f"{g21_pass_count}/{n}",
+            "g22_optics_passed": f"{g22_pass_count}/{n}" if with_optics else None,
             "gates_passed_before": f"{before_pass_count}/{n}",
             "gates_passed_after": f"{after_pass_count}/{n}",
             "violations_before": total_before_violations,
             "violations_after": total_after_violations,
-            "all_passed": (g21_pass_count == n and after_pass_count == n),
+            "all_passed": all_ok,
         },
         "scenes": results,
     }

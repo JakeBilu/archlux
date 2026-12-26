@@ -111,7 +111,7 @@ def test_repo_viewer_demo_and_agent_skill_files_exist_and_stay_synced() -> None:
     assert skill_root.is_file() and skill_mirror.is_file()
     assert skill_root.read_text(encoding="utf-8") == skill_mirror.read_text(encoding="utf-8")
     assert "name: archlux" in skill_root.read_text(encoding="utf-8")
-    assert __version__ == "0.8.0"
+    assert __version__ == "0.8.1"
     for filename in ("index.html", "viewer_demo.html", "swatch_lab.html", "lightmix_lab.html"):
         assert f"v{__version__}" in (viewer.parent / filename).read_text(encoding="utf-8")
     assert 'rel="preload" as="fetch" href="media/demo01_baked_gi.glb"' in viewer.read_text(encoding="utf-8")

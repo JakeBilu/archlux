@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.8.0."""
+"""Command-line interface for ArchLux v0.8.1."""
 
 from __future__ import annotations
 
@@ -174,6 +174,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--width", type=int, default=256, help="Synthetic benchmark width in pixels (default 256)")
     p_bench.add_argument("--height", type=int, default=144, help="Synthetic benchmark height in pixels (default 144)")
     p_bench.add_argument("--no-ablation", action="store_true", help="Skip per-stage 6-pass ablation telemetry for faster runs")
+    p_bench.add_argument("--with-optics", action="store_true", help="Also run pre-exposure camera optics (archlux.optics) & Gate G22 per scene")
     p_bench.add_argument("--out-json", default=None, help="Optional output JSON benchmark report path")
     p_bench.add_argument("--out-md", default=None, help="Optional output Markdown benchmark summary path")
     p_bench.add_argument("--out-dir", default=None, help="Optional output directory for side-by-side PNG comparisons")
@@ -438,6 +439,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             width=int(args.width),
             height=int(args.height),
             include_ablation=not bool(args.no_ablation),
+            with_optics=bool(args.with_optics),
             out_dir=args.out_dir,
         )
         if args.out_json:

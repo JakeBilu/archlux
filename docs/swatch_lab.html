@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ArchLux v0.8.0 Swatch PBR Lab — Zero-CDN WebGL2 Architectural Material Darkroom</title>
+<title>ArchLux v0.8.1 Swatch PBR Lab — Zero-CDN WebGL2 Architectural Material Darkroom</title>
 <style>
 :root{
   --bg:#0b0c0e;
@@ -128,7 +128,7 @@ main.stage{grid-row:2;position:relative;overflow:hidden;background:radial-gradie
 <div id="shell">
   <header class="top">
     <div class="brand">
-      <div class="brand-mark">Arch<i>Lux</i> v0.8.0</div>
+      <div class="brand-mark">Arch<i>Lux</i> v0.8.1</div>
       <div class="brand-sub">Swatch PBR Lab · Zero-CDN WebGL2 Darkroom · G18</div>
     </div>
     <div class="top-right">
@@ -148,7 +148,7 @@ main.stage{grid-row:2;position:relative;overflow:hidden;background:radial-gradie
     </div>
 
     <div class="sec">
-      <div class="sec-h"><span>02 / Material Physics Profile</span><small>4 Presets</small></div>
+      <div class="sec-h"><span>02 / Material Physics Profile</span><small>6 Presets</small></div>
       <div class="prof-list" id="profList">
         <button class="prof-btn on" data-prof="matte_wood_laminate">
           <span><span class="pname">Matte Wood Laminate</span><span class="pdesc">Pore bandpass · macro grain lock · zero knot pits</span></span>
@@ -164,6 +164,14 @@ main.stage{grid-row:2;position:relative;overflow:hidden;background:radial-gradie
         </button>
         <button class="prof-btn" data-prof="brushed_metal_anodized">
           <span><span class="pname">Brushed Metal / Anodized</span><span class="pdesc">Anisotropic micro-striae · metallic 0.88–0.99</span></span>
+          <span class="pdot"></span>
+        </button>
+        <button class="prof-btn" data-prof="fluted_wood_slats">
+          <span><span class="pname">Fluted / Ribbed Timber</span><span class="pdesc">Cross-axis rib relief · valley AO 0.26–1.0 · wood pores</span></span>
+          <span class="pdot"></span>
+        </button>
+        <button class="prof-btn" data-prof="glazed_ceramic_tile">
+          <span><span class="pname">Glazed Ceramic / Zellige</span><span class="pdesc">Glossy glaze R 0.06–0.18 · matte mortar grout 0.78–0.90</span></span>
           <span class="pdot"></span>
         </button>
       </div>
@@ -204,6 +212,10 @@ main.stage{grid-row:2;position:relative;overflow:hidden;background:radial-gradie
       <div class="toggle-row">
         <div><span>Seamless Tile Quilting</span><small>2-band offset cosine blend</small></div>
         <button class="sw-btn on" id="seamlessBtn">ON</button>
+      </div>
+      <div class="toggle-row">
+        <div><span>Flash Glare Suppression</span><small>Removes showroom spotlight hotspots</small></div>
+        <button class="sw-btn on" id="glareBtn">ON</button>
       </div>
     </div>
 
@@ -304,6 +316,28 @@ const PROFILES = {
     coatWeight: 0.0, coatRough: 0.2,
     specF0: 0.04, sheenWeight: 0.0, aniso: 0.60,
     tag: "Anisotropic striae · metallic 0.94"
+  },
+  fluted_wood_slats: {
+    name: "Fluted / Ribbed Timber Wall Panel",
+    defaultGeo: "plank",
+    illumStrength: 0.80,
+    normalStrength: 2.80,
+    roughBase: 0.42, roughMin: 0.30, roughMax: 0.76,
+    metalBase: 0.0, aoStrength: 0.62,
+    coatWeight: 0.18, coatRough: 0.24,
+    specF0: 0.045, sheenWeight: 0.0, aniso: 0.22,
+    tag: "Cross-axis rib relief · valley AO"
+  },
+  glazed_ceramic_tile: {
+    name: "Glossy Glazed Ceramic / Zellige Tile",
+    defaultGeo: "tile",
+    illumStrength: 0.82,
+    normalStrength: 1.35,
+    roughBase: 0.12, roughMin: 0.06, roughMax: 0.90,
+    metalBase: 0.0, aoStrength: 0.42,
+    coatWeight: 0.78, coatRough: 0.05,
+    specF0: 0.052, sheenWeight: 0.0, aniso: 0.0,
+    tag: "Glossy kiln glaze · matte mortar grout"
   }
 };
 
@@ -321,6 +355,7 @@ const state = {
   light: "6500k",
   view: "pbr",
   seamless: true,
+  removeGlare: true,
   azimuth: 38,
   elevation: 22,
   normalMult: 1.0,
@@ -499,7 +534,7 @@ function generateBuiltInSwatch(profile, n) {
         rgb[i * 3 + 2] = 0.70 * rel;
       }
     }
-  } else {
+  } else if (profile === "brushed_metal_anodized") {
     const striae = makePeriodicNoise(n, 401, 22, 1, 1);
     const sheen = makePeriodicNoise(n, 402, 42, 16, 2);
     for (let i = 0; i < n * n; i++) {
@@ -508,8 +543,91 @@ function generateBuiltInSwatch(profile, n) {
       rgb[i * 3 + 1] = Math.max(0, Math.min(1, 0.60 * mod));
       rgb[i * 3 + 2] = Math.max(0, Math.min(1, 0.46 * mod));
     }
+  } else if (profile === "fluted_wood_slats") {
+    const pores = makePeriodicNoise(n, 501, 1, 10, 1);
+    const grain = makePeriodicNoise(n, 502, 2, 32, 2);
+    const flutes = 14.0;
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const i = y * n + x;
+        const rib = 0.5 + 0.5 * Math.cos(2 * Math.PI * (x / n) * flutes);
+        const shade = Math.max(0.18, Math.min(1.0, 0.32 + 0.68 * Math.pow(rib, 0.65)));
+        const pMod = Math.max(0.65, Math.min(1.2, 1.0 + 0.08 * grain[i] - 0.14 * Math.max(0, pores[i] - 0.9)));
+        rgb[i * 3] = Math.max(0, Math.min(1, 0.48 * shade * pMod));
+        rgb[i * 3 + 1] = Math.max(0, Math.min(1, 0.35 * shade * pMod));
+        rgb[i * 3 + 2] = Math.max(0, Math.min(1, 0.24 * shade * pMod));
+      }
+    }
+  } else {
+    const mottle = makePeriodicNoise(n, 601, 16, 16, 2);
+    const cols = 6.0, rows = 6.0;
+    for (let y = 0; y < n; y++) {
+      const yy = y / n;
+      const gy = Math.abs(((yy * rows) % 1.0) - 0.5) > 0.465;
+      for (let x = 0; x < n; x++) {
+        const xx = x / n;
+        const gx = Math.abs(((xx * cols) % 1.0) - 0.5) > 0.465;
+        const i = y * n + x;
+        if (gx || gy) {
+          rgb[i * 3] = 0.34; rgb[i * 3 + 1] = 0.33; rgb[i * 3 + 2] = 0.31;
+        } else {
+          const cid = (Math.floor(xx * cols) * 13 + Math.floor(yy * rows) * 7) | 0;
+          const cv = (((cid * 37) % 19) / 19.0 - 0.5) * 0.06;
+          const mv = mottle[i] * 0.035;
+          rgb[i * 3] = Math.max(0, Math.min(1, 0.66 + cv + mv));
+          rgb[i * 3 + 1] = Math.max(0, Math.min(1, 0.70 + cv + mv));
+          rgb[i * 3 + 2] = Math.max(0, Math.min(1, 0.65 + cv + mv));
+        }
+      }
+    }
   }
   return rgb;
+}
+
+function suppressSpecularGlare(srcRGB, n) {
+  const N = n * n;
+  const lin = new Float32Array(N * 3);
+  const luma = new Float32Array(N);
+  const sat = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const r = srgbToLin(srcRGB[i * 3]), g = srgbToLin(srcRGB[i * 3 + 1]), b = srgbToLin(srcRGB[i * 3 + 2]);
+    lin[i * 3] = r; lin[i * 3 + 1] = g; lin[i * 3 + 2] = b;
+    luma[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    sat[i] = (mx - mn) / Math.max(mx, 1e-4);
+  }
+  const sig = Math.max(14, Math.round(n * 0.18));
+  const lBroad = gaussApprox(luma, n, sig, false);
+  const sBroad = gaussApprox(sat, n, sig, false);
+  const rawMask = new Float32Array(N);
+  let glareHits = 0;
+  for (let i = 0; i < N; i++) {
+    const exc = Math.max(0, luma[i] - lBroad[i] - 0.14);
+    const sDrop = Math.max(0, Math.min(1, (sBroad[i] - sat[i]) / Math.max(sBroad[i] + 0.04, 0.08)));
+    const bGate = Math.max(0, Math.min(1, exc / 0.22));
+    const cOrE = Math.max(sDrop, Math.max(0, Math.min(1, (luma[i] - lBroad[i] - 0.30) / 0.20)));
+    rawMask[i] = Math.max(0, Math.min(1, bGate * cOrE));
+    if (rawMask[i] > 0.08) glareHits++;
+  }
+  if (glareHits / N < 0.0005) return srcRGB;
+  const mask = gaussApprox(rawMask, n, Math.max(2, Math.round(n * 0.015)), false);
+  const sortedL = Float32Array.from(luma).sort();
+  const refL = sortedL[Math.floor(N * 0.55)];
+  const out = new Float32Array(N * 3);
+  for (let c = 0; c < 3; c++) {
+    const ch = new Float32Array(N);
+    for (let i = 0; i < N; i++) ch[i] = lin[i * 3 + c];
+    const chB = gaussApprox(ch, n, sig, false);
+    const chSm = gaussApprox(ch, n, Math.max(2, Math.round(n * 0.012)), false);
+    for (let i = 0; i < N; i++) {
+      const hf = ch[i] - chSm[i];
+      const tgtL = Math.min(lBroad[i], Math.max(refL * 1.15, 0.08));
+      const rec = Math.max(0, Math.min(1, chB[i] * (tgtL / Math.max(lBroad[i], 1e-4)) + hf));
+      const w = 0.85 * Math.max(0, Math.min(1, mask[i]));
+      out[i * 3 + c] = linToSrgb(Math.max(0, Math.min(1, ch[i] * (1 - w) + rec * w)));
+    }
+  }
+  return out;
 }
 
 // ---------------- Clean-Room Browser Physics-Banded PBR Synthesizer ----------------
@@ -580,19 +698,20 @@ function makeSeamlessRGB(src, n) {
   return out;
 }
 
-function synthesizePBR(srcRGB, profileKey, seamless) {
+function synthesizePBR(srcRGB, profileKey, seamless, removeGlare = true) {
   const t0 = performance.now();
   const n = TEX_SIZE;
   const N = n * n;
   const spec = PROFILES[profileKey];
+  const deglared = removeGlare ? suppressSpecularGlare(srcRGB, n) : srcRGB;
 
   // 1. Ultra-low-frequency homomorphic illumination flattening in linear log-luma space
   const lin = new Float32Array(N * 3);
   const logL = new Float32Array(N);
   for (let i = 0; i < N; i++) {
-    const r = srgbToLin(srcRGB[i * 3]);
-    const g = srgbToLin(srcRGB[i * 3 + 1]);
-    const b = srgbToLin(srcRGB[i * 3 + 2]);
+    const r = srgbToLin(deglared[i * 3]);
+    const g = srgbToLin(deglared[i * 3 + 1]);
+    const b = srgbToLin(deglared[i * 3 + 2]);
     lin[i * 3] = r; lin[i * 3 + 1] = g; lin[i * 3 + 2] = b;
     const L = Math.max(1e-4, 0.2126 * r + 0.7152 * g + 0.0722 * b);
     logL[i] = Math.log(L);
@@ -724,7 +843,7 @@ function synthesizePBR(srcRGB, profileKey, seamless) {
     for (let i = 0; i < N; i++) {
       ao[i] = Math.max(0.38, Math.min(1.0, 1.0 - spec.aoStrength * (0.65 * crev[i] + 0.35 * crevSoft[i])));
     }
-  } else {
+  } else if (profileKey === "brushed_metal_anodized") {
     const b3 = gaussApprox(luma, n, 3.0, seamless);
     const hp = new Float32Array(N);
     for (let i = 0; i < N; i++) hp[i] = luma[i] - b3[i];
@@ -740,6 +859,48 @@ function synthesizePBR(srcRGB, profileKey, seamless) {
       roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, spec.roughBase + 0.095 * grv - 0.035 * Math.max(0, bs) + 0.014 * smudge[i]));
       metallic[i] = Math.max(0.86, Math.min(0.99, spec.metalBase - 0.06 * grv + 0.02 * Math.max(0, bs)));
       ao[i] = Math.max(0.82, Math.min(1.0, 1.0 - spec.aoStrength * grv));
+    }
+  } else if (profileKey === "fluted_wood_slats") {
+    const slatProf = gaussAniso(luma, n, 1.4, 10.0, seamless);
+    const macroBase = gaussApprox(slatProf, n, Math.max(10, Math.round(n * 0.08)), seamless);
+    const diff = new Float32Array(N);
+    for (let i = 0; i < N; i++) diff[i] = slatProf[i] - macroBase[i];
+    const fluteBand = robustNorm(diff, 2.4);
+    const b2 = gaussApprox(luma, n, 2.2, seamless);
+    const hp = new Float32Array(N);
+    for (let i = 0; i < N; i++) hp[i] = luma[i] - b2[i];
+    const pores = robustNorm(gaussAniso(hp, n, 0.7, 4.5, seamless), 2.8);
+    const trough = new Float32Array(N);
+    for (let i = 0; i < N; i++) trough[i] = Math.max(0, -fluteBand[i]);
+    const trSoft = gaussApprox(trough, n, 2.2, seamless);
+    const smudge = makePeriodicNoise(n, 811, 18, 18, 2);
+    for (let i = 0; i < N; i++) {
+      height[i] = Math.max(0.04, Math.min(0.96, 0.50 + 0.36 * fluteBand[i] + 0.08 * pores[i]));
+      const pPit = Math.max(0, -pores[i]);
+      const tAo = 0.72 * trough[i] + 0.28 * trSoft[i];
+      ao[i] = Math.max(0.26, Math.min(1.0, 1.0 - spec.aoStrength * (0.82 * tAo + 0.18 * pPit)));
+      roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, spec.roughBase + 0.24 * trough[i] + 0.10 * pPit - 0.07 * Math.max(0, fluteBand[i]) + 0.018 * smudge[i]));
+    }
+  } else {
+    const locRef = gaussApprox(luma, n, Math.max(5, Math.round(n * 0.025)), seamless);
+    const groutRaw = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const dip = Math.max(0, Math.min(1, (locRef[i] - luma[i]) / Math.max(locRef[i] + 0.05, 0.12)));
+      groutRaw[i] = Math.max(0, Math.min(1, (dip - 0.16) / 0.28));
+    }
+    const gMask = gaussApprox(groutRaw, n, 1.6, seamless);
+    const gAoSoft = gaussApprox(gMask, n, 2.0, seamless);
+    const gWave = makePeriodicNoise(n, 821, 12, 12, 2);
+    const mGlaze = makePeriodicNoise(n, 822, 2, 2, 1);
+    const gGrain = makePeriodicNoise(n, 823, 1, 1, 1);
+    for (let i = 0; i < N; i++) {
+      const gm = Math.max(0, Math.min(1, gMask[i]));
+      const fH = 0.64 + 0.028 * gWave[i] + 0.008 * mGlaze[i];
+      height[i] = Math.max(0.12, Math.min(0.90, fH * (1 - gm) + 0.28 * gm));
+      const fR = spec.roughBase + 0.035 * Math.abs(gWave[i]) + 0.012 * mGlaze[i];
+      const gR = 0.84 + 0.04 * gGrain[i];
+      roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, fR * (1 - gm) + gR * gm));
+      ao[i] = Math.max(0.45, Math.min(1.0, 1.0 - spec.aoStrength * (0.65 * gm + 0.35 * gAoSoft[i])));
     }
   }
 
@@ -809,12 +970,20 @@ function synthesizePBR(srcRGB, profileKey, seamless) {
   }
   const edgeJump = Math.max(tb / n, lr / n);
   const flatPct = (flatCount / N) * 100;
+  let hMean = 0, hSq = 0, aoMin = 1;
+  for (let i = 0; i < N; i++) { hMean += height[i]; if (ao[i] < aoMin) aoMin = ao[i]; }
+  hMean /= N;
+  for (let i = 0; i < N; i++) { const d = height[i] - hMean; hSq += d * d; }
+  const hStd = Math.sqrt(hSq / N);
+  const rP10 = new Float32Array(roughness).sort()[Math.floor(N * 0.10)];
   const g18Pass = (
     albMean <= 0.76 &&
     albP99 <= 0.82 &&
     maxUnitErr < 1e-3 &&
     (profileKey !== "honed_stone_porcelain" || (flatPct >= 92.0 && veinDrop <= 0.10)) &&
     (profileKey !== "woven_fabric_boucle" || rMin >= 0.84) &&
+    (profileKey !== "fluted_wood_slats" || (hStd >= 0.08 && aoMin <= 0.85)) &&
+    (profileKey !== "glazed_ceramic_tile" || rP10 <= 0.24) &&
     (!seamless || edgeJump <= 0.08)
   );
 
@@ -1433,7 +1602,7 @@ function mat4Mul(a, b) {
 // ---------------- Synthesis Pipeline Wiring & HUD Updates ----------------
 function rebuildMaterial() {
   const src = state.customSwatch || generateBuiltInSwatch(state.profile, TEX_SIZE);
-  const res = synthesizePBR(src, state.profile, state.seamless);
+  const res = synthesizePBR(src, state.profile, state.seamless, state.removeGlare);
   state.maps = res;
 
   const u8Src = floatRGBToU8RGBA(res.srcRGB, res.n);
@@ -1687,6 +1856,13 @@ document.getElementById("seamlessBtn").addEventListener("click", () => {
   b.classList.toggle("on", state.seamless);
   rebuildMaterial();
 });
+document.getElementById("glareBtn").addEventListener("click", () => {
+  state.removeGlare = !state.removeGlare;
+  const b = document.getElementById("glareBtn");
+  b.textContent = state.removeGlare ? "ON" : "OFF";
+  b.classList.toggle("on", state.removeGlare);
+  rebuildMaterial();
+});
 
 // Drag & drop + file picker
 const dz = document.getElementById("dropzone");
@@ -1728,7 +1904,7 @@ window.ArchLuxSwatchLab = {
 
 (function initFromQuery() {
   const q = new URLSearchParams(window.location.search);
-  const alias = { wood: "matte_wood_laminate", stone: "honed_stone_porcelain", fabric: "woven_fabric_boucle", metal: "brushed_metal_anodized" };
+  const alias = { wood: "matte_wood_laminate", stone: "honed_stone_porcelain", fabric: "woven_fabric_boucle", metal: "brushed_metal_anodized", fluted: "fluted_wood_slats", glazed: "glazed_ceramic_tile", zellige: "glazed_ceramic_tile" };
   const pRaw = q.get("profile");
   const p = alias[pRaw] || (PROFILES[pRaw] ? pRaw : "matte_wood_laminate");
   const g = q.get("geo") || PROFILES[p].defaultGeo;

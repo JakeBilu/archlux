@@ -102,7 +102,8 @@ __PRELOAD__<title>__TITLE__ — ArchLux v__VERSION__ Cycles Baked-GI VR</title>
 <style>
 :root{--bg:#101113;--glass:rgba(18,18,21,.84);--line:rgba(255,255,255,.15);--ink:#f5f5f7;--mute:#9aa0aa;--acc:#22c55e;--warn:#f59e0b;--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 13px/1.4 var(--sans);user-select:none;-webkit-user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 13px/1.4 var(--sans);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#glcanvas{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #app{display:flex;width:100%;height:100%;position:relative}
 #pane2d{width:340px;min-width:260px;max-width:46vw;height:100%;background:#fbfbfa;color:#111;border-right:1px solid #d4d4d8;display:flex;flex-direction:column;transition:width .22s ease,min-width .22s ease;z-index:5}
 #pane2d.collapsed{width:0;min-width:0;overflow:hidden;border-right:0}
@@ -152,6 +153,11 @@ select option{background:#18181b;color:#f5f5f7}
 #bqModal td.r{text-align:right;font-family:var(--mono)}
 .fps-badge{font:600 10.5px var(--mono);color:#cbd5e1;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .help-txt{font:10.5px var(--mono);color:var(--mute)}
+#joystick{position:absolute;left:18px;bottom:76px;width:116px;height:116px;border-radius:50%;background:rgba(20,20,24,.56);border:1.5px solid rgba(255,255,255,.26);backdrop-filter:blur(10px);z-index:12;display:none;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#joystick .joy-ring{position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.18);pointer-events:none}
+#joystick .joy-knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:none;transition:transform .04s linear}
+#touchLookHint{position:absolute;right:18px;bottom:84px;padding:6px 10px;border-radius:8px;background:rgba(20,20,24,.64);border:1px solid rgba(255,255,255,.16);font:500 10.5px var(--mono);color:rgba(255,255,255,.78);pointer-events:none;z-index:11;display:none;letter-spacing:.04em}
+@media(pointer:coarse),(any-pointer:coarse){#joystick{display:block}#touchLookHint{display:block}#desktopHelpBar{display:none}}
 @media(max-width:820px){#pane2d{position:absolute;top:0;left:0;bottom:0;width:280px;box-shadow:6px 0 24px rgba(0,0,0,.45)}#pane2d.collapsed{width:0}}
 </style>
 </head>
@@ -201,10 +207,15 @@ select option{background:#18181b;color:#f5f5f7}
           <div id="doorBar" style="display:flex;gap:5px;flex-wrap:wrap"></div>
         </div>
       </div>
-      <div class="bar">
+      <div class="bar" id="desktopHelpBar">
         <span class="help-txt">DRAG: LOOK · WASD: WALK · SPACE/CLICK: DOOR · CLICK 2D: TELEPORT · IDLE 0FPS SLEEP</span>
       </div>
     </div>
+    <div id="joystick" aria-label="360 virtual walk joystick">
+      <div class="joy-ring"></div>
+      <div class="joy-knob" id="joyKnob"></div>
+    </div>
+    <div id="touchLookHint">DRAG RIGHT SIDE TO LOOK AROUND</div>
     <div id="bqModal">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div><b style="font-size:14px">Bill of Quantities (Indicative USD)</b><div style="font:10px var(--mono);color:var(--mute)">SINGLE-SOURCE AUTOMATED TAKEOFF</div></div>
@@ -1290,14 +1301,17 @@ function render2D(){
   ctx2.restore();
 }
 
-// ---- Interaction: Drag Look, WASD, Reticle Door Toggle, Click 2D Teleport ----
+// ---- Interaction: Dual-Touch 360 Joystick + Look, WASD, Reticle Door, 2D Teleport ----
 const keys = {};
 window.addEventListener("keydown", e => {
+  if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   keys[e.code] = true;
-  if(e.code === "Space" || e.code === "KeyE"){ toggleNearestReticleDoor(); }
+  if(e.code === "Space" || e.code === "KeyE"){ e.preventDefault(); toggleNearestReticleDoor(); }
   wake("key");
 });
 window.addEventListener("keyup", e => { keys[e.code] = false; });
+const selStyleEl = document.getElementById("selStyle");
+if(selStyleEl){ selStyleEl.addEventListener("change", () => selStyleEl.blur()); }
 
 function findReticleDoor(){
   const dx=Math.cos(cam.yaw), dy=Math.sin(cam.yaw);
@@ -1316,10 +1330,18 @@ function toggleNearestReticleDoor(){
   wake("doorToggle");
 }
 
-let drag = false, dragMoved = false, lx = 0, ly = 0;
-glCanvas.addEventListener("pointerdown", e => { drag=true; dragMoved=false; lx=e.clientX; ly=e.clientY; glCanvas.setPointerCapture(e.pointerId); wake("ptr"); });
+// Multi-touch safe camera look (isolated by pointerId so left joystick & right look work simultaneously)
+let lookPointerId = null, drag = false, dragMoved = false, lx = 0, ly = 0;
+glCanvas.addEventListener("pointerdown", e => {
+  if(e.pointerType === "mouse" && e.button !== 0) return;
+  if(lookPointerId !== null) return;
+  lookPointerId = e.pointerId;
+  drag = true; dragMoved = false; lx = e.clientX; ly = e.clientY;
+  try { glCanvas.setPointerCapture(e.pointerId); } catch(_) {}
+  wake("ptr");
+});
 glCanvas.addEventListener("pointermove", e => {
-  if(!drag) return;
+  if(!drag || e.pointerId !== lookPointerId) return;
   const dx = e.clientX - lx, dy = e.clientY - ly;
   if(Math.hypot(dx,dy) > 3) dragMoved = true;
   lx = e.clientX; ly = e.clientY;
@@ -1332,7 +1354,65 @@ glCanvas.addEventListener("pointermove", e => {
   }
   wake("drag");
 });
-glCanvas.addEventListener("pointerup", () => { if(!dragMoved && navMode==="walk") toggleNearestReticleDoor(); drag=false; });
+function endLookPointer(e){
+  if(e.pointerId !== lookPointerId) return;
+  if(e.type === "pointerup" && !dragMoved && navMode === "walk") toggleNearestReticleDoor();
+  lookPointerId = null; drag = false;
+}
+glCanvas.addEventListener("pointerup", endLookPointer);
+glCanvas.addEventListener("pointercancel", endLookPointer);
+glCanvas.addEventListener("contextmenu", e => e.preventDefault());
+
+// Bottom-left 360-degree mobile/tablet virtual thumbstick (supports tap nudge + sustained 60fps walk + 0fps release sleep)
+const joyEl = document.getElementById("joystick");
+const joyKnob = document.getElementById("joyKnob");
+let joyPointerId = null, joyX = 0, joyY = 0, joyDownMs = 0, joyMoved = false;
+function updateJoyFromPoint(clientX, clientY){
+  if(!joyEl) return;
+  const r = joyEl.getBoundingClientRect();
+  const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
+  const maxR = r.width * 0.36;
+  let dx = clientX - cx, dy = clientY - cy;
+  const len = Math.hypot(dx, dy);
+  if(len > maxR){ dx = dx * maxR / len; dy = dy * maxR / len; }
+  joyX = dx / maxR; joyY = dy / maxR;
+  if(Math.hypot(joyX, joyY) > 0.14) joyMoved = true;
+  if(joyKnob) joyKnob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+  wake("joy");
+}
+function resetJoy(e){
+  if(e && e.pointerId !== joyPointerId) return;
+  if(joyPointerId !== null && (performance.now() - joyDownMs) < 220 && joyMoved && navMode === "walk"){
+    // Quick directional thumb tap -> crisp 0.42m smooth glide step
+    const fx = Math.cos(cam.yaw), fy = Math.sin(cam.yaw);
+    const rx = Math.sin(cam.yaw), ry = -Math.cos(cam.yaw);
+    const step = 0.42;
+    const len = Math.max(0.25, Math.hypot(joyX, joyY));
+    const nx = cam.x + (fx * (-joyY / len) + rx * (joyX / len)) * step;
+    const ny = cam.y + (fy * (-joyY / len) + ry * (joyX / len)) * step;
+    cam.glideTo = { x: Math.max(b.x0+0.18, Math.min(b.x1-0.18, nx)), y: Math.max(b.y0+0.18, Math.min(b.y1-0.18, ny)) };
+    wake("joyTap");
+  }
+  joyPointerId = null; joyX = 0; joyY = 0; joyMoved = false;
+  if(joyKnob) joyKnob.style.transform = "translate3d(0,0,0)";
+}
+if(joyEl){
+  joyEl.addEventListener("pointerdown", e => {
+    e.stopPropagation();
+    if(joyPointerId !== null) return;
+    joyPointerId = e.pointerId; joyDownMs = performance.now(); joyMoved = false;
+    try { joyEl.setPointerCapture(e.pointerId); } catch(_) {}
+    updateJoyFromPoint(e.clientX, e.clientY);
+  });
+  joyEl.addEventListener("pointermove", e => {
+    if(e.pointerId !== joyPointerId) return;
+    e.stopPropagation();
+    updateJoyFromPoint(e.clientX, e.clientY);
+  });
+  joyEl.addEventListener("pointerup", resetJoy);
+  joyEl.addEventListener("pointercancel", resetJoy);
+  joyEl.addEventListener("contextmenu", e => e.preventDefault());
+}
 glCanvas.addEventListener("wheel", e => {
   if(navMode === "orbit"){
     cam.orbitDist = Math.max(2.5, Math.min(28.0, cam.orbitDist * (1 + e.deltaY * 0.001)));
@@ -1368,6 +1448,13 @@ function tick(now){
   if(keys.KeyS || keys.ArrowDown){ cam.x-=fx*spd; cam.y-=fy*spd; cam.glideTo=null; animating=true; }
   if(keys.KeyD || keys.ArrowRight){ cam.x+=rx*spd; cam.y+=ry*spd; cam.glideTo=null; animating=true; }
   if(keys.KeyA || keys.ArrowLeft){ cam.x-=rx*spd; cam.y-=ry*spd; cam.glideTo=null; animating=true; }
+  if(joyPointerId !== null && Math.hypot(joyX, joyY) > 0.12){
+    const jSpd = 1.82 * dt;
+    cam.x += (fx * (-joyY) + rx * joyX) * jSpd;
+    cam.y += (fy * (-joyY) + ry * joyX) * jSpd;
+    cam.glideTo = null;
+    animating = true;
+  }
 
   if(cam.glideTo){
     const gx = cam.glideTo.x - cam.x, gy = cam.glideTo.y - cam.y;
@@ -1399,7 +1486,7 @@ function tick(now){
   render3D();
   render2D();
 
-  if(animating || drag || (now - lastWakeMs) < SLEEP_TIMEOUT_MS){
+  if(animating || drag || joyPointerId !== null || (now - lastWakeMs) < SLEEP_TIMEOUT_MS){
     rafId = requestAnimationFrame(tick);
   } else {
     rafId = null;

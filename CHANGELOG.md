@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1 — Mobile dual-touch 360° VR joystick, 6-profile Swatch Lab glare removal & `G22` optics studio benchmark · 2026-12-26
+
+- **Mobile & Tablet 360° Dual-Touch VR Walkthrough (`archlux.vr_exporter`, [`docs/viewer_demo.html`](docs/viewer_demo.html))**:
+  - Automatically renders a bottom-left 360° virtual thumbstick (`#joystick`) and non-blocking bottom-right look hint (`pointer-events: none`) on coarse-pointer touchscreens (`@media (pointer: coarse), (any-pointer: coarse)`).
+  - Isolates left-thumb walk (`joyPointerId`) and right-side look (`lookPointerId`) so users can walk and rotate camera simultaneously, supports quick directional tap nudges (`0.42 m` smooth glide) plus `1.82 m/s` sustained walking with `0 fps` release sleep, prevents Android/iOS long-press text-selection `pointercancel` drops (`touch-action: none`, `-webkit-touch-callout: none`), and blurs `<select>` after changes so WASD/arrow keys stay responsive.
+- **6-Profile Browser Swatch PBR Lab & Flash Glare Suppression ([`docs/swatch_lab.html`](docs/swatch_lab.html))**:
+  - Brings the zero-CDN WebGL2 Swatch Darkroom into full parity with `archlux.swatch_pbr`: adds `fluted_wood_slats` and `glazed_ceramic_tile` built-in specimens, physics synthesizers, `?profile=fluted` / `?profile=glazed` query presets, extended live `G18` checks, and an interactive **Flash Glare Suppression** toggle (`#glareBtn`).
+- **Pre-Exposure Optics + `G22` Multi-Scene Studio Benchmark (`archlux.studio_benchmark`, CLI `archlux benchmark-studio --with-optics`)**:
+  - Runs `archlux.optics.finish_linear_frame` + `G22_OPTICAL_SENSOR_REALISM` directly over the 4-room linear Studio Post-Stack benchmark (`G21` `4/4 PASS`, `G22` `4/4 PASS`, `G5–G12` `4/4 PASS`).
+- **Tests**: adds 4 verification suites (`tests/test_v081_vr_mobile_swatch_optics_bench.py`, incl. `node --check` JS validation across all 3 zero-CDN browser labs) for **286 passed** total.
+
 ## 0.8.0 — Interior finishes, tropical GI and measured junctions (`G23–G26`) · 2026-12-26
 
 - Added NumPy swatch modifiers and reusable Blender groups for grazing-angle wipes, two-scale plaster, tile joints and HPL edge wear.
