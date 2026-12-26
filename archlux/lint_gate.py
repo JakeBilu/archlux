@@ -2774,3 +2774,85 @@ def lint_architectural_junction_detailing(scene_or_spec: Any, *, strict: bool = 
 def lint_wet_area_drop_and_plinth(scene_or_spec: Any, *, strict: bool = True) -> GateReport:
     """G26. Validate physical drops and gravity drainage along with any stove base."""
     return _lint_junctions(scene_or_spec, G26_WET_AREA_DROP_AND_PLINTH, _check_wet, strict)
+
+
+G27_PERPENDICULAR_MEP_SYMBOLS = "G27_PERPENDICULAR_MEP_SYMBOLS"
+
+
+def lint_perpendicular_mep_symbols(
+    layout_or_path: Any,
+    *,
+    max_normal_angle_dev_deg: float = 2.0,
+    max_host_snap_offset_mm: float = 25.0,
+    max_label_rotation_deg: float = 0.5,
+    min_symbol_spacing_mm: float = 120.0,
+    min_wet_clearance_mm: float = 300.0,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G27. Audit 2D architectural electrical/ELV layouts for:
+      1. 90 deg outward-normal wall/cabinet snap (``─∩(N)┼─`` perpendicularity)
+      2. Strictly 0 deg upright quantity & code labels (``13A/T/W/AC/WH/SP/SW/BL``)
+      3. Existing vs. New multi-color channel/layer isolation
+      4. Non-overlapping symbol spacing (>= 120 mm) & non-crossing local circuits
+      5. ST Malaysia / MS IEC 60364 wet-zone clearance (>= 300 mm, >= 600 mm shower/bath)
+    """
+    from archlux.electrical_layout import ElectricalLayoutPlan, audit_electrical_layout, build_demo_electrical_layout
+
+    code = G27_PERPENDICULAR_MEP_SYMBOLS
+    violations: list[GateViolation] = []
+    summary: dict[str, Any] = {"verdict": "FAIL"}
+    try:
+        if isinstance(layout_or_path, ElectricalLayoutPlan):
+            plan = layout_or_path
+        elif isinstance(layout_or_path, dict):
+            plan = ElectricalLayoutPlan.from_dict(layout_or_path)
+        elif isinstance(layout_or_path, (str, Path)):
+            s = str(layout_or_path).strip()
+            if s.lower() in {"demo", "demo01"}:
+                plan = build_demo_electrical_layout()
+            else:
+                plan = ElectricalLayoutPlan.load_json(s)
+        else:
+            raise TypeError(f"Unsupported MEP layout input: {type(layout_or_path).__name__}")
+
+        audit = audit_electrical_layout(
+            plan,
+            max_normal_angle_dev_deg=max_normal_angle_dev_deg,
+            max_host_snap_offset_mm=max_host_snap_offset_mm,
+            max_label_rotation_deg=max_label_rotation_deg,
+            min_symbol_spacing_mm=min_symbol_spacing_mm,
+            min_wet_clearance_mm=min_wet_clearance_mm,
+        )
+        for item in audit["violations"]:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target=f"{item['rule']}:{item['target']}",
+                    message=item["message"],
+                    observed=item["observed"],
+                    threshold=item["threshold"],
+                )
+            )
+        summary = {
+            "project_id": audit["project_id"],
+            "point_count": audit["point_count"],
+            "host_count": audit["host_count"],
+            "wet_fixture_count": audit["wet_fixture_count"],
+            "circuit_count": audit["circuit_count"],
+            "counts_by_status": audit["counts_by_status"],
+            "verdict": "PASS" if not violations else "FAIL",
+        }
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target="electrical_layout",
+                message=f"Invalid electrical layout input: {exc}",
+                observed=None,
+                threshold="valid ElectricalLayoutPlan JSON",
+            )
+        )
+    return _export_report("perpendicular_mep", code, violations, summary, strict)

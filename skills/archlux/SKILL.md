@@ -4,11 +4,11 @@ description: Architectural design, measured finishes and junctions, tropical GI 
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.8.1"
+  version: "0.8.2"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.8.1 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
+# ArchLux v0.8.2 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD & MEP Skill
 
 ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G26`) to eight synchronized deliverables.
 

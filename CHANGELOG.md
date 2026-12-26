@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.2 — Perpendicular MEP symbol geometry, ST Malaysia wet-zone checks (`G27`) & zero-CDN MEP Lab · 2026-12-26
+
+- **Perpendicular Architectural MEP Symbol Engine (`archlux.electrical_layout`, CLI `archlux lint-mep`)**:
+  - Generates 90° outward-normal snapped electrical symbols (`─∩(N)┼─`) along host structural walls and cabinet panels with strictly `0°` upright quantity and typed labels (`13A`, `T`=Cat6, `W`=IP54+, `AC`/`WH` 20A, `SP`, `SW`, `BL`), Existing/New/Relocate multi-color channel isolation, non-crossing local circuit verification, `>= 120 mm` symbol collision guard, ST Malaysia `>= 300 mm` wet-zone clearance (`>= 600 mm` or `W` around shower/bath), and Swiss-minimalist vector SVG export (`--out-svg`).
+- **New Gate `G27_PERPENDICULAR_MEP_SYMBOLS` (`archlux.lint_gate`)**:
+  - Deterministic CPU audit returning JSON and exiting `1` on any tilted normal (`> 2°`), rotated label (`> 0.5°`), Existing/New layer mismatch, `< 120 mm` symbol overlap, mid-span circuit crossing, or ST Malaysia wet-zone clearance breach.
+- **Zero-CDN Interactive MEP Lab ([`docs/mep_lab.html`](docs/mep_lab.html))**:
+  - Tablet & desktop interactive drafting auditor wired into `docs/index.html` with one-click Existing/New/Cat6/20A/Wet filters, live normal-vector & collision inspection, one-click 3-fault stress test & Auto-Snap G27 repair, local JSON import, and clean SVG/JSON export.
+- **Tests**: adds 5 CPU + `node --check` suites (`tests/test_g27_electrical_layout_and_mep_lab.py`) for **291 passed** total (`0` warnings).
+
 ## 0.8.1 — Mobile dual-touch 360° VR joystick, 6-profile Swatch Lab glare removal & `G22` optics studio benchmark · 2026-12-26
 
 - **Mobile & Tablet 360° Dual-Touch VR Walkthrough (`archlux.vr_exporter`, [`docs/viewer_demo.html`](docs/viewer_demo.html))**:

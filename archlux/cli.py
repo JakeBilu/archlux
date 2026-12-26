@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.8.1."""
+"""Command-line interface for ArchLux v0.8.2."""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ from archlux.lint_gate import (
     lint_mep_layout,
     lint_optical_sensor_realism,
     lint_path_guiding_gi_transport,
+    lint_perpendicular_mep_symbols,
     lint_shapekey_guard,
     lint_studio_exr,
     lint_swatch_pbr_maps,
@@ -96,6 +97,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_my.add_argument("spec", type=Path, help="Measured JSON specification or ArchitecturalPlan")
     p_detail = sub.add_parser("export-junctions-dxf", help="Verify and draw six 1:1 mm DXF and SVG details (G25/G26)")
     p_detail.add_argument("--out", type=Path, required=True, help="Output .dxf path, with matching .svg beside it")
+
+    p_lmep = sub.add_parser(
+        "lint-mep",
+        help="Audit 90 deg outward-normal MEP symbols, 0 deg labels, channel isolation & ST Malaysia wet clearance (G27)",
+    )
+    p_lmep.add_argument("layout", help="ElectricalLayoutPlan JSON path or built-in preset ('demo')")
+    p_lmep.add_argument("--out-svg", type=Path, default=None, help="Optional Swiss-minimalist vector SVG export path")
+    p_lmep.add_argument("--snap", action="store_true", help="Snap symbols perpendicular to host outward normals before auditing")
 
     p_score = sub.add_parser("score", help="Score an sRGB render PNG/WebP across 4 photographic metrics")
     p_score.add_argument("image", help="Path to sRGB PNG/WebP/JPG image")
@@ -358,6 +367,31 @@ def main(argv: Sequence[str] | None = None) -> int:
                 result["verdict"] = report.summary["verdict"]
             print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
             return 0 if result["passed"] else 1
+        except (OSError, ValueError, TypeError) as exc:
+            print(json.dumps({"passed": False, "verdict": "FAIL", "error": str(exc)}))
+            return 1
+
+    if args.command == "lint-mep":
+        from archlux.electrical_layout import (
+            ElectricalLayoutPlan,
+            build_demo_electrical_layout,
+            export_electrical_layout_svg,
+            snap_layout_perpendicular,
+        )
+
+        try:
+            key = str(args.layout).strip()
+            plan = build_demo_electrical_layout() if key.lower() in {"demo", "demo01"} else ElectricalLayoutPlan.load_json(key)
+            if args.snap:
+                plan = snap_layout_perpendicular(plan)
+            rep = lint_perpendicular_mep_symbols(plan, strict=False)
+            payload = rep.to_dict()
+            payload["verdict"] = rep.summary.get("verdict", "FAIL")
+            if args.out_svg is not None:
+                export_electrical_layout_svg(plan, args.out_svg)
+                payload["svg"] = str(args.out_svg)
+            print(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False))
+            return 0 if rep.passed else 1
         except (OSError, ValueError, TypeError) as exc:
             print(json.dumps({"passed": False, "verdict": "FAIL", "error": str(exc)}))
             return 1

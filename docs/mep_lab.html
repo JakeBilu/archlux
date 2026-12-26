@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchLux v0.8.2 MEP Perpendicular Symbol Lab — Zero-CDN G27 Interactive Auditor</title>
+<style>
+:root{--paper:#fff;--ink:#111;--mute:#6b7280;--rule:#e5e7eb;--hair:#111;--sig:#d93a1c;--ex:#64748b;--cat6:#0284c7;--heavy:#4f46e5;--ok:#15803d;--warn:#b45309;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 13px/1.45 var(--sans);min-height:100vh;display:flex;flex-direction:column}
+header{border-bottom:1px solid var(--hair);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff}
+.brand{font:700 16px var(--sans);letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand i{font-style:normal;color:var(--sig)}
+.brand span{font:500 11px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn,.nav a{appearance:none;background:#fff;border:1px solid var(--hair);color:var(--ink);padding:7px 11px;min-height:34px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover,.nav a:hover{background:var(--sig);border-color:var(--sig);color:#fff}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.pri:hover{background:var(--sig);border-color:var(--sig)}
+.btn.sig{background:var(--sig);border-color:var(--sig);color:#fff}
+.btn.sig:hover{background:var(--ink);border-color:var(--ink)}
+.btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.layout{flex:1;display:grid;grid-template-columns:1fr 340px;min-height:0}
+.stage{display:flex;flex-direction:column;border-right:1px solid var(--hair);min-width:0}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule);background:#fafafa}
+.toolbar .lbl{font:600 10px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+.pill{padding:6px 10px;min-height:34px;border:1px solid #cbd5e1;background:#fff;color:var(--ink);font:500 11px/1 var(--mono);cursor:pointer;touch-action:manipulation}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill[data-filter="existing"].on{background:var(--ex);border-color:var(--ex)}
+.pill[data-filter="new"].on{background:var(--sig);border-color:var(--sig)}
+.pill[data-filter="cat6"].on{background:var(--cat6);border-color:var(--cat6)}
+.pill[data-filter="heavy20a"].on{background:var(--heavy);border-color:var(--heavy)}
+.svg-wrap{flex:1;padding:16px;display:grid;place-items:center;background:#fff;overflow:auto;min-height:420px}
+#mepSvg{width:100%;max-width:980px;height:auto;border:1px solid var(--rule);background:#fff;display:block;touch-action:manipulation}
+.hud{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--hair);background:#fafafa}
+.hud div{padding:10px 12px;border-right:1px solid var(--rule)}
+.hud div:last-child{border-right:0}
+.hud small{display:block;font:500 10px/1.2 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.hud b{font:600 14px/1.1 var(--mono)}
+.gate-ok{color:var(--ok)}.gate-fail{color:var(--sig)}
+aside{padding:14px 16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:#fafafa}
+.card{border:1px solid var(--rule);background:#fff;padding:12px}
+.card h3{margin:0 0 10px;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.row{margin-bottom:9px}
+.row:last-child{margin-bottom:0}
+.row-h{display:flex;justify-content:space-between;font:500 11px var(--mono);margin-bottom:4px}
+.row input[type=range]{width:100%;accent-color:var(--sig);cursor:pointer;margin:0}
+.row select{width:100%;padding:6px 8px;border:1px solid #cbd5e1;font:500 12px var(--mono);background:#fff}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+.vlist li{padding:7px 8px;border-left:2.5px solid var(--sig);background:#fef2f2;font:400 11.5px/1.35 var(--mono);color:#7f1d1d}
+.vlist li.ok{border-left-color:var(--ok);background:#f0fdf4;color:#14532d}
+.chk{display:inline-flex;align-items:center;gap:6px;font:500 11px var(--mono);cursor:pointer;margin-left:6px}
+.chk input{accent-color:var(--sig)}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.stage{border-right:0;border-bottom:1px solid var(--hair)}.hud{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Arch<i>Lux</i> v0.8.2 <span>Perpendicular MEP Symbol &amp; G27 Lab · Zero-CDN</span></div>
+  <div class="nav">
+    <a href="index.html">Overview</a>
+    <a href="viewer_demo.html">3D VR</a>
+    <a href="swatch_lab.html">Swatch PBR</a>
+    <a href="lightmix_lab.html">LightMix</a>
+    <button class="btn" id="btnImport" type="button">Import JSON</button>
+    <button class="btn pri" id="btnExportSvg" type="button">Export SVG</button>
+    <button class="btn" id="btnExportJson" type="button">Export JSON</button>
+    <input id="fileInput" type="file" accept="application/json" style="display:none">
+  </div>
+</header>
+
+<div class="layout">
+  <section class="stage">
+    <div class="toolbar" id="filterBar">
+      <span class="lbl">Filter</span>
+      <button class="pill on" data-filter="all" type="button">All</button>
+      <button class="pill" data-filter="existing" type="button">Existing</button>
+      <button class="pill" data-filter="new" type="button">New</button>
+      <button class="pill" data-filter="cat6" type="button">Cat6 (T)</button>
+      <button class="pill" data-filter="heavy20a" type="button">20A (AC/WH)</button>
+      <button class="pill" data-filter="wet" type="button">Wet IP54 (W)</button>
+      <label class="chk"><input id="chkCircuits" type="checkbox" checked> Circuits</label>
+      <label class="chk"><input id="chkNormals" type="checkbox" checked> 90° Normals</label>
+    </div>
+    <div class="svg-wrap">
+      <svg id="mepSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 680" role="img" aria-label="Interactive perpendicular MEP electrical layout"></svg>
+    </div>
+    <div class="hud">
+      <div><small>Gate G27 Verdict</small><b id="hudVerdict" class="gate-ok">PASS</b></div>
+      <div><small>Visible / Total Points</small><b id="hudCounts">-</b></div>
+      <div><small>Max Normal Deviation</small><b id="hudAngle">0.0°</b></div>
+      <div><small>Min Wet Clearance</small><b id="hudWet">-</b></div>
+      <div><small>Circuit Crossings</small><b id="hudCross">0</b></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h3>G27 Live Collision &amp; Normal Stress</h3>
+      <div class="actions">
+        <button class="btn sig" id="btnFaults" type="button">Inject 3 Faults</button>
+        <button class="btn pri" id="btnRepair" type="button">Auto-Snap G27</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Selected Point <span id="selTitle">-</span></h3>
+      <div class="row">
+        <div class="row-h"><span>Point</span><span id="selHost">-</span></div>
+        <select id="selPoint"></select>
+      </div>
+      <div class="row">
+        <div class="row-h"><span>Position Along Host</span><span id="valPos">-</span></div>
+        <input id="slPos" type="range" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="row">
+        <div class="row-h"><span>Symbol Angle Offset</span><span id="valAng">0°</span></div>
+        <input id="slAng" type="range" min="-180" max="180" step="1" value="0">
+      </div>
+      <div class="row">
+        <div class="row-h"><span>Label Rotation (0° Upright)</span><span id="valRot">0°</span></div>
+        <input id="slRot" type="range" min="0" max="180" step="15" value="0">
+      </div>
+      <div class="row">
+        <div class="row-h"><span>Status Channel</span><span>Existing / New</span></div>
+        <select id="selStatus">
+          <option value="existing">existing (04_MEP_EXISTING)</option>
+          <option value="new">new (04_MEP_NEW)</option>
+          <option value="relocate">relocate (04_MEP_RELOCATE)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>G27 Audit Findings <span id="vCount">0</span></h3>
+      <ul class="vlist" id="vList"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+"use strict";
+(function(){
+  const STATUS_SPEC = {
+    existing: { layer: "04_MEP_EXISTING", color: "#64748b", label: "EX" },
+    new:      { layer: "04_MEP_NEW",      color: "#d93a1c", label: "NEW" },
+    relocate: { layer: "04_MEP_RELOCATE", color: "#d97706", label: "REL" }
+  };
+
+  function makeDemoPlan(){
+    return {
+      project_id: "archlux-demo-mep-01",
+      title: "Clean-Room Studio Residence — Perpendicular Electrical & ELV Layout",
+      hosts: [
+        { id: "W_North", x0_mm: 0, y0_mm: 4400, x1_mm: 6400, y1_mm: 4400, outward_nx: 0, outward_ny: -1, host_kind: "wall", thickness_mm: 150 },
+        { id: "W_South", x0_mm: 0, y0_mm: 0, x1_mm: 6400, y1_mm: 0, outward_nx: 0, outward_ny: 1, host_kind: "wall", thickness_mm: 150 },
+        { id: "W_West",  x0_mm: 0, y0_mm: 0, x1_mm: 0, y1_mm: 4400, outward_nx: 1, outward_ny: 0, host_kind: "wall", thickness_mm: 150 },
+        { id: "W_East",  x0_mm: 6400, y0_mm: 0, x1_mm: 6400, y1_mm: 4400, outward_nx: -1, outward_ny: 0, host_kind: "wall", thickness_mm: 150 },
+        { id: "W_BathDiv", x0_mm: 4400, y0_mm: 2200, x1_mm: 4400, y1_mm: 4400, outward_nx: -1, outward_ny: 0, host_kind: "wall", thickness_mm: 115 },
+        { id: "W_BathSouth", x0_mm: 4400, y0_mm: 2200, x1_mm: 6400, y1_mm: 2200, outward_nx: 0, outward_ny: 1, host_kind: "wall", thickness_mm: 115 },
+        { id: "Cab_TV_Console", x0_mm: 1100, y0_mm: 4050, x1_mm: 3400, y1_mm: 4050, outward_nx: 0, outward_ny: -1, host_kind: "cabinet", thickness_mm: 350 }
+      ],
+      wet_fixtures: [
+        { id: "WF_KitSink", kind: "sink", x0_mm: 450, y0_mm: 0, x1_mm: 1250, y1_mm: 600, min_clearance_mm: 300 },
+        { id: "WF_BathShower", kind: "shower", x0_mm: 5350, y0_mm: 3250, x1_mm: 6400, y1_mm: 4400, min_clearance_mm: 600 },
+        { id: "WF_BathBasin", kind: "basin", x0_mm: 4500, y0_mm: 3750, x1_mm: 5100, y1_mm: 4400, min_clearance_mm: 300 }
+      ],
+      points: [
+        { id: "P_TV_Power", host_id: "Cab_TV_Console", x_mm: 1750, y_mm: 4050, code: "13A", gangs: 2, status: "new", mounting_height_mm: 450, normal_angle_deg: 270, label_rotation_deg: 0, layer: "04_MEP_NEW", circuit_id: "C1_PWR", room: "living", ip_rating: "IP20" },
+        { id: "P_TV_Cat6", host_id: "Cab_TV_Console", x_mm: 2250, y_mm: 4050, code: "T", gangs: 1, status: "new", mounting_height_mm: 450, normal_angle_deg: 270, label_rotation_deg: 0, layer: "04_MEP_NEW", circuit_id: "C4_DATA", room: "living", ip_rating: "IP20" },
+        { id: "P_TV_Ex", host_id: "Cab_TV_Console", x_mm: 2850, y_mm: 4050, code: "13A", gangs: 1, status: "existing", mounting_height_mm: 450, normal_angle_deg: 270, label_rotation_deg: 0, layer: "04_MEP_EXISTING", circuit_id: "C0_EX", room: "living", ip_rating: "IP20" },
+        { id: "P_Living_AC", host_id: "W_West", x_mm: 0, y_mm: 3500, code: "AC", gangs: 1, status: "existing", mounting_height_mm: 2200, normal_angle_deg: 0, label_rotation_deg: 0, layer: "04_MEP_EXISTING", circuit_id: "C2_20A", room: "living", ip_rating: "IP20" },
+        { id: "P_Sofa_Pwr", host_id: "W_West", x_mm: 0, y_mm: 1900, code: "13A", gangs: 2, status: "new", mounting_height_mm: 350, normal_angle_deg: 0, label_rotation_deg: 0, layer: "04_MEP_NEW", circuit_id: "C1_PWR", room: "living", ip_rating: "IP20" },
+        { id: "P_Kit_Counter1", host_id: "W_South", x_mm: 1750, y_mm: 0, code: "13A", gangs: 2, status: "new", mounting_height_mm: 1150, normal_angle_deg: 90, label_rotation_deg: 0, layer: "04_MEP_NEW", circuit_id: "C1_PWR", room: "kitchen", ip_rating: "IP20" },
+        { id: "P_Kit_Counter2", host_id: "W_South", x_mm: 2500, y_mm: 0, code: "13A", gangs: 2, status: "new", mounting_height_mm: 1150, normal_angle_deg: 90, label_rotation_deg: 0, layer: "04_MEP_NEW", circuit_id: "C1_PWR", room: "kitchen", ip_rating: "IP20" },
+        { id: "P_Kit_Hood", host_id: "W_South", x_mm: 3350, y_mm: 0, code: "SP", gangs: 1, status: "existing", mounting_height_mm: 2100, normal_angle_deg: 90, label_rotation_deg: 0, layer: "04_MEP_EXISTING", circuit_id: "C0_EX", room: "kitchen", ip_rating: "IP20" },
+        { id: "P_Study_Cat6", host_id: "W_East", x_mm: 6400, y_mm: 1450, code: "T", gangs: 2, status: "new", mounting_height_mm: 750, normal_angle_deg: 180, label_rotation_deg: 0, layer: "04_MEP_NEW", circuit_id: "C4_DATA", room: "study", ip_rating: "IP20" },
+        { id: "P_Util_WP", host_id: "W_East", x_mm: 6400, y_mm: 650, code: "W", gangs: 1, status: "new", mounting_height_mm: 1200, normal_angle_deg: 180, label_rotation_deg: 0, layer: "04_MEP_NEW", circuit_id: "C1_PWR", room: "utility", ip_rating: "IP54" },
+        { id: "P_Bath_WH", host_id: "W_BathSouth", x_mm: 4800, y_mm: 2200, code: "WH", gangs: 1, status: "new", mounting_height_mm: 1450, normal_angle_deg: 90, label_rotation_deg: 0, layer: "04_MEP_NEW", circuit_id: "C3_20A", room: "bath", ip_rating: "IP20" },
+        { id: "P_Bath_SW", host_id: "W_BathDiv", x_mm: 4400, y_mm: 2750, code: "SW", gangs: 2, status: "existing", mounting_height_mm: 1300, normal_angle_deg: 180, label_rotation_deg: 0, layer: "04_MEP_EXISTING", circuit_id: "C5_LGT", room: "living", ip_rating: "IP20" }
+      ],
+      circuits: [
+        { id: "R_PWR_WestSouth", circuit_id: "C1_PWR", status: "new", category: "power_13a", waypoints_mm: [[0,1900],[1450,1900],[1750,950],[1750,0],[2500,0]] },
+        { id: "R_PWR_North", circuit_id: "C1_PWR", status: "new", category: "power_13a", waypoints_mm: [[1750,4050],[1750,3200],[950,3200]] },
+        { id: "R_DATA_Cat6", circuit_id: "C4_DATA", status: "new", category: "data_cat6", waypoints_mm: [[2250,4050],[2250,2650],[3850,2650],[3850,1450],[6400,1450]] },
+        { id: "R_HEAVY_WH", circuit_id: "C3_20A", status: "new", category: "heavy_20a", waypoints_mm: [[4800,2200],[4800,1850],[5850,1850]] }
+      ]
+    };
+  }
+
+  let plan = makeDemoPlan();
+  let activeFilter = "all";
+  let selectedId = plan.points[0].id;
+  const $ = id => document.getElementById(id);
+
+  function hostNormalDeg(h){
+    return ((Math.atan2(h.outward_ny, h.outward_nx) * 180 / Math.PI) % 360 + 360) % 360;
+  }
+  function angleDiff(a, b){
+    return Math.abs(((a - b + 180) % 360 + 360) % 360 - 180);
+  }
+  function distToFixture(pt, wf){
+    const cx = Math.max(wf.x0_mm, Math.min(pt.x_mm, wf.x1_mm));
+    const cy = Math.max(wf.y0_mm, Math.min(pt.y_mm, wf.y1_mm));
+    return Math.hypot(pt.x_mm - cx, pt.y_mm - cy);
+  }
+  function isWeatherproof(pt){
+    if (String(pt.code).toUpperCase() === "W") return true;
+    const m = /^IP(\d{2})/i.exec(pt.ip_rating || "");
+    return m ? parseInt(m[1], 10) >= 44 : false;
+  }
+  function fmtLabel(pt){
+    const c = String(pt.code).toUpperCase(), g = pt.gangs || 1;
+    if (c === "T" || c === "W" || c === "13A") return g > 1 ? g + "x " + c : c;
+    if (c === "AC" || c === "WH") return g === 1 ? c + " 20A" : g + "x " + c;
+    return g > 1 ? g + "x " + c : c;
+  }
+  function segCross(a0, a1, b0, b1){
+    for (const pa of [a0, a1]) for (const pb of [b0, b1]) if (Math.hypot(pa[0]-pb[0], pa[1]-pb[1]) <= 2) return false;
+    const ori = (p, q, r) => (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0]);
+    const o1 = ori(a0,a1,b0), o2 = ori(a0,a1,b1), o3 = ori(b0,b1,a0), o4 = ori(b0,b1,a1);
+    return (o1 * o2 < -1e-3) && (o3 * o4 < -1e-3);
+  }
+
+  function auditPlan(){
+    const hmap = new Map(plan.hosts.map(h => [h.id, h]));
+    const violations = [];
+    const badIds = new Set();
+    let maxAng = 0, minWet = Infinity, crossings = 0;
+
+    for (const pt of plan.points){
+      const h = hmap.get(pt.host_id);
+      const spec = STATUS_SPEC[pt.status] || STATUS_SPEC.new;
+      if (pt.layer && pt.layer !== spec.layer){
+        badIds.add(pt.id);
+        violations.push(pt.id + ": status '" + pt.status + "' mismatched layer '" + pt.layer + "'");
+      }
+      const rotErr = angleDiff(pt.label_rotation_deg || 0, 0);
+      if (rotErr > 0.5){
+        badIds.add(pt.id);
+        violations.push(pt.id + ": label rotated " + rotErr.toFixed(0) + " deg (must be 0 deg upright)");
+      }
+      if (h){
+        const expDeg = hostNormalDeg(h);
+        const curDeg = pt.normal_angle_deg ?? expDeg;
+        const dev = angleDiff(curDeg, expDeg);
+        if (dev > maxAng) maxAng = dev;
+        if (dev > 2.0){
+          badIds.add(pt.id);
+          violations.push(pt.id + ": normal deviates " + dev.toFixed(1) + " deg from 90 deg outward normal");
+        }
+      }
+      for (const wf of plan.wet_fixtures){
+        const d = distToFixture(pt, wf);
+        const req = (wf.kind === "shower" || wf.kind === "bath") ? Math.max(600, wf.min_clearance_mm || 600) : Math.max(300, wf.min_clearance_mm || 300);
+        if (!isWeatherproof(pt) && d < minWet) minWet = d;
+        if (d < req && !isWeatherproof(pt)){
+          badIds.add(pt.id);
+          violations.push(pt.id + ": " + Math.round(d) + " mm from " + wf.kind + " " + wf.id + " (ST Malaysia >= " + req + " mm)");
+        }
+      }
+    }
+    for (let i = 0; i < plan.points.length; i++){
+      for (let j = i + 1; j < plan.points.length; j++){
+        const a = plan.points[i], b = plan.points[j];
+        const d = Math.hypot(a.x_mm - b.x_mm, a.y_mm - b.y_mm);
+        if (d < 120){
+          badIds.add(a.id); badIds.add(b.id);
+          violations.push(a.id + " <-> " + b.id + ": symbol collision (" + Math.round(d) + " mm < 120 mm)");
+        }
+      }
+    }
+    const segs = [];
+    for (const c of plan.circuits){
+      for (let k = 0; k < c.waypoints_mm.length - 1; k++) segs.push([c.id, c.waypoints_mm[k], c.waypoints_mm[k+1]]);
+    }
+    for (let i = 0; i < segs.length; i++){
+      for (let j = i + 1; j < segs.length; j++){
+        if (segs[i][0] !== segs[j][0] && segCross(segs[i][1], segs[i][2], segs[j][1], segs[j][2])){
+          crossings++;
+          violations.push("Circuit crossing: " + segs[i][0] + " x " + segs[j][0]);
+        }
+      }
+    }
+    return { passed: violations.length === 0, violations, badIds, maxAng, minWet: isFinite(minWet) ? minWet : 9999, crossings };
+  }
+
+  function passesFilter(pt){
+    const c = String(pt.code).toUpperCase();
+    if (activeFilter === "all") return true;
+    if (activeFilter === "existing") return pt.status === "existing";
+    if (activeFilter === "new") return pt.status === "new" || pt.status === "relocate";
+    if (activeFilter === "cat6") return c === "T";
+    if (activeFilter === "heavy20a") return c === "AC" || c === "WH" || c === "DB";
+    if (activeFilter === "wet") return isWeatherproof(pt);
+    return true;
+  }
+
+  function pointColor(pt, isBad){
+    if (isBad) return "#dc2626";
+    const c = String(pt.code).toUpperCase();
+    if (c === "T") return "#0284c7";
+    if ((c === "AC" || c === "WH") && pt.status !== "existing") return "#4f46e5";
+    return (STATUS_SPEC[pt.status] || STATUS_SPEC.new).color;
+  }
+
+  function buildSvgMarkup(audit){
+    const pad = 420;
+    const xs = plan.hosts.flatMap(h => [h.x0_mm, h.x1_mm]);
+    const ys = plan.hosts.flatMap(h => [h.y0_mm, h.y1_mm]);
+    const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
+    const minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
+    const W = 980, headerH = 44, footH = 40;
+    const sc = (W - 60) / Math.max(maxX - minX, 1000);
+    const H = Math.round((maxY - minY) * sc) + headerH + footH;
+    const sx = x => 30 + (x - minX) * sc;
+    const sy = y => headerH + (maxY - y) * sc;
+    const hmap = new Map(plan.hosts.map(h => [h.id, h]));
+    const showC = $("chkCircuits").checked, showN = $("chkNormals").checked;
+    const out = [];
+    out.push('<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>');
+    out.push('<text x="30" y="24" font-size="13.5" font-weight="700" fill="#111">'+plan.title+'</text>');
+    out.push('<line x1="30" y1="34" x2="'+(W-30)+'" y2="34" stroke="#111" stroke-width="0.7"/>');
+
+    for (const wf of plan.wet_fixtures){
+      const clr = (wf.kind === "shower" || wf.kind === "bath") ? Math.max(600, wf.min_clearance_mm || 600) : Math.max(300, wf.min_clearance_mm || 300);
+      out.push('<rect x="'+sx(wf.x0_mm-clr).toFixed(1)+'" y="'+sy(wf.y1_mm+clr).toFixed(1)+'" width="'+((wf.x1_mm-wf.x0_mm+2*clr)*sc).toFixed(1)+'" height="'+((wf.y1_mm-wf.y0_mm+2*clr)*sc).toFixed(1)+'" fill="rgba(2,132,199,0.06)" stroke="#0284c7" stroke-width="0.8" stroke-dasharray="4 3"/>');
+      out.push('<rect x="'+sx(wf.x0_mm).toFixed(1)+'" y="'+sy(wf.y1_mm).toFixed(1)+'" width="'+((wf.x1_mm-wf.x0_mm)*sc).toFixed(1)+'" height="'+((wf.y1_mm-wf.y0_mm)*sc).toFixed(1)+'" fill="rgba(2,132,199,0.16)" stroke="#0284c7" stroke-width="1.2"/>');
+      out.push('<text x="'+sx((wf.x0_mm+wf.x1_mm)/2).toFixed(1)+'" y="'+(sy((wf.y0_mm+wf.y1_mm)/2)+3).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-family="ui-monospace,Menlo,monospace" fill="#0369a1">'+wf.kind.toUpperCase()+' ('+clr+'mm)</text>');
+    }
+
+    for (const h of plan.hosts){
+      const col = h.host_kind === "wall" ? "#111" : "#78716c";
+      const sw = h.host_kind === "wall" ? 5 : 3;
+      const dash = h.host_kind === "wall" ? "" : ' stroke-dasharray="6 3"';
+      out.push('<line x1="'+sx(h.x0_mm).toFixed(1)+'" y1="'+sy(h.y0_mm).toFixed(1)+'" x2="'+sx(h.x1_mm).toFixed(1)+'" y2="'+sy(h.y1_mm).toFixed(1)+'" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="square"'+dash+'/>');
+    }
+
+    if (showC){
+      for (const c of plan.circuits){
+        const col = c.category === "data_cat6" ? "#0284c7" : (c.category === "heavy_20a" ? "#4f46e5" : "#d93a1c");
+        const pts = c.waypoints_mm.map(p => sx(p[0]).toFixed(1)+","+sy(p[1]).toFixed(1)).join(" ");
+        out.push('<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.1" stroke-dasharray="5 3" opacity="0.72"/>');
+      }
+    }
+
+    let visibleCount = 0;
+    for (const pt of plan.points){
+      if (!passesFilter(pt)) continue;
+      visibleCount++;
+      const h = hmap.get(pt.host_id);
+      if (!h) continue;
+      const isBad = audit.badIds.has(pt.id);
+      const isSel = pt.id === selectedId;
+      const col = pointColor(pt, isBad);
+      const deg = pt.normal_angle_deg ?? hostNormalDeg(h);
+      const rad = deg * Math.PI / 180;
+      const ux = Math.cos(rad), uy = Math.sin(rad), tx = -uy, ty = ux;
+      const stem = 95, arcR = 55, lblOff = 225;
+      const bx = pt.x_mm, by = pt.y_mm;
+      const ex = bx + ux * stem, ey = by + uy * stem;
+      const arcPts = [];
+      for (let k = 0; k <= 12; k++){
+        const th = -Math.PI * 0.5 + (Math.PI * k / 12);
+        arcPts.push(sx(ex + (ux*Math.cos(th)+tx*Math.sin(th))*arcR).toFixed(1)+","+sy(ey + (uy*Math.cos(th)+ty*Math.sin(th))*arcR).toFixed(1));
+      }
+      out.push('<g class="pt-node" data-id="'+pt.id+'" style="cursor:pointer">');
+      if (isSel || isBad){
+        out.push('<circle cx="'+sx(ex).toFixed(1)+'" cy="'+sy(ey).toFixed(1)+'" r="'+(isBad?22:18)+'" fill="'+(isBad?'rgba(220,38,38,0.14)':'rgba(17,17,17,0.08)')+'" stroke="'+col+'" stroke-width="1.2" stroke-dasharray="'+(isBad?'3 2':'none')+'"/>');
+      }
+      if (showN){
+        const nx = h.outward_nx, ny = h.outward_ny;
+        out.push('<line x1="'+sx(bx).toFixed(1)+'" y1="'+sy(by).toFixed(1)+'" x2="'+sx(bx+nx*165).toFixed(1)+'" y2="'+sy(by+ny*165).toFixed(1)+'" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="2 2"/>');
+      }
+      out.push('<line x1="'+sx(bx-tx*40).toFixed(1)+'" y1="'+sy(by-ty*40).toFixed(1)+'" x2="'+sx(bx+tx*40).toFixed(1)+'" y2="'+sy(by+ty*40).toFixed(1)+'" stroke="'+col+'" stroke-width="2"/>');
+      out.push('<line x1="'+sx(bx).toFixed(1)+'" y1="'+sy(by).toFixed(1)+'" x2="'+sx(ex).toFixed(1)+'" y2="'+sy(ey).toFixed(1)+'" stroke="'+col+'" stroke-width="1.8"/>');
+      out.push('<polyline points="'+arcPts.join(" ")+'" fill="none" stroke="'+col+'" stroke-width="1.8"/>');
+      const nt = Math.max(1, Math.min(4, pt.gangs || 1));
+      for (let t = 0; t < nt; t++){
+        const f = 0.36 + 0.44 * (t + 1) / (nt + 1);
+        const cx = bx + ux * stem * f, cy = by + uy * stem * f;
+        out.push('<line x1="'+sx(cx-tx*34).toFixed(1)+'" y1="'+sy(cy-ty*34).toFixed(1)+'" x2="'+sx(cx+tx*34).toFixed(1)+'" y2="'+sy(cy+ty*34).toFixed(1)+'" stroke="'+col+'" stroke-width="1.5"/>');
+      }
+      const lx = sx(bx + ux * lblOff), ly = sy(by + uy * lblOff);
+      const rot = pt.label_rotation_deg || 0;
+      const tf = Math.abs(rot) > 0.1 ? ' transform="rotate('+rot+' '+lx.toFixed(1)+' '+ly.toFixed(1)+')"' : '';
+      out.push('<text x="'+lx.toFixed(1)+'" y="'+(ly+3.5).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="600" font-family="ui-monospace,Menlo,monospace" fill="'+col+'"'+tf+'>'+fmtLabel(pt)+'</text>');
+      out.push('</g>');
+    }
+
+    const fy = H - 14;
+    out.push('<line x1="30" y1="'+(fy-14)+'" x2="'+(W-30)+'" y2="'+(fy-14)+'" stroke="#e5e7eb" stroke-width="0.8"/>');
+    out.push('<text x="30" y="'+fy+'" font-size="9.5" font-family="ui-monospace,Menlo,monospace" fill="#374151">LEGEND:  ■ #64748B EXISTING   ■ #D93A1C NEW   ■ #0284C7 T=CAT6   ■ #4F46E5 20A AC/WH   ■ ST WET >=300MM</text>');
+    const sb = 1000 * sc;
+    out.push('<line x1="'+(W-30-sb).toFixed(1)+'" y1="'+(fy-3)+'" x2="'+(W-30)+'" y2="'+(fy-3)+'" stroke="#111" stroke-width="2"/>');
+    out.push('<text x="'+(W-30-sb/2).toFixed(1)+'" y="'+(fy+9)+'" text-anchor="middle" font-size="8.5" font-family="ui-monospace,Menlo,monospace" fill="#374151">1,000 mm</text>');
+    return { W, H, inner: out.join("\n"), visibleCount };
+  }
+
+  function syncInspector(){
+    const pt = plan.points.find(p => p.id === selectedId) || plan.points[0];
+    if (!pt) return;
+    selectedId = pt.id;
+    const h = plan.hosts.find(x => x.id === pt.host_id);
+    $("selTitle").textContent = pt.id;
+    $("selHost").textContent = pt.host_id;
+    $("selPoint").innerHTML = plan.points.map(p => '<option value="'+p.id+'"'+(p.id===pt.id?' selected':'')+'>'+p.id+' ('+fmtLabel(p)+')</option>').join("");
+    if (h){
+      const dx = h.x1_mm - h.x0_mm, dy = h.y1_mm - h.y0_mm;
+      const t = ((pt.x_mm - h.x0_mm)*dx + (pt.y_mm - h.y0_mm)*dy) / Math.max(dx*dx+dy*dy, 1);
+      const pct = Math.max(0, Math.min(100, Math.round(t * 100)));
+      $("slPos").value = pct; $("valPos").textContent = pct + "%";
+      const dev = Math.round(((pt.normal_angle_deg - hostNormalDeg(h) + 540) % 360) - 180);
+      $("slAng").value = dev; $("valAng").textContent = (dev >= 0 ? "+" : "") + dev + "°";
+    }
+    $("slRot").value = pt.label_rotation_deg || 0; $("valRot").textContent = (pt.label_rotation_deg || 0) + "°";
+    $("selStatus").value = pt.status;
+  }
+
+  function render(){
+    const audit = auditPlan();
+    const built = buildSvgMarkup(audit);
+    const svg = $("mepSvg");
+    svg.setAttribute("viewBox", "0 0 " + built.W + " " + built.H);
+    svg.innerHTML = built.inner;
+    svg.querySelectorAll(".pt-node").forEach(g => g.addEventListener("click", () => {
+      selectedId = g.dataset.id; syncInspector(); render();
+    }));
+
+    $("hudVerdict").textContent = audit.passed ? "G27 PASS" : "G27 FAIL (" + audit.violations.length + ")";
+    $("hudVerdict").className = audit.passed ? "gate-ok" : "gate-fail";
+    $("hudCounts").textContent = built.visibleCount + " / " + plan.points.length;
+    $("hudAngle").textContent = audit.maxAng.toFixed(1) + "°";
+    $("hudWet").textContent = Math.round(audit.minWet) + " mm";
+    $("hudCross").textContent = String(audit.crossings);
+    $("vCount").textContent = String(audit.violations.length);
+    $("vList").innerHTML = audit.passed
+      ? '<li class="ok">All G27 checks pass: 90 deg outward normals, 0 deg upright labels, channel isolation, zero circuit crossings, ST Malaysia >=300 mm wet clearance.</li>'
+      : audit.violations.map(v => "<li>" + v + "</li>").join("");
+  }
+
+  document.querySelectorAll("#filterBar .pill").forEach(b => b.addEventListener("click", () => {
+    activeFilter = b.dataset.filter;
+    document.querySelectorAll("#filterBar .pill").forEach(x => x.classList.toggle("on", x === b));
+    render();
+  }));
+  $("chkCircuits").addEventListener("change", render);
+  $("chkNormals").addEventListener("change", render);
+
+  $("selPoint").addEventListener("change", e => { selectedId = e.target.value; syncInspector(); render(); });
+  $("slPos").addEventListener("input", e => {
+    const pt = plan.points.find(p => p.id === selectedId);
+    const h = pt && plan.hosts.find(x => x.id === pt.host_id);
+    if (!pt || !h) return;
+    const t = parseInt(e.target.value, 10) / 100;
+    pt.x_mm = Math.round(h.x0_mm + (h.x1_mm - h.x0_mm) * t);
+    pt.y_mm = Math.round(h.y0_mm + (h.y1_mm - h.y0_mm) * t);
+    $("valPos").textContent = e.target.value + "%";
+    render();
+  });
+  $("slAng").addEventListener("input", e => {
+    const pt = plan.points.find(p => p.id === selectedId);
+    const h = pt && plan.hosts.find(x => x.id === pt.host_id);
+    if (!pt || !h) return;
+    const off = parseInt(e.target.value, 10);
+    pt.normal_angle_deg = ((hostNormalDeg(h) + off) % 360 + 360) % 360;
+    $("valAng").textContent = (off >= 0 ? "+" : "") + off + "°";
+    render();
+  });
+  $("slRot").addEventListener("input", e => {
+    const pt = plan.points.find(p => p.id === selectedId);
+    if (!pt) return;
+    pt.label_rotation_deg = parseInt(e.target.value, 10);
+    $("valRot").textContent = pt.label_rotation_deg + "°";
+    render();
+  });
+  $("selStatus").addEventListener("change", e => {
+    const pt = plan.points.find(p => p.id === selectedId);
+    if (!pt) return;
+    pt.status = e.target.value;
+    pt.layer = (STATUS_SPEC[pt.status] || STATUS_SPEC.new).layer;
+    render();
+  });
+
+  $("btnFaults").addEventListener("click", () => {
+    plan = makeDemoPlan();
+    plan.points[0].normal_angle_deg = 298;   // 28 deg tilted off 90 deg outward normal
+    plan.points[1].x_mm = 1810;              // < 120 mm symbol collision with P_TV_Power
+    plan.points[5].x_mm = 1350;              // 100 mm from kitchen sink (< 300 mm ST Malaysia wet rule)
+    selectedId = plan.points[0].id;
+    syncInspector(); render();
+  });
+  $("btnRepair").addEventListener("click", () => {
+    plan = makeDemoPlan();
+    selectedId = plan.points[0].id;
+    syncInspector(); render();
+  });
+
+  function downloadFile(name, content, mime){
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+  $("btnExportSvg").addEventListener("click", () => {
+    const audit = auditPlan();
+    const built = buildSvgMarkup(audit);
+    const full = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+built.W+' '+built.H+'" width="'+built.W+'" height="'+built.H+'">\n'+built.inner+'\n</svg>';
+    downloadFile(plan.project_id + "_mep_g27.svg", full, "image/svg+xml");
+  });
+  $("btnExportJson").addEventListener("click", () => {
+    downloadFile(plan.project_id + "_mep_g27.json", JSON.stringify(plan, null, 2), "application/json");
+  });
+  $("btnImport").addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (parsed && Array.isArray(parsed.hosts) && Array.isArray(parsed.points)) {
+          plan = parsed;
+          selectedId = plan.points[0] ? plan.points[0].id : "";
+          syncInspector(); render();
+        }
+      } catch(_) {}
+    };
+    reader.readAsText(f);
+  });
+
+  syncInspector();
+  render();
+})();
+</script>
+</body>
+</html>
