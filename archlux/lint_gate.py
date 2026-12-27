@@ -56,6 +56,8 @@ import json
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
+from itertools import pairwise
+from math import isfinite
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -3036,3 +3038,330 @@ def lint_switch_loop_and_48v_track_load(
             )
         )
     return _export_report("lighting_loops_48v", code, violations, summary, strict)
+
+
+G30_WALKTHROUGH_PARALLAX_AND_2PT_VERTICALS = "G30_WALKTHROUGH_PARALLAX_AND_2PT_VERTICALS"
+G31_HARMONIC_MICRO_MOTION_AND_AUDIO_LUFS = "G31_HARMONIC_MICRO_MOTION_AND_AUDIO_LUFS"
+
+
+def _rig_number(value: Any) -> float:
+    if type(value) not in (int, float) or not isfinite(value):
+        raise ValueError("Rig measurements must be finite JSON numbers")
+    return float(value)
+
+
+def _same_sample(actual: Any, expected: Any) -> bool:
+    """Allow floating point differences between the browser and Python bakers."""
+    if isinstance(expected, dict):
+        return (
+            isinstance(actual, dict)
+            and actual.keys() == expected.keys()
+            and all(_same_sample(actual[k], v) for k, v in expected.items())
+        )
+    if isinstance(expected, list):
+        return (
+            isinstance(actual, list)
+            and len(actual) == len(expected)
+            and all(_same_sample(a, b) for a, b in zip(actual, expected))
+        )
+    return abs(_rig_number(actual) - expected) <= 1e-6
+
+
+def _walkthrough_report(source: Any, code: str, audit: Any, strict: bool) -> GateReport:
+    violations: list[GateViolation] = []
+    summary: dict[str, Any] = {}
+
+    def check(condition, target, message, observed, threshold):
+        if not condition:
+            violations.append(GateViolation(code, "ERROR", target, message, observed, threshold))
+
+    try:
+        rig = _read_spec(source)
+        if not isinstance(rig, dict):
+            raise TypeError("Expected a walkthrough JSON object")
+        summary = audit(rig, check)
+    except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError) as exc:
+        check(False, "walkthrough", f"Invalid walkthrough input: {exc}", None, "complete, finite rig")
+    summary["verdict"] = "FAIL" if violations else "PASS"
+    return _export_report("walkthrough", code, violations, summary, strict)
+
+
+def _audit_walkthrough_cameras(rig, check):
+    from archlux.walkthrough_director import (
+        FPS,
+        OCCLUDERS,
+        PRESET,
+        REVEAL_SETTINGS,
+        SENSOR_MM,
+        WIDTH_PX,
+        build_edl,
+        build_video_command,
+        sample_shot,
+        trajectory_metrics,
+    )
+
+    fps = _rig_number(rig["fps"])
+    check(fps == FPS, "fps", "Use 24 fps.", fps, FPS)
+    shutter = _rig_number(rig["shutter"])
+    check(
+        rig["use_motion_blur"] is True and 0.45 <= shutter <= 0.55,
+        "shutter",
+        "Enable a half-frame exposure.",
+        shutter,
+        [0.45, 0.55],
+    )
+    check(
+        rig["sensor_fit"] == "HORIZONTAL"
+        and rig["sensor_width_mm"] == SENSOR_MM
+        and rig["resolution"] == [WIDTH_PX, 2160],
+        "projection",
+        "Use the calibrated horizontal sensor fit and output size.",
+        None,
+        "36 mm, 3840 × 2160",
+    )
+    shots = rig["shots"]
+    if not isinstance(shots, list) or not shots:
+        raise ValueError("At least one camera shot is required")
+    if rig.get("preset") == PRESET:
+        check(len(shots) == 16, "shot_count", "Restore all villa shots.", len(shots), 16)
+    # Distances and speeds are recovered from floating-point projections.
+    eps = 1e-9
+    metrics = []
+    ids = set()
+    previous = None
+    for shot in shots:
+        sid, kind = shot["id"], shot["kind"]
+        if not isinstance(sid, str) or not sid or sid in ids:
+            raise ValueError("Shot IDs must be unique nonempty strings")
+        ids.add(sid)
+        if not isinstance(shot["name"], str) or not shot["name"].strip():
+            raise ValueError(f"{sid} needs a shot name")
+        count = shot["frame_count"]
+        lens, aperture = _rig_number(shot["focal_mm"]), _rig_number(shot["f_stop"])
+        wide = kind == "wide"
+        check(
+            kind in ("wide", "detail") and kind != previous,
+            f"cadence:{sid}",
+            "Alternate spatial glides and tactile details.",
+            kind,
+            "wide / detail",
+        )
+        previous = kind
+        check(
+            30 <= lens <= 38 if wide else 50 <= lens <= 85,
+            f"focal_mm:{sid}",
+            "Match the lens to the shot type.",
+            lens,
+            [30, 38] if wide else [50, 85],
+        )
+        check(
+            108 <= count <= 144 if wide else 84 <= count <= 120,
+            f"duration:{sid}",
+            "Match the edit length to the shot type.",
+            count,
+            [108, 144] if wide else [84, 120],
+        )
+        check(1.8 <= aperture <= 2.8, f"f_stop:{sid}", "Use a shallow rack focus.", aperture, [1.8, 2.8])
+        pitch, roll = _rig_number(shot["pitch_deg"]), _rig_number(shot["roll_deg"])
+        reveal = shot["allow_vertical_reveal"]
+        approved = reveal is True and shot["setting"] in REVEAL_SETTINGS
+        limit = 16 if approved else 1
+        check(
+            reveal is False or approved,
+            f"vertical_reveal:{sid}",
+            "Reserve vertical reveals for a stair atrium or double-height void.",
+            shot["setting"],
+            REVEAL_SETTINGS,
+        )
+        check(abs(pitch) <= limit, f"pitch_deg:{sid}", "Use lens shift for framing.", pitch, limit)
+        check(abs(roll) <= 0.25, f"roll_deg:{sid}", "Level the horizon.", roll, 0.25)
+        fg = shot["foreground"]
+        check(
+            fg["kind"] in OCCLUDERS
+            and _rig_number(fg["side"]) in (-1, 1)
+            and 0.45 <= _rig_number(fg["depth_m"]) <= 1.35,
+            f"foreground:{sid}",
+            "Place an off-axis foreground element.",
+            fg["kind"],
+            OCCLUDERS,
+        )
+        frames = shot["frames"]
+        if not isinstance(frames, list) or len(frames) != count or type(count) is not int or not 2 <= count <= 144:
+            raise ValueError(f"{sid} needs exactly one sample per source frame")
+        locations = [frame["location"] for frame in frames]
+        camera = trajectory_metrics(locations)
+        aim = trajectory_metrics([frame["target_m"] for frame in frames])
+        check(
+            0.12 - eps <= camera["mean_speed_m_s"] <= 0.28 + eps,
+            f"mean_speed:{sid}",
+            "Keep a serene mean travel speed.",
+            camera["mean_speed_m_s"],
+            [0.12, 0.28],
+        )
+        check(
+            camera["peak_speed_m_s"] <= 0.45 + eps,
+            f"speed_spike:{sid}",
+            "Re-time the camera spike.",
+            camera["peak_speed_m_s"],
+            0.45,
+        )
+        for label, path in (("camera", camera), ("target", aim)):
+            check(
+                path["turn_deg"] <= 5 and path["turn_change_deg"] <= 2,
+                f"{label}_curvature:{sid}",
+                "Smooth abrupt changes in path tangent.",
+                path,
+                "5° turn, 2° change per frame",
+            )
+        heights = [v[2] for v in locations]
+        check(
+            approved or (min(heights) >= 1.15 and max(heights) <= 1.42),
+            f"eye_level:{sid}",
+            "Keep standard shots at eye level.",
+            [min(heights), max(heights)],
+            [1.15, 1.42],
+        )
+        depths = [_rig_number(f["depth_m"]["near"]) for f in frames]
+        check(
+            0.45 - eps <= min(depths) and max(depths) <= 1.35 + eps,
+            f"near_plane:{sid}",
+            "Keep the foreground in the parallax band.",
+            [min(depths), max(depths)],
+            [0.45, 1.35],
+        )
+        peak = max(abs(_rig_number(f["parallax_px_s"])) for f in frames)
+        check(peak > 0, f"parallax:{sid}", "Include lateral parallax.", peak, "> 0 px/s")
+        # Verify the actual keyframes, including orientation, focus, speed and
+        # depth. A hand-edited rig must not pass on stale summary telemetry.
+        expected = sample_shot(shot)
+        mismatch = next((i for i, pair in enumerate(zip(frames, expected), 1) if not _same_sample(*pair)), None)
+        check(
+            mismatch is None,
+            f"camera_bake:{sid}",
+            "Rebake keyframes from the shot controls.",
+            mismatch,
+            "matching frame samples",
+        )
+        metrics.append({"id": sid, **camera, "peak_parallax_px_s": peak})
+    edl = build_edl(shots)
+    check(
+        rig["edl"] == edl and rig["video_command"] == build_video_command(edl),
+        "edl",
+        "Rebuild the overlap offsets and video command.",
+        None,
+        "frame-accurate EDL",
+    )
+    return {
+        "shot_count": len(shots),
+        "total_frames": edl["total_frames"],
+        "peak_speed_m_s": max(m["peak_speed_m_s"] for m in metrics),
+        "shots": metrics,
+    }
+
+
+def lint_walkthrough_parallax_and_2pt_verticals(rig_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G30. Audit the camera bake and the edit, accepting a JSON object or path."""
+    return _walkthrough_report(
+        rig_or_path, G30_WALKTHROUGH_PARALLAX_AND_2PT_VERTICALS, _audit_walkthrough_cameras, strict
+    )
+
+
+def _audit_harmonic_motion(rig, check):
+    from archlux.walkthrough_director import (
+        FPS,
+        breeze_frequencies_hz,
+        build_audio_command,
+        drapery_displacement_mm,
+        fan_metrics,
+        foliage_displacement_mm,
+    )
+
+    def band(obj, key, low, high):
+        value = _rig_number(obj[key])
+        check(low <= value <= high, key, f"Keep {key} in the production range.", value, [low, high])
+        return value
+
+    motion = rig["motion"]
+    fan = motion["fan"]
+    fps, shutter = _rig_number(rig["fps"]), _rig_number(rig["shutter"])
+    check(
+        fps == FPS and 0.45 <= shutter <= 0.55 and rig["use_motion_blur"] is True,
+        "fan_exposure",
+        "Sample the rotor at 24 fps with a half-frame exposure.",
+        [fps, shutter],
+        [FPS, 0.5],
+    )
+    rpm = band(fan, "rpm", 35, 55)
+    rotor = fan_metrics(rpm, fan["blades"], shutter, fps)
+    check(
+        not rotor["alias"],
+        "fan_alias",
+        "Blade symmetry causes wagon-wheel aliasing.",
+        rotor["step_deg"],
+        rotor["blade_period_deg"] / 2,
+    )
+    keys = fan["rotor_keys_deg"]
+    constant = len(keys) >= 2 and fan["interpolation"] == fan["extrapolation"] == "LINEAR"
+    for (a, angle), (b, end) in pairwise(keys):
+        elapsed = (_rig_number(b) - _rig_number(a)) / fps
+        delta = _rig_number(end) - _rig_number(angle)
+        constant &= elapsed > 0 and abs(delta - rotor["degrees_per_second"] * elapsed) < 1e-6
+    check(
+        constant,
+        "rotor_velocity",
+        "Use unwrapped, linear rotor-only keys and extrapolation.",
+        None,
+        rotor["degrees_per_second"],
+    )
+    for key in ("downrod_wobble_mm", "canopy_wobble_mm"):
+        band(fan, key, 0, 0)
+
+    drapery = motion["drapery"]
+    freqs = drapery["frequencies_hz"]
+    expected = breeze_frequencies_hz(_rig_number(freqs[0]))
+    check(
+        len(freqs) == 3
+        and all(abs(_rig_number(f) / e - 1) < 1e-8 for f, e in zip(freqs, expected))
+        and expected[-1] < fps / 2,
+        "frequencies_hz",
+        "Use three sub-Nyquist incommensurate harmonics.",
+        freqs,
+        expected,
+    )
+    band(drapery, "top_drift_mm", 0, 0)
+    band(drapery, "blackout_sway_mm", 0, 0.5)
+    band(drapery, "hem_sway_mm", 12, 28)
+    hem, blackout = drapery_displacement_mm(drapery, 0, 1)
+    foliage = motion["foliage"]
+    band(foliage, "trunk_drift_mm", 0, 0)
+    kx, ky = map(_rig_number, foliage["wave_vector_rad_m"])
+    check(
+        kx != 0 or ky != 0, "spatial_phase", "Separate foliage phases in space.", [kx, ky], "nonzero wave vector"
+    )
+    for layer, low, high in (("canopy", 8, 22), ("frond", 4, 12), ("fern", 3, 8)):
+        band(foliage, layer + "_mm", low, high)
+        root = foliage_displacement_mm(foliage, layer, 0, 0, (1, 2))
+        check(root == 0, f"root_pin:{layer}", "Pin the ground anchor.", root, 0)
+
+    audio = rig["audio"]
+    band(audio, "instrumental_lufs", -17, -15)
+    band(audio, "ambient_lufs", -28, -24)
+    band(audio, "true_peak_dbtp", -9, -1.5)
+    for key in ("voiceover", "subtitles"):
+        check(audio[key] is False, key, "Keep the film dialogue-free.", audio[key], False)
+    command = build_audio_command(audio, rig["edl"]["total_frames"])
+    check(
+        rig["audio_command"] == command,
+        "audio_command",
+        "Rebuild the two-stem mastering graph.",
+        None,
+        "matching stem targets and true peak",
+    )
+    return {"fan": rotor, "hem_peak_mm": hem, "blackout_peak_mm": blackout, "audio": audio}
+
+
+def lint_harmonic_micro_motion_and_audio_lufs(rig_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G31. Verify rotor sampling, two fabric channels, plant anchors and sound."""
+    return _walkthrough_report(
+        rig_or_path, G31_HARMONIC_MICRO_MOTION_AND_AUDIO_LUFS, _audit_harmonic_motion, strict
+    )

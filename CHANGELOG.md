@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — Architectural film planning, harmonic motion and EBU R128 metering · 2026-12-27
+
+- Added `archlux plan-walkthrough` and a [16-shot tropical villa preset](docs/walkthrough.md). The CPU planner exports Blender camera keys, a vector shot sheet, an overlap-aware 24 fps edit list and FFmpeg arguments for a two-stem bed.
+- G30 checks camera and target splines, speed and curvature, optical shift, lens and edit rhythm, shutter, parallax and rack focus. G31 checks rotor sampling, pinned fabrics and foliage, stem loudness and true peak.
+- Added the sixth [offline browser lab](docs/walkthrough_lab.html) with shot selection, film-rate shutter sampling, live motion controls, fault injection and JSON export.
+- Verified camera projection in headless Blender, edit timing and loudness with synthetic FFmpeg inputs, and the browser-to-CLI round trip.
+
 ## 0.8.3 — European wainscoting pier culling (`G28`), 2-way switch loops & 48V magnetic track load physics (`G29`) & zero-CDN interactive lab · 2026-12-27
 
 - **Parametric European Wainscoting & Narrow-Pier Culling (`archlux.wainscoting_trim`, CLI `archlux lint-wainscoting`, Gate `G28_WAINSCOTING_PIER_CLEARANCE`)**:
@@ -60,7 +67,7 @@
   - Parametric Blender 5.2+ Geometry Nodes / instanced tuft scatter with **`carpet_grass`** default (`blade_width_mm=2.2`, `height_mm=28..38`, `~86%` emerald velvet + `~14%` micro-dryness, `>98.5%` soil occlusion) and **`cow_grass`** (*Axonopus compressus*, `blade_width_mm=7.5`, `height_mm=42..58`), plus **`edge_inward_lean=True`** shortening tufts `20%` and tilting normals `18–28°` inward across the `0..90 mm` hardscape boundary band for zero curb or stepping-stone clipping.
 - **New Gate `G22_OPTICAL_SENSOR_REALISM` (`archlux.lint_gate`, CLI `archlux lint-optics`)**:
   - Audits pre-exposure optical finish receipts, blocks blown unrolled `[255, 255, 255]` highlight regions, and rejects sterile posterized zero-variance plastic shadow patches lacking CMOS sensor / TPDF dither micro-variance.
-- **Research Acknowledgment**: Clean-room MIT mathematical and Blender/NumPy implementations inspired in part by procedural look-dev and optical finishing concepts studied in upstream Apache-2.0 [`NVlabs/nanolize`](https://github.com/NVlabs/nanolize) (zero GPL code, zero upstream code copied).
+- **Research Acknowledgment**: Clean-room MIT mathematical and Blender/NumPy implementations inspired in part by procedural look-dev and optical finishing concepts studied in upstream Apache-2.0 [`NVlabs/nanolize`](https://github.com/NVlabs/nanolize) (no upstream code copied).
 - **Tests**: adds 12 deterministic CPU + headless Blender 5.2 tests (`tests/test_v070_optics_craft_clay_lawn.py`) for **188 passed** total.
 
 ## 0.6.4 — Single-Swatch Phone-Flash Glare Suppression + Fluted Timber & Glazed Ceramic PBR Profiles (`G18`) · 2026-12-23

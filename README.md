@@ -1,11 +1,12 @@
-# ArchLux v0.8.3
+# ArchLux v0.9.0
 
-**Why ArchLux: Code-Gates (`G1–G29`) > Prompt Prose**
+**Why ArchLux: Code-Gates (`G1–G31`) > Prompt Prose**
 
 Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightmap. ArchLux flags the object and exits 1 so the build stops before delivery.
 
-**Try five live browser labs** · Zero install · Zero CDN · <3 s startup target on a fast connection
+**Try six live browser labs** · Zero install · Zero CDN · <3 s startup target on a fast connection
 
+- [**Direct a tropical villa film →**](https://jakebilu.github.io/archlux/walkthrough_lab.html) Choose from 16 camera paths, scrub a rack focus, test fan strobe and pinning, then export a Blender rig and FFmpeg edit list.
 - [**Walk through a Cycles baked-GI interior →**](https://jakebilu.github.io/archlux/viewer_demo.html) Switch day to night, inspect hidden pipes, then stop moving for **0 fps idle sleep** (7.82 MiB GLB).
 - [**Open the single-swatch PBR darkroom →**](https://jakebilu.github.io/archlux/swatch_lab.html) Drop in one photo, inspect **G18** under grazing light and export six physics-banded maps locally.
 - [**Open the interactive LightMix & Studio Post-Stack lab →**](https://jakebilu.github.io/archlux/lightmix_lab.html) Rebalance 5 linear LightGroups, Kelvin tint, 200mm AO, Cryptomatte walnut recovery, Reflect & Depth live in a `146 KiB` zero-CDN darkroom.
@@ -15,10 +16,10 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 [Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Studio benchmark (G21)](docs/studio-benchmark.md) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.8.3-black)
+![Version](https://img.shields.io/badge/version-0.9.0-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Gates](https://img.shields.io/badge/code--gates-G1--G29-black)
-![Tests](https://img.shields.io/badge/tests-299%20passed-black)
+![Gates](https://img.shields.io/badge/code--gates-G1--G31-black)
+![Tests](https://img.shields.io/badge/tests-340%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
@@ -26,18 +27,19 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 
 ---
 
-## Why ArchLux v0.8.3 — Full-Stack Single-Source Engine
+## Why ArchLux v0.9.0 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v0.8.3 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v0.9.0 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
 | **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): **6 material physics profiles** (incl. fluted wood slats & glossy glazed ceramic tile), phone-flash glare suppression, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
+| **Architectural film planning** | Hand-keyed camera moves | 16-shot camera rig with measured parallax, optical shift, harmonic motion and two-stem loudness checks (`G30–G31`) |
 | **Walkthrough Video-to-Layout** | Unscaled monocular point clouds with drifted doors and walls | **3-Stage Calibrated Layout Engine** (`archlux.video_to_layout`): Stage A sharp parallax keyframing (`24–40` frames for 24 GB L4) + `VGGT-1B-Commercial` depth unprojection + `SpatialLM1.1` / zero-weight Manhattan RANSAC; Stage B closed-form `LaserScaleSolver` (`s*` + optional `(sx*, sy*)`); Stage C `ReprojectionAlignmentVerifier` same-camera 3D wireframe X-Ray & 1D wall-tangent opening refinement -> millimeter AutoCAD R2000 `.dxf` |
 | **Offline Interactive VR** | Heavy CDN bundles (`three.js` online) or flat browser cubes | **Zero-CDN native WebGL2 Cycles Baked-GI GLB engine**: streams `7.8 MiB` `154k-tri` dual-state (Daylight 128spp + Night 3000K 96spp WebP) `.glb` on GitHub Pages **or** packs single-file offline `file://` `.html` via `--embed-glb`, with Split 2D/3D CAD minimap + FOV teleport, 5-layer 3D tubular MEP X-Ray & **automatic `0fps` idle sleep** |
 | **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
 | **CAD & Quantities** | Uncalibrated raster PNG exports | Pure-Python **AutoCAD R2000 (`AC1015`) millimeter `.dxf`** (`01_SHELL`–`05_DIMENSIONS`), Swiss bilingual SVG dimension chains, automated indicative USD Bill of Quantities — enforced by **`G17`** |
 | **AI & Editorial Prompting** | Generic uncalibrated text prompts | **Two-Stage Photography Prompt Compiler** (`1.35m` tilt-shift, `45°` oblique sun, `3000K` cove / `4000K` downlight, **6 luxury presets**, optional Stage-2 `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) |
-| **Verification** | Manual eyeballing | **29 Executable Hard Code Gates (`G1–G29`)** returning `exit 1` on any physics, camera optics/CMOS realism, multipass EXR, PBR energy, wainscoting trim, 48V track load, perpendicular MEP, geometry, scale, or optical violation |
+| **Verification** | Manual eyeballing | **31 Executable Hard Code Gates (`G1–G31`)** returning `exit 1` on any physics, camera optics/CMOS realism, multipass EXR, PBR energy, wainscoting trim, 48V track load, perpendicular MEP, geometry, scale, or optical violation |
 
 ---
 
@@ -66,7 +68,18 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 
 ---
 
-## Architecture (30 Composable Modules)
+## Architecture (31 Composable Modules)
+
+### Architectural cinematography and motion (v0.9.0)
+
+[`archlux.walkthrough_director`](archlux/walkthrough_director.py) plans a 69-second tropical villa film inspired by Design Seed. Eight 30–38 mm glides alternate with eight detail shots. Inspect foreground parallax, rack focus and shutter sampling in the [walkthrough lab](docs/walkthrough_lab.html) or generate the camera keys, edit list and SVG shot sheet on CPU.
+
+```sh
+archlux plan-walkthrough --preset tropical-villa-16shot --out-json out/rig.json --out-svg out/film.svg --lint
+archlux plan-walkthrough --input archlux-villa-rig.json --lint
+```
+
+[Read the rig and mastering guide](docs/walkthrough.md) to import a shot into Blender 5.2 or run the FFmpeg commands against your own plates and stems. The lab works offline and exports the same frame format as the CLI.
 
 ### European Wainscoting Trim, 2-Way Lighting Loops, 48V Magnetic Track & Perpendicular MEP (v0.8.2–v0.8.3)
 
@@ -148,12 +161,14 @@ Use **at least one laser-measured anchor span**, check independent room dimensio
 | `archlux.lightmix_lab` | Zero-CDN single-file interactive browser LightMix & Studio Post-Stack Lab exporter (`archlux lightmix-lab` → [`docs/lightmix_lab.html`](docs/lightmix_lab.html), `146 KiB`, 0 fps idle sleep, live 5-channel LightMix + Kelvin + AO/Cryptomatte/Reflect/Trans/Depth + `G5/G6/G12` HUD + JSON export). |
 | `archlux.vfb` | OpenEXR 3.5 loader, ACES 2.0 darkroom, asymptotic highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear `.cube` 3D LUTs, radial CA, shadow-guarded vignette, 35mm grain. |
 | `archlux.evolver` | Unattended two-stage A/B perceptual optimiser with gate-aware coordinate repair. |
-| `archlux.lint_gate` | Twenty-nine deterministic code gates (**`G1–G29`**) across plans, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops & 48V magnetic tracks, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, pre-exposure optical/CMOS realism, lightmap atlases and export manifests; `exit 1` on any violation. |
+| `archlux.lint_gate` | Thirty-one deterministic code gates (**`G1–G31`**) across camera paths, harmonic motion, two-stem audio, plans, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops & 48V magnetic tracks, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, pre-exposure optical/CMOS realism, lightmap atlases and export manifests; `exit 1` on any violation. |
 
 ---
 
-## Code-Gate (`G1–G29`)
+## Code-Gate (`G1–G31`)
 
+- **`G30`** checks lens and edit rhythm, two-point verticals, foreground parallax, shutter, sampled keyframes and speed spikes over 0.45 m/s.
+- **`G31`** checks rotor sampling, pinned drapery and planting, and EBU R128 metering targets of −16 ± 1 LUFS for the instrumental and −26 ± 2 LUFS for ambience with a −1.5 dBTP ceiling.
 - **Trim, Lighting Loops & Perpendicular MEP (`archlux lint-wainscoting`, `archlux lint-lighting-loops`, `archlux lint-mep`)**:
   - **`G29`** — Residential 2-way/intermediate switch loop simplicity (`<= 4` gangs/plate, switch parity, `>= 1,000 mm` multi-way separation, `0` schematic crossings) & 48V DC magnetic track electrical audit (`>= 20%` driver thermal/current headroom, `<= 3.0%` worst-case round-trip feeder+busbar voltage drop, `<= 10 A` busbar limit, `>= 150 mm` driver maintenance hatch clearance).
   - **`G28`** — Parametric European wainscoting chair-rail golden ratio (`φ = 1.618`), automatic narrow-pier faux sliver frame culling, internal/external corner setbacks, baseboard skirting breathing margin, and vertical upper/lower axis alignment.
@@ -258,7 +273,7 @@ MIT. 100% clean-room implementation; zero third-party trademarks, zero client da
 
 ## 中文简介
 
-ArchLux v0.8.3 新增 `archlux.wainscoting_trim`（门禁 **`G28_WAINSCOTING_PIER_CLEARANCE`** / `archlux lint-wainscoting`：参数化欧式护墙板腰线与上下框 `φ = 1.618` 黄金比例切分器，自动剔除窄柱面不合逻辑的过幼假线框并校核阴阳角与踢脚线收口）、`archlux.lighting_loops`（门禁 **`G29_SWITCH_LOOP_AND_48V_TRACK_LOAD`** / `archlux lint-lighting-loops`：住宅双控/多控回路图极简化审计器 + 48V 磁吸轨道驱动器 `>=20%` 电流余量与 `<=3.0%` 压降物理校验）及零 CDN 交互式浏览器实验室 [`docs/wainscoting_lab.html`](docs/wainscoting_lab.html)。全库 30 个模块、29 道代码硬门禁、299 项 CPU/无头测试全绿；施工前请核对当地已颁布的法规及顾问要求。
+ArchLux v0.9.0 新增 `archlux.walkthrough_director` 与 [建筑运镜实验室](docs/walkthrough_lab.html)。16 个镜头交替展示热带别墅的空间与细节，支持移轴、前景视差、焦点转移、风扇与窗帘微动态、植被分层摆动和双轨响度校验。运行 `archlux plan-walkthrough --lint` 可检查 G30 和 G31。全库共 31 个模块、31 道代码门禁及 6 个零 CDN 浏览器实验室。
 
 1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
 2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；

@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.8.3."""
+"""Command-line interface for ArchLux v0.9.0."""
 
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ from archlux.lint_gate import (
     lint_architectural_junction_detailing,
     lint_architectural_plan,
     lint_blend_file_via_subprocess,
+    lint_harmonic_micro_motion_and_audio_lufs,
     lint_image_file,
     lint_lightmap_atlas,
     lint_malaysian_ubbl_tropical_compliance,
@@ -38,6 +39,7 @@ from archlux.lint_gate import (
     lint_swatch_pbr_maps,
     lint_switch_loop_and_48v_track_load,
     lint_wainscoting_pier_clearance,
+    lint_walkthrough_parallax_and_2pt_verticals,
     lint_wet_area_drop_and_plinth,
 )
 from archlux.mep_router import route_mep_for_plan
@@ -124,6 +126,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_lloop.add_argument("plan", help="LightingLoopPlan JSON path or built-in preset ('demo')")
     p_lloop.add_argument("--out-svg", type=Path, default=None, help="Optional Swiss-minimalist switch loop & 48V schedule SVG export path")
     p_lloop.add_argument("--fix-48v", action="store_true", help="Auto-size 48V drivers & feed topology before auditing")
+
+    p_walk = sub.add_parser(
+        "plan-walkthrough", help="Plan a 24 fps camera rig, EDL and two-stem audio bed (G30/G31)"
+    )
+    source = p_walk.add_mutually_exclusive_group()
+    source.add_argument("--preset", choices=["tropical-villa-16shot"], default="tropical-villa-16shot")
+    source.add_argument("--input", type=Path, help="Recheck an existing CLI or browser rig JSON")
+    p_walk.add_argument("--out-json", type=Path, help="Write Blender camera keys and FFmpeg argument lists")
+    p_walk.add_argument("--out-svg", type=Path, help="Write a shot sheet and overlapping edit strip")
+    p_walk.add_argument("--lint", action="store_true", help="Run G30 and G31 and block invalid exports")
 
     p_score = sub.add_parser("score", help="Score an sRGB render PNG/WebP across 4 photographic metrics")
     p_score.add_argument("image", help="Path to sRGB PNG/WebP/JPG image")
@@ -348,6 +360,58 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "plan-walkthrough":
+        from archlux.walkthrough_director import (
+            export_walkthrough_svg,
+            plan_walkthrough,
+        )
+
+        try:
+            if args.out_json and args.out_svg and args.out_json.resolve() == args.out_svg.resolve():
+                raise ValueError("JSON and SVG need different output paths")
+            rig = (
+                json.loads(args.input.read_text(encoding="utf-8")) if args.input else plan_walkthrough(args.preset)
+            )
+            result = {}
+            if args.lint or args.input:
+                reports = [
+                    gate(rig, strict=False)
+                    for gate in (
+                        lint_walkthrough_parallax_and_2pt_verticals,
+                        lint_harmonic_micro_motion_and_audio_lufs,
+                    )
+                ]
+                passed = all(report.passed for report in reports)
+                result.update(
+                    passed=passed,
+                    verdict="PASS" if passed else "FAIL",
+                    gates=[report.to_dict() for report in reports],
+                )
+                if not passed:
+                    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+                    return 1
+            result.update(
+                shot_count=len(rig["shots"]),
+                fps=rig["fps"],
+                total_frames=rig["edl"]["total_frames"],
+                duration_s=rig["edl"]["duration_s"],
+            )
+            if args.out_json:
+                encoded = json.dumps(rig, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+                args.out_json.parent.mkdir(parents=True, exist_ok=True)
+                args.out_json.write_text(encoded + "\n", encoding="utf-8")
+                result["json"] = str(args.out_json)
+            if args.out_svg:
+                export_walkthrough_svg(rig, args.out_svg)
+                result["svg"] = str(args.out_svg)
+            if not (args.lint or args.input or args.out_json or args.out_svg):
+                result = rig
+            print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+            return 0
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            print(json.dumps({"passed": False, "verdict": "FAIL", "error": str(exc)}))
+            return 1
 
     if args.command in {"lint-malaysia", "lint-gi", "export-junctions-dxf"}:
         try:

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "archlux"
-version = "0.8.3"
-description = "Architectural design and Blender visualization toolkit with tropical GI, measured junctions, Malaysian room checks, swatch PBR, MEP, CAD and offline VR."
+version = "0.9.0"
+description = "Architectural design and Blender visualization toolkit with camera choreography, audio mastering, tropical GI, measured junctions, Malaysian room checks, swatch PBR, MEP, CAD and offline VR."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -17,6 +17,7 @@ keywords = [
     "blender",
     "cycles",
     "archviz",
+    "cinematography",
     "raytracing",
     "aces",
     "multipass-denoising",
