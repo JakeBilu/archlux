@@ -1,6 +1,6 @@
-# ArchLux v0.9.0
+# ArchLux v0.9.1
 
-**Why ArchLux: Code-Gates (`G1–G31`) > Prompt Prose**
+**Why ArchLux: Code-Gates (`G1–G32`) > Prompt Prose**
 
 Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightmap. ArchLux flags the object and exits 1 so the build stops before delivery.
 
@@ -9,17 +9,17 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 - [**Direct a tropical villa film →**](https://jakebilu.github.io/archlux/walkthrough_lab.html) Choose from 16 camera paths, scrub a rack focus, test fan strobe and pinning, then export a Blender rig and FFmpeg edit list.
 - [**Walk through a Cycles baked-GI interior →**](https://jakebilu.github.io/archlux/viewer_demo.html) Switch day to night, inspect hidden pipes, then stop moving for **0 fps idle sleep** (7.82 MiB GLB).
 - [**Open the single-swatch PBR darkroom →**](https://jakebilu.github.io/archlux/swatch_lab.html) Drop in one photo, inspect **G18** under grazing light and export six physics-banded maps locally.
-- [**Open the interactive LightMix & Studio Post-Stack lab →**](https://jakebilu.github.io/archlux/lightmix_lab.html) Rebalance 5 linear LightGroups, Kelvin tint, 200mm AO, Cryptomatte walnut recovery, Reflect & Depth live in a `146 KiB` zero-CDN darkroom.
+- [**Open the interactive LightMix & Studio Post-Stack lab →**](https://jakebilu.github.io/archlux/lightmix_lab.html) Rebalance 5 linear LightGroups, scrub C2 Day→Evening temporal LightMix curves (`G32`), tune Kelvin tint, 200mm AO, Cryptomatte walnut recovery, Reflect & Depth live in a zero-CDN darkroom.
 - [**Open the perpendicular MEP symbol & G27 lab →**](https://jakebilu.github.io/archlux/mep_lab.html) Filter Existing/New/Cat6/20A points, stress-test 90° wall-normal symbols & ST Malaysia `>=300mm` wet clearances, and export clean vector SVG locally.
 - [**Open the European wainscoting (G28) & 48V magnetic track (G29) lab →**](https://jakebilu.github.io/archlux/wainscoting_lab.html) Partition golden-ratio chair-rail elevations with automatic narrow-pier sliver culling, verify 2-way switch loop simplicity & 48V magnetic track headroom/voltage drop, and export clean vector SVG locally.
 
 [Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Studio benchmark (G21)](docs/studio-benchmark.md) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.9.0-black)
+![Version](https://img.shields.io/badge/version-0.9.1-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Gates](https://img.shields.io/badge/code--gates-G1--G31-black)
-![Tests](https://img.shields.io/badge/tests-340%20passed-black)
+![Gates](https://img.shields.io/badge/code--gates-G1--G32-black)
+![Tests](https://img.shields.io/badge/tests-346%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
@@ -27,9 +27,9 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 
 ---
 
-## Why ArchLux v0.9.0 — Full-Stack Single-Source Engine
+## Why ArchLux v0.9.1 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v0.9.0 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v0.9.1 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
 | **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): **6 material physics profiles** (incl. fluted wood slats & glossy glazed ceramic tile), phone-flash glare suppression, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
@@ -273,7 +273,7 @@ MIT. 100% clean-room implementation; zero third-party trademarks, zero client da
 
 ## 中文简介
 
-ArchLux v0.9.0 新增 `archlux.walkthrough_director` 与 [建筑运镜实验室](docs/walkthrough_lab.html)。16 个镜头交替展示热带别墅的空间与细节，支持移轴、前景视差、焦点转移、风扇与窗帘微动态、植被分层摆动和双轨响度校验。运行 `archlux plan-walkthrough --lint` 可检查 G30 和 G31。全库共 31 个模块、31 道代码门禁及 6 个零 CDN 浏览器实验室。
+ArchLux v0.9.1 在 v0.9.0（16 镜头建筑运镜与 `G30–G31`）之上，新增 **`G32_TEMPORAL_LIGHTMIX_COHERENCE`**（`archlux lint-lightmix-sequence` + `archlux benchmark-studio --with-sequence-coherence`）：支持 C2 最小加加速度 **Day → Golden → Dusk → Evening** 时序 LightMix 曲线、按材质分组的 `CryptomatteGroupGrade` 线性调色与跨房间 CIE 1976 `u'v'` 白平衡一致性求解，并在 [`docs/lightmix_lab.html`](docs/lightmix_lab.html) 接入零 CDN 昼夜时序滑杆。全库共 31 个模块、32 道代码门禁、346 项全绿测试与 6 个零 CDN 浏览器实验室。
 
 1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
 2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；

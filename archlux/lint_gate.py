@@ -3365,3 +3365,201 @@ def lint_harmonic_micro_motion_and_audio_lufs(rig_or_path: Any, *, strict: bool 
     return _walkthrough_report(
         rig_or_path, G31_HARMONIC_MICRO_MOTION_AND_AUDIO_LUFS, _audit_harmonic_motion, strict
     )
+
+
+G32_TEMPORAL_LIGHTMIX_COHERENCE = "G32_TEMPORAL_LIGHTMIX_COHERENCE"
+
+
+def lint_temporal_lightmix_coherence(
+    spec_or_report: Any,
+    *,
+    num_frames: int = 5,
+    max_frame_ev_step: float = 0.35,
+    max_frame_uv_step: float = 0.025,
+    max_shot_ev_spread: float = 0.35,
+    max_shot_uv_drift: float = 0.025,
+    require_zero_optical_violations: bool = True,
+    strict: bool = True,
+) -> GateReport:
+    """
+    G32. Audit temporal LightMix progressions, multi-group Cryptomatte linear
+    grades, and cross-room / cross-shot exposure & CIE 1976 ``(u', v')``
+    white-balance coherence:
+      1. Zero NaN/Inf frames & smooth frame-to-frame exposure steps (``<= 0.35 EV``)
+      2. Smooth CIE 1976 ``(u', v')`` neutral chromaticity transitions (``<= 0.025``)
+      3. Matched cross-room exposure spread (``<= 0.35 EV``) & neutral drift (``<= 0.025``)
+      4. Safe Cryptomatte per-group linear grade bounds (``[-1.0, +1.5] EV``, positive finite tint)
+      5. Zero per-frame ``G5–G12`` optical gate regressions across the sequence.
+    """
+    import math
+    from archlux.studio_benchmark import BENCHMARK_SCENE_SPECS, build_synthetic_studio_scene
+    from archlux.studio_stack import (
+        CryptomatteGroupGrade,
+        LightMixKeyframe,
+        StudioLayers,
+        StudioStackConfig,
+        render_lightmix_timeline,
+        solve_sequence_coherence,
+    )
+
+    code = G32_TEMPORAL_LIGHTMIX_COHERENCE
+    violations: list[GateViolation] = []
+    summary: dict[str, Any] = {"verdict": "FAIL"}
+
+    def _add(target: str, message: str, observed: Any, threshold: Any) -> None:
+        violations.append(
+            GateViolation(
+                code=code,
+                severity="ERROR",
+                target=target,
+                message=message,
+                observed=observed,
+                threshold=threshold,
+            )
+        )
+
+    try:
+        timeline_rep: dict[str, Any] | None = None
+        sequence_rep: dict[str, Any] | None = None
+        grades_raw: list[dict[str, Any]] = []
+
+        if isinstance(spec_or_report, (str, Path)):
+            s = str(spec_or_report).strip()
+            if s.lower() in {"demo", "demo01"}:
+                scenes = {
+                    sp.scene_id: build_synthetic_studio_scene(sp.scene_id, width=160, height=90)
+                    for sp in BENCHMARK_SCENE_SPECS
+                }
+                demo_grades = (
+                    CryptomatteGroupGrade(name="walnut_shadow_lift", tokens=("walnut", "wood"), exposure_ev=0.20, shadow_pivot=0.16),
+                )
+                demo_cfg = StudioStackConfig(cryptomatte_group_grades=demo_grades)
+                timeline_rep = render_lightmix_timeline(
+                    scenes["S01_Daylit_Master_Suite"],
+                    num_frames=num_frames,
+                    base_config=demo_cfg,
+                )
+                sequence_rep = solve_sequence_coherence(scenes, config=demo_cfg)
+                grades_raw = [g.to_dict() for g in demo_grades]
+            else:
+                payload = json.loads(Path(s).read_text(encoding="utf-8"))
+                spec_or_report = payload
+
+        if isinstance(spec_or_report, dict):
+            if "timeline" in spec_or_report or "sequence" in spec_or_report:
+                timeline_rep = spec_or_report.get("timeline")
+                sequence_rep = spec_or_report.get("sequence")
+                grades_raw = list(spec_or_report.get("cryptomatte_group_grades", []))
+            elif "frames" in spec_or_report and "max_frame_ev_step" in spec_or_report:
+                timeline_rep = spec_or_report
+                grades_raw = list(spec_or_report.get("cryptomatte_group_grades", []))
+            elif "exposure_spread_ev_after_batch" in spec_or_report:
+                sequence_rep = spec_or_report
+            elif "keyframes" in spec_or_report:
+                kfs = [LightMixKeyframe.from_dict(k) for k in spec_or_report["keyframes"]]
+                grades_obj = tuple(
+                    CryptomatteGroupGrade.from_dict(g) for g in spec_or_report.get("cryptomatte_group_grades", [])
+                )
+                grades_raw = [g.to_dict() for g in grades_obj]
+                scene_id = str(spec_or_report.get("scene_id", "S01_Daylit_Master_Suite"))
+                layers = build_synthetic_studio_scene(scene_id, width=160, height=90)
+                timeline_rep = render_lightmix_timeline(
+                    layers,
+                    kfs,
+                    num_frames=int(spec_or_report.get("num_frames", num_frames)),
+                    base_config=StudioStackConfig(cryptomatte_group_grades=grades_obj),
+                )
+            elif spec_or_report and all(isinstance(v, StudioLayers) for v in spec_or_report.values()):
+                sequence_rep = solve_sequence_coherence(spec_or_report)
+            else:
+                raise ValueError("Unrecognized G32 LightMix sequence payload")
+
+        if timeline_rep is None and sequence_rep is None:
+            raise ValueError("G32 requires a timeline report, sequence coherence report, or 'demo' preset")
+
+        # Validate per-group Cryptomatte linear grades
+        all_grades = list(grades_raw)
+        if timeline_rep and not all_grades:
+            all_grades = list(timeline_rep.get("cryptomatte_group_grades", []))
+        for g in all_grades:
+            gname = str(g.get("name", "grade"))
+            ev = float(g.get("exposure_ev", 0.0))
+            tint = g.get("tint_rgb", (1.0, 1.0, 1.0))
+            if not math.isfinite(ev) or ev < -1.0 or ev > 1.5:
+                _add(
+                    f"cryptomatte_grade_bounds:{gname}",
+                    f"Cryptomatte grade '{gname}' exposure {ev:+.2f} EV exceeds safe linear range [-1.0, +1.5] EV.",
+                    ev,
+                    [-1.0, 1.5],
+                )
+            if len(tint) != 3 or any((not math.isfinite(float(c)) or float(c) <= 0.1 or float(c) > 2.0) for c in tint):
+                _add(
+                    f"cryptomatte_grade_bounds:{gname}",
+                    f"Cryptomatte grade '{gname}' tint_rgb {tint} must be finite positive multipliers in (0.1, 2.0].",
+                    tint,
+                    "(0.1, 2.0]^3",
+                )
+
+        # Audit temporal LightMix ramp
+        if timeline_rep is not None:
+            if not bool(timeline_rep.get("all_frames_finite", True)):
+                _add("temporal_finite", "Non-finite NaN/Inf pixel detected in temporal LightMix sequence.", False, True)
+            ev_step = float(timeline_rep.get("max_frame_ev_step", 0.0))
+            uv_step = float(timeline_rep.get("max_frame_uv_step", 0.0))
+            opt_v = int(timeline_rep.get("total_optical_violations", 0))
+            if ev_step > max_frame_ev_step + 1e-6:
+                _add(
+                    "temporal_ev_flicker",
+                    f"Temporal LightMix exposure step {ev_step:.3f} EV/frame exceeds {max_frame_ev_step:.2f} EV flicker ceiling.",
+                    ev_step,
+                    f"<= {max_frame_ev_step} EV",
+                )
+            if uv_step > max_frame_uv_step + 1e-6:
+                _add(
+                    "temporal_wb_jump",
+                    f"Temporal CIE u'v' white-balance step {uv_step:.4f}/frame exceeds {max_frame_uv_step:.4f} smooth limit.",
+                    uv_step,
+                    f"<= {max_frame_uv_step}",
+                )
+            if require_zero_optical_violations and opt_v > 0:
+                _add(
+                    "temporal_optical_gates",
+                    f"Temporal LightMix sequence introduced {opt_v} per-frame G5–G12 optical violation(s).",
+                    opt_v,
+                    0,
+                )
+
+        # Audit cross-room / cross-shot sequence coherence
+        if sequence_rep is not None:
+            ev_spread = float(sequence_rep.get("exposure_spread_ev_after_batch", 0.0))
+            if ev_spread > max_shot_ev_spread + 1e-6:
+                _add(
+                    "cross_shot_ev_spread",
+                    f"Cross-room sequence exposure spread {ev_spread:.3f} EV exceeds {max_shot_ev_spread:.2f} EV coherence limit.",
+                    ev_spread,
+                    f"<= {max_shot_ev_spread} EV",
+                )
+            if "neutral_uv_drift_after" in sequence_rep and sequence_rep["neutral_uv_drift_after"] is not None:
+                uv_drift = float(sequence_rep["neutral_uv_drift_after"])
+                if uv_drift > max_shot_uv_drift + 1e-6:
+                    _add(
+                        "cross_shot_wb_drift",
+                        f"Cross-room neutral CIE u'v' white-balance drift {uv_drift:.4f} exceeds {max_shot_uv_drift:.4f} limit.",
+                        uv_drift,
+                        f"<= {max_shot_uv_drift}",
+                    )
+
+        summary = {
+            "timeline_frame_count": timeline_rep.get("frame_count") if timeline_rep else 0,
+            "max_frame_ev_step": timeline_rep.get("max_frame_ev_step") if timeline_rep else None,
+            "max_frame_uv_step": timeline_rep.get("max_frame_uv_step") if timeline_rep else None,
+            "total_optical_violations": timeline_rep.get("total_optical_violations") if timeline_rep else 0,
+            "sequence_room_count": sequence_rep.get("room_count") if sequence_rep else 0,
+            "exposure_spread_ev_after_batch": sequence_rep.get("exposure_spread_ev_after_batch") if sequence_rep else None,
+            "neutral_uv_drift_after": sequence_rep.get("neutral_uv_drift_after") if sequence_rep else None,
+            "verdict": "PASS" if not violations else "FAIL",
+        }
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        _add("temporal_lightmix", f"Invalid LightMix sequence input: {exc}", None, "valid LightMix sequence JSON or dict")
+
+    return _export_report("temporal_lightmix_coherence", code, violations, summary, strict)

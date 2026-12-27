@@ -88,9 +88,38 @@ DARK_WOOD_EXCLUDE_TOKENS: tuple[str, ...] = (
 )
 
 
+@dataclass(frozen=True)
+class CryptomatteGroupGrade:
+    """Per-material Cryptomatte linear post-grade (strictly energy-bounded)."""
+
+    name: str
+    tokens: tuple[str, ...]
+    exclude_tokens: tuple[str, ...] = DARK_WOOD_EXCLUDE_TOKENS
+    exposure_ev: float = 0.0
+    tint_rgb: tuple[float, float, float] = (1.0, 1.0, 1.0)
+    shadow_pivot: float = 0.0  # 0.0 = full tonal range; >0 = shadow-tapered dodge
+    highlight_protect: float = 1.6
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> CryptomatteGroupGrade:
+        tint = raw.get("tint_rgb", (1.0, 1.0, 1.0))
+        return cls(
+            name=str(raw["name"]),
+            tokens=tuple(str(t) for t in raw.get("tokens", ())),
+            exclude_tokens=tuple(str(t) for t in raw.get("exclude_tokens", DARK_WOOD_EXCLUDE_TOKENS)),
+            exposure_ev=float(raw.get("exposure_ev", 0.0)),
+            tint_rgb=(float(tint[0]), float(tint[1]), float(tint[2])),
+            shadow_pivot=float(raw.get("shadow_pivot", 0.0)),
+            highlight_protect=float(raw.get("highlight_protect", 1.6)),
+        )
+
+
 @dataclass
 class StudioStackConfig:
-    """Parameters for the ArchLux v0.4.0 6-pass linear Studio Masterclass stack."""
+    """Parameters for the ArchLux v0.4.0+ 6-pass linear Studio Masterclass stack."""
 
     # Pillar 1: Per-room LightMix natural-vs-artificial daylight balance
     auto_lightmix: bool = True
@@ -117,12 +146,13 @@ class StudioStackConfig:
     ao_highlight_protect_lo: float = 0.55
     ao_highlight_protect_hi: float = 1.35
 
-    # Pillar 3: Cryptomatte material-selective dark-timber / leather shadow recovery
+    # Pillar 3: Cryptomatte material-selective dark-timber / leather shadow recovery & custom group grades
     dark_wood_recovery_ev: float = 0.55
     dark_wood_albedo_min: float = 0.008
     dark_wood_albedo_max: float = 0.18
     dark_wood_shadow_pivot: float = 0.14
     dark_wood_tokens: tuple[str, ...] = DARK_WOOD_MATERIAL_TOKENS
+    cryptomatte_group_grades: tuple[CryptomatteGroupGrade, ...] = ()
 
     # Pillar 4: Grazing specular reflection pop (Reflect Screen blend)
     reflect_pop: float = 0.16
@@ -949,6 +979,10 @@ def compose_studio_stack(
     )
     dw_luma_after = float(np.mean(_luma(rgb)[dw_mask > 0.5])) if (dw_mask is not None and np.any(dw_mask > 0.5)) else 0.0
 
+    group_grade_tele: list[dict[str, Any]] = []
+    if cfg.cryptomatte_group_grades:
+        rgb, group_grade_tele = apply_cryptomatte_group_grades(rgb, layers, cfg.cryptomatte_group_grades)
+
     rgb = apply_reflection_pop(
         rgb,
         layers.reflect,
@@ -984,6 +1018,7 @@ def compose_studio_stack(
         "dark_wood_lift_ratio": round(dw_luma_after / max(dw_luma_before, 1e-5), 3)
         if dw_luma_before > 1e-5
         else 1.0,
+        "cryptomatte_group_grades": group_grade_tele,
         "reflect_pop_applied": layers.reflect is not None and cfg.reflect_pop > 1e-5,
         "translucency_applied": layers.trans is not None and cfg.translucency_glow > 1e-5,
         "atmospheric_depth_applied": (layers.mist is not None or layers.depth is not None)
@@ -1335,3 +1370,444 @@ def solve_multi_room_batch(
         "exposure_spread_ev_after_batch": _ev_spread(aligned_medians),
         "rooms": per_room,
     }
+
+
+def apply_cryptomatte_group_grades(
+    linear_rgb: np.ndarray,
+    layers: StudioLayers,
+    grades: Sequence[CryptomatteGroupGrade],
+) -> tuple[np.ndarray, list[dict[str, Any]]]:
+    """
+    Apply per-material Cryptomatte linear grades (e.g., separate timber shadow
+    lift, brushed brass highlight sheen, or plaster white-balance lock) with
+    highlight protection so glossy peaks never blow out.
+    """
+    out = np.maximum(linear_rgb, 0.0).astype(np.float32, copy=True)
+    report: list[dict[str, Any]] = []
+    if not grades or not layers.crypto_layers or not layers.crypto_manifest:
+        return out, report
+
+    for g in grades:
+        matched: list[str] = []
+        for mat_name in sorted(layers.crypto_manifest.keys()):
+            low = mat_name.lower()
+            if any(ex.lower() in low for ex in g.exclude_tokens):
+                continue
+            if any(tok.lower() in low for tok in g.tokens):
+                matched.append(mat_name)
+        if not matched:
+            report.append({"name": g.name, "matched_materials": [], "coverage_pct": 0.0, "applied": False})
+            continue
+
+        mask = extract_cryptomatte_mask(layers.crypto_layers, layers.crypto_manifest, matched)
+        if mask is None or float(np.max(mask)) <= 1e-4:
+            report.append({"name": g.name, "matched_materials": matched, "coverage_pct": 0.0, "applied": False})
+            continue
+
+        lum = _luma(out)
+        weight = np.clip(mask, 0.0, 1.0).astype(np.float32)
+        if g.shadow_pivot > 1e-4:
+            shadow_w = 1.0 / (1.0 + (lum / float(g.shadow_pivot)) ** 2)
+            weight = weight * shadow_w.astype(np.float32)
+        if g.highlight_protect > 1e-4:
+            hi_w = 1.0 / (1.0 + (lum / float(g.highlight_protect)) ** 3)
+            weight = weight * hi_w.astype(np.float32)
+
+        gain = float(2.0 ** float(g.exposure_ev))
+        t_vec = np.array(g.tint_rgb, dtype=np.float32)
+        t_lum = max(0.2126 * float(t_vec[0]) + 0.7152 * float(t_vec[1]) + 0.0722 * float(t_vec[2]), 1e-4)
+        t_norm = t_vec / t_lum
+        mul = 1.0 + weight[:, :, None] * (gain * t_norm[None, None, :] - 1.0)
+        out = np.maximum(out * mul, 0.0).astype(np.float32)
+        report.append(
+            {
+                "name": g.name,
+                "matched_materials": matched,
+                "coverage_pct": round(float(np.mean(mask > 0.1) * 100.0), 2),
+                "exposure_ev": round(float(g.exposure_ev), 3),
+                "applied": True,
+            }
+        )
+    return out, report
+
+
+def _linear_rgb_to_cie_uv(rgb_mean: Sequence[float]) -> tuple[float, float]:
+    """Convert Rec.709 linear RGB triplet to CIE 1976 ``(u', v')`` chromaticity."""
+    r = max(float(rgb_mean[0]), 0.0)
+    g = max(float(rgb_mean[1]), 0.0)
+    b = max(float(rgb_mean[2]), 0.0)
+    x = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b
+    y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b
+    z = 0.0193339 * r + 0.1191920 * g + 0.9503041 * b
+    denom = max(x + 15.0 * y + 3.0 * z, 1e-8)
+    return (4.0 * x / denom, 9.0 * y / denom)
+
+
+def _measure_neutral_wall_uv(
+    linear_rgb: np.ndarray,
+    diff_col: np.ndarray | None = None,
+) -> tuple[float, float]:
+    """Estimate neutral interior surface CIE 1976 ``(u', v')`` chromaticity."""
+    lum = _luma(linear_rgb)
+    if diff_col is not None:
+        d_max = np.max(diff_col, axis=-1)
+        d_min = np.min(diff_col, axis=-1)
+        d_sat = (d_max - d_min) / np.maximum(d_max, 1e-4)
+        d_lum = _luma(diff_col)
+        mask = (d_lum > 0.35) & (d_sat < 0.18) & (lum > 0.01) & (lum < 3.0)
+    else:
+        c_max = np.max(linear_rgb, axis=-1)
+        c_min = np.min(linear_rgb, axis=-1)
+        sat = (c_max - c_min) / np.maximum(c_max, 1e-4)
+        mask = (lum > 0.02) & (lum < 1.8) & (sat < 0.35)
+
+    if int(np.sum(mask)) >= 32:
+        med_rgb = [float(np.median(linear_rgb[:, :, c][mask])) for c in range(3)]
+    else:
+        med_rgb = [float(np.median(linear_rgb[:, :, c])) for c in range(3)]
+    return _linear_rgb_to_cie_uv(med_rgb)
+
+
+@dataclass(frozen=True)
+class LightMixKeyframe:
+    """Single time-of-day anchor in a temporal LightMix progression."""
+
+    time_label: str
+    t_norm: float  # normalized timeline position in [0.0, 1.0]
+    gains: dict[str, float]
+    cove_kelvin: float = 3050.0
+    sun_kelvin: float = 5500.0
+    exposure_ev: float = 0.0
+    ao_strength: float = 0.10
+    dark_wood_recovery_ev: float = 0.55
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> LightMixKeyframe:
+        return cls(
+            time_label=str(raw.get("time_label", "T")),
+            t_norm=float(raw["t_norm"]),
+            gains={str(k): float(v) for k, v in dict(raw.get("gains", {})).items()},
+            cove_kelvin=float(raw.get("cove_kelvin", 3050.0)),
+            sun_kelvin=float(raw.get("sun_kelvin", 5500.0)),
+            exposure_ev=float(raw.get("exposure_ev", 0.0)),
+            ao_strength=float(raw.get("ao_strength", 0.10)),
+            dark_wood_recovery_ev=float(raw.get("dark_wood_recovery_ev", 0.55)),
+        )
+
+
+def build_day_to_evening_lightmix_keyframes(
+    anchor_gains: dict[str, float] | None = None,
+) -> list[LightMixKeyframe]:
+    """
+    4-keyframe architectural Day -> Golden Hour -> Blue-Hour Dusk -> Warm Evening
+    LightMix progression scaled cleanly around a room's physics-solved gains.
+    """
+    base = dict(anchor_gains or {"LG_Sky": 1.0, "LG_Sun": 1.0, "LG_CoveLED": 0.65, "LG_Pendant": 0.70, "LG_Downlight": 0.85})
+    sky0 = float(base.get("LG_Sky", 1.0))
+    sun0 = float(base.get("LG_Sun", 1.0))
+    cove0 = float(base.get("LG_CoveLED", 0.65))
+    pend0 = float(base.get("LG_Pendant", 0.70))
+    down0 = float(base.get("LG_Downlight", 0.85))
+    return [
+        LightMixKeyframe(
+            time_label="10:00 Morning Airy",
+            t_norm=0.0,
+            gains={
+                "LG_Sky": round(sky0 * 1.10, 3),
+                "LG_Sun": round(sun0 * 0.95, 3),
+                "LG_CoveLED": round(cove0 * 0.75, 3),
+                "LG_Pendant": round(pend0 * 0.75, 3),
+                "LG_Downlight": round(down0 * 0.85, 3),
+            },
+            cove_kelvin=3100.0,
+            sun_kelvin=5600.0,
+            ao_strength=0.10,
+            dark_wood_recovery_ev=0.55,
+        ),
+        LightMixKeyframe(
+            time_label="16:45 Golden Oblique",
+            t_norm=0.35,
+            gains={
+                "LG_Sky": round(sky0 * 0.95, 3),
+                "LG_Sun": round(sun0 * 1.08, 3),
+                "LG_CoveLED": round(cove0 * 0.90, 3),
+                "LG_Pendant": round(pend0 * 0.92, 3),
+                "LG_Downlight": round(down0 * 0.90, 3),
+            },
+            cove_kelvin=3050.0,
+            sun_kelvin=5200.0,
+            ao_strength=0.10,
+            dark_wood_recovery_ev=0.58,
+        ),
+        LightMixKeyframe(
+            time_label="19:05 Blue-Hour Dusk",
+            t_norm=0.70,
+            gains={
+                "LG_Sky": round(sky0 * 0.78, 3),
+                "LG_Sun": round(sun0 * 0.55, 3),
+                "LG_CoveLED": round(cove0 * 1.02, 3),
+                "LG_Pendant": round(pend0 * 1.05, 3),
+                "LG_Downlight": round(down0 * 0.95, 3),
+            },
+            cove_kelvin=3000.0,
+            sun_kelvin=4800.0,
+            ao_strength=0.11,
+            dark_wood_recovery_ev=0.60,
+        ),
+        LightMixKeyframe(
+            time_label="21:15 Champagne Evening",
+            t_norm=1.0,
+            gains={
+                "LG_Sky": round(sky0 * 0.65, 3),
+                "LG_Sun": round(sun0 * 0.30, 3),
+                "LG_CoveLED": round(cove0 * 1.08, 3),
+                "LG_Pendant": round(pend0 * 1.12, 3),
+                "LG_Downlight": round(down0 * 1.00, 3),
+            },
+            cove_kelvin=2950.0,
+            sun_kelvin=4600.0,
+            ao_strength=0.11,
+            dark_wood_recovery_ev=0.62,
+        ),
+    ]
+
+
+def _ease_weight(u: float, easing: str) -> float:
+    uc = max(0.0, min(1.0, float(u)))
+    if easing == "linear":
+        return uc
+    # C2 minimum-jerk polynomial (zero 1st & 2nd derivative at keyframe anchors)
+    return uc * uc * uc * (10.0 + uc * (-15.0 + 6.0 * uc))
+
+
+def interpolate_lightmix_timeline(
+    keyframes: Sequence[LightMixKeyframe],
+    num_frames: int = 9,
+    *,
+    easing: str = "minimum_jerk",
+) -> list[LightMixKeyframe]:
+    """Interpolate a sorted sequence of ``LightMixKeyframe`` anchors into ``num_frames`` frames."""
+    if len(keyframes) < 2:
+        raise ValueError("keyframes must contain at least 2 anchors")
+    if num_frames < 2:
+        raise ValueError("num_frames must be >= 2")
+    ordered = sorted(keyframes, key=lambda k: k.t_norm)
+    all_keys = sorted({k for kf in ordered for k in kf.gains.keys()})
+
+    out: list[LightMixKeyframe] = []
+    for idx in range(num_frames):
+        t = idx / float(num_frames - 1)
+        seg_a = ordered[0]
+        seg_b = ordered[-1]
+        for a, b in zip(ordered, ordered[1:]):
+            if a.t_norm <= t <= b.t_norm + 1e-9:
+                seg_a, seg_b = a, b
+                break
+        span = max(seg_b.t_norm - seg_a.t_norm, 1e-6)
+        w = _ease_weight((t - seg_a.t_norm) / span, easing)
+        gains = {
+            k: round((1.0 - w) * float(seg_a.gains.get(k, 1.0)) + w * float(seg_b.gains.get(k, 1.0)), 4)
+            for k in all_keys
+        }
+        out.append(
+            LightMixKeyframe(
+                time_label=f"F{idx:02d} ({t:.2f})",
+                t_norm=round(t, 4),
+                gains=gains,
+                cove_kelvin=round((1.0 - w) * seg_a.cove_kelvin + w * seg_b.cove_kelvin, 1),
+                sun_kelvin=round((1.0 - w) * seg_a.sun_kelvin + w * seg_b.sun_kelvin, 1),
+                exposure_ev=round((1.0 - w) * seg_a.exposure_ev + w * seg_b.exposure_ev, 4),
+                ao_strength=round((1.0 - w) * seg_a.ao_strength + w * seg_b.ao_strength, 4),
+                dark_wood_recovery_ev=round((1.0 - w) * seg_a.dark_wood_recovery_ev + w * seg_b.dark_wood_recovery_ev, 4),
+            )
+        )
+    return out
+
+
+def render_lightmix_timeline(
+    layers: StudioLayers,
+    keyframes: Sequence[LightMixKeyframe] | None = None,
+    *,
+    num_frames: int = 5,
+    base_config: StudioStackConfig | None = None,
+    vfb_config: Any = None,
+    easing: str = "minimum_jerk",
+    audit_optical_gates: bool = True,
+) -> dict[str, Any]:
+    """
+    Evaluate a temporal LightMix progression in float32 linear HDR + ACES 2.0 VFB,
+    measuring frame-to-frame exposure continuity (``max_frame_ev_step``), CIE 1976
+    ``(u', v')`` white-balance smoothness (``max_frame_uv_step``), and per-frame
+    ``G5–G12`` optical gate compliance.
+    """
+    from archlux.lint_gate import lint_srgb_array
+    from archlux.vfb import VFBConfig, process_vfb_array
+
+    bcfg = base_config or StudioStackConfig()
+    if keyframes is None:
+        solved_gains, _ = solve_adaptive_lightmix(layers, bcfg)
+        keyframes = build_day_to_evening_lightmix_keyframes(solved_gains)
+
+    frames = interpolate_lightmix_timeline(keyframes, num_frames=num_frames, easing=easing)
+    vcfg_base = vfb_config or VFBConfig(auto_exposure=True, saturation=0.86)
+
+    frame_records: list[dict[str, Any]] = []
+    prev_med: float | None = None
+    prev_uv: tuple[float, float] | None = None
+    max_ev_step = 0.0
+    max_uv_step = 0.0
+    total_opt_violations = 0
+    all_finite = True
+
+    for idx, kf in enumerate(frames):
+        tints = dict(bcfg.lightmix_tints)
+        if abs(kf.cove_kelvin - 3000.0) > 1.0:
+            tints["LG_CoveLED"] = kelvin_shift_multiplier(3000.0, kf.cove_kelvin)
+        if abs(kf.sun_kelvin - 5500.0) > 1.0:
+            tints["LG_Sun"] = kelvin_shift_multiplier(5500.0, kf.sun_kelvin)
+
+        fcfg = StudioStackConfig(
+            auto_lightmix=False,
+            lightmix_gains=dict(kf.gains),
+            lightmix_tints=tints,
+            ao_strength=kf.ao_strength,
+            dark_wood_recovery_ev=kf.dark_wood_recovery_ev,
+            cryptomatte_group_grades=bcfg.cryptomatte_group_grades,
+            reflect_pop=bcfg.reflect_pop,
+            translucency_glow=bcfg.translucency_glow,
+            atmospheric_depth_strength=bcfg.atmospheric_depth_strength,
+            sun_hotspot_p99_cap=bcfg.sun_hotspot_p99_cap,
+            sun_hotspot_knee=bcfg.sun_hotspot_knee,
+        )
+        lin, _ = compose_studio_stack(layers, fcfg)
+        if not bool(np.all(np.isfinite(lin))):
+            all_finite = False
+        lum = _luma(lin)
+        valid = lum[(lum > 0.004) & (lum < 2.5)]
+        med = float(np.median(valid)) if valid.size > 64 else max(float(np.median(lum)), 1e-4)
+        uv = _measure_neutral_wall_uv(lin, layers.diff_col)
+
+        step_ev = 0.0 if prev_med is None else abs(math.log2(max(med, 1e-4) / max(prev_med, 1e-4)))
+        step_uv = 0.0 if prev_uv is None else math.hypot(uv[0] - prev_uv[0], uv[1] - prev_uv[1])
+        max_ev_step = max(max_ev_step, step_ev)
+        max_uv_step = max(max_uv_step, step_uv)
+        prev_med = med
+        prev_uv = uv
+
+        v_codes: list[str] = []
+        if audit_optical_gates:
+            fvfb = VFBConfig(
+                exposure_ev=vcfg_base.exposure_ev + kf.exposure_ev,
+                auto_exposure=vcfg_base.auto_exposure,
+                saturation=vcfg_base.saturation,
+            )
+            srgb, _ = process_vfb_array(lin, fvfb)
+            rep = lint_srgb_array(srgb, label=kf.time_label, strict=False)
+            v_codes = [v.code for v in rep.violations]
+            total_opt_violations += len(v_codes)
+
+        frame_records.append(
+            {
+                "frame_index": idx,
+                "time_label": kf.time_label,
+                "t_norm": kf.t_norm,
+                "cove_kelvin": kf.cove_kelvin,
+                "sun_kelvin": kf.sun_kelvin,
+                "median_linear": round(med, 5),
+                "neutral_uv": [round(uv[0], 5), round(uv[1], 5)],
+                "delta_ev_from_prev": round(step_ev, 4),
+                "delta_uv_from_prev": round(step_uv, 5),
+                "optical_violation_count": len(v_codes),
+                "optical_violation_codes": v_codes,
+            }
+        )
+
+    return {
+        "frame_count": len(frame_records),
+        "easing": easing,
+        "all_frames_finite": all_finite,
+        "max_frame_ev_step": round(max_ev_step, 4),
+        "max_frame_uv_step": round(max_uv_step, 5),
+        "total_optical_violations": total_opt_violations,
+        "cryptomatte_group_grades": [g.to_dict() for g in bcfg.cryptomatte_group_grades],
+        "frames": frame_records,
+    }
+
+
+def solve_sequence_coherence(
+    scenes: dict[str, StudioLayers],
+    *,
+    config: StudioStackConfig | None = None,
+    max_ev_correction: float = 1.25,
+    wb_alignment_strength: float = 0.65,
+) -> dict[str, Any]:
+    """
+    Cross-room / cross-shot exposure & CIE 1976 ``(u', v')`` white-balance
+    coherence solver.
+
+    Computes shared project midtone exposure and neutral-surface chromaticity
+    anchors across a multi-room sequence so editorial cuts between rooms share
+    consistent brightness (``<= 0.35 EV`` spread) and neutral plaster balance
+    (``<= 0.025`` CIE ``u'v'`` drift).
+    """
+    batch = solve_multi_room_batch(scenes, config=config, max_ev_correction=max_ev_correction)
+    cfg = config or StudioStackConfig()
+
+    uv_before: dict[str, tuple[float, float]] = {}
+    post_imgs: dict[str, np.ndarray] = {}
+    for room_id, layers in scenes.items():
+        r_info = batch["rooms"][room_id]
+        r_cfg = StudioStackConfig(
+            auto_lightmix=False,
+            lightmix_gains=dict(r_info["solved_gains"]),
+            lightmix_tints=dict(cfg.lightmix_tints),
+            ao_strength=cfg.ao_strength,
+            dark_wood_recovery_ev=cfg.dark_wood_recovery_ev,
+            cryptomatte_group_grades=cfg.cryptomatte_group_grades,
+            reflect_pop=cfg.reflect_pop,
+            translucency_glow=cfg.translucency_glow,
+            atmospheric_depth_strength=cfg.atmospheric_depth_strength,
+            sun_hotspot_p99_cap=cfg.sun_hotspot_p99_cap,
+            sun_hotspot_knee=cfg.sun_hotspot_knee,
+        )
+        comp_lin, _ = compose_studio_stack(layers, r_cfg)
+        post_imgs[room_id] = comp_lin
+        uv_before[room_id] = _measure_neutral_wall_uv(comp_lin, layers.diff_col)
+
+    anchor_u = float(np.median([v[0] for v in uv_before.values()]))
+    anchor_v = float(np.median([v[1] for v in uv_before.values()]))
+
+    def _max_pairwise_uv(pts: Sequence[tuple[float, float]]) -> float:
+        best = 0.0
+        for i in range(len(pts)):
+            for j in range(i + 1, len(pts)):
+                best = max(best, math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]))
+        return round(best, 5)
+
+    uv_after_list: list[tuple[float, float]] = []
+    for room_id, layers in scenes.items():
+        u0, v0 = uv_before[room_id]
+        du = anchor_u - u0
+        dv = anchor_v - v0
+        # Subtle Rec.709 linear R/B trim proportional to CIE (u', v') delta, luminance-normalized
+        r_trim = float(np.clip(1.0 + wb_alignment_strength * (du * 3.8), 0.85, 1.18))
+        b_trim = float(np.clip(1.0 - wb_alignment_strength * (du * 2.4 + dv * 3.2), 0.85, 1.18))
+        raw_trim = np.array([r_trim, 1.0, b_trim], dtype=np.float32)
+        t_lum = float(0.2126 * raw_trim[0] + 0.7152 * raw_trim[1] + 0.0722 * raw_trim[2])
+        trim = raw_trim / max(t_lum, 1e-4)
+
+        ev = float(batch["rooms"][room_id]["exposure_ev_offset"])
+        aligned = np.maximum(post_imgs[room_id] * (2.0 ** ev) * trim[None, None, :], 0.0)
+        uv_after = _measure_neutral_wall_uv(aligned, layers.diff_col)
+        uv_after_list.append(uv_after)
+        batch["rooms"][room_id]["neutral_uv_before"] = [round(u0, 5), round(v0, 5)]
+        batch["rooms"][room_id]["neutral_uv_after"] = [round(uv_after[0], 5), round(uv_after[1], 5)]
+        batch["rooms"][room_id]["wb_rgb_trim"] = [round(float(c), 4) for c in trim]
+
+    batch["shared_neutral_uv_anchor"] = [round(anchor_u, 5), round(anchor_v, 5)]
+    batch["neutral_uv_drift_before"] = _max_pairwise_uv(list(uv_before.values()))
+    batch["neutral_uv_drift_after"] = _max_pairwise_uv(uv_after_list)
+    return batch

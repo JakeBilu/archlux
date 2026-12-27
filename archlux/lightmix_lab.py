@@ -310,6 +310,14 @@ header{border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justif
       <label class="chk"><input id="chkAutoEv" type="checkbox" checked> Auto-Normalize Midtone Exposure</label>
     </div>
 
+    <div class="grp">
+      <h3>4. Temporal LightMix Curve (G32)</h3>
+      <div class="row">
+        <div class="row-head"><span>Day &rarr; Evening Scrubber (C2)</span><span class="val" id="valTimeOfDay">10:00 Morning</span></div>
+        <input id="slTimeOfDay" type="range" min="0" max="100" step="1" value="0">
+      </div>
+    </div>
+
     <div class="meta-note" id="sceneNote">Zero external CDN · Event-driven 0 fps idle sleep · Runs 100% locally in browser.</div>
   </aside>
 </div>
@@ -737,6 +745,37 @@ window.__ARCHLUX_LIGHTMIX_DATA__ = __PAYLOAD_JSON__;
   bind("slShad", el => { state.shad = parseFloat(el.value); $("valShad").textContent = state.shad.toFixed(2); });
   bind("slSat", el => { state.sat = parseFloat(el.value); $("valSat").textContent = state.sat.toFixed(2); });
   bind("chkAutoEv", el => { state.autoEv = el.checked; });
+
+  // C2 minimum-jerk Day -> Golden -> Dusk -> Evening temporal LightMix scrubber (G32)
+  function minJerk(u){ const c = Math.max(0, Math.min(1, u)); return c*c*c*(10 + c*(-15 + 6*c)); }
+  const TOD_STOPS = [
+    { t: 0.00, label: "10:00 Morning",   sky: 1.10, sun: 0.95, cove: 0.75, pend: 0.75, down: 0.85, k: 3100, wood: 0.55 },
+    { t: 0.35, label: "16:45 Golden",    sky: 0.95, sun: 1.08, cove: 0.90, pend: 0.92, down: 0.90, k: 3050, wood: 0.58 },
+    { t: 0.70, label: "19:05 Dusk",      sky: 0.78, sun: 0.55, cove: 1.02, pend: 1.05, down: 0.95, k: 3000, wood: 0.60 },
+    { t: 1.00, label: "21:15 Evening",   sky: 0.65, sun: 0.30, cove: 1.08, pend: 1.12, down: 1.00, k: 2950, wood: 0.62 }
+  ];
+  $("slTimeOfDay").addEventListener("input", e => {
+    const t = parseFloat(e.target.value) / 100.0;
+    const s = DATA.scenes[curIdx];
+    let a = TOD_STOPS[0], b = TOD_STOPS[TOD_STOPS.length - 1];
+    for (let i = 0; i < TOD_STOPS.length - 1; i++){
+      if (t >= TOD_STOPS[i].t && t <= TOD_STOPS[i+1].t + 1e-6){ a = TOD_STOPS[i]; b = TOD_STOPS[i+1]; break; }
+    }
+    const w = minJerk((t - a.t) / Math.max(b.t - a.t, 1e-6));
+    const lerp = (x, y) => x + (y - x) * w;
+    const sg = s.solved_gains;
+    state.gains = Object.assign({}, sg);
+    if ("LG_Sky" in sg) state.gains.LG_Sky = +(sg.LG_Sky * lerp(a.sky, b.sky)).toFixed(3);
+    if ("LG_Sun" in sg) state.gains.LG_Sun = +(sg.LG_Sun * lerp(a.sun, b.sun)).toFixed(3);
+    if ("LG_CoveLED" in sg) state.gains.LG_CoveLED = +(sg.LG_CoveLED * lerp(a.cove, b.cove)).toFixed(3);
+    if ("LG_Pendant" in sg) state.gains.LG_Pendant = +(sg.LG_Pendant * lerp(a.pend, b.pend)).toFixed(3);
+    if ("LG_Downlight" in sg) state.gains.LG_Downlight = +(sg.LG_Downlight * lerp(a.down, b.down)).toFixed(3);
+    state.coveK = Math.round(lerp(a.k, b.k) / 50) * 50;
+    state.woodEv = +lerp(a.wood, b.wood).toFixed(2);
+    $("valTimeOfDay").textContent = w < 0.5 ? a.label : b.label;
+    syncSlidersToState();
+    render();
+  });
 
   ["preAuto","preRaw","preCozy","preCrisp"].forEach(id => $(id).onclick = () => applyPreset(id));
 

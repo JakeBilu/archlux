@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.1 — Temporal LightMix curves, per-material Cryptomatte grades & cross-shot CIE `u'v'` coherence (`G32`) · 2026-12-27
+
+- **Multi-Group Cryptomatte Linear Grading (`archlux.studio_stack.CryptomatteGroupGrade`)**:
+  - Adds non-destructive per-material Cryptomatte post-grading (`apply_cryptomatte_group_grades`) inside `compose_studio_stack` with luminance-normalized tint and highlight protection so dark timber, brushed brass, and neutral plaster can be graded independently on IEEE-754 float32 masks.
+- **Temporal LightMix Curves & Cross-Shot White-Balance Coherence (`archlux.studio_stack`, Gate `G32_TEMPORAL_LIGHTMIX_COHERENCE`)**:
+  - Adds `LightMixKeyframe`, `build_day_to_evening_lightmix_keyframes`, C2 minimum-jerk `interpolate_lightmix_timeline`, `render_lightmix_timeline`, and `solve_sequence_coherence` (jointly aligns multi-room midtone exposure & neutral-surface CIE 1976 `(u', v')` white balance across cuts).
+  - Adds Gate `G32_TEMPORAL_LIGHTMIX_COHERENCE` (`archlux lint-lightmix-sequence`), blocking frame-to-frame exposure flicker, chromaticity jumps, out-of-range Cryptomatte grades, cross-room exposure/WB drift, and per-frame `G5–G12` regressions.
+- **Multi-Scene Benchmark & Zero-CDN LightMix Lab (`archlux.studio_benchmark`, `archlux.lightmix_lab`)**:
+  - Adds `--with-sequence-coherence` on `archlux benchmark-studio` (verifying `G21 + G22 + G32 + G5–G12`) and an interactive **Day → Golden → Dusk → Evening C2 Temporal LightMix Scrubber** inside [`docs/lightmix_lab.html`](docs/lightmix_lab.html).
+- **Tests**: adds 6 CPU + `node --check` tests (`tests/test_g32_temporal_lightmix_coherence.py`) for **346 passed** total (`0` warnings).
+
 ## 0.9.0 — Architectural film planning, harmonic motion and EBU R128 metering · 2026-12-27
 
 - Added `archlux plan-walkthrough` and a [16-shot tropical villa preset](docs/walkthrough.md). The CPU planner exports Blender camera keys, a vector shot sheet, an overlap-aware 24 fps edit list and FFmpeg arguments for a two-stem bed.

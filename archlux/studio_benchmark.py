@@ -537,6 +537,7 @@ def run_multi_scene_benchmark(
     studio_config: StudioStackConfig | None = None,
     include_ablation: bool = True,
     with_optics: bool = False,
+    with_sequence_coherence: bool = False,
     optics_preset: str = "architectural_fullframe",
     out_dir: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -550,6 +551,7 @@ def run_multi_scene_benchmark(
     """
     t0 = time.perf_counter()
     results: list[dict[str, Any]] = []
+    loaded_scenes: dict[str, StudioLayers] = {}
     out_base = Path(out_dir) if out_dir is not None else None
 
     if exr_dir is not None:
@@ -560,6 +562,8 @@ def run_multi_scene_benchmark(
         source_mode = "exr_directory"
         for exr_p in exr_files:
             layers = load_multilayer_exr(exr_p)
+            if with_sequence_coherence:
+                loaded_scenes[exr_p.stem] = layers
             cmp_png = (out_base / f"{exr_p.stem}_compare.png") if out_base is not None else None
             results.append(
                 evaluate_studio_scene(
@@ -584,6 +588,8 @@ def run_multi_scene_benchmark(
             raise ValueError("No benchmark scenes selected.")
         for spec in specs:
             layers = build_synthetic_studio_scene(spec.scene_id, width=width, height=height)
+            if with_sequence_coherence:
+                loaded_scenes[spec.scene_id] = layers
             cmp_png = (out_base / f"{spec.scene_id}_compare.png") if out_base is not None else None
             res = evaluate_studio_scene(
                 spec.scene_id,
@@ -609,12 +615,35 @@ def run_multi_scene_benchmark(
     total_before_violations = sum(r["before"]["violation_count"] for r in results)
     total_after_violations = sum(r["after"]["violation_count"] for r in results)
 
-    all_ok = (g21_pass_count == n and after_pass_count == n and (not with_optics or g22_pass_count == n))
+    coherence_payload: dict[str, Any] | None = None
+    g32_passed = True
+    if with_sequence_coherence and loaded_scenes:
+        from archlux.lint_gate import lint_temporal_lightmix_coherence
+        from archlux.studio_stack import render_lightmix_timeline, solve_sequence_coherence
+
+        first_layers = next(iter(loaded_scenes.values()))
+        tl = render_lightmix_timeline(first_layers, num_frames=5, base_config=studio_config)
+        seq = solve_sequence_coherence(loaded_scenes, config=studio_config)
+        g32_rep = lint_temporal_lightmix_coherence({"timeline": tl, "sequence": seq}, strict=False)
+        g32_passed = g32_rep.passed
+        coherence_payload = {
+            "timeline": tl,
+            "sequence": seq,
+            "gate_g32": g32_rep.to_dict(),
+        }
+
+    all_ok = (
+        g21_pass_count == n
+        and after_pass_count == n
+        and (not with_optics or g22_pass_count == n)
+        and (not with_sequence_coherence or g32_passed)
+    )
     return {
-        "benchmark_version": "0.8.1",
+        "benchmark_version": "0.9.1",
         "source_mode": source_mode,
         "scene_count": n,
         "with_optics": bool(with_optics),
+        "with_sequence_coherence": bool(with_sequence_coherence),
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
         "aggregate": {
             "mean_score_before": mean_before,
@@ -622,12 +651,14 @@ def run_multi_scene_benchmark(
             "mean_score_delta": round(mean_after - mean_before, 2),
             "g21_multipass_passed": f"{g21_pass_count}/{n}",
             "g22_optics_passed": f"{g22_pass_count}/{n}" if with_optics else None,
+            "g32_coherence_passed": bool(g32_passed) if with_sequence_coherence else None,
             "gates_passed_before": f"{before_pass_count}/{n}",
             "gates_passed_after": f"{after_pass_count}/{n}",
             "violations_before": total_before_violations,
             "violations_after": total_after_violations,
             "all_passed": all_ok,
         },
+        "sequence_coherence": coherence_payload,
         "scenes": results,
     }
 

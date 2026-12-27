@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.9.0."""
+"""Command-line interface for ArchLux v0.9.1."""
 
 from __future__ import annotations
 
@@ -38,6 +38,7 @@ from archlux.lint_gate import (
     lint_studio_exr,
     lint_swatch_pbr_maps,
     lint_switch_loop_and_48v_track_load,
+    lint_temporal_lightmix_coherence,
     lint_wainscoting_pier_clearance,
     lint_walkthrough_parallax_and_2pt_verticals,
     lint_wet_area_drop_and_plinth,
@@ -215,9 +216,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--height", type=int, default=144, help="Synthetic benchmark height in pixels (default 144)")
     p_bench.add_argument("--no-ablation", action="store_true", help="Skip per-stage 6-pass ablation telemetry for faster runs")
     p_bench.add_argument("--with-optics", action="store_true", help="Also run pre-exposure camera optics (archlux.optics) & Gate G22 per scene")
+    p_bench.add_argument("--with-sequence-coherence", action="store_true", help="Also run temporal LightMix timeline & cross-room CIE u'v' sequence coherence (Gate G32)")
     p_bench.add_argument("--out-json", default=None, help="Optional output JSON benchmark report path")
     p_bench.add_argument("--out-md", default=None, help="Optional output Markdown benchmark summary path")
     p_bench.add_argument("--out-dir", default=None, help="Optional output directory for side-by-side PNG comparisons")
+
+    p_lmseq = sub.add_parser(
+        "lint-lightmix-sequence",
+        help="Audit temporal LightMix keyframe ramps, per-material Cryptomatte grades & cross-shot CIE u'v' coherence (G32)",
+    )
+    p_lmseq.add_argument("spec", help="LightMix timeline/sequence JSON path or built-in preset ('demo')")
+    p_lmseq.add_argument("--frames", type=int, default=5, help="Interpolated frame count for timeline presets (default 5)")
+    p_lmseq.add_argument("--out-json", type=Path, default=None, help="Optional output JSON audit report path")
 
     p_lmlab = sub.add_parser(
         "lightmix-lab",
@@ -619,6 +629,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             height=int(args.height),
             include_ablation=not bool(args.no_ablation),
             with_optics=bool(args.with_optics),
+            with_sequence_coherence=bool(args.with_sequence_coherence),
             out_dir=args.out_dir,
         )
         if args.out_json:
@@ -631,6 +642,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             p_md.write_text(format_benchmark_markdown(rep), encoding="utf-8")
         print(json.dumps(rep["aggregate"], indent=2))
         return 0 if rep["aggregate"]["all_passed"] else 1
+
+    if args.command == "lint-lightmix-sequence":
+        rep = lint_temporal_lightmix_coherence(
+            args.spec,
+            num_frames=int(args.frames),
+            strict=False,
+        )
+        payload = rep.to_dict()
+        payload["verdict"] = rep.summary.get("verdict", "FAIL")
+        if args.out_json is not None:
+            args.out_json.parent.mkdir(parents=True, exist_ok=True)
+            args.out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+            payload["out_json"] = str(args.out_json)
+        print(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False))
+        return 0 if rep.passed else 1
 
     if args.command == "lightmix-lab":
         res = export_lightmix_lab_html(

@@ -4,11 +4,11 @@ description: Architectural film planning and two-stem audio checks (G30–G31), 
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.9.0"
+  version: "0.9.1"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.9.0 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD, Trim & MEP Skill
+# ArchLux v0.9.1 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD, Trim & MEP Skill
 
 ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G31`) to nine synchronized deliverables.
 
@@ -151,7 +151,7 @@ Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` wit
 
 Run `archlux plan-walkthrough --preset tropical-villa-16shot --out-json out/rig.json --out-svg out/film.svg --lint`. After editing in `docs/walkthrough_lab.html`, run `archlux plan-walkthrough --input archlux-villa-rig.json --lint`. Follow [the camera guide](https://github.com/JakeBilu/archlux/blob/main/docs/walkthrough.md) for Blender keyframes and user-supplied audio stems. Check the measured output before delivering sound.
 
-## Deterministic Code-Gate Reference (`G1–G31`)
+## Deterministic Code-Gate Reference (`G1–G32`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -174,6 +174,7 @@ Run `archlux plan-walkthrough --preset tropical-villa-16shot --out-json out/rig.
 | `G29` | 2-way loops & 48V track (`lint-lighting-loops`) | Residential 1/2/3-way switch parity & zero orphans, `<= 4` gangs/plate, `0` diagram crossings, `>= 20%` 48V magnetic track driver current/power headroom, `<= 3.0%` worst-case round-trip DC voltage drop & `>= 150 mm` driver hatch access. |
 | `G30` | Walkthrough camera and edit | Verify pitch, roll, shutter, speed, curvature, parallax, focus and wide/detail alternation against the frame bake. |
 | `G31` | Harmonic micro-motion and two-stem audio | Check fan sampling, anchors, fabric and foliage sway, instrumental and ambient LUFS targets and the true-peak ceiling. |
+| `G32` | Temporal LightMix & sequence coherence (`lint-lightmix-sequence`) | Verify C2 Day→Evening exposure & CIE `u'v'` smoothness, safe `CryptomatteGroupGrade` bounds, matched cross-room exposure/white-balance spread, and zero per-frame `G5–G12` optical regressions. |
 
 ## Hard Agent Guardrails
 - **Zero External CDN in VR & Swatch Lab Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.
