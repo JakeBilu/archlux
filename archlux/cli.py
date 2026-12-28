@@ -314,6 +314,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Disable localized phone-flash / showroom spotlight specular glare suppression",
     )
 
+    for command, help_text in (
+        ("solve-multiview", "Fit cameras and planes, then report spans and uncertainty in mm"),
+        ("calibrate-albedo", "Compare matched matte patches in linear RGB"),
+    ):
+        metric = sub.add_parser(command, help=help_text)
+        metric.add_argument("--config", required=True, type=Path, help="Input JSON configuration")
+        metric.add_argument("--out", "--out-json", type=Path, help="Optional report path")
+
     # ---- Video-to-Layout: VGGT + SpatialLM / Manhattan RANSAC + Laser Scale Solver ----
     p_v2l = sub.add_parser(
         "video-to-layout",
@@ -370,6 +378,33 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command in {"solve-multiview", "calibrate-albedo"}:
+        from archlux.multiview_metrology import (
+            MultiViewPlanarSolver,
+            calibrate_surface_albedo,
+        )
+
+        try:
+            config = json.loads(args.config.read_text(encoding="utf-8"))
+            if args.command == "solve-multiview":
+                result = MultiViewPlanarSolver(config).solve()
+            else:
+                result = calibrate_surface_albedo(config)
+            encoded = json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False)
+            if args.out:
+                if args.out.resolve() == args.config.resolve():
+                    raise ValueError("Choose a report path distinct from the configuration")
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                args.out.write_text(encoded + "\n", encoding="utf-8")
+            print(encoded)
+            return 0
+        except ImportError as exc:
+            print(f"{exc}. Install archlux[metrology] for bundle adjustment", file=sys.stderr)
+            return 1
+        except (ValueError, KeyError, TypeError, OSError, ArithmeticError) as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 1
 
     if args.command == "plan-walkthrough":
         from archlux.walkthrough_director import (

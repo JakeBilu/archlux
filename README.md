@@ -19,7 +19,7 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 ![Version](https://img.shields.io/badge/version-0.9.1-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
 ![Gates](https://img.shields.io/badge/code--gates-G1--G32-black)
-![Tests](https://img.shields.io/badge/tests-346%20passed-black)
+![Tests](https://img.shields.io/badge/tests-359%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
@@ -205,6 +205,32 @@ Use **at least one laser-measured anchor span**, check independent room dimensio
 pip install -e ".[dev]"
 pytest
 ```
+
+### Measure spans and calibrate retained finishes
+
+```bash
+pip install -e ".[metrology]"
+archlux solve-multiview --config room.json --out spans.json
+archlux calibrate-albedo --config patches.json --out finish.json
+```
+
+The [synthetic room and tile tests](tests/test_multiview_metrology.py) build complete JSON inputs.
+Supply at least two cameras with image size and focal length or horizontal field of view.
+Each unposed camera needs four or more visible controls such as three-plane corners.
+Use millimeters and Z up. Zero yaw looks along +Y, positive yaw turns toward −X,
+positive pitch looks up and positive roll lowers camera right. Prefer converging views
+or fixed intrinsics when camera distance and focal length are hard to distinguish.
+
+Fit `surfaces` and `points` with pixel `observations` and at least one laser or tile
+distance in `scale_anchors`. For each span in `queries`, `ci95_mm` gives the approximate
+95% half-width. The reported parallax uses the weaker endpoint's best camera pair.
+Check `field_verify_required` before fabrication. Proposed ceiling heights cannot set scale.
+
+For a finish, supply `pairs` of `video_frame` and `render_image` paths with matching
+`video_box` and `render_box` crops in `[left, top, right, bottom]` pixels.
+Provide `current_albedo_rgb` in linear RGB for a material correction. Otherwise the
+median render patch supplies a relative baseline. Positive EV means brighter video.
+Exposure is reported separately so it does not change the material tint.
 
 ### Single-Swatch PBR Engine & Full-Stack Architectural CLI (`v0.6.1`)
 

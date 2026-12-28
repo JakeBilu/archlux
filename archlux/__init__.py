@@ -89,4 +89,5 @@ __all__ = [
     "lint_gate",
     "swatch_pbr",
     "video_to_layout",
+    "multiview_metrology",
 ]

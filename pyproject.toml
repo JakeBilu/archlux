@@ -48,11 +48,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+metrology = [
+    "scipy>=1.12",
+    "opencv-python-headless>=4.9",
+]
 exr = [
     "OpenEXR>=3.3",
     "opencv-python-headless>=4.9",
 ]
 dev = [
+    "scipy>=1.12",
     "pytest>=8.0",
     "OpenEXR>=3.3",
     "opencv-python-headless>=4.9",
