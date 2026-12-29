@@ -176,12 +176,12 @@ def _vertical_factor(height, shade, gap):
     total = 0.
     n = 12
     step = math.pi/(2*n)
+    cosines = [math.cos((j+.5)*step) for j in range(n)]
     for i in range(n):
         beta = (i+.5)*step
         tangent = shade*math.tan(beta)
         scale = (1+2*math.sin(beta))*math.cos(beta)**2
-        for j in range(n):
-            cosine = math.cos((j+.5)*step)
+        for cosine in cosines:
             visible = max(0., 1-max(0., tangent/cosine-gap)/height)
             total += scale*cosine*visible
     return total*2*step*step*3/(7*math.pi)
@@ -209,13 +209,14 @@ def _sky_factor(opening, x, y, z, height):
     nv = min(24, max(4, math.ceil(2*(d-b)/plane)))
     du, dv = (c-a)/nu, (d-b)/nv
     total = 0.
+    ordinates = [b+(j+.5)*dv for j in range(nv)]
     for i in range(nu):
         r2 = plane*plane+(a+(i+.5)*du)**2
-        for j in range(nv):
-            v = b+(j+.5)*dv
+        for v in ordinates:
             rr = r2+v*v
-            alt = (plane if horizontal else v)/math.sqrt(rr)
-            total += (1+2*alt)*alt*plane/(rr*math.sqrt(rr))
+            distance = math.sqrt(rr)
+            alt = (plane if horizontal else v)/distance
+            total += (1+2*alt)*alt*plane/(rr*distance)
     return total*du*dv*3/(7*math.pi)*opening["vt"]*opening["efficiency"]
 
 

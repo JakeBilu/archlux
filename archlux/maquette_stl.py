@@ -88,10 +88,11 @@ def verify_watertight_stl(
     # Compare the actual float32 coordinates, with no welding tolerance. Each
     # oriented edge also gives one link in the cyclic fan around its start.
     indices, fans = {}, []
-    for triangle in triangles.tolist():
-        # Intern each exact point once. The topology walk then hashes only
-        # integer vertex indices, including when following the reverse edge.
-        p, q, r = map(tuple, triangle)
+    # Stream vertex triples directly from the validated binary records.
+    # Skip the normal and attribute bytes. Avoid a second full mesh of
+    # Python lists while interning the exact float32 coordinates.
+    for triangle in struct.iter_unpack("<12x9f2x", memoryview(data)[84:]):
+        p, q, r = triangle[:3], triangle[3:6], triangle[6:]
         p = indices.setdefault(p, len(indices))
         q = indices.setdefault(q, len(indices))
         r = indices.setdefault(r, len(indices))
@@ -103,8 +104,9 @@ def verify_watertight_stl(
                 raise ValueError("Non-manifold STL edge or inconsistent winding")
             fan[v] = w
     for u, fan in enumerate(fans):
-        if any(u not in fans[v] for v in fan):
-            raise ValueError("Unpaired STL boundary edge")
+        for v in fan:
+            if u not in fans[v]:
+                raise ValueError("Unpaired STL boundary edge")
     for fan in fans:
         start = current = next(iter(fan))
         for i in range(len(fan)):
