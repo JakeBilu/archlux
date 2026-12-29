@@ -51,13 +51,24 @@ interactive delivery through composable modules and 32 hard code gates
 23.  ``archlux.wainscoting_trim`` — Golden-ratio European wainscoting partitioner & narrow-pier culling (G28).
 24.  ``archlux.lighting_loops`` — Minimalist residential 2-way switch loops & 48V magnetic track physics (G29).
 25.  ``archlux.walkthrough_director`` — Camera choreography, micro-motion and stem mastering (G30–G31).
+26.  ``archlux.maquette_stl`` — Stackable FDM storeys and binary STL verification.
 """
 
 from __future__ import annotations
 
+from .maquette_stl import (
+    check_maquette_printability,
+    compile_maquette_stl,
+    verify_watertight_stl,
+)
+
 __version__ = "0.9.1"
 __all__ = [
     "__version__",
+    "maquette_stl",
+    "check_maquette_printability",
+    "compile_maquette_stl",
+    "verify_watertight_stl",
     "plan_schema",
     "mep_router",
     "cad_bq",

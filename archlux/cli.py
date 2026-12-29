@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from archlux import __version__
+from archlux import __version__, compile_maquette_stl
 from archlux.cad_bq import (
     compute_bill_of_quantities,
     export_bq_html,
@@ -95,6 +95,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"archlux {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    maquette = sub.add_parser("maquette", help="Compile and check stackable binary STL storeys")
+    maquette.add_argument("--input", type=Path, required=True, help="Plan JSON")
+    maquette.add_argument("--out-dir", type=Path, required=True)
+    maquette.add_argument("--scale", type=int, choices=(50, 75, 100), default=75)
+    maquette.add_argument("--nozzle-mm", type=float, default=0.4)
+    maquette.add_argument("--layer-height-mm", type=float, default=0.2)
+    maquette.add_argument("--min-wall-perimeters", type=int, default=2)
+    maquette.add_argument("--bed", default="256,256,256", help="Build volume X,Y,Z in mm")
+    maquette.add_argument("--max-bridge-print-mm", type=float, default=32.0)
+    maquette.add_argument("--auto-thicken", action="store_true", help="Widen thin walls about their centrelines")
+    maquette.add_argument("--auto-support", action="store_true", help="Add breakaway ribs under long lintels")
+    maquette.add_argument("--xy-clearance-mm", type=float, default=0.22)
+    maquette.add_argument("--z-clearance-mm", type=float, default=0.30)
+    maquette.add_argument("--json", action="store_true", help="Print the complete measurement report")
 
     p_gi = sub.add_parser("lint-gi", help="Audit a measured interior transport JSON receipt (G23)")
     p_gi.add_argument("spec", type=Path, help="GI or Blender scene receipt JSON")
@@ -378,6 +393,28 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "maquette":
+        try:
+            plan = json.loads(args.input.read_text(encoding="utf-8"))
+            report = compile_maquette_stl(
+                plan, args.out_dir, scale=args.scale, nozzle_mm=args.nozzle_mm,
+                layer_height_mm=args.layer_height_mm, min_wall_perimeters=args.min_wall_perimeters,
+                bed_size_mm=tuple(float(v) for v in args.bed.split(",")),
+                max_bridge_print_mm=args.max_bridge_print_mm, auto_thicken=args.auto_thicken,
+                auto_support=args.auto_support, xy_clearance_mm=args.xy_clearance_mm,
+                z_clearance_mm=args.z_clearance_mm,
+            )
+        except (ValueError, OSError) as exc:
+            error = json.dumps({"passed": False, "errors": [str(exc)]}) if args.json else str(exc)
+            print(error, file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps(report, indent=2, allow_nan=False))
+        else:
+            for part in report["parts"]:
+                print(part["path"])
+        return 0
 
     if args.command in {"solve-multiview", "calibrate-albedo"}:
         from archlux.multiview_metrology import (

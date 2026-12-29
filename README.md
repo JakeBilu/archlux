@@ -206,6 +206,66 @@ pip install -e ".[dev]"
 pytest
 ```
 
+### Print a stackable architectural maquette
+
+```bash
+archlux maquette --input plan.json --out-dir out/model --scale 75 \
+  --nozzle-mm 0.4 --bed 256,256,256 --auto-thicken --auto-support --json
+```
+
+Use a saved `ArchitecturalPlan` (metres) or a rectilinear plan like this one in
+real-world millimetres. List storeys from the ground up in a shared XY frame.
+
+```json
+{
+  "levels": [
+    {
+      "slab": {"width": 8200, "depth": 6200, "thickness": 200},
+      "walls": [
+        {"start": [100, 100], "end": [8100, 100], "thickness": 200,
+         "doors": [{"offset": 600, "width": 900, "head": 2100}]},
+        {"start": [100, 6100], "end": [8100, 6100], "thickness": 200,
+         "windows": [{"offset": 1200, "width": 3000, "sill": 900, "head": 2300}]},
+        {"start": [100, 100], "end": [100, 6100], "thickness": 200},
+        {"start": [8100, 100], "end": [8100, 6100], "thickness": 200}
+      ],
+      "stairs": [{"x": 5000, "y": 500, "run": 4000, "width": 1000, "rise": 3000, "steps": 16, "direction": "+y"}],
+      "joinery": [{"x": 500, "y": 500, "width": 1400, "depth": 500, "height": 1800}]
+    },
+    {
+      "slab": {"width": 8200, "depth": 6200, "thickness": 200},
+      "walls": [
+        {"start": [100, 100], "end": [8100, 100], "thickness": 200},
+        {"start": [100, 6100], "end": [8100, 6100], "thickness": 200},
+        {"start": [100, 100], "end": [100, 6100], "thickness": 200},
+        {"start": [8100, 100], "end": [8100, 6100], "thickness": 200}
+      ]
+    }
+  ],
+  "roof_cap": true
+}
+```
+
+Walls follow axis-aligned centrelines and default to 3000 mm high. Opening
+offsets run from the wall start. Slabs, stairs and massing blocks use the
+minimum XY corner. Stairs rise along `+x`, `-x`, `+y` or `-y`. Use `furniture`
+like `joinery`. The [two-storey tests](tests/test_maquette_stl.py) show more inputs.
+
+Choose 1:50, 1:75 (default) or 1:100. Each binary STL (`level_00_gf.stl`,
+`level_01_1f.stl`, optional `roof_cap.stl`) is centred in XY at Z = 0.
+Three tapered pins key each joint. The default radial and head clearances are
+0.22 and 0.30 print mm. Sparse walls get registration posts at shared slab corners.
+With a 0.4 mm nozzle and two perimeters, walls and mullions below 0.85 mm
+fail unless `--auto-thicken` widens them. Lintels over 32 mm require
+`--auto-support` for removable one-nozzle ribs. Split oversized plans manually.
+
+In Python, `archlux.check_maquette_printability(plan, scale=75)` returns a
+dry-run report with `passed` and `errors`. `archlux.compile_maquette_stl(plan,
+out_dir, auto_support=True)` checks every part before writing files.
+`archlux.verify_watertight_stl(path_or_bytes)` checks binary length, finite
+triangles, manifold topology, signed volume and bed fit. Compilation and
+verification raise `ValueError` on failed checks.
+
 ### Measure spans and calibrate retained finishes
 
 ```bash
