@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.9.1."""
+"""Command-line interface for ArchLux v0.9.2."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from archlux import __version__, compile_maquette_stl
+from archlux import PRINTER_PROFILES, __version__, compile_maquette_stl, demo_kitchen_spec
 from archlux.cad_bq import (
     compute_bill_of_quantities,
     export_bq_html,
@@ -28,6 +28,7 @@ from archlux.lint_gate import (
     lint_blend_file_via_subprocess,
     lint_harmonic_micro_motion_and_audio_lufs,
     lint_image_file,
+    lint_kitchen_joinery_qa,
     lint_lightmap_atlas,
     lint_malaysian_ubbl_tropical_compliance,
     lint_mep_layout,
@@ -96,20 +97,32 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"archlux {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    maquette = sub.add_parser("maquette", help="Compile and check stackable binary STL storeys")
+    maquette = sub.add_parser("maquette", help="Compile stackable binary MSLA/FDM tiles and run G33")
     maquette.add_argument("--input", type=Path, required=True, help="Plan JSON")
     maquette.add_argument("--out-dir", type=Path, required=True)
     maquette.add_argument("--scale", type=int, choices=(50, 75, 100), default=75)
     maquette.add_argument("--nozzle-mm", type=float, default=0.4)
-    maquette.add_argument("--layer-height-mm", type=float, default=0.2)
+    maquette.add_argument("--layer-height-mm", type=float, help="Layer height, defaults to printer profile")
     maquette.add_argument("--min-wall-perimeters", type=int, default=2)
-    maquette.add_argument("--bed", default="256,256,256", help="Build volume X,Y,Z in mm")
+    maquette.add_argument("--printer", choices=tuple(PRINTER_PROFILES), help="Safe working envelope and process")
+    maquette.add_argument("--bed", help="Custom X,Y,Z in mm, bounded by the selected printer")
+    maquette.add_argument("--auto-tile", action="store_true", help="Partition and key oversized floors")
+    maquette.add_argument("--seam-clearance-mm", type=float, help="Lateral fit per side in print mm")
+    maquette.add_argument("--vent-diameter-mm", type=float, default=2.6, help="Clear MSLA bore, at least 2.5 mm")
+    maquette.add_argument("--no-auto-vent", action="store_true", help="Reject cups instead of drilling them")
     maquette.add_argument("--max-bridge-print-mm", type=float, default=32.0)
     maquette.add_argument("--auto-thicken", action="store_true", help="Widen thin walls about their centrelines")
     maquette.add_argument("--auto-support", action="store_true", help="Add breakaway ribs under long lintels")
     maquette.add_argument("--xy-clearance-mm", type=float, default=0.22)
     maquette.add_argument("--z-clearance-mm", type=float, default=0.30)
     maquette.add_argument("--json", action="store_true", help="Print the complete measurement report")
+
+    kitchen = sub.add_parser("kitchen-qa", help="Check joinery, worktop cuts and service clearances (G34)")
+    source = kitchen.add_mutually_exclusive_group(required=True)
+    source.add_argument("--input", type=Path, help="Kitchen measurements in JSON")
+    source.add_argument("--demo", action="store_true", help="Use a synthetic wet kitchen")
+    kitchen.add_argument("--out-json", type=Path, help="Write the complete G34 audit")
+    kitchen.add_argument("--json", action="store_true", help="Print measurements and all checks")
 
     p_gi = sub.add_parser("lint-gi", help="Audit a measured interior transport JSON receipt (G23)")
     p_gi.add_argument("spec", type=Path, help="GI or Blender scene receipt JSON")
@@ -400,7 +413,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             report = compile_maquette_stl(
                 plan, args.out_dir, scale=args.scale, nozzle_mm=args.nozzle_mm,
                 layer_height_mm=args.layer_height_mm, min_wall_perimeters=args.min_wall_perimeters,
-                bed_size_mm=tuple(float(v) for v in args.bed.split(",")),
+                bed_size_mm=tuple(float(v) for v in args.bed.split(",")) if args.bed is not None else None,
+                printer=args.printer, auto_tile=args.auto_tile, seam_clearance_mm=args.seam_clearance_mm,
+                auto_vent=not args.no_auto_vent, vent_diameter_mm=args.vent_diameter_mm,
                 max_bridge_print_mm=args.max_bridge_print_mm, auto_thicken=args.auto_thicken,
                 auto_support=args.auto_support, xy_clearance_mm=args.xy_clearance_mm,
                 z_clearance_mm=args.z_clearance_mm,
@@ -414,7 +429,36 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             for part in report["parts"]:
                 print(part["path"])
+            if args.printer or args.auto_tile:
+                print(f"G33 PASS · {report['tile_count']} parts · {report['batch_count']} batches")
+                if report["profile"]["process"] == "MSLA":
+                    print(f"{report['resin_ml']:.2f} mL · {report['mass_g']:.2f} g · {report['vent_count']} bores")
         return 0
+
+    if args.command == "kitchen-qa":
+        try:
+            spec = demo_kitchen_spec() if args.demo else json.loads(args.input.read_text(encoding="utf-8"))
+            if not isinstance(spec, dict):
+                raise ValueError("Expected a kitchen specification object")
+            gate = lint_kitchen_joinery_qa(spec, strict=False)
+            audit = {**gate.summary, "checks_run": gate.checks_run}
+            encoded = json.dumps(audit, indent=2, ensure_ascii=False, allow_nan=False)
+            if args.out_json:
+                if args.input and args.input.resolve() == args.out_json.resolve():
+                    raise ValueError("Choose a report path distinct from the kitchen measurements")
+                args.out_json.parent.mkdir(parents=True, exist_ok=True)
+                args.out_json.write_text(encoded + "\n", encoding="utf-8")
+            if args.json:
+                print(encoded)
+            else:
+                print(f"G34 {audit['status']} · {audit['violation_count']} findings")
+                for issue in audit["violations"]:
+                    print(f"{issue['code']} · {issue['target']} · {issue['message']}")
+            return 0 if gate.passed else 1
+        except (ValueError, OSError) as exc:
+            error = json.dumps({"passed": False, "errors": [str(exc)]}) if args.json else str(exc)
+            print(error, file=sys.stderr)
+            return 1
 
     if args.command in {"solve-multiview", "calibrate-albedo"}:
         from archlux.multiview_metrology import (

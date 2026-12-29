@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.9.1)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.9.2)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 32 hard code gates
-(``G1–G32``):
+interactive delivery through composable modules and 34 hard code gates
+(``G1–G34``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -51,21 +51,35 @@ interactive delivery through composable modules and 32 hard code gates
 23.  ``archlux.wainscoting_trim`` — Golden-ratio European wainscoting partitioner & narrow-pier culling (G28).
 24.  ``archlux.lighting_loops`` — Minimalist residential 2-way switch loops & 48V magnetic track physics (G29).
 25.  ``archlux.walkthrough_director`` — Camera choreography, micro-motion and stem mastering (G30–G31).
-26.  ``archlux.maquette_stl`` — Stackable FDM storeys and binary STL verification.
+26.  ``archlux.maquette_stl`` — Keyed MSLA/FDM tiles and binary STL verification (G33).
+27.  ``archlux.kitchen_joinery_qa`` — Hardware, service and cutout checks (G34).
 """
 
 from __future__ import annotations
 
+from .kitchen_joinery_qa import audit_kitchen_joinery, demo_kitchen_spec
+from .lint_gate import lint_kitchen_joinery_qa, lint_maquette_printability
 from .maquette_stl import (
+    PRINTER_PROFILES,
+    PrinterProfile,
+    tile_storey_maquette,
     check_maquette_printability,
     compile_maquette_stl,
     verify_watertight_stl,
 )
 
-__version__ = "0.9.1"
+__version__ = "0.9.2"
 __all__ = [
     "__version__",
     "maquette_stl",
+    "PRINTER_PROFILES",
+    "PrinterProfile",
+    "tile_storey_maquette",
+    "lint_maquette_printability",
+    "kitchen_joinery_qa",
+    "audit_kitchen_joinery",
+    "demo_kitchen_spec",
+    "lint_kitchen_joinery_qa",
     "check_maquette_printability",
     "compile_maquette_stl",
     "verify_watertight_stl",

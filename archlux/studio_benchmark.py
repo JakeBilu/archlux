@@ -639,7 +639,7 @@ def run_multi_scene_benchmark(
         and (not with_sequence_coherence or g32_passed)
     )
     return {
-        "benchmark_version": "0.9.1",
+        "benchmark_version": "0.9.2",
         "source_mode": source_mode,
         "scene_count": n,
         "with_optics": bool(with_optics),

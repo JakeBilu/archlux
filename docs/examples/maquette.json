@@ -1,0 +1,431 @@
+{
+  "levels": [
+    {
+      "slab": {
+        "width": 14400,
+        "depth": 9600,
+        "thickness": 200
+      },
+      "height": 3000,
+      "walls": [
+        {
+          "start": [
+            100,
+            100
+          ],
+          "end": [
+            14300,
+            100
+          ],
+          "thickness": 200,
+          "doors": [
+            {
+              "offset": 7000,
+              "width": 900
+            }
+          ],
+          "windows": [
+            {
+              "offset": 1200,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 3700,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 10800,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            }
+          ]
+        },
+        {
+          "start": [
+            14300,
+            100
+          ],
+          "end": [
+            14300,
+            9500
+          ],
+          "thickness": 200,
+          "windows": [
+            {
+              "offset": 1300,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 6000,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            }
+          ]
+        },
+        {
+          "start": [
+            100,
+            9500
+          ],
+          "end": [
+            14300,
+            9500
+          ],
+          "thickness": 200,
+          "windows": [
+            {
+              "offset": 2500,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 7800,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 11500,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            }
+          ]
+        },
+        {
+          "start": [
+            100,
+            100
+          ],
+          "end": [
+            100,
+            9500
+          ],
+          "thickness": 200,
+          "windows": [
+            {
+              "offset": 5500,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            }
+          ]
+        },
+        {
+          "start": [
+            6000,
+            100
+          ],
+          "end": [
+            6000,
+            9500
+          ],
+          "thickness": 150,
+          "doors": [
+            {
+              "offset": 1000,
+              "width": 900
+            }
+          ]
+        },
+        {
+          "start": [
+            100,
+            4800
+          ],
+          "end": [
+            14300,
+            4800
+          ],
+          "thickness": 150,
+          "doors": [
+            {
+              "offset": 7100,
+              "width": 900
+            }
+          ]
+        },
+        {
+          "start": [
+            10500,
+            4800
+          ],
+          "end": [
+            10500,
+            9500
+          ],
+          "thickness": 150,
+          "doors": [
+            {
+              "offset": 1000,
+              "width": 900
+            }
+          ]
+        }
+      ],
+      "stairs": [
+        {
+          "x": 4650,
+          "y": 650,
+          "width": 1000,
+          "run": 3600,
+          "rise": 3000,
+          "steps": 12,
+          "direction": "+y"
+        }
+      ],
+      "joinery": [
+        {
+          "x": 1300,
+          "y": 800,
+          "width": 2200,
+          "depth": 900,
+          "height": 750
+        },
+        {
+          "x": 7300,
+          "y": 6450,
+          "width": 2100,
+          "depth": 1000,
+          "height": 900
+        },
+        {
+          "x": 7850,
+          "y": 8700,
+          "width": 1800,
+          "depth": 600,
+          "height": 900
+        },
+        {
+          "x": 11700,
+          "y": 2200,
+          "width": 1100,
+          "depth": 1350,
+          "height": 400
+        }
+      ]
+    },
+    {
+      "slab": {
+        "width": 14400,
+        "depth": 9600,
+        "thickness": 200
+      },
+      "height": 3000,
+      "walls": [
+        {
+          "start": [
+            100,
+            100
+          ],
+          "end": [
+            14300,
+            100
+          ],
+          "thickness": 200,
+          "doors": [
+            {
+              "offset": 7000,
+              "width": 900
+            }
+          ],
+          "windows": [
+            {
+              "offset": 1200,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 3700,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 10800,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            }
+          ]
+        },
+        {
+          "start": [
+            14300,
+            100
+          ],
+          "end": [
+            14300,
+            9500
+          ],
+          "thickness": 200,
+          "windows": [
+            {
+              "offset": 1300,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 6000,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            }
+          ]
+        },
+        {
+          "start": [
+            100,
+            9500
+          ],
+          "end": [
+            14300,
+            9500
+          ],
+          "thickness": 200,
+          "windows": [
+            {
+              "offset": 2500,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 7800,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            },
+            {
+              "offset": 11500,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            }
+          ]
+        },
+        {
+          "start": [
+            100,
+            100
+          ],
+          "end": [
+            100,
+            9500
+          ],
+          "thickness": 200,
+          "windows": [
+            {
+              "offset": 5500,
+              "width": 1500,
+              "sill": 850,
+              "head": 2350
+            }
+          ]
+        },
+        {
+          "start": [
+            6000,
+            100
+          ],
+          "end": [
+            6000,
+            9500
+          ],
+          "thickness": 150,
+          "doors": [
+            {
+              "offset": 1000,
+              "width": 900
+            }
+          ]
+        },
+        {
+          "start": [
+            100,
+            4800
+          ],
+          "end": [
+            14300,
+            4800
+          ],
+          "thickness": 150,
+          "doors": [
+            {
+              "offset": 7100,
+              "width": 900
+            }
+          ]
+        },
+        {
+          "start": [
+            10500,
+            4800
+          ],
+          "end": [
+            10500,
+            9500
+          ],
+          "thickness": 150,
+          "doors": [
+            {
+              "offset": 1000,
+              "width": 900
+            }
+          ]
+        },
+        {
+          "start": [
+            10500,
+            100
+          ],
+          "end": [
+            10500,
+            4800
+          ],
+          "thickness": 150,
+          "doors": [
+            {
+              "offset": 2100,
+              "width": 900
+            }
+          ]
+        }
+      ],
+      "joinery": [
+        {
+          "x": 1200,
+          "y": 5400,
+          "width": 2100,
+          "depth": 1700,
+          "height": 500
+        },
+        {
+          "x": 1200,
+          "y": 8200,
+          "width": 2800,
+          "depth": 650,
+          "height": 2400
+        },
+        {
+          "x": 11500,
+          "y": 6400,
+          "width": 1500,
+          "depth": 2100,
+          "height": 650
+        }
+      ]
+    }
+  ]
+}

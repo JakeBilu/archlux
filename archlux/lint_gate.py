@@ -54,7 +54,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 from dataclasses import asdict, dataclass, field
 from itertools import pairwise
 from math import isfinite
@@ -3563,3 +3562,38 @@ def lint_temporal_lightmix_coherence(
         _add("temporal_lightmix", f"Invalid LightMix sequence input: {exc}", None, "valid LightMix sequence JSON or dict")
 
     return _export_report("temporal_lightmix_coherence", code, violations, summary, strict)
+
+
+G33_MSLA_MAQUETTE_PRINTABILITY = "G33_MSLA_MAQUETTE_PRINTABILITY"
+G34_KITCHEN_JOINERY_QA = "G34_KITCHEN_JOINERY_QA"
+
+
+def lint_maquette_printability(plan_or_path: Any, *, strict: bool = True, **options) -> GateReport:
+    """G33. Compile and independently read back every binary, without writing."""
+    from .maquette_stl import check_maquette_printability
+
+    code = G33_MSLA_MAQUETTE_PRINTABILITY
+    try:
+        summary = check_maquette_printability(_read_spec(plan_or_path), **options)
+    except (OSError, ValueError) as exc:
+        summary = {"passed": False, "errors": [str(exc)], "parts": []}
+    violations = [GateViolation(code, "ERROR", "maquette", error) for error in summary["errors"]]
+    return _export_report("maquette_printability", code, violations, summary, strict)
+
+
+def lint_kitchen_joinery_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G34. Keep each shop drawing check individually addressable in the report."""
+    from .kitchen_joinery_qa import audit_kitchen_joinery
+
+    code = G34_KITCHEN_JOINERY_QA
+    try:
+        summary = audit_kitchen_joinery(_read_spec(spec_or_path))
+        violations = [
+            GateViolation(code, "ERROR", f"{item['code']}:{item['target']}", item["message"],
+                          item["observed"], item["threshold"])
+            for item in summary["violations"]
+        ]
+    except (OSError, ValueError) as exc:
+        summary = {"passed": False, "status": "INVALID_SPEC"}
+        violations = [GateViolation(code, "ERROR", "kitchen", str(exc))]
+    return _export_report("kitchen_joinery_qa", code, violations, summary, strict)

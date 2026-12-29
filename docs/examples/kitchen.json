@@ -1,0 +1,75 @@
+{
+  "stone": {
+    "depth_mm": 630,
+    "thickness_mm": 12,
+    "edge": "straight",
+    "apron_mm": 0
+  },
+  "base": {
+    "outer_depth_mm": 600,
+    "service_mm": 35,
+    "carcass_depth_mm": 565,
+    "end_panel_depth_mm": 600,
+    "side_mm": 18,
+    "rail_thickness_mm": 18,
+    "rail_depth_mm": 50,
+    "drawer_below_rail_mm": 75,
+    "grip": "g_profile",
+    "front_top_mm": 58,
+    "retained_skirting": true,
+    "skirting_depth_mm": 12,
+    "skirting_height_mm": 90,
+    "notch_depth_mm": 15,
+    "notch_height_mm": 95
+  },
+  "rack": {
+    "bay_mm": 800,
+    "module_mm": 800,
+    "internal_depth_mm": 285,
+    "hinge_mm": 20
+  },
+  "basket": {
+    "bay_mm": 200,
+    "module_mm": 200,
+    "center_x_mm": 1750,
+    "basket_width_mm": 138,
+    "runner_side_mm": 13
+  },
+  "sink": {
+    "mount": "undermount",
+    "center_x_mm": 650,
+    "center_y_mm": 315,
+    "bowl_width_mm": 700,
+    "bowl_depth_mm": 450,
+    "rim_mm": 20,
+    "cutout_width_mm": 700,
+    "cutout_depth_mm": 450
+  },
+  "hob": {
+    "type": "lpg",
+    "center_x_mm": 2300,
+    "center_y_mm": 315,
+    "bay_mm": 900,
+    "width_mm": 780,
+    "depth_mm": 480,
+    "chassis_drop_mm": 70,
+    "clearance_mm": 5,
+    "elbow_drop_mm": 24,
+    "louver_cm2": 120,
+    "template": {
+      "locked": true,
+      "model": "Demo 780",
+      "width_mm": 740,
+      "depth_mm": 440,
+      "radius_mm": 10
+    }
+  },
+  "prep_min_mm": 600,
+  "led_from_wall_mm": 65,
+  "sockets": [
+    {
+      "center_x_mm": 1400,
+      "width_mm": 86
+    }
+  ]
+}

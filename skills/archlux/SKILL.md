@@ -1,16 +1,16 @@
 ---
 name: archlux
-description: Architectural film planning and two-stem audio checks (G30–G31), architectural design, measured finishes and junctions, tropical GI and Malaysian room screening (G23–G26), physics-banded single-swatch PBR engine (G18), walkthrough video-to-layout (VGGT + SpatialLM / Manhattan RANSAC + laser scale + 3D X-Ray), Corona-grade Blender 5.2+ Cycles raytracing, offline single-file WebGL2 Baked-GI VR walkthroughs, 5-layer 3D MEP routing (G16), AutoCAD R2000 DXF + Bill of Quantities (G17), and Two-Stage editorial photography prompt compiler. Use whenever an agent is asked to reconstruct a floorplan from walkthrough video or point cloud, design a floorplan, convert a material swatch photo to seamless PBR textures, verify clearances or MEP compliance, compile luxury architectural photography prompts, build or enhance a Blender Cycles interior render, export AutoCAD DXF/BQ deliverables, or package an offline interactive 3D VR walkthrough HTML.
+description: Plan and verify architectural layouts, print keyed MSLA or FDM scale models, check kitchen joinery, stone cutouts and services, and prepare Blender renders, film, CAD, MEP and offline VR. Use for floorplan reconstruction from video or point clouds, calibrated architectural details, fabrication review, Malaysian room screening, single-swatch PBR, lighting, camera and audio checks, AutoCAD DXF and quantities, editorial prompts or interactive browser delivery.
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "0.9.1"
+  version: "0.9.2"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v0.9.1 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD, Trim & MEP Skill
+# ArchLux v0.9.2 — Autonomous Architectural Design, Pre-Exposure Optics, Craft Weathering, Single-Swatch PBR, Video-to-Layout, Raytracing, Offline VR, CAD, Trim & MEP Skill
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G31`) to nine synchronized deliverables.
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G34`) to the following deliverables.
 
 1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
 2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
@@ -21,12 +21,14 @@ ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit th
 7. **100% Offline, Zero-CDN, Single-File WebGL2 Baked-GI VR Walkthrough `.html`** (`archlux.vr_exporter`)
 8. **Measured interior finish, transport and trade checks with six 1:1 mm construction sections** (`G23–G26`)
 9. **A 24 fps camera rig, shot sheet and FFmpeg video and audio commands** (`G30–G31`)
+10. **Watertight, indexed model tiles and an assembly manifest** (`G33`)
+11. **A kitchen joinery, services and stone cutout review** (`G34`)
 
 ---
 
 ## End-to-End Autonomous Execution Workflow
 
-Follow these phases in strict order. **Never bypass a failing `G1–G31` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
+Follow these phases in strict order. **Never bypass a failing `G1–G34` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
 
 ### Phase 0 (Optional) — Reconstruct Site Floorplan from Walkthrough Video or `.ply` (`video-to-layout`)
 When starting from a real-world site walkthrough `.mp4` or Z-up `.ply` point cloud plus handheld laser measurements:
@@ -151,7 +153,13 @@ Before rendering keyed meshes, run `archlux lint-shapekey-guard export.json` wit
 
 Run `archlux plan-walkthrough --preset tropical-villa-16shot --out-json out/rig.json --out-svg out/film.svg --lint`. After editing in `docs/walkthrough_lab.html`, run `archlux plan-walkthrough --input archlux-villa-rig.json --lint`. Follow [the camera guide](https://github.com/JakeBilu/archlux/blob/main/docs/walkthrough.md) for Blender keyframes and user-supplied audio stems. Check the measured output before delivering sound.
 
-## Deterministic Code-Gate Reference (`G1–G32`)
+### Print a scale model or check kitchen fabrication
+
+Run `archlux maquette --input docs/examples/maquette.json --out-dir out/model --printer msla_compact_6in --scale 75 --auto-tile --json`. Check the assembly manifest, safe XYZ dimensions, resin relief and plate batches. Keep through-bores clear of supports. Use `msla_mid_10in` or `fdm_256` for a larger plate. [Inspect the maquette](https://jakebilu.github.io/archlux/maquette_lab.html).
+
+Run `archlux kitchen-qa --input docs/examples/kitchen.json --json` or use measurements exported from the [kitchen lab](https://jakebilu.github.io/archlux/kitchen_qa_lab.html). Respect `HOLD_TEMPLATE_REQUIRED` until the exact model, cutout dimensions and corner radius are confirmed. Check hardware and appliance instructions and applicable rules with the fabricator. See the [measurement guide](https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md).
+
+## Deterministic Code-Gate Reference (`G1–G34`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -175,8 +183,10 @@ Run `archlux plan-walkthrough --preset tropical-villa-16shot --out-json out/rig.
 | `G30` | Walkthrough camera and edit | Verify pitch, roll, shutter, speed, curvature, parallax, focus and wide/detail alternation against the frame bake. |
 | `G31` | Harmonic micro-motion and two-stem audio | Check fan sampling, anchors, fabric and foliage sway, instrumental and ambient LUFS targets and the true-peak ceiling. |
 | `G32` | Temporal LightMix & sequence coherence (`lint-lightmix-sequence`) | Verify C2 Day→Evening exposure & CIE `u'v'` smoothness, safe `CryptomatteGroupGrade` bounds, matched cross-room exposure/white-balance spread, and zero per-frame `G5–G12` optical regressions. |
+| `G33` | Printability (`maquette`) | Verify each keyed STL against the safe envelope, manifold topology, wall and mullion widths and resin cup relief. |
+| `G34` | Kitchen joinery (`kitchen-qa`) | Check modules, template lock, stone webs, grip, appliance and drawer gaps, ventilation, wet zone and rear services. |
 
 ## Hard Agent Guardrails
-- **Zero External CDN in VR & Swatch Lab Exports**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.
+- **Zero External CDN in Browser Labs**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.
 - **Zero Hardcoded Studio Pricing or PII**: Keep all BQ templates strictly on generic international indicative USD rates unless the caller supplies their own local rate table.
 - **Always Verify with Exit Codes**: Treat `archlux lint-plan`, `archlux swatch-to-pbr`, `archlux lint-blend`, and `archlux lint-image` returning exit code `0` as the mandatory definition of done.

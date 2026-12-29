@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.2 — Scale models and kitchen fabrication checks · 2026-12-30
+
+- Added `archlux maquette --printer … --auto-tile` and G33 for compact and mid-size MSLA printers and 256 mm FDM. The planner preserves rectilinear footprints, keys shared seams and keeps vertical registration. Each STL passes a binary topology and envelope check before export.
+- Added paired pressure-relief and drainage bores, a portable assembly manifest, resin volume and mass estimates, and plate placement.
+- Added `archlux kitchen-qa` and G34 for cabinet hardware, stone profiles, rim and web widths, hob and drawer clearances, gas, services and sockets. Unverified cutouts return `HOLD_TEMPLATE_REQUIRED`.
+- Added an offline [maquette workshop](docs/maquette_lab.html) with local STL ZIP export and a [kitchen lab](docs/kitchen_qa_lab.html) with live measured drawings and CLI-compatible JSON. See the [fabrication guide](docs/fabrication.md).
+
 ## 0.9.1 — Temporal LightMix curves, per-material Cryptomatte grades & cross-shot CIE `u'v'` coherence (`G32`) · 2026-12-27
 
 - **Multi-Group Cryptomatte Linear Grading (`archlux.studio_stack.CryptomatteGroupGrade`)**:

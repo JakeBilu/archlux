@@ -1,0 +1,161 @@
+"""Conforming planar triangulation after coordinate-compressed solid union.
+
+Merge equal, coplanar cells before triangulating. A small pin or bore should
+not split unrelated walls into long thin strips. Retain every corner on a
+shared edge, including splits from the circular feature patches.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from itertools import pairwise
+from math import dist
+
+import numpy as np
+
+from ._maquette_layout import MIN_STRIP
+
+
+def _stripes(plane):
+    """Extend identical, same-direction runs on adjacent lines of a plane."""
+    previous = {}
+    regions = []
+    for i, row in enumerate(plane.tolist()):
+        current = {}
+        a = 0
+        for b in range(1, len(row)+1):
+            if b < len(row) and row[b] == row[a]:
+                continue
+            if row[a]:
+                key = (row[a], a, b)
+                if key in previous:
+                    region = previous[key]
+                    region[3] = i + 1
+                else:
+                    region = [row[a], i, a, i + 1, b]
+                    regions.append(region)
+                current[key] = region
+            a = b
+        previous = current
+    return regions
+
+
+def rectangles(faces, axis, axes):
+    """Choose the sweep that minimizes propagation of thin feature strips."""
+    u, v = (axis + 1) % 3, (axis + 2) % 3
+    planes = faces.transpose(axis, u, v)
+
+    def priority(region):
+        _, a, b, c, d = region
+        w, h = axes[u][c] - axes[u][a], axes[v][d] - axes[v][b]
+        return w * h * min(1., min(w, h) / MIN_STRIP)
+
+    for level, flat in enumerate(planes):
+        while flat.any():
+            runs = _stripes(flat)
+            runs.extend([s, b, a, d, c] for s, a, b, c, d in _stripes(flat.T))
+            for direction, a, b, c, d in sorted(runs, key=priority, reverse=True):
+                region = flat[a:c, b:d]
+                if not np.all(region == direction):
+                    continue
+                region[:] = 0
+                corners = []
+                for x, y in ((a, b), (c, b), (c, d), (a, d)):
+                    position = [0, 0, 0]
+                    position[axis], position[u], position[v] = level, x, y
+                    corners.append(tuple(position))
+                yield direction, corners
+
+
+def _half(edges, start):
+    """Triangulate a right triangle with any number of splits down its legs."""
+    a, b = edges[start], edges[start - 1][::-1]
+    origin = a[0]
+    i = j = 1
+    yield origin, a[i], b[j]
+    while i + 1 < len(a) or j + 1 < len(b):
+        # Advance the shorter front to keep triangles close to equilateral.
+        if j + 1 == len(b) or (i + 1 < len(a) and dist(origin, a[i+1]) <= dist(origin, b[j+1])):
+            yield a[i], a[i+1], b[j]
+            i += 1
+        else:
+            yield a[i], b[j+1], b[j]
+            j += 1
+
+
+def _improve(triangles, u, v):
+    """Flip interior diagonals only when both new facets improve the worst altitude."""
+    def sides(a, b, c):
+        return ((a, b, c), (b, c, a), (c, a, b))
+
+    def altitude(a, b, c):
+        area2 = (b[u] - a[u]) * (c[v] - a[v]) - (b[v] - a[v]) * (c[u] - a[u])
+        return area2 / max(dist(a, b), dist(b, c), dist(a, c))
+
+    # All faces here lie on one oriented plane. A negative new altitude
+    # indicates a concave pair. Boundary edges, including holes, never move.
+    edges = {(a, b): (i, c) for i, t in enumerate(triangles) for a, b, c in sides(*t)}
+    pending = list(edges)
+    while pending:
+        a, b = pending.pop()
+        if (a, b) not in edges or (b, a) not in edges:
+            continue
+        i, c = edges[a, b]
+        j, d = edges[b, a]
+        old = min(altitude(a, b, c), altitude(b, a, d))
+        if old >= MIN_STRIP or min(altitude(c, d, b), altitude(d, c, a)) <= old + 1e-8:
+            continue
+        del edges[a, b], edges[b, a]
+        for index, t in ((i, (c, d, b)), (j, (d, c, a))):
+            triangles[index] = t
+            for p, q, r in sides(*t):
+                edges[p, q] = index, r
+                pending.append((p, q))
+
+
+def triangulate(axes, rectangles, patch_edges):
+    """Recover T-junction splits, then select the better diagonal of each face."""
+    lines = defaultdict(set)
+
+    def record(p):
+        for i in range(3):
+            lines[i, p[(i+1) % 3], p[(i+2) % 3]].add(p[i])
+
+    for _, corners in rectangles:
+        for p in corners:
+            record(p)
+    for ix, iy, plane in patch_edges:
+        for x in range(ix.start, ix.stop + 1):
+            for y in (iy.start, iy.stop):
+                record((x, y, plane))
+        for y in range(iy.start, iy.stop + 1):
+            for x in (ix.start, ix.stop):
+                record((x, y, plane))
+
+    coords = [axis.tolist() for axis in axes]
+
+    def edge(a, b):
+        i = next(i for i in range(3) if a[i] != b[i])
+        lo, hi = sorted((a[i], b[i]))
+        ticks = lines[i, a[(i+1) % 3], a[(i+2) % 3]]
+        points = []
+        p = [c[t] for c, t in zip(coords, a)]
+        for k in sorted(ticks, reverse=a[i] > b[i]):
+            if lo <= k <= hi:
+                p[i] = coords[i][k]
+                points.append(tuple(p))
+        return points
+
+    planes = defaultdict(list)
+    for direction, corners in rectangles:
+        axis = next(i for i in range(3) if corners[0][i] == corners[2][i])
+        edges = [edge(a, b) for a, b in pairwise(corners + [corners[0]])]
+        batch = planes[axis, corners[0][axis], direction]
+        batch.extend(_half(edges, 0))
+        batch.extend(_half(edges, 2))
+
+    result = []
+    for (axis, _, direction), triangles in planes.items():
+        _improve(triangles, (axis + 1) % 3, (axis + 2) % 3)
+        result.extend(triangles if direction > 0 else [t[::-1] for t in triangles])
+    return np.asarray(result)

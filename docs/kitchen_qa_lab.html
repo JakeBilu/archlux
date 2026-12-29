@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check cabinet hardware, hob templates and worktop clearances against a live elevation, plan and section. Export kitchen measurements for ArchLux G34.">
+<title>Kitchen joinery QA · G34 | ArchLux v0.9.2</title>
+<style>
+@layer base, bench, mobile;
+@layer base {
+  :root {
+    --ink:#172627; --sub:#53615f; --line:#cbd3cf; --strong:#75807d; --accent:#bf391d;
+    --green:#00614f; --light:#f5f7f6; --good:#e5f4ee; --bad:#fff0ea; --paper:#fff;
+    --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --pad:clamp(1rem,3.5vi,3.5rem);
+    background:var(--paper); color:var(--ink); font:100%/1.45 Arial,Helvetica,sans-serif;
+    font-variant-numeric:tabular-nums; accent-color:var(--green);
+  }
+  body,h1,h2,p,figure,dl,dd,fieldset,ul {margin:0}
+  a {color:inherit; text-underline-offset:.24em}
+  :where(a,button,summary):hover {color:var(--accent)}
+  :focus-visible {outline:3px solid #1168c4; outline-offset:3px}
+  .wrap {max-inline-size:96rem; margin-inline:auto; padding-inline:var(--pad)}
+  .row {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1rem}
+  .muted {font-size:.875rem; color:var(--sub)}
+  .mono,.eyebrow,.tag {font:500 .75rem/1.4 var(--mono); letter-spacing:.045em; text-transform:uppercase}
+  .eyebrow {color:var(--accent); font-weight:bold; margin-block-end:.4rem}
+  header {border-block-end:1px solid var(--line)}
+  header .wrap {min-block-size:3.8rem; padding-block:.25rem}
+  header a {text-decoration:none}
+  nav {display:flex; align-items:center; flex-wrap:wrap; gap:1.1rem; font-size:.9rem}
+  nav a {padding-block:.65rem}
+  .brand {font-weight:800; font-size:1.375rem; letter-spacing:-.06em}
+  .brand b {color:var(--accent)}
+  .hero {padding-block:clamp(1.15rem,2.5vi,2.15rem)}
+  h1 {font-size:clamp(2rem,1.4rem + 2vi,3.75rem); letter-spacing:-.058em; line-height:1.08}
+  h2 {font-size:1.125rem; letter-spacing:-.025em}
+  .hero p:last-child {margin-block-start:.5rem}
+  footer {margin-block-start:1.5rem; border-block-start:1px solid var(--line); padding-block:1.15rem}
+  button,input,select {box-sizing:border-box; font:inherit; color:inherit; cursor:pointer}
+  select,button {border:1px solid var(--strong); background:var(--paper); border-radius:3px; min-block-size:2.5rem; padding:.4rem .55rem}
+  select {inline-size:100%; min-inline-size:0; font-size:1rem}
+  button {font-size:.875rem; font-weight:600; padding-inline:.9rem}
+  label {font-size:.875rem; cursor:pointer}
+  input[type=checkbox] {margin:0; inline-size:1.15rem; block-size:1.15rem}
+  input[type=range] {display:block; margin:0; inline-size:100%; block-size:2rem}
+  .sr:not(:focus) {position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%); overflow:clip; white-space:nowrap}
+  .actions {display:flex; gap:.45rem; flex-wrap:wrap}
+  #export {background:var(--ink); color:white; border-color:var(--ink)}
+  #export:hover {background:var(--green)}
+  #clash {color:#a12e17; border-color:#ba381d}
+  #clash:hover {background:var(--bad)}
+  summary {cursor:pointer; font-weight:600; padding-block:.85rem}
+}
+@layer bench {
+  .bench {display:grid; grid-template-columns:minmax(0,1fr) minmax(19.5rem,24%); border-block:1px solid var(--ink); align-items:start}
+  .drawings {container:drawing / inline-size; min-inline-size:0; padding-inline-end:1.3rem}
+  .status {padding-block:1rem .9rem; gap:.6rem 1.1rem; border-block-end:1px solid var(--line)}
+  .status span:not(.badge) {flex:1 1 13rem; font-size:.9rem}
+  .badge {background:var(--good); color:var(--green); font:700 .8rem/1.4 var(--mono); padding:.4rem .65rem; border-radius:2px}
+  [data-state=hold] .badge,[data-state=fail] .badge {color:#922911; background:var(--bad)}
+  .sheet {display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); align-items:start}
+  figure {min-inline-size:0}
+  figcaption {padding-block:.9rem .4rem; font-size:.92rem; font-weight:600; letter-spacing:-.01em}
+  figcaption .tag {color:var(--accent); margin-inline-end:.65rem}
+  figure svg {display:block; inline-size:100%; block-size:auto}
+  .projections {padding-inline-end:1rem}
+  .section {border-inline-start:1px solid var(--line); padding-inline-start:1.1rem; align-self:stretch}
+  .plan {border-block-start:1px solid var(--line); margin-block-start:.75rem}
+  .print {font:.8rem/1.4 var(--mono); color:var(--sub); margin-block-end:1rem}
+  .measurements {display:grid; gap:.05rem; margin-block:.5rem 1.1rem}
+  .measurements div {display:flex; flex-wrap:wrap; justify-content:space-between; border-block-start:1px solid var(--line); padding-block:.45rem; gap:.3rem .6rem; align-items:center}
+  dt {font-size:.875rem}
+  dd {font:600 .875rem/1.4 var(--mono); color:var(--green)}
+  .bad {color:#a22f19}
+  .flag {display:inline-block; padding:.15rem .4rem; margin-inline-end:.5rem; font:600 .7rem/1.4 var(--mono); color:var(--green); background:var(--good)}
+  .flag.bad {color:#902610; background:var(--bad)}
+  .checks {display:flex; flex-wrap:wrap; gap:.7rem 1rem; padding-block:1rem; border-block-start:1px solid var(--line); font-size:.86rem}
+  .controls {display:grid; padding-inline-start:1.2rem; border-inline-start:1px solid var(--line); min-inline-size:0}
+  fieldset {padding:.55rem 0 1rem; border:0; min-inline-size:0}
+  legend {padding:0; font-size:1rem; font-weight:700}
+  .two {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem}
+  .two>div {display:grid; grid-template-rows:1fr auto; gap:.25rem; min-inline-size:0}
+  .two label {align-self:end}
+  .controls h2 {padding-block:1.15rem; margin-block-end:1rem; border-block-end:1px solid var(--line)}
+  .return {display:none}
+  .controls [aria-invalid=true] {border-color:var(--accent); background:var(--bad); color:#972c14}
+  .tick {display:flex; align-items:center; gap:.65rem; padding-block:.55rem}
+  .tick label {flex:1; padding-block:.25rem}
+  .cell-full {grid-column:1 / -1}
+  .callout {font:.8rem/1.55 var(--mono); background:var(--light); padding:.65rem .7rem; margin-block-end:.85rem; overflow-wrap:anywhere}
+  .callout.bad {background:var(--bad)}
+  .controls details {border-block-start:1px solid var(--line)}
+  .controls details[open] {padding-block-end:.75rem}
+  .range span {font:600 .85rem var(--mono)}
+  .range {padding-block:.25rem}
+  .issues {background:var(--bad); color:#75230e; padding:.65rem .85rem .65rem 1.9rem; font-size:.93rem}
+  .issues li+li {margin-block-start:.4rem}
+  .issues code {font:700 .8rem/1.4 var(--mono); overflow-wrap:anywhere}
+  .notes {display:grid; grid-template-columns:1fr 1fr; gap:1.25rem 3rem; padding-block:1.25rem}
+  .notes h2 {margin-block-end:.5rem}
+  .register {border-block-start:1px solid var(--line)}
+  .table-wrap {overflow:auto; max-block-size:26rem; overscroll-behavior:contain}
+  table {border-collapse:collapse; font-size:.9rem; inline-size:100%}
+  th,td {border-block-start:1px solid var(--line); text-align:start; padding:.75rem; vertical-align:top}
+  th {font:600 .825rem/1.4 var(--mono)}
+  caption {text-align:start; color:var(--sub); padding-block-end:.65rem}
+  svg text {font:13px var(--mono); fill:#273532}
+  svg .title {font:600 13px Arial,Helvetica,sans-serif}
+  svg .dim {stroke:#54625d; fill:none; stroke-width:.9}
+  svg .fault {stroke:var(--accent); stroke-width:2; fill:#fae3d9}
+  svg .danger {font-weight:700; fill:#a72f15}
+  svg .positive {fill:var(--green); font-weight:700}
+  svg .small {font-size:11.5px}
+}
+@layer mobile {
+  @container drawing (inline-size < 48rem) {
+    .sheet {grid-template-columns:1fr}
+    .section {border-inline:0; border-block-start:1px solid var(--line); padding-inline:0}
+    .section svg {max-inline-size:26rem; margin-inline:auto}
+    .projections {padding-inline:0}
+  }
+  @media(max-width:68rem) {
+    .bench {grid-template-columns:minmax(0,1fr)}
+    .controls {border-inline:0; border-block-start:1px solid var(--line); padding-inline:0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.5rem}
+    .controls h2,.controls details {grid-column:1 / -1}
+    .return {display:flex; grid-column:1 / -1; position:sticky; inset-block-start:0; z-index:1;
+      align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.45rem; font-size:.85rem;
+      padding-block:.65rem; background:var(--paper); border-block-end:1px solid var(--line); margin-block-end:1rem}
+    .controls :is(input,select,summary) {scroll-margin-block-start:6rem}
+    .drawings {padding-inline:0}
+  }
+  @media(max-width:38rem) {
+    .controls,.notes {grid-template-columns:minmax(0,1fr)}
+    .hero {gap:1.2rem}
+    header .mono {display:none}
+    .actions {inline-size:100%}
+    .actions button {flex:1 0 auto; padding-inline:.55rem}
+    .status {align-items:start}
+    .status span:not(.badge) {flex-basis:100%}
+    .checks {display:grid; grid-template-columns:1fr 1fr}
+    .section {display:grid; grid-template-columns:1fr}
+    .issues {font-size:.86rem}
+  }
+  @media(pointer:coarse) {button,select,input[type=range],.tick {min-block-size:3rem}}
+  @media print {
+    header,footer,.controls,.actions,.register {display:none}
+    .bench {display:block}
+    .wrap {padding:0}
+    .drawings {container-type:normal}
+    .sheet {grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+    figure {break-inside:avoid}
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <a href="#title" class="sr">Skip to drawing</a>
+    <a class="brand" href="index.html">Arch<b>Lux</b></a>
+    <nav aria-label="Labs"><span class="mono muted">v0.9.2</span><a href="maquette_lab.html">Maquette ↗</a><a href="index.html">All labs</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero row">
+    <div><p class="eyebrow">G34 / Pre-cut review</p>
+      <h1 id="title" tabindex="-1">Kitchen joinery QA</h1>
+      <p class="muted">Compact Terrace Wet Kitchen · Check hardware, stone and services before cutting.</p>
+    </div>
+    <div class="actions">
+      <button id="clash" type="button">Load clashes</button>
+      <button id="reset" type="button">Reset</button>
+      <button id="export" type="button">Export JSON</button>
+    </div>
+  </div>
+  <noscript><p>Enable JavaScript to update these drawings and checks offline.</p></noscript>
+  <div class="bench">
+    <div class="drawings">
+      <div class="status row" id="verdict" role="status" aria-atomic="true">
+        <span class="badge" id="badge">G34</span><span id="summary"></span>
+        <a href="#fields" class="muted">Adjust dimensions ↓</a>
+      </div>
+      <ul id="issues" class="issues" hidden></ul>
+      <div class="sheet">
+        <div class="projections">
+          <figure>
+            <figcaption><span class="tag">A</span>Front elevation</figcaption>
+            <svg viewBox="0 0 620 418" id="elevation" role="img" aria-label="Elevation of upper dish rack, base basket, hob bay and sockets"></svg>
+          </figure>
+          <figure class="plan">
+            <figcaption><span class="tag">B</span>Worktop plan</figcaption>
+            <svg viewBox="0 0 620 228" id="plan" role="img" aria-label="Sink rim, stone webs, clear preparation zone and hob cutout"></svg>
+            <p id="planNote" class="print"></p>
+          </figure>
+        </div>
+        <figure class="section">
+          <figcaption><span class="tag">C</span>Hob and drawer section</figcaption>
+          <svg viewBox="0 0 354 356" id="section" role="img" aria-label="Front edge section showing stone, rail, grip, hob chassis, inlet and drawer"></svg>
+          <dl id="measures" class="measurements"></dl>
+          <p id="sectionNote" class="print"></p>
+        </figure>
+      </div>
+      <div class="checks" id="checks"></div>
+    </div>
+    <form class="controls" id="settings" aria-labelledby="fields">
+      <h2 id="fields" tabindex="-1">Fabrication inputs <span class="muted">/ mm</span></h2>
+      <div class="return"><span id="compactStatus"></span><a href="#verdict">View drawings ↑</a></div>
+      <fieldset>
+        <legend>Pull-down dish rack</legend>
+        <div class="two">
+          <div><label for="rackBay">Upper bay</label><select name="rackBay" id="rackBay"></select></div>
+          <div><label for="rackModule">Rack module</label><select name="rackModule" id="rackModule"></select></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Pull-out spice basket</legend>
+        <div class="two">
+          <div><label for="basketBay">Base bay</label><select name="basketBay" id="basketBay"></select></div>
+          <div><label for="basketModule">Basket module</label><select name="basketModule" id="basketModule"></select></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Stone and fronts</legend>
+        <p class="muted">Sintered stone or quartz</p>
+        <div class="two">
+          <div><label for="stone">Slab thickness</label><select name="stone" id="stone"></select></div>
+          <div><label for="edge">Stone edge</label><select name="edge" id="edge"></select></div>
+          <div><label for="mount">Sink mount</label><select name="mount" id="mount"></select></div>
+          <div><label for="grip">Finger grip</label><select name="grip" id="grip"></select></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Appliance</legend>
+        <div class="two">
+          <div><label for="fuel">Hob type</label><select name="fuel" id="fuel"></select></div>
+          <div><label for="chassis">Chassis drop</label><select name="chassis" id="chassis"></select></div>
+        </div>
+        <div class="tick"><input type="checkbox" id="locked" name="locked" checked><label for="locked">Lock exact model and radius</label></div>
+        <p class="callout" id="template"></p>
+      </fieldset>
+      <details open>
+        <summary>Section clearances</summary>
+        <div id="sectionFields"></div>
+      </details>
+      <details>
+        <summary>Wet zone and services</summary>
+        <div id="services"></div>
+        <div class="tick"><input id="cavity" name="cavity" type="checkbox" checked><label for="cavity">Deduct 35 mm rear cavity</label></div>
+        <div class="tick"><input id="panel" name="panel" type="checkbox" checked><label for="panel">Full-depth end panel</label></div>
+        <div class="tick"><input id="notch" name="notch" type="checkbox" checked><label for="notch">Notch for tile skirting</label></div>
+      </details>
+    </form>
+  </div>
+  <div class="notes">
+    <section><h2>Reading these drawings</h2><p class="muted">All dimensions are in millimetres unless marked. The worktop surface is the vertical datum. The service cavity is inside the cabinet depth. Red callouts identify clashes. Export JSON to recheck this layout with <code>archlux kitchen-qa</code>.</p></section>
+    <section><h2>Before fabrication</h2><p class="muted">This synthetic example screens a straight run. Confirm the appliance template, ventilation, stone limits and local requirements with the fabricator and qualified installers. A pass covers only the checks listed here.</p></section>
+  </div>
+  <details class="register">
+    <summary id="allChecks">All G34 checks</summary>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="allChecks">
+      <table>
+        <caption>Checks use full precision. Drawing callouts round to 0.1 mm.</caption>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Measured</th><th scope="col">Requirement</th></tr></thead>
+        <tbody id="report"></tbody>
+      </table>
+    </div>
+  </details>
+</main>
+<footer><div class="wrap row muted"><span>ArchLux · Offline fabrication tools</span><a href="maquette_lab.html">Maquette ↗</a></div></footer>
+<script id="demo" type="application/json">
+{
+  "stone": {
+    "depth_mm": 630,
+    "thickness_mm": 12,
+    "edge": "straight",
+    "apron_mm": 0
+  },
+  "base": {
+    "outer_depth_mm": 600,
+    "service_mm": 35,
+    "carcass_depth_mm": 565,
+    "end_panel_depth_mm": 600,
+    "side_mm": 18,
+    "rail_thickness_mm": 18,
+    "rail_depth_mm": 50,
+    "drawer_below_rail_mm": 75,
+    "grip": "g_profile",
+    "front_top_mm": 58,
+    "retained_skirting": true,
+    "skirting_depth_mm": 12,
+    "skirting_height_mm": 90,
+    "notch_depth_mm": 15,
+    "notch_height_mm": 95
+  },
+  "rack": {
+    "bay_mm": 800,
+    "module_mm": 800,
+    "internal_depth_mm": 285,
+    "hinge_mm": 20
+  },
+  "basket": {
+    "bay_mm": 200,
+    "module_mm": 200,
+    "center_x_mm": 1750,
+    "basket_width_mm": 138,
+    "runner_side_mm": 13
+  },
+  "sink": {
+    "mount": "undermount",
+    "center_x_mm": 650,
+    "center_y_mm": 315,
+    "bowl_width_mm": 700,
+    "bowl_depth_mm": 450,
+    "rim_mm": 20,
+    "cutout_width_mm": 700,
+    "cutout_depth_mm": 450
+  },
+  "hob": {
+    "type": "lpg",
+    "center_x_mm": 2300,
+    "center_y_mm": 315,
+    "bay_mm": 900,
+    "width_mm": 780,
+    "depth_mm": 480,
+    "chassis_drop_mm": 70,
+    "clearance_mm": 5,
+    "elbow_drop_mm": 24,
+    "louver_cm2": 120,
+    "template": {
+      "locked": true,
+      "model": "Demo 780",
+      "width_mm": 740,
+      "depth_mm": 440,
+      "radius_mm": 10
+    }
+  },
+  "prep_min_mm": 600,
+  "led_from_wall_mm": 65,
+  "sockets": [
+    {
+      "center_x_mm": 1400,
+      "width_mm": 86
+    }
+  ]
+}
+</script>
+<script id="rules">
+"use strict";
+// The controls supply finite measured values. Keep the exported schema and
+// rule codes identical to the Python audit for review outside the browser.
+const HOLD="HOLD_TEMPLATE_REQUIRED";
+function measurements(demo,v) {
+  const spec=structuredClone(demo), {stone,base,hob,sink}=spec;
+  const drop=Number(v.edge);
+  stone.thickness_mm=v.stone; stone.apron_mm=drop; stone.edge=drop?"mitred":"straight";
+  Object.assign(base,{
+    grip:v.grip,rail_thickness_mm:v.rail,front_top_mm:v.front,drawer_below_rail_mm:v.drawer,
+    carcass_depth_mm:v.cavity?565:600,end_panel_depth_mm:v.panel?600:565,
+    notch_depth_mm:v.notch?15:0,notch_height_mm:v.notch?95:0
+  });
+  const slack=v.mount==="undermount"?0:8;
+  Object.assign(sink,{mount:v.mount,cutout_width_mm:sink.bowl_width_mm+slack,
+    cutout_depth_mm:sink.bowl_depth_mm+slack,center_y_mm:v.sinkY});
+  const rimRight=sink.center_x_mm+sink.bowl_width_mm/2+sink.rim_mm;
+  Object.assign(hob,{type:v.fuel,chassis_drop_mm:v.chassis,louver_cm2:v.louver,
+    center_x_mm:rimRight+v.prep+hob.width_mm/2});
+  if(!v.locked) hob.template="700–840 × 400–480 mm";
+  spec.rack=v.rackModule?{...spec.rack,bay_mm:v.rackBay,module_mm:v.rackModule,hinge_mm:v.hinge}:null;
+  spec.basket=v.basketModule?{...spec.basket,bay_mm:v.basketBay,module_mm:v.basketModule,
+    center_x_mm:hob.center_x_mm-(hob.bay_mm+v.basketBay)/2,
+    basket_width_mm:v.basketModule-62,runner_side_mm:v.runner}:null;
+  spec.led_from_wall_mm=v.led;
+  spec.sockets[0].center_x_mm=rimRight+v.wet+spec.sockets[0].width_mm/2;
+  return spec;
+}
+function checkKitchen(spec) {
+  const {stone:s,base:b,sink,hob:h,rack:r,basket:p}=spec;
+  const m={}, checks=[];
+  const rule=(code,group,pass,actual,requirement)=>checks.push({code,group,pass,actual,requirement});
+  const min=(code,group,x,limit,what)=>rule(code,group,x>=limit,x,what+" ≥ "+limit);
+  const t=h.template;
+  const locked=t?.locked===true && typeof t.model==="string" && !["","tbc","tbd","unknown","generic"].includes(t.model.trim().toLowerCase())
+    && !Object.keys(t).some(k=>k.includes("range")) && [t.width_mm,t.depth_mm,t.radius_mm].every(x=>Number.isFinite(x)&&x>0)
+    && t.radius_mm<=Math.min(t.width_mm,t.depth_mm)/2;
+  rule(locked?"HOB_TEMPLATE":HOLD,"Template",locked,locked?"Locked":"Range","Lock one rating-plate model, W × D and corner radius R.");
+  m.template_locked=locked;
+  if(r) {
+    m.rack_clear_depth_mm=r.internal_depth_mm-r.hinge_mm;
+    rule("RACK_MODULE","Hardware",r.bay_mm===r.module_mm&&[600,700,800,900].includes(r.module_mm),
+      [r.bay_mm,r.module_mm],"Match upper bay and rack at 600, 700, 800 or 900.");
+    min("RACK_DEPTH","Hardware",m.rack_clear_depth_mm,260,"Depth clear of hinges");
+  }
+  if(p) {
+    m.runner_side_mm=(p.bay_mm-2*b.side_mm-p.basket_width_mm)/2;
+    m.basket_hob_gap_mm=Math.abs(h.center_x_mm-p.center_x_mm)-(h.bay_mm+p.bay_mm)/2;
+    rule("BASKET_MODULE","Hardware",p.bay_mm===p.module_mm&&[150,200,250,300].includes(p.module_mm),
+      [p.bay_mm,p.module_mm],"Match base bay and basket at 150, 200, 250 or 300.");
+    rule("RUNNER_CLEARANCE","Hardware",Math.abs(m.runner_side_mm-p.runner_side_mm)<=.5,
+      m.runner_side_mm,"Allow "+p.runner_side_mm+" ± 0.5 per side.");
+    rule("BASKET_ADJACENCY","Hardware",m.basket_hob_gap_mm>=0&&m.basket_hob_gap_mm<=2,
+      m.basket_hob_gap_mm,"Place the basket 0–2 from the hob bay.");
+  }
+  rule("STONE_THICKNESS","Stone",[12,15,20].includes(s.thickness_mm),s.thickness_mm,"Use a 12, 15 or 20 slab.");
+  rule("EDGE_PROFILE","Stone",s.edge==="straight"?s.apron_mm===0:s.edge==="mitred"&&s.apron_mm>=40&&s.apron_mm<=50,
+    s.apron_mm,"Straight edge or 40–50 overall mitred drop.");
+  m.service_mm=b.service_mm??35; m.required_carcass_depth_mm=b.outer_depth_mm-m.service_mm;
+  min("COUNTER_DEPTH","Services",s.depth_mm,b.outer_depth_mm,"Counter depth");
+  rule("SERVICE_CAVITY","Services",Math.abs(b.carcass_depth_mm+m.service_mm-b.outer_depth_mm)<=.1,
+    b.carcass_depth_mm,"Deduct the rear cavity for a "+m.required_carcass_depth_mm+" carcass.");
+  rule("END_PANEL","Services",Math.abs(b.end_panel_depth_mm-b.outer_depth_mm)<=.1,
+    b.end_panel_depth_mm,"Return the end panel to full depth at "+b.outer_depth_mm+".");
+  if(b.retained_skirting) {
+    min("SKIRTING_DEPTH","Services",b.notch_depth_mm,b.skirting_depth_mm,"Rear notch depth");
+    min("SKIRTING_HEIGHT","Services",b.notch_height_mm,b.skirting_height_mm,"Rear notch height");
+  }
+  m.drawer_top_mm=s.thickness_mm+b.rail_thickness_mm+b.drawer_below_rail_mm;
+  m.chassis_clearance_mm=m.drawer_top_mm-h.chassis_drop_mm;
+  m.finger_clearance_mm=b.front_top_mm-Math.max(s.thickness_mm+b.rail_thickness_mm,s.apron_mm);
+  m.edge_drop_mm=Math.max(s.thickness_mm,s.apron_mm);
+  rule("HOB_PROJECTION","Section",h.chassis_drop_mm>=55&&h.chassis_drop_mm<=85,h.chassis_drop_mm,"Verify a 55–85 chassis drop.");
+  min("HOB_DRAWER","Section",m.chassis_clearance_mm,h.clearance_mm,"Drawer to chassis gap");
+  min("FINGER_GRIP","Section",m.finger_clearance_mm,b.grip==="g_profile"?25:18,"Finger grip opening");
+  if(h.type!=="induction") {
+    m.elbow_clearance_mm=m.chassis_clearance_mm-h.elbow_drop_mm;
+    min("GAS_ELBOW","Section",m.elbow_clearance_mm,h.clearance_mm,"Elbow to drawer gap");
+    min("GAS_LOUVER","Services",h.louver_cm2,100,"Free louver area in cm²");
+  }
+  function webs(name,y,span) {
+    const front=y-span/2,rear=s.depth_mm-y-span/2;
+    m[name+"_front_web_mm"]=front; m[name+"_rear_web_mm"]=rear;
+    min(name.toUpperCase()+"_FRONT_WEB","Stone",front,55,name+" front web");
+    min(name.toUpperCase()+"_REAR_WEB","Stone",rear,55,name+" rear web");
+    return [front,rear];
+  }
+  if(locked) {
+    rule("HOB_TEMPLATE_FIT","Template",t.width_mm<h.width_mm&&t.depth_mm<h.depth_mm&&t.width_mm<=h.bay_mm-2*b.side_mm,
+      [t.width_mm,t.depth_mm],"Keep the cutout inside the appliance and the clear bay.");
+    const [front,rear]=webs("hob",h.center_y_mm,t.depth_mm);
+    min("HOB_RAIL","Section",front-s.depth_mm+b.outer_depth_mm,b.rail_depth_mm,"Rail clear of chassis");
+    min("HOB_SERVICE","Services",rear,m.service_mm,"Hob rear service clearance");
+  }
+  rule("SINK_MOUNT","Stone",["undermount","topmount","flushmount"].includes(sink.mount),sink.mount,"Declare the sink mount.");
+  const rimW=sink.bowl_width_mm+2*sink.rim_mm,rimD=sink.bowl_depth_mm+2*sink.rim_mm;
+  const sw=sink.cutout_width_mm, sd=sink.cutout_depth_mm;
+  m.sink_rim_bearing_mm=Math.min(rimW-sw,rimD-sd)/2;
+  const reveal=sink.mount==="undermount"?sw===sink.bowl_width_mm&&sd===sink.bowl_depth_mm:sw>=sink.bowl_width_mm&&sd>=sink.bowl_depth_mm;
+  rule("SINK_RIM","Stone",reveal&&m.sink_rim_bearing_mm>=10,m.sink_rim_bearing_mm,"Check reveal and leave 10 rim bearing.");
+  webs("sink",sink.center_y_mm,sink.mount==="flushmount"?Math.max(sd,rimD):sd);
+  min("SINK_FIT","Stone",Math.min(sink.center_y_mm,s.depth_mm-sink.center_y_mm),rimD/2,"Sink rim fits the top");
+  min("HOB_FIT","Stone",Math.min(h.center_y_mm,s.depth_mm-h.center_y_mm),h.depth_mm/2,"Hob fits the top");
+  m.prep_mm=Math.abs(h.center_x_mm-sink.center_x_mm)-(h.width_mm+rimW)/2;
+  min("PREP_ZONE","Layout",m.prep_mm,spec.prep_min_mm,"Primary preparation width");
+  if(p) min("BASKET_SINK","Layout",Math.abs(p.center_x_mm-sink.center_x_mm)-(p.bay_mm+rimW)/2,0,"Basket to sink gap");
+  rule("LED_OFFSET","Services",spec.led_from_wall_mm>=40&&spec.led_from_wall_mm<=80,spec.led_from_wall_mm,
+    "Place LED 40–80 from the rear wall to limit hot spots and dark bands.");
+  m.socket_clearances_mm=spec.sockets.map(socket=>{
+    const gap=Math.max(0,Math.abs(socket.center_x_mm-sink.center_x_mm)-(socket.width_mm+rimW)/2);
+    min("WET_SOCKET","Layout",gap,300,"Horizontal socket edge to sink rim");
+    min("SOCKET_OVER_HOB","Layout",Math.abs(socket.center_x_mm-h.center_x_mm)-(socket.width_mm+h.width_mm)/2,0,
+      "Horizontal socket to hob gap");
+    return gap;
+  });
+  const issues=checks.filter(c=>!c.pass);
+  return {checks,issues,metrics:m,status:!locked?HOLD:issues.length?"CLASH":"PASS"};
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const demo=JSON.parse($("demo").textContent);
+const form=$("settings");
+const fmt=n=>Number(n).toFixed(1);
+const dimension=n=>fmt(n)+" mm";
+const show=(id,v)=>{$(id).textContent=v;};
+function select(id,values,value) {
+  for(const entry of values) {
+    const [v,title]=Array.isArray(entry)?entry:[entry,String(entry)];
+    $(id).add(new Option(title,String(v),v===value,v===value));
+  }
+}
+select("rackBay",[600,700,800,850,900],800);
+select("rackModule",[[0,"None"],600,700,800,900],800);
+select("basketBay",[150,175,200,250,300],200);
+select("basketModule",[[0,"None"],150,200,250,300],200);
+select("stone",[12,15,20],12);
+select("edge",[[0,"Straight"],[40,"40 mitred"],[45,"45 mitred"],[50,"50 mitred"]],0);
+select("mount",[["undermount","Undermount"],["topmount","Topmount"],["flushmount","Flushmount"]],"undermount");
+select("grip",[["g_profile","G-profile"],["bevel_45","45° bevel"]],"g_profile");
+select("fuel",[["lpg","LPG gas"],["induction","Induction"]],"lpg");
+select("chassis",[55,60,65,70,75,80,85],70);
+const sliders=[
+  ["sectionFields","front","Front top drop",35,100,58,.1],
+  ["sectionFields","drawer","Drawer below rail",15,120,75,.1],
+  ["sectionFields","rail","Aluminium or ply rail",8,36,18,.1],
+  ["services","prep","Prep zone",450,1100,890,5],
+  ["services","sinkY","Sink centre from front",255,375,315,.1],
+  ["services","wet","Socket edge to rim",0,600,337,.1],
+  ["services","louver","Free louver area",0,200,120,5],
+  ["services","led","LED from wall",10,160,65,1],
+  ["services","hinge","Hinge deduction",0,50,20,1],
+  ["services","runner","Runner per side",8,18,13,.5]
+];
+for(const [parent,id,label,min,max,value,step] of sliders) {
+  const row=document.createElement("div"),line=document.createElement("div");
+  const title=document.createElement("label"),out=document.createElement("span"),input=document.createElement("input");
+  row.className="range"; line.className="row"; title.htmlFor=id; title.textContent=label;
+  out.id=id+"Text"; input.type="range";
+  Object.assign(input,{id,name:id,min,max,step,defaultValue:value,value});
+  line.append(title,out); row.append(line,input); $(parent).append(row);
+}
+function controls() {
+  const v={};
+  for(const field of form.elements) if(field.name) {
+    v[field.name]=field.type==="checkbox"?field.checked:
+      Number.isFinite(Number(field.value))?Number(field.value):field.value;
+  }
+  return v;
+}
+
+// Draw to scale within each view. SVG numbers are derived from the same
+// unrounded dimensions as the checks, including the flush-mount rebate.
+function drawing(id,description) {
+  const svg=$(id), contents=document.createDocumentFragment();
+  svg.setAttribute("aria-label",description);
+  const node=(tag,attrs,text,parent=contents)=>{
+    const el=document.createElementNS(svg.namespaceURI,tag);
+    for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+    if(text!==undefined) el.textContent=text;
+    parent.append(el); return el;
+  };
+  const ink="#31413e",accent="#bc371d",green="#08725e";
+  const line=(x1,y1,x2,y2,stroke=ink,width=1,extra={})=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":width,...extra});
+  const box=(x,y,width,height,fill="none",stroke=ink,extra={})=>node("rect",{x,y,width,height,fill,stroke,...extra});
+  const path=(d,stroke=ink,fill="none",width=1,extra={})=>node("path",{d,stroke,fill,"stroke-width":width,...extra});
+  const text=(x,y,content,cls="",anchor="middle")=>node("text",{x,y,"text-anchor":anchor,class:cls},content);
+  const ring=(cx,cy,r,fill="none",stroke=ink)=>node("circle",{cx,cy,r,fill,stroke});
+  function dim(a,b,y,label,bad=false,offset=-6) {
+    const color=bad?accent:"#53615e";
+    line(a,y,b,y,color,.8);
+    for(const x of [a,b]) {line(x,y-5,x,y+5,color,.75);line(x-3,y+3,x+3,y-3,color,1.1);}
+    text((a+b)/2,y+offset,label,bad?"danger":"");
+  }
+  function vertical(x,a,b,label,bad=false) {
+    const color=bad?accent:"#53615e";
+    line(x,a,x,b,color,.8);
+    for(const y of [a,b]) {line(x-5,y,x+5,y,color,.75);line(x-3,y+3,x+3,y-3,color,1.1);}
+    const t=text(x-6,(a+b)/2,label,bad?"danger":"");
+    t.setAttribute("transform","rotate(-90 "+(x-6)+" "+((a+b)/2)+")");
+  }
+  const defs=node("defs",{}), pat=node("pattern",{id:id+"hatch",width:5,height:5,patternUnits:"userSpaceOnUse"},undefined,defs);
+  node("path",{d:"M-1 1L1 -1M0 5L5 0M4 6L6 4",stroke:"#aabbb4","stroke-width":.8},undefined,pat);
+  const hatch="url(#"+id+"hatch)";
+  return {ink,accent,green,line,box,path,text,ring,dim,vertical,hatch,finish:()=>svg.replaceChildren(contents)};
+}
+const S=.16, X=x=>54+x*S;
+function elevation(s,v,m,has) {
+  const {stone,base,sink,hob,basket,rack}=s;
+  const {ink,green,accent,line,box,path,text,dim,vertical,finish}=drawing("elevation",
+    "Upper bay "+v.rackBay+" mm. Base basket bay "+v.basketBay+" mm. Hob bay "+hob.bay_mm+" mm.");
+  const l=X(0),r=X(3200),a=X(sink.center_x_mm-v.rackBay/2),b=X(sink.center_x_mm+v.rackBay/2);
+  const c=X(hob.center_x_mm-hob.bay_mm/2),d=X(hob.center_x_mm+hob.bay_mm/2);
+  const upperY=38,high=104,top=218,baseY=top+m.edge_drop_mm*S,bottom=346;
+  const rackBad=has("RACK_MODULE","RACK_DEPTH"), basketBad=has("BASKET_MODULE","RUNNER_CLEARANCE");
+  const fault=bad=>bad?accent:ink;
+  function doors(x1,x2,y,h,n,wood=false) {
+    const width=(x2-x1)/n;
+    for(let i=0;i<n;i++) {
+      const x=x1+i*width;
+      box(x+.7,y,width-1.4,h,wood?"#ebdfce":"#f2f4f1",ink,{"stroke-width":.9});
+      if(wood) for(let u=x+6;u<x+width-3;u+=7) {
+        path("M"+u+" "+(y+1)+"q-2 48 0 "+(h-2),"#ddcdb6","none",.65);
+      }
+      line(x+2,y+h-3,x+width-2,y+h-3,wood?"#82715c":"#9da6a3",1);
+    }
+  }
+  // Upper run and integrated hood.
+  doors(l,a,upperY,high,1);doors(b,c,upperY,high,Math.max(1,Math.round((c-b)/90)));
+  doors(d,r,upperY,high,1);
+  doors(c,d,upperY,high-23,2);
+  box(c,upperY+high-23,d-c,6,"#73807d");
+  line(c+5,upperY+high-15,d-5,upperY+high-15,ink,1.5);
+  dim(a,b,24,fmt(v.rackBay),rackBad);
+  if(rack) {
+    box(a+.7,upperY,b-a-1.4,high,rackBad?"#fbe6dc":"#deeee9",fault(rackBad),{"stroke-width":1.4});
+    const mid=X(sink.center_x_mm),w=rack.module_mm*S-9,color=rackBad?accent:green;
+    for(const y of [upperY+45,upperY+82]) {
+      box(mid-w/2,y-3,w,8,"#fff",color);
+      for(let i=mid-w/2+6;i<mid+w/2-6;i+=9) path("M"+i+" "+(y-3)+"q-5 -10 0 -20q9 10 4 20",color,"#fff",.85);
+    }
+    path("M"+(a+3)+" 54l7 14v45M"+(b-3)+" 54l-7 14v45",color,"none",2.3);
+    text(mid,135,"RACK "+rack.module_mm,rackBad?"danger small":"positive small");
+  } else doors(a,b,upperY,high,2);
+  for(const [x,end] of [[l,c],[d,r]]) line(x+1,144,end-1,144,has("LED_OFFSET")?accent:"#cf9344",2.5);
+  const mixer=X(sink.center_x_mm);
+  path("M"+mixer+" 218v-29q0 -23 15 -23q14 0 14 16v5",ink,"none",4);
+  line(mixer-6,213,mixer+6,213,ink,3);
+  const socket=s.sockets[0], px=X(socket.center_x_mm)-socket.width_mm*S/2;
+  const socketBad=has("WET_SOCKET","SOCKET_OVER_HOB");
+  box(px,177,14,14,socketBad?"#ffddcf":"#fff",fault(socketBad));
+  for(const [x,y] of [[7,4],[4,9],[10,9]]) line(px+x,175+y,px+x,178+y,fault(socketBad),1.5);
+  text((c+d)/2,177,hob.type==="lpg"?"LPG GAS":"INDUCTION","title");
+  box(X(hob.center_x_mm-hob.width_mm/2),top-4,hob.width_mm*S,4,"#354543");
+  if(hob.type==="lpg") for(const x of [c+34,d-34]) {
+    box(x-16,top-7,32,3,"#5b6c69");path("M"+(x-19)+" 213v-5h38v5",ink,"none",2);
+  }
+  // Base panels and a cutaway spice carrier.
+  const sinkStart=X(225),sinkEnd=X(1075),basketStart=c-v.basketBay*S;
+  box(l+6,bottom-1,r-l-12,17,"#737d7a");
+  doors(l,sinkStart,baseY,bottom-baseY,1,true);doors(sinkStart,sinkEnd,baseY,bottom-baseY,2,true);
+  doors(sinkEnd,basketStart,baseY,bottom-baseY,1,true);doors(d,r,baseY,bottom-baseY,1,true);
+  doors(c,d,baseY,bottom-baseY,2,true);
+  box(c+.7,top+base.front_top_mm*S,d-c-1.4,23,"#e8dac7",has("HOB_DRAWER","GAS_ELBOW","FINGER_GRIP")?accent:ink);
+  if(hob.type!=="induction") {
+    for(let i=0;i<4;i++) line(c+21,bottom-21+4*i,d-21,bottom-21+4*i,has("GAS_LOUVER")?accent:ink,1.7);
+  }
+  if(basket) {
+    const col=basketBad?accent:green,mid=(basketStart+c)/2;
+    box(basketStart+.6,baseY,c-basketStart-1.2,bottom-baseY,basketBad?"#fbe6dc":"#e5f1eb",col);
+    const hw=basket.basket_width_mm*S/2;
+    for(const y of [baseY+53,bottom-10]) {
+      box(mid-hw,y,2*hw,5,"#fff",col);
+      for(const pos of [mid-4,mid+4]) path("M"+(pos-3)+" "+y+"v-19l2 -4v-9h2v9l2 4v19Z",col,"#fff",.85);
+    }
+  } else doors(basketStart,c,baseY,bottom-baseY,1,true);
+  box(l-2,top,r-l+4,baseY-top,stone.apron_mm?"#465450":"#72837c");
+  line(l-12,362,r+12,362,ink,1.6);
+  vertical(594,top,362,"900.0");
+  vertical(29,upperY+high,top,"475.0");
+  dim(sinkStart,sinkEnd,385,"850.0");
+  dim(c,d,385,"900.0");
+  const bx=(basketStart+c)/2;
+  path("M"+bx+" 343v41l-15 14h-37",fault(basketBad));
+  text(bx-19,394,fmt(v.basketBay),basketBad?"danger":"","end");
+  text(X(650),405,"SINK BAY","small");text((c+d)/2,405,"HOB BAY","small");
+  finish();
+}
+function plan(s,v,m,has) {
+  const {sink,hob,stone,base}=s;
+  const {ink,green,accent,line,box,path,text,ring,dim,vertical,finish}=drawing("plan",
+    "Clear preparation zone "+dimension(m.prep_mm)+". Socket clearance "+dimension(m.socket_clearances_mm[0])+
+    ". Sink webs "+dimension(m.sink_front_web_mm)+" front and "+dimension(m.sink_rear_web_mm)+" rear.");
+  const rear=51,front=rear+S*stone.depth_mm, Y=y=>front-S*y;
+  const sx=X(sink.center_x_mm),sy=Y(sink.center_y_mm),hx=X(hob.center_x_mm),hy=Y(hob.center_y_mm);
+  const rw=S*(sink.bowl_width_mm+2*sink.rim_mm),rd=S*(sink.bowl_depth_mm+2*sink.rim_mm);
+  const hw=S*hob.width_mm,hd=S*hob.depth_mm;
+  const rim=sx+rw/2;
+  const wet=has("WET_SOCKET"),web=has("SINK_FRONT_WEB","SINK_REAR_WEB","SINK_RIM");
+  box(X(0),rear,3200*S,stone.depth_mm*S,"#f1f2ef");
+  box(X(0),rear,3200*S,base.service_mm*S,has("SERVICE_CAVITY")?"#e1a594":"#d6dfdc","none");
+  line(X(0),rear-3,X(3200),rear-3,ink,2);
+  line(X(0),rear+s.led_from_wall_mm*S,X(3200),rear+s.led_from_wall_mm*S,has("LED_OFFSET")?accent:"#a46d21",1.6,{"stroke-dasharray":"6 4"});
+  const sock=s.sockets[0],edge=X(sock.center_x_mm-sock.width_mm/2);
+  box(edge,rear-11,sock.width_mm*S,9,wet?accent:ink);
+  line(rim,28,rim,sy-rd/2,wet?accent:ink,.8,{"stroke-dasharray":"3 2"});
+  dim(rim,edge,29,"",wet);
+  text((rim+edge)/2,18,"SOCKET "+fmt(m.socket_clearances_mm[0]),wet?"danger small":"small");
+  box(sx-rw/2,sy-rd/2,rw,rd,web?"#ffdbce":"#bccfca",web?accent:ink,{rx:3});
+  const ow=sink.cutout_width_mm*S,od=sink.cutout_depth_mm*S;
+  box(sx-ow/2,sy-od/2,ow,od,"#fafbf9",web?accent:ink,{rx:3});
+  path("M"+(sx-ow/2+3)+" "+(sy-od/2+3)+"L"+sx+" "+sy+"L"+(sx+ow/2-3)+" "+(sy+od/2-3),"#c8d2cf");
+  path("M"+(sx+ow/2-3)+" "+(sy-od/2+3)+"L"+sx+" "+sy+"L"+(sx-ow/2+3)+" "+(sy+od/2-3),"#c8d2cf");
+  ring(sx,sy,6,"#fff");ring(sx,sy,2,ink);
+  box(hx-hw/2,hy-hd/2,hw,hd,m.template_locked?"#dfe7e4":"#ffece3",m.template_locked?ink:accent,{rx:3});
+  if(m.template_locked) {
+    const t=hob.template;
+    box(hx-t.width_mm*S/2,hy-t.depth_mm*S/2,t.width_mm*S,t.depth_mm*S,"none",green,
+      {"stroke-dasharray":"4 3",rx:t.radius_mm*S});
+    for(const x of [hx-31,hx+31]) {ring(x,hy,20);ring(x,hy,14);ring(x,hy,5);}
+  } else text(hx,hy+4,"HOLD","danger");
+  const prepBad=has("PREP_ZONE");
+  dim(rim+2,hx-hw/2-2,hy+5,fmt(m.prep_mm),prepBad);
+  text((rim+hx-hw/2)/2,hy+22,"PREP","small");
+  vertical(593,rear,front,fmt(stone.depth_mm));
+  text(sx,178,sink.mount.toUpperCase(),"title");
+  text(sx,196,fmt(sink.cutout_width_mm)+" × "+fmt(sink.cutout_depth_mm),web?"danger":"");
+  text(hx,178,m.template_locked?"LOCKED CUT":"TEMPLATE HOLD",m.template_locked?"title":"danger");
+  text(hx,196,m.template_locked?fmt(hob.template.width_mm)+" × "+fmt(hob.template.depth_mm)+" R"+fmt(hob.template.radius_mm):"No cut issued");
+  text(X(3200),18,"REAR WALL","small","end");
+  finish();
+}
+function section(s,m,has) {
+  const b=s.base, h=s.hob,t=s.stone,gas=h.type!=="induction";
+  const {ink,green,accent,hatch,line,box,path,text,vertical,finish}=drawing("section",
+    "Stone edge drop "+dimension(m.edge_drop_mm)+". Grip clearance "+dimension(m.finger_clearance_mm)+
+    ". Chassis to drawer gap "+dimension(m.chassis_clearance_mm)+".");
+  const k=1.19, x=40,y=52,z=d=>y+k*d;
+  const slab=z(t.thickness_mm),apron=z(m.edge_drop_mm),rail=z(t.thickness_mm+b.rail_thickness_mm);
+  const front=z(b.front_top_mm),drawer=z(m.drawer_top_mm),chassis=z(h.chassis_drop_mm);
+  const elbow=chassis+k*(gas?h.elbow_drop_mm:0);
+  const nose=x+(t.depth_mm-b.outer_depth_mm)*k,back=nose+b.rail_depth_mm*k;
+  const gripBad=has("FINGER_GRIP"),gasBad=has("GAS_ELBOW"),hit=has("HOB_DRAWER");
+  const cut=m.template_locked?x+m.hob_front_web_mm*k:undefined;
+  const lip=x+(h.center_y_mm-h.depth_mm/2)*k;
+  const face=gripBad?accent:ink;
+  text(40,21,"FINISHED TOP","small","start"); text(315,21,"FRONT DETAIL","small","end");
+  line(28,y,327,y,ink,.9,{"stroke-dasharray":"3 3"});
+  box(x,y,(cut??314)-x,slab-y,"#d6ded9");
+  box(x,y,(cut??314)-x,slab-y,hatch);
+  if(t.apron_mm) {
+    const tX=x+k*t.thickness_mm;
+    path("M"+x+" "+y+"L"+tX+" "+slab+"V"+apron+"H"+x+"Z",ink,"#a4b3ad");
+    line(x,y,tX,slab,ink,1.2);
+  }
+  line(x,y,cut??314,y,ink,1.6);
+  vertical(24,y,apron,fmt(m.edge_drop_mm));
+  box(nose,slab,back-nose,rail-slab,"#d2b994");
+  line(nose+3,slab+2,back-3,rail-2,"#9a805f");
+  line(nose+3,rail-2,back-3,slab+2,"#9a805f");
+  const edge=Math.max(apron,rail);
+  if(front!==edge) box(x+3,Math.min(front,edge),nose-x-6,Math.abs(front-edge),gripBad?"#ffd1c4":"#c4eadc","none");
+  const mid=(front+edge)/2;
+  line(x+15,edge,x+15,front,gripBad?accent:green,1.6);
+  for(const level of [edge,front]) line(x+10,level,x+20,level,gripBad?accent:green,1.2);
+  if(b.grip==="bevel_45") {
+    path("M"+nose+" "+front+"l-21 21V309h21Z",face,"#eddec9");
+  } else {
+    box(nose-21,front,21,309-front,"#eddec9",face);
+    path("M"+(nose-21)+" "+front+"h21v13h-6v-8h-15",ink,"#afbab5",1.4);
+  }
+  const drawerX=nose+12;
+  path("M"+drawerX+" "+drawer+"h14v"+(306-drawer)+"h211v12H"+drawerX+"Z",hit||gasBad?accent:ink,hit||gasBad?"#ffd3c3":"#dec5a3",1.2);
+  line(drawerX+14,drawer,313,drawer,hit||gasBad?accent:"#72817d",1.2,{"stroke-dasharray":"6 3"});
+  if(m.template_locked) {
+    box(cut+3,y,311-cut,chassis-y,"#c5d1d0",hit?accent:ink);
+    box(lip,y-7,314-lip,7,"#435552");
+    text((cut+314)/2,y+33,"CHASSIS","title");
+    text((cut+314)/2,y+50,fmt(h.chassis_drop_mm),"");
+    if(gas) {
+      const ex=250;
+      path("M"+ex+" "+chassis+"V"+(elbow-9)+"q0 5 5 5h30",gasBad?accent:ink,"none",9);
+      path("M"+ex+" "+chassis+"V"+(elbow-9)+"q0 5 5 5h30",gasBad?"#ffd0bc":"#bb9770","none",6);
+    }
+    const low=gas?elbow:chassis;
+    if(drawer<low) box(cut+4,drawer,306-cut,low-drawer,"#f06a47bb",accent);
+    vertical(334,y,chassis,fmt(h.chassis_drop_mm),hit);
+    const gx=gas?262:213;
+    line(gx,low,gx,drawer,hit||gasBad?accent:green,2);
+    for(const level of [low,drawer]) line(gx-5,level,gx+5,level,hit||gasBad?accent:green);
+  } else {
+    box(lip,y-7,314-lip,7,"#f1bcab",accent,{"stroke-dasharray":"4 3"});
+    text(231,94,"HOLD","danger");text(231,111,"NO TEMPLATE","danger small");
+  }
+  line(x+15,mid,x+15,324,face,.8,{"stroke-dasharray":"2 3"});
+  text(36,342,"GRIP "+fmt(m.finger_clearance_mm),gripBad?"danger":"positive","start");
+  text(316,342,"DRAWER TOP "+fmt(m.drawer_top_mm),hit||gasBad?"danger":"","end");
+  text(208,288,"CUTLERY DRAWER","title");
+  finish();
+}
+const actual=value=>Array.isArray(value)?value.map(fmt).join(" / "):typeof value==="number"?fmt(value):String(value);
+let spec, frame=0;
+function refresh() {
+  const v=controls();
+  spec=measurements(demo,v);
+  const result=checkKitchen(spec), {metrics:m,checks,issues,status}=result;
+  const has=(...codes)=>issues.some(item=>codes.includes(item.code));
+  const hold=status===HOLD;
+  for(const [,id] of sliders) {
+    const value=fmt(v[id])+(id==="louver"?" cm²":" mm");
+    show(id+"Text",value);$(id).setAttribute("aria-valuetext",value);
+  }
+  $("louver").disabled=v.fuel==="induction";
+  $("hinge").disabled=!spec.rack; $("runner").disabled=!spec.basket;
+  show("template",hold?"HOLD_TEMPLATE_REQUIRED · range only 700–840 × 400–480 mm":"Demo 780 · 740.0 × 440.0 · R10.0");
+  $("template").classList.toggle("bad",hold);
+  $("verdict").dataset.state=hold?"hold":issues.length?"fail":"pass";
+  const title=hold?"G34 HOLD":"G34 "+status;
+  const summary=issues.length?issues.length+" blocking "+(issues.length===1?"finding":"findings")+" · Do not cut.":
+    checks.length+" checks passed · Dimensions in mm";
+  if($("badge").textContent!==title) show("badge",title);
+  if($("summary").textContent!==summary) show("summary",summary);
+  show("compactStatus",title+" · "+(issues.length?issues.length+" blocked":"Grip "+dimension(m.finger_clearance_mm)));
+  $("compactStatus").classList.toggle("bad",Boolean(issues.length));
+  const targets={
+    rackBay:["RACK_MODULE"],rackModule:["RACK_MODULE"],basketBay:["BASKET_MODULE","RUNNER_CLEARANCE"],
+    basketModule:["BASKET_MODULE"],edge:["FINGER_GRIP"],grip:["FINGER_GRIP"],chassis:["GAS_ELBOW","HOB_DRAWER"],
+    mount:["SINK_RIM","SINK_FRONT_WEB","SINK_REAR_WEB"],locked:[HOLD],sinkY:["SINK_FRONT_WEB","SINK_REAR_WEB"],
+    front:["FINGER_GRIP"],drawer:["HOB_DRAWER","GAS_ELBOW"],wet:["WET_SOCKET","SOCKET_OVER_HOB"],louver:["GAS_LOUVER"],
+    led:["LED_OFFSET"],hinge:["RACK_DEPTH"],runner:["RUNNER_CLEARANCE"],prep:["PREP_ZONE"],cavity:["SERVICE_CAVITY"],
+    panel:["END_PANEL"],notch:["SKIRTING_DEPTH","SKIRTING_HEIGHT"]
+  };
+  for(const [field,codes] of Object.entries(targets)) {
+    const failed=codes.filter(code=>has(code));
+    $(field).setAttribute("aria-invalid",String(Boolean(failed.length)));
+    if(failed.length) $(field).setAttribute("aria-describedby",failed.join(" "));
+    else $(field).removeAttribute("aria-describedby");
+  }
+  $("issues").hidden=!issues.length;
+  $("issues").replaceChildren(...issues.map(issue=>{
+    const li=document.createElement("li"),code=document.createElement("code");
+    li.id=issue.code;
+    code.textContent=issue.code;
+    li.append(code," · "+issue.requirement+" ("+actual(issue.actual)+")");
+    return li;
+  }));
+  elevation(spec,v,m,has);plan(spec,v,m,has);section(spec,m,has);
+  show("planNote","Sink webs · front "+fmt(m.sink_front_web_mm)+" / rear "+fmt(m.sink_rear_web_mm)+
+    "  ·  LED "+fmt(spec.led_from_wall_mm)+" from wall");
+  $("planNote").classList.toggle("bad",has("SINK_FRONT_WEB","SINK_REAR_WEB","LED_OFFSET"));
+  const readings=[
+    ["Stone / rail",fmt(v.stone)+" / "+dimension(v.rail),"STONE_THICKNESS","HOB_RAIL"],
+    ["Finger opening",dimension(m.finger_clearance_mm),"FINGER_GRIP"],
+    ["Chassis gap",dimension(m.chassis_clearance_mm),"HOB_DRAWER"],
+    ["Elbow gap",m.elbow_clearance_mm===undefined?"N/A":dimension(m.elbow_clearance_mm),"GAS_ELBOW"],
+    ["Hinge-clear depth",spec.rack?dimension(m.rack_clear_depth_mm):"No rack","RACK_DEPTH"],
+    ["Runner per side",spec.basket?dimension(m.runner_side_mm):"No basket","RUNNER_CLEARANCE"],
+    ["Carcass depth",dimension(spec.base.carcass_depth_mm),"SERVICE_CAVITY"]
+  ];
+  $("measures").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");
+    dt.textContent=title; dd.textContent=value;
+    if(has(...codes)) { dd.className="bad"; dd.textContent="× "+value; }
+    row.append(dt,dd); return row;
+  }));
+  show("sectionNote",spec.stone.apron_mm?"45° mitre · "+dimension(m.edge_drop_mm)+" overall drop":"Straight edge · "+dimension(m.edge_drop_mm)+" slab");
+  const groups=[...new Set(checks.map(c=>c.group))];
+  $("checks").replaceChildren(...groups.map(name=>{
+    const failed=issues.some(i=>i.group===name);
+    const item=document.createElement("span"),mark=document.createElement("span");
+    mark.className="flag"+(failed?" bad":"");
+    mark.textContent=name==="Template"&&hold?"HOLD":failed?"CLASH":"PASS";
+    item.append(mark,name); return item;
+  }));
+  $("report").replaceChildren(...checks.map(item=>{
+    const tr=document.createElement("tr");
+    [item.code,item.pass?"PASS":item.code===HOLD?"HOLD":"CLASH",actual(item.actual),item.requirement].forEach((value,i)=>{
+      const td=document.createElement(i?"td":"th");
+      if(!i) td.scope="row";
+      if(!item.pass) td.className="bad";
+      td.textContent=value; tr.append(td);
+    });
+    return tr;
+  }));
+}
+function draw() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+form.addEventListener("input",draw);
+form.addEventListener("submit",e=>e.preventDefault());
+$("clash").addEventListener("click",()=>{
+  form.reset();
+  $("rackBay").value=850; $("basketBay").value=175; $("edge").value=45;
+  $("locked").checked=false; $("wet").value=215; $("louver").value=75;
+  $("services").parentElement.open=true; refresh();
+});
+$("reset").addEventListener("click",()=>{
+  form.reset();$("services").parentElement.open=false;refresh();
+});
+$("export").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(measurements(demo,controls()),null,2)+"\n"],{type:"application/json"});
+  const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="kitchen-measurements.json";
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+});
+refresh();
+</script>
+</body>
+</html>

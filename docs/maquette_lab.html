@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Orbit a print-scale architectural model, inspect keyed seams and resin drains, and download checked binary STL tiles offline.">
+<title>Maquette workshop · G33 | ArchLux v0.9.2</title>
+<style>
+@layer base, workshop, compact;
+@layer base {
+  :root {
+    --paper:#fff; --ink:#172627; --muted:#526061; --rule:#d4d9d7; --strong:#7a8483;
+    --red:#c43d20; --green:#086351; --good:#e4f4ed; --stop:#fbeae3; --wash:#f4f6f5;
+    --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --pad:clamp(1rem,3.5vi,3.5rem);
+    font:100%/1.45 Arial,Helvetica,sans-serif; color:var(--ink); background:var(--paper);
+    font-variant-numeric:tabular-nums; accent-color:var(--red);
+  }
+  body,h1,h2,p,fieldset,dl,dd,figure {margin:0}
+  h1 {font-size:clamp(2rem,1.4rem + 2vi,3.75rem); letter-spacing:-.058em; line-height:1.08}
+  h2 {font-size:1.12rem; letter-spacing:-.025em}
+  a {color:inherit; text-underline-offset:.24em}
+  :where(a,button,summary):hover {color:var(--red)}
+  :focus-visible {outline:3px solid #1168c4; outline-offset:3px}
+  button,select,input {font:inherit; color:inherit; box-sizing:border-box; cursor:pointer}
+  button,select {border:1px solid var(--strong); background:var(--paper); min-block-size:2.55rem; padding:.45rem .7rem; border-radius:3px}
+  button {font-size:.855rem; font-weight:600}
+  select {inline-size:100%; font-size:1rem; min-inline-size:0}
+  button:disabled, input:disabled + label {cursor:default; opacity:.55}
+  input[type=checkbox] {inline-size:1.15rem; block-size:1.15rem; margin:0}
+  input[type=range] {display:block; inline-size:100%; margin:0; block-size:2.2rem}
+  fieldset {padding:0; border:0; min-inline-size:0}
+  label,legend {padding:0; font-size:.9rem; font-weight:bold}
+  label {cursor:pointer}
+  summary {cursor:pointer; padding-block:.9rem; font-weight:600}
+  .wrap {max-inline-size:96rem; margin-inline:auto; padding-inline:var(--pad)}
+  .row {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem 1rem}
+  .mono,.eyebrow,dt {font:500 .75rem/1.4 var(--mono); letter-spacing:.045em; text-transform:uppercase}
+  .eyebrow {color:var(--red); font-weight:bold; margin-block-end:.4rem}
+  .subtle,dt {color:var(--muted)}
+  .subtle {font-size:.875rem}
+  .brand {font-weight:800; font-size:1.375rem; letter-spacing:-.06em}
+  .brand b {color:var(--red)}
+  header {border-block-end:1px solid var(--rule)}
+  header .wrap {min-block-size:3.8rem; padding-block:.25rem}
+  header a {text-decoration:none}
+  nav {display:flex; align-items:center; flex-wrap:wrap; gap:1.1rem; font-size:.9rem}
+  nav a {padding-block:.65rem}
+  .hero {padding-block:clamp(1.15rem,2.5vi,2.15rem)}
+  .hero p:last-child {margin-block-start:.5rem}
+  footer {margin-block-start:1.35rem; padding-block:1.15rem; border-block-start:1px solid var(--rule)}
+  .sr:not(:focus) {position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%); overflow:clip; white-space:nowrap}
+}
+@layer workshop {
+  .work {display:grid; grid-template-columns:minmax(0,1fr) minmax(18.75rem, 24%); border-block:1px solid var(--ink)}
+  .drawing {display:grid; grid-template-rows:auto 1fr auto; min-inline-size:0; background:var(--wash)}
+  .tools,.lower {padding:.85rem 1.1rem; background:var(--paper)}
+  .tools {border-block-end:1px solid var(--rule)}
+  .lower {border-block-start:1px solid var(--rule)}
+  .group {display:flex; align-items:center; gap:.5rem; flex-wrap:wrap}
+  .tools .group {gap:.35rem}
+  .tools button {padding-inline:.65rem; min-inline-size:2.55rem}
+  .tools svg,.download svg {display:block; inline-size:1.1rem; block-size:1.1rem; fill:none; stroke:currentColor; stroke-width:1.8}
+  .tools .views {display:flex; gap:.2rem}
+  .views button {border-color:transparent}
+  .views [aria-pressed=true] {background:var(--ink); color:var(--paper)}
+  .stage {position:relative; min-block-size:clamp(28rem,57dvh,48rem); background:radial-gradient(#c9d1cd .65px,transparent 1px) center / 19px 19px,linear-gradient(166deg,#fafbf9,#e8edea)}
+  #view {display:block; position:absolute; inset:0; inline-size:100%; block-size:100%; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none}
+  #view.active {cursor:grabbing}
+  .stage .corner {position:absolute; inset-inline:1.25rem; inset-block-start:1.1rem; color:#354544; pointer-events:none}
+  .legend {position:absolute; inset-block-end:.9rem; inset-inline:1rem; display:flex; flex-wrap:wrap; gap:.45rem 1.1rem; pointer-events:none; font:500 .75rem/1.5 var(--mono)}
+  .legend span {background:#f9fbf9dd; padding-inline:.25rem}
+  .legend i {display:inline-block; inline-size:.7rem; block-size:.7rem; margin-inline-end:.36rem; background:var(--red); vertical-align:-.05em}
+  .legend .drain {border-radius:100%; background:var(--green)}
+  .legend .pin {background:#526675}
+  .lower>div {flex:1 1 14rem; min-inline-size:0}
+  .lower select {margin-block-start:.35rem}
+  .rail {padding:1.2rem 0 1.2rem 1.25rem; border-inline-start:1px solid var(--rule); display:grid; gap:1.1rem; align-content:start; min-inline-size:0}
+  .options {display:grid; gap:.85rem}
+  .options label:not(.switch),legend {display:block; margin-block-end:.35rem}
+  .switches {display:grid}
+  .switches div {display:flex; align-items:center; gap:.6rem}
+  .switch {display:block; flex:1; padding-block:.5rem; font-weight:500}
+  .segments {display:grid; grid-template-columns:repeat(3,1fr); gap:.35rem}
+  .options .segments label {display:grid; place-items:center; font:500 .94rem var(--mono); margin:0; border:1px solid var(--strong); border-radius:3px; min-block-size:2.55rem}
+  .segments :checked + label {background:var(--ink); color:white; border-color:var(--ink)}
+  .segments input {position:absolute; clip-path:inset(50%); inline-size:1px; block-size:1px}
+  .segments :focus-visible + label {outline:3px solid #1168c4; outline-offset:3px}
+  #envelope,.corner #tileInfo {text-transform:none; letter-spacing:0}
+  #envelope {margin-block-start:.4rem; text-wrap:balance}
+  .audit {border-block-start:1px solid var(--ink); padding-block-start:1rem}
+  .badge {font:700 .78rem/1.25 var(--mono); padding:.4rem .6rem; border-radius:2px; color:var(--green); background:var(--good)}
+  .badge.hold {color:#992b16; background:var(--stop)}
+  .metrics {display:grid; grid-template-columns:1fr 1fr; gap:.85rem .75rem; margin-block:1rem}
+  dd {font-size:1.5rem; font-weight:bold; letter-spacing:-.04em; line-height:1.25}
+  .download {display:flex; align-items:center; justify-content:center; gap:.65rem; background:var(--red); color:white; border:0; inline-size:100%; min-block-size:3.15rem; font-size:1rem}
+  .download:hover:not(:disabled) {background:var(--ink); color:white}
+  .evidence {padding-block:1.2rem; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem 3rem}
+  .evidence h2 {margin-block-end:.45rem}
+  .table-wrap {overflow:auto; max-block-size:23rem; overscroll-behavior:contain}
+  table {border-collapse:collapse; inline-size:100%; font-size:.9rem; text-align:start}
+  th,td {border-block-start:1px solid var(--rule); text-align:start; padding:.65rem .5rem}
+  th {white-space:nowrap}
+  tbody td {font-family:var(--mono); white-space:nowrap}
+  caption {text-align:start; color:var(--muted); padding-block-end:.7rem}
+  details {border-block-start:1px solid var(--rule)}
+  .fault {padding:1rem; background:var(--stop)}
+}
+@layer compact {
+  @media(max-width:60rem) {
+    .work {grid-template-columns:minmax(0,1fr)}
+    .rail {grid-template-columns:repeat(2,minmax(0,1fr)); border-inline:0; border-block-start:1px solid var(--rule); padding-inline:0}
+    .audit {border:0; padding-block-start:0}
+    .rail .download {grid-column:1 / -1}
+    .stage {min-block-size:clamp(22rem,52dvh,43rem)}
+  }
+  @media(max-width:38rem) {
+    .rail,.evidence {grid-template-columns:minmax(0,1fr)}
+    .audit {border-block-start:1px solid var(--ink); padding-block-start:1rem}
+    .stage {min-block-size:clamp(20rem,46dvh,30rem)}
+    .tools,.lower {padding-inline:0}
+    .tools {gap:.45rem}
+    .tools .views {flex:1 0 100%}
+    .tools button {flex:1}
+    .tools .group {inline-size:100%}
+    .legend {gap:.25rem; inset-inline:.4rem; font-size:.65rem}
+    .stage .corner {inset-inline:.75rem; font-size:.68rem}
+    .hero .mono,header .mono {display:none}
+    .lower {gap:.15rem}
+    .lower>div {flex-basis:100%}
+  }
+  @media(pointer:coarse) {
+    button,select,.options .segments label,.switches div,input[type=range] {min-block-size:3rem}
+  }
+  @media(forced-colors:active) {
+    .segments :checked + label, .views [aria-pressed=true] {outline:3px solid Highlight}
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <a class="sr" href="#title">Skip to workshop</a>
+    <a class="brand" href="index.html">Arch<b>Lux</b></a>
+    <nav aria-label="Labs"><span class="mono subtle">v0.9.2</span><a href="kitchen_qa_lab.html">Kitchen QA ↗</a><a href="index.html">All labs</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="row hero">
+    <div>
+      <p class="eyebrow">G33 / Model fabrication</p>
+      <h1 id="title" tabindex="-1">Maquette workshop</h1>
+      <p class="subtle">Inspect storeys, fit keyed tiles to a printer and download a binary STL kit.</p>
+    </div>
+    <span class="mono subtle">01 / Assembly study</span>
+  </div>
+  <noscript><p class="fault">Enable JavaScript to generate and inspect the model offline.</p></noscript>
+  <p class="fault" id="fault" role="alert" hidden></p>
+  <div class="work">
+    <figure class="drawing">
+      <div class="row tools">
+        <div class="views" role="group" aria-label="Drawing">
+          <button type="button" id="assembly" aria-pressed="true">Assembly</button>
+          <button type="button" id="plate" aria-pressed="false">Build plate</button>
+        </div>
+        <div class="group" role="group" aria-label="Camera controls">
+          <button type="button" id="left" aria-label="Orbit left"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 1 1 0 12"/></svg></button>
+          <button type="button" id="right" aria-label="Orbit right"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m5-5H10a6 6 0 1 0 0 12"/></svg></button>
+          <button type="button" id="minus" aria-label="Zoom out">−</button>
+          <button type="button" id="plus" aria-label="Zoom in">+</button>
+          <button type="button" id="planView" aria-pressed="false">Plan</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas id="view" width="900" height="640" role="img" aria-label="Architectural maquette" aria-describedby="description">An exploded scale model. See the tile register below for all dimensions.</canvas>
+        <div class="corner row mono"><span id="caption"></span><span id="tileInfo"></span></div>
+        <div class="legend"><span id="keyLegend"><i></i>Keyed seam</span><span id="ventLegend"><i class="drain"></i>Relief</span><span id="pinLegend"><i class="pin"></i>Registration</span></div>
+      </div>
+      <figcaption class="row lower">
+        <div>
+          <div class="row"><label for="explode">Explode</label><span class="mono" id="explodeText"></span></div>
+          <input type="range" id="explode" name="explode" min="0" max="100" step="1" value="58">
+        </div>
+        <div>
+          <label for="focus" id="focusLabel">Storey or tile</label>
+          <select id="focus" name="focus"></select>
+        </div>
+      </figcaption>
+    </figure>
+    <section class="rail">
+      <form id="settings" class="options" aria-label="Fabrication settings">
+        <div>
+          <label for="model">Floor plan</label>
+          <select id="model" name="model">
+            <option value="maquette">Tropical Semi-D 2-Storey</option>
+            <option value="maquette-l">Courtyard Villa · L plan</option>
+          </select>
+        </div>
+        <div>
+          <label for="printer">Printer</label>
+          <select id="printer" name="printer">
+            <option value="msla_compact_6in">MSLA · 130 × 80 × 165</option>
+            <option value="msla_mid_10in">MSLA · 218 × 123 × 235</option>
+            <option value="fdm_256">FDM · 256 × 256 × 256</option>
+          </select>
+          <p id="envelope" class="mono subtle"></p>
+        </div>
+        <fieldset>
+          <legend>Scale</legend>
+          <div class="segments">
+            <input id="s50" type="radio" name="scale" value="50"><label for="s50">1:50</label>
+            <input id="s75" type="radio" name="scale" value="75" checked><label for="s75">1:75</label>
+            <input id="s100" type="radio" name="scale" value="100"><label for="s100">1:100</label>
+          </div>
+        </fieldset>
+        <div class="switches">
+          <div><input id="seams" name="seams" type="checkbox" checked><label for="seams" class="switch">Show seams and keys</label></div>
+          <div><input id="vent" name="vent" type="checkbox" checked><label for="vent" class="switch">Drill MSLA relief pairs</label></div>
+        </div>
+      </form>
+      <div class="audit">
+        <div class="row"><h2>Print audit</h2><span id="badge" class="badge" role="status">Checking</span></div>
+        <dl class="metrics">
+          <div><dt>Tiles</dt><dd id="tiles">—</dd></div><div><dt>Plate batches</dt><dd id="batches">—</dd></div>
+          <div><dt id="volumeName">Cured resin</dt><dd id="volume">—</dd></div><div><dt id="massName">Est. mass</dt><dd id="mass">—</dd></div>
+        </dl>
+        <p class="subtle" id="cups"></p>
+      </div>
+      <button class="download" type="button" id="download" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+        Download STL kit · ZIP
+      </button>
+    </section>
+  </div>
+  <div class="evidence">
+    <section><h2>Reading the model</h2><p class="subtle" id="description"></p></section>
+    <section><h2>Before slicing</h2><p class="subtle" id="slicer"></p></section>
+  </div>
+  <details>
+    <summary id="registerTitle">Tile register</summary>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="registerTitle">
+      <table>
+        <caption>Final print axes in mm. Each STL rests at Z = 0. Assembly coordinates are in the ZIP manifest.</caption>
+        <thead><tr><th scope="col">Tile</th><th scope="col">Plate</th><th scope="col">X × Y × Z</th><th scope="col">Joints</th><th scope="col">Bores</th><th scope="col">Solid mL</th><th scope="col">File</th></tr></thead>
+        <tbody id="parts"></tbody>
+      </table>
+    </div>
+  </details>
+</main>
+<footer><div class="wrap row subtle"><span>ArchLux · Offline fabrication tools</span><a href="kitchen_qa_lab.html">Kitchen QA ↗</a></div></footer>
+<script id="recipes" type="application/json">
+{"profiles":{"msla_compact_6in":{"process":"MSLA","nominal_mm":[130,80,165],"safe_mm":[126,76,160],"layer_height_mm":0.05,"seam_clearance_mm":0.18,"xy_pitch_mm":0.051,"wavelength_nm":405},"msla_mid_10in":{"process":"MSLA","nominal_mm":[218,123,235],"safe_mm":[214,119,230],"layer_height_mm":0.05,"seam_clearance_mm":0.18,"xy_pitch_mm":0.048,"wavelength_nm":405},"fdm_256":{"process":"FDM","nominal_mm":[256.0,256.0,256.0],"safe_mm":[256.0,256.0,256.0],"layer_height_mm":0.2,"seam_clearance_mm":0.25,"xy_pitch_mm":null,"wavelength_nm":null}},"kits":{
+"maquette/msla_compact_6in/50":[
+{"id":"GF-T1","rotation":90,"slab":4.0,"solid":[[0.0,0.0,0,72.0,96.0,4.0],[2.0,0.0,4.0,26.0,4.0,64.0],[26.0,0.0,4.0,56.0,4.0,21.0],[26.0,0.0,51.0,56.0,4.0,64.0],[56.0,0.0,4.0,72.0,4.0,64.0],[0.0,2.0,4.0,4.0,96.0,64.0],[2.0,94.5,4.0,72.0,96.0,64.0],[26.0,16.0,4.0,70.0,34.0,19.0],[1.15,1.15,4.0,2.85,2.85,64.0],[72.0,46.57,0,73.4,49.43,4.0],[73.4,45.4,0,74.8,50.6,4.0],[34.57,96.0,0,37.43,97.4,4.0],[33.4,97.4,0,38.6,98.8,4.0]],"voids":[],"features":[[2.0,2.0,0.75,0.5625,64.0,1.6,"pin"]],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":72.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[72.0,46.57,73.4,49.43],[73.4,45.4,74.8,50.6]]},{"kind":"tenon","mate":"GF-T5","axis":"y","cut_mm":96.0,"at_mm":36.0,"span_mm":[0.0,72.0],"clearance_mm":0.18,"rects_mm":[[34.57,96.0,37.43,97.4],[33.4,97.4,38.6,98.8]]}],"cups":[]},
+{"id":"GF-T2","rotation":90,"slab":4.0,"solid":[[72.0,0.0,0,144.0,96.0,4.0],[72.0,0.0,4.0,76.0,4.0,64.0],[76.0,0.0,4.0,106.0,4.0,21.0],[76.0,0.0,51.0,106.0,4.0,64.0],[106.0,0.0,4.0,142.0,4.0,64.0],[142.0,0.0,46.0,144.0,4.0,64.0],[118.5,2.0,4.0,121.5,22.0,64.0],[118.5,22.0,46.0,121.5,40.0,64.0],[118.5,40.0,4.0,121.5,96.0,64.0],[72.0,94.5,4.0,144.0,96.0,64.0],[93.0,13.0,4.0,113.0,19.0,9.0],[93.0,19.0,4.0,113.0,25.0,14.0],[93.0,25.0,4.0,113.0,31.0,19.0],[93.0,31.0,4.0,113.0,37.0,24.0],[93.0,37.0,4.0,113.0,43.0,29.0],[93.0,43.0,4.0,113.0,49.0,34.0],[93.0,49.0,4.0,113.0,55.0,39.0],[93.0,55.0,4.0,113.0,61.0,44.0],[93.0,61.0,4.0,113.0,67.0,49.0],[93.0,67.0,4.0,113.0,73.0,54.0],[93.0,73.0,4.0,113.0,79.0,59.0],[93.0,79.0,4.0,113.0,85.0,64.0],[144.0,46.57,0,145.4,49.43,4.0],[145.4,45.4,0,146.8,50.6,4.0],[106.57,96.0,0,109.43,97.4,4.0],[105.4,97.4,0,110.6,98.8,4.0]],"voids":[[72.0,46.39,0,73.22,49.61,4.0],[73.22,45.22,0,74.98,50.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":72.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[72.0,46.39,73.22,49.61],[73.22,45.22,74.98,50.78]]},{"kind":"tenon","mate":"GF-T3","axis":"x","cut_mm":144.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[144.0,46.57,145.4,49.43],[145.4,45.4,146.8,50.6]]},{"kind":"tenon","mate":"GF-T6","axis":"y","cut_mm":96.0,"at_mm":108.0,"span_mm":[72.0,144.0],"clearance_mm":0.18,"rects_mm":[[106.57,96.0,109.43,97.4],[105.4,97.4,110.6,98.8]]}],"cups":[]},
+{"id":"GF-T3","rotation":90,"slab":4.0,"solid":[[144.0,0.0,0,216.0,96.0,4.0],[144.0,0.0,46.0,160.0,4.0,64.0],[160.0,0.0,4.0,216.0,4.0,64.0],[144.0,94.5,46.0,162.0,96.0,64.0],[162.0,94.5,4.0,216.0,96.0,64.0],[216.0,46.57,0,217.4,49.43,4.0],[217.4,45.4,0,218.8,50.6,4.0],[178.57,96.0,0,181.43,97.4,4.0],[177.4,97.4,0,182.6,98.8,4.0]],"voids":[[144.0,46.39,0,145.22,49.61,4.0],[145.22,45.22,0,146.98000000000002,50.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"x","cut_mm":144.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[144.0,46.39,145.22,49.61],[145.22,45.22,146.98000000000002,50.78]]},{"kind":"tenon","mate":"GF-T4","axis":"x","cut_mm":216.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[216.0,46.57,217.4,49.43],[217.4,45.4,218.8,50.6]]},{"kind":"tenon","mate":"GF-T7","axis":"y","cut_mm":96.0,"at_mm":180.0,"span_mm":[144.0,216.0],"clearance_mm":0.18,"rects_mm":[[178.57,96.0,181.43,97.4],[177.4,97.4,182.6,98.8]]}],"cups":[]},
+{"id":"GF-T4","rotation":90,"slab":4.0,"solid":[[216.0,0.0,0,288.0,96.0,4.0],[216.0,0.0,4.0,218.0,4.0,64.0],[218.0,0.0,4.0,248.0,4.0,21.0],[218.0,0.0,51.0,248.0,4.0,64.0],[248.0,0.0,4.0,286.0,4.0,64.0],[284.0,2.0,4.0,288.0,28.0,64.0],[284.0,28.0,4.0,288.0,58.0,21.0],[284.0,28.0,51.0,288.0,58.0,64.0],[284.0,58.0,4.0,288.0,96.0,64.0],[216.0,94.5,4.0,286.0,96.0,64.0],[234.0,44.0,4.0,256.0,71.0,12.0],[250.57,96.0,0,253.43,97.4,4.0],[249.4,97.4,0,254.6,98.8,4.0]],"voids":[[216.0,46.39,0,217.22,49.61,4.0],[217.22,45.22,0,218.98000000000002,50.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T3","axis":"x","cut_mm":216.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[216.0,46.39,217.22,49.61],[217.22,45.22,218.98000000000002,50.78]]},{"kind":"tenon","mate":"GF-T8","axis":"y","cut_mm":96.0,"at_mm":252.0,"span_mm":[216.0,288.0],"clearance_mm":0.18,"rects_mm":[[250.57,96.0,253.43,97.4],[249.4,97.4,254.6,98.8]]}],"cups":[]},
+{"id":"GF-T5","rotation":90,"slab":4.0,"solid":[[0.0,96.0,0,72.0,192.0,4.0],[2.0,188.0,4.0,52.0,192.0,64.0],[52.0,188.0,4.0,72.0,192.0,21.0],[52.0,188.0,51.0,72.0,192.0,64.0],[0.0,96.0,4.0,4.0,112.0,64.0],[0.0,112.0,4.0,4.0,142.0,21.0],[0.0,112.0,51.0,4.0,142.0,64.0],[0.0,142.0,4.0,4.0,190.0,64.0],[2.0,96.0,4.0,72.0,97.5,64.0],[1.15,189.15,4.0,2.85,190.85,64.0],[72.0,142.57,0,73.4,145.43,4.0],[73.4,141.4,0,74.8,146.6,4.0]],"voids":[[34.39,96.0,0,37.61,97.22,4.0],[33.22,97.22,0,38.78,98.98,4.0]],"features":[[2.0,190.0,0.75,0.5625,64.0,1.6,"pin"]],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"y","cut_mm":96.0,"at_mm":36.0,"span_mm":[0.0,72.0],"clearance_mm":0.18,"rects_mm":[[34.39,96.0,37.61,97.22],[33.22,97.22,38.78,98.98]]},{"kind":"tenon","mate":"GF-T6","axis":"x","cut_mm":72.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[72.0,142.57,73.4,145.43],[73.4,141.4,74.8,146.6]]}],"cups":[]},
+{"id":"GF-T6","rotation":90,"slab":4.0,"solid":[[72.0,96.0,0,144.0,192.0,4.0],[72.0,188.0,4.0,82.0,192.0,21.0],[72.0,188.0,51.0,82.0,192.0,64.0],[82.0,188.0,4.0,144.0,192.0,64.0],[118.5,96.0,4.0,121.5,190.0,64.0],[72.0,96.0,4.0,144.0,97.5,64.0],[144.0,142.57,0,145.4,145.43,4.0],[145.4,141.4,0,146.8,146.6,4.0]],"voids":[[106.39,96.0,0,109.61,97.22,4.0],[105.22,97.22,0,110.78,98.98,4.0],[72.0,142.39,0,73.22,145.61,4.0],[73.22,141.22,0,74.98,146.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"y","cut_mm":96.0,"at_mm":108.0,"span_mm":[72.0,144.0],"clearance_mm":0.18,"rects_mm":[[106.39,96.0,109.61,97.22],[105.22,97.22,110.78,98.98]]},{"kind":"mortise","mate":"GF-T5","axis":"x","cut_mm":72.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[72.0,142.39,73.22,145.61],[73.22,141.22,74.98,146.78]]},{"kind":"tenon","mate":"GF-T7","axis":"x","cut_mm":144.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[144.0,142.57,145.4,145.43],[145.4,141.4,146.8,146.6]]}],"cups":[]},
+{"id":"GF-T7","rotation":90,"slab":4.0,"solid":[[144.0,96.0,0,216.0,192.0,4.0],[144.0,188.0,4.0,158.0,192.0,64.0],[158.0,188.0,4.0,188.0,192.0,21.0],[158.0,188.0,51.0,188.0,192.0,64.0],[188.0,188.0,4.0,216.0,192.0,64.0],[144.0,96.0,46.0,162.0,97.5,64.0],[162.0,96.0,4.0,216.0,97.5,64.0],[208.5,96.0,4.0,211.5,116.0,64.0],[208.5,116.0,46.0,211.5,134.0,64.0],[208.5,134.0,4.0,211.5,190.0,64.0],[146.0,129.0,4.0,188.0,149.0,22.0],[157.0,174.0,4.0,193.0,186.0,22.0],[216.0,142.57,0,217.4,145.43,4.0],[217.4,141.4,0,218.8,146.6,4.0]],"voids":[[178.39,96.0,0,181.61,97.22,4.0],[177.22,97.22,0,182.78,98.98,4.0],[144.0,142.39,0,145.22,145.61,4.0],[145.22,141.22,0,146.98000000000002,146.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T3","axis":"y","cut_mm":96.0,"at_mm":180.0,"span_mm":[144.0,216.0],"clearance_mm":0.18,"rects_mm":[[178.39,96.0,181.61,97.22],[177.22,97.22,182.78,98.98]]},{"kind":"mortise","mate":"GF-T6","axis":"x","cut_mm":144.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[144.0,142.39,145.22,145.61],[145.22,141.22,146.98000000000002,146.78]]},{"kind":"tenon","mate":"GF-T8","axis":"x","cut_mm":216.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[216.0,142.57,217.4,145.43],[217.4,141.4,218.8,146.6]]}],"cups":[]},
+{"id":"GF-T8","rotation":90,"slab":4.0,"solid":[[216.0,96.0,0,288.0,192.0,4.0],[284.0,96.0,4.0,288.0,122.0,64.0],[284.0,122.0,4.0,288.0,152.0,21.0],[284.0,122.0,51.0,288.0,152.0,64.0],[284.0,152.0,4.0,288.0,190.0,64.0],[216.0,188.0,4.0,232.0,192.0,64.0],[232.0,188.0,4.0,262.0,192.0,21.0],[232.0,188.0,51.0,262.0,192.0,64.0],[262.0,188.0,4.0,286.0,192.0,64.0],[216.0,96.0,4.0,286.0,97.5,64.0],[285.15,189.15,4.0,286.85,190.85,64.0]],"voids":[[250.39,96.0,0,253.61,97.22,4.0],[249.22,97.22,0,254.78,98.98,4.0],[216.0,142.39,0,217.22,145.61,4.0],[217.22,141.22,0,218.98000000000002,146.78,4.0]],"features":[[286.0,190.0,0.75,0.5625,64.0,1.6,"pin"]],"joints":[{"kind":"mortise","mate":"GF-T4","axis":"y","cut_mm":96.0,"at_mm":252.0,"span_mm":[216.0,288.0],"clearance_mm":0.18,"rects_mm":[[250.39,96.0,253.61,97.22],[249.22,97.22,254.78,98.98]]},{"kind":"mortise","mate":"GF-T7","axis":"x","cut_mm":216.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[216.0,142.39,217.22,145.61],[217.22,141.22,218.98000000000002,146.78]]}],"cups":[]},
+{"id":"1F-T1","rotation":90,"slab":4.0,"solid":[[0.0,0.0,0,72.0,96.0,4.0],[2.0,0.0,4.0,26.0,4.0,64.0],[26.0,0.0,4.0,56.0,4.0,21.0],[26.0,0.0,51.0,56.0,4.0,64.0],[56.0,0.0,4.0,72.0,4.0,64.0],[0.0,2.0,4.0,4.0,96.0,64.0],[2.0,94.5,4.0,72.0,96.0,64.0],[72.0,46.57,0,73.4,49.43,4.0],[73.4,45.4,0,74.8,50.6,4.0],[34.57,96.0,0,37.43,97.4,4.0],[33.4,97.4,0,38.6,98.8,4.0]],"voids":[],"features":[[2.0,2.0,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"tenon","mate":"1F-T2","axis":"x","cut_mm":72.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[72.0,46.57,73.4,49.43],[73.4,45.4,74.8,50.6]]},{"kind":"tenon","mate":"1F-T5","axis":"y","cut_mm":96.0,"at_mm":36.0,"span_mm":[0.0,72.0],"clearance_mm":0.18,"rects_mm":[[34.57,96.0,37.43,97.4],[33.4,97.4,38.6,98.8]]}],"cups":[]},
+{"id":"1F-T2","rotation":90,"slab":4.0,"solid":[[72.0,0.0,0,144.0,96.0,4.0],[72.0,0.0,4.0,76.0,4.0,64.0],[76.0,0.0,4.0,106.0,4.0,21.0],[76.0,0.0,51.0,106.0,4.0,64.0],[106.0,0.0,4.0,142.0,4.0,64.0],[142.0,0.0,46.0,144.0,4.0,64.0],[118.5,2.0,4.0,121.5,22.0,64.0],[118.5,22.0,46.0,121.5,40.0,64.0],[118.5,40.0,4.0,121.5,96.0,64.0],[72.0,94.5,4.0,144.0,96.0,64.0],[144.0,46.57,0,145.4,49.43,4.0],[145.4,45.4,0,146.8,50.6,4.0],[106.57,96.0,0,109.43,97.4,4.0],[105.4,97.4,0,110.6,98.8,4.0]],"voids":[[72.0,46.39,0,73.22,49.61,4.0],[73.22,45.22,0,74.98,50.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"1F-T1","axis":"x","cut_mm":72.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[72.0,46.39,73.22,49.61],[73.22,45.22,74.98,50.78]]},{"kind":"tenon","mate":"1F-T3","axis":"x","cut_mm":144.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[144.0,46.57,145.4,49.43],[145.4,45.4,146.8,50.6]]},{"kind":"tenon","mate":"1F-T6","axis":"y","cut_mm":96.0,"at_mm":108.0,"span_mm":[72.0,144.0],"clearance_mm":0.18,"rects_mm":[[106.57,96.0,109.43,97.4],[105.4,97.4,110.6,98.8]]}],"cups":[]},
+{"id":"1F-T3","rotation":90,"slab":4.0,"solid":[[144.0,0.0,0,216.0,96.0,4.0],[144.0,0.0,46.0,160.0,4.0,64.0],[160.0,0.0,4.0,216.0,4.0,64.0],[144.0,94.5,46.0,162.0,96.0,64.0],[162.0,94.5,4.0,216.0,96.0,64.0],[208.5,2.0,4.0,211.5,44.0,64.0],[208.5,44.0,46.0,211.5,62.0,64.0],[208.5,62.0,4.0,211.5,96.0,64.0],[216.0,46.57,0,217.4,49.43,4.0],[217.4,45.4,0,218.8,50.6,4.0],[178.57,96.0,0,181.43,97.4,4.0],[177.4,97.4,0,182.6,98.8,4.0]],"voids":[[144.0,46.39,0,145.22,49.61,4.0],[145.22,45.22,0,146.98000000000002,50.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"1F-T2","axis":"x","cut_mm":144.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[144.0,46.39,145.22,49.61],[145.22,45.22,146.98000000000002,50.78]]},{"kind":"tenon","mate":"1F-T4","axis":"x","cut_mm":216.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[216.0,46.57,217.4,49.43],[217.4,45.4,218.8,50.6]]},{"kind":"tenon","mate":"1F-T7","axis":"y","cut_mm":96.0,"at_mm":180.0,"span_mm":[144.0,216.0],"clearance_mm":0.18,"rects_mm":[[178.57,96.0,181.43,97.4],[177.4,97.4,182.6,98.8]]}],"cups":[]},
+{"id":"1F-T4","rotation":90,"slab":4.0,"solid":[[216.0,0.0,0,288.0,96.0,4.0],[216.0,0.0,4.0,218.0,4.0,64.0],[218.0,0.0,4.0,248.0,4.0,21.0],[218.0,0.0,51.0,248.0,4.0,64.0],[248.0,0.0,4.0,286.0,4.0,64.0],[284.0,2.0,4.0,288.0,28.0,64.0],[284.0,28.0,4.0,288.0,58.0,21.0],[284.0,28.0,51.0,288.0,58.0,64.0],[284.0,58.0,4.0,288.0,96.0,64.0],[216.0,94.5,4.0,286.0,96.0,64.0],[250.57,96.0,0,253.43,97.4,4.0],[249.4,97.4,0,254.6,98.8,4.0]],"voids":[[216.0,46.39,0,217.22,49.61,4.0],[217.22,45.22,0,218.98000000000002,50.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"1F-T3","axis":"x","cut_mm":216.0,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[216.0,46.39,217.22,49.61],[217.22,45.22,218.98000000000002,50.78]]},{"kind":"tenon","mate":"1F-T8","axis":"y","cut_mm":96.0,"at_mm":252.0,"span_mm":[216.0,288.0],"clearance_mm":0.18,"rects_mm":[[250.57,96.0,253.43,97.4],[249.4,97.4,254.6,98.8]]}],"cups":[]},
+{"id":"1F-T5","rotation":90,"slab":4.0,"solid":[[0.0,96.0,0,72.0,192.0,4.0],[2.0,188.0,4.0,52.0,192.0,64.0],[52.0,188.0,4.0,72.0,192.0,21.0],[52.0,188.0,51.0,72.0,192.0,64.0],[0.0,96.0,4.0,4.0,112.0,64.0],[0.0,112.0,4.0,4.0,142.0,21.0],[0.0,112.0,51.0,4.0,142.0,64.0],[0.0,142.0,4.0,4.0,190.0,64.0],[2.0,96.0,4.0,72.0,97.5,64.0],[24.0,108.0,4.0,66.0,142.0,14.0],[24.0,164.0,4.0,72.0,177.0,52.0],[72.0,142.57,0,73.4,145.43,4.0],[73.4,141.4,0,74.8,146.6,4.0]],"voids":[[34.39,96.0,0,37.61,97.22,4.0],[33.22,97.22,0,38.78,98.98,4.0]],"features":[[2.0,190.0,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"mortise","mate":"1F-T1","axis":"y","cut_mm":96.0,"at_mm":36.0,"span_mm":[0.0,72.0],"clearance_mm":0.18,"rects_mm":[[34.39,96.0,37.61,97.22],[33.22,97.22,38.78,98.98]]},{"kind":"tenon","mate":"1F-T6","axis":"x","cut_mm":72.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[72.0,142.57,73.4,145.43],[73.4,141.4,74.8,146.6]]}],"cups":[]},
+{"id":"1F-T6","rotation":90,"slab":4.0,"solid":[[72.0,96.0,0,144.0,192.0,4.0],[72.0,188.0,4.0,82.0,192.0,21.0],[72.0,188.0,51.0,82.0,192.0,64.0],[82.0,188.0,4.0,144.0,192.0,64.0],[118.5,96.0,4.0,121.5,190.0,64.0],[72.0,96.0,4.0,144.0,97.5,64.0],[72.0,164.0,4.0,80.0,177.0,52.0],[144.0,142.57,0,145.4,145.43,4.0],[145.4,141.4,0,146.8,146.6,4.0]],"voids":[[106.39,96.0,0,109.61,97.22,4.0],[105.22,97.22,0,110.78,98.98,4.0],[72.0,142.39,0,73.22,145.61,4.0],[73.22,141.22,0,74.98,146.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"1F-T2","axis":"y","cut_mm":96.0,"at_mm":108.0,"span_mm":[72.0,144.0],"clearance_mm":0.18,"rects_mm":[[106.39,96.0,109.61,97.22],[105.22,97.22,110.78,98.98]]},{"kind":"mortise","mate":"1F-T5","axis":"x","cut_mm":72.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[72.0,142.39,73.22,145.61],[73.22,141.22,74.98,146.78]]},{"kind":"tenon","mate":"1F-T7","axis":"x","cut_mm":144.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[144.0,142.57,145.4,145.43],[145.4,141.4,146.8,146.6]]}],"cups":[]},
+{"id":"1F-T7","rotation":90,"slab":4.0,"solid":[[144.0,96.0,0,216.0,192.0,4.0],[144.0,188.0,4.0,158.0,192.0,64.0],[158.0,188.0,4.0,188.0,192.0,21.0],[158.0,188.0,51.0,188.0,192.0,64.0],[188.0,188.0,4.0,216.0,192.0,64.0],[144.0,96.0,46.0,162.0,97.5,64.0],[162.0,96.0,4.0,216.0,97.5,64.0],[208.5,96.0,4.0,211.5,116.0,64.0],[208.5,116.0,46.0,211.5,134.0,64.0],[208.5,134.0,4.0,211.5,190.0,64.0],[216.0,142.57,0,217.4,145.43,4.0],[217.4,141.4,0,218.8,146.6,4.0]],"voids":[[178.39,96.0,0,181.61,97.22,4.0],[177.22,97.22,0,182.78,98.98,4.0],[144.0,142.39,0,145.22,145.61,4.0],[145.22,141.22,0,146.98000000000002,146.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"1F-T3","axis":"y","cut_mm":96.0,"at_mm":180.0,"span_mm":[144.0,216.0],"clearance_mm":0.18,"rects_mm":[[178.39,96.0,181.61,97.22],[177.22,97.22,182.78,98.98]]},{"kind":"mortise","mate":"1F-T6","axis":"x","cut_mm":144.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[144.0,142.39,145.22,145.61],[145.22,141.22,146.98000000000002,146.78]]},{"kind":"tenon","mate":"1F-T8","axis":"x","cut_mm":216.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[216.0,142.57,217.4,145.43],[217.4,141.4,218.8,146.6]]}],"cups":[]},
+{"id":"1F-T8","rotation":90,"slab":4.0,"solid":[[216.0,96.0,0,288.0,192.0,4.0],[284.0,96.0,4.0,288.0,122.0,64.0],[284.0,122.0,4.0,288.0,152.0,21.0],[284.0,122.0,51.0,288.0,152.0,64.0],[284.0,152.0,4.0,288.0,190.0,64.0],[216.0,188.0,4.0,232.0,192.0,64.0],[232.0,188.0,4.0,262.0,192.0,21.0],[232.0,188.0,51.0,262.0,192.0,64.0],[262.0,188.0,4.0,286.0,192.0,64.0],[216.0,96.0,4.0,286.0,97.5,64.0],[230.0,128.0,4.0,260.0,170.0,17.0]],"voids":[[250.39,96.0,0,253.61,97.22,4.0],[249.22,97.22,0,254.78,98.98,4.0],[216.0,142.39,0,217.22,145.61,4.0],[217.22,141.22,0,218.98000000000002,146.78,4.0]],"features":[[286.0,190.0,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"mortise","mate":"1F-T4","axis":"y","cut_mm":96.0,"at_mm":252.0,"span_mm":[216.0,288.0],"clearance_mm":0.18,"rects_mm":[[250.39,96.0,253.61,97.22],[249.22,97.22,254.78,98.98]]},{"kind":"mortise","mate":"1F-T7","axis":"x","cut_mm":216.0,"at_mm":144.0,"span_mm":[96.0,192.0],"clearance_mm":0.18,"rects_mm":[[216.0,142.39,217.22,145.61],[217.22,141.22,218.98000000000002,146.78]]}],"cups":[]}],
+"maquette/msla_compact_6in/75":[
+{"id":"GF-T1","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,100.66666667,63.0,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,17.333333333333332,2.6666666666666665,42.666666666666664],[17.333333333333332,0.0,2.6666666666666665,37.333333333333336,2.6666666666666665,14.0],[17.333333333333332,0.0,34.0,37.333333333333336,2.6666666666666665,42.666666666666664],[37.333333333333336,0.0,2.6666666666666665,50.66666666666667,2.6666666666666665,42.666666666666664],[50.66666666666667,0.0,2.6666666666666665,70.66666666666666,2.6666666666666665,14.0],[50.66666666666667,0.0,34.0,70.66666666666666,2.6666666666666665,42.666666666666664],[70.66666666666666,0.0,2.6666666666666665,94.66666666666666,2.6666666666666665,42.666666666666664],[94.66666666666666,0.0,30.666666666666668,100.66666667,2.6666666666666665,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,63.0,42.666666666666664],[79.0,1.3333333333333333,2.6666666666666665,81.0,14.666666666666668,42.666666666666664],[79.0,14.666666666666668,30.666666666666668,81.0,26.666666666666664,42.666666666666664],[79.0,26.666666666666664,2.6666666666666665,81.0,63.0,42.666666666666664],[17.333333333333332,10.666666666666666,2.6666666666666665,46.666666666666664,22.666666666666668,12.666666666666666],[62.0,8.666666666666666,2.6666666666666665,75.33333333333333,12.666666666666666,6.0],[62.0,12.666666666666666,2.6666666666666665,75.33333333333333,16.666666666666664,9.333333333333334],[62.0,16.666666666666664,2.6666666666666665,75.33333333333333,20.666666666666664,12.666666666666666],[62.0,20.666666666666664,2.6666666666666665,75.33333333333333,24.666666666666664,16.0],[62.0,24.666666666666664,2.6666666666666665,75.33333333333333,28.666666666666664,19.333333333333336],[62.0,28.666666666666664,2.6666666666666665,75.33333333333333,32.666666666666664,22.666666666666668],[62.0,32.666666666666664,2.6666666666666665,75.33333333333333,36.666666666666664,26.000000000000004],[62.0,36.666666666666664,2.6666666666666665,75.33333333333333,40.666666666666664,29.333333333333336],[62.0,40.666666666666664,2.6666666666666665,75.33333333333333,44.666666666666664,32.666666666666664],[62.0,44.666666666666664,2.6666666666666665,75.33333333333333,48.666666666666664,36.0],[62.0,48.666666666666664,2.6666666666666665,75.33333333333333,52.666666666666664,39.333333333333336],[62.0,52.666666666666664,2.6666666666666665,75.33333333333333,56.666666666666664,42.666666666666664],[0.92,0.92,2.6666666666666665,2.62,2.62,42.666666666666664],[100.66666667,30.07,0,102.06666667,32.93,2.6666666666666665],[102.06666667,28.9,0,103.46666667,34.1,2.6666666666666665],[48.903333335,63.0,0,51.763333335,64.4,2.6666666666666665],[47.733333335,64.4,0,52.933333335,65.8,2.6666666666666665]],"voids":[],"features":[[1.77,1.77,0.75,0.5625,42.666666666666664,1.6,"pin"]],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":100.66666667,"at_mm":31.5,"span_mm":[0.0,63.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,30.07,102.06666667,32.93],[102.06666667,28.9,103.46666667,34.1]]},{"kind":"tenon","mate":"GF-T3","axis":"y","cut_mm":63.0,"at_mm":50.333333335,"span_mm":[0.0,100.66666667],"clearance_mm":0.18,"rects_mm":[[48.903333335,63.0,51.763333335,64.4],[47.733333335,64.4,52.933333335,65.8]]}],"cups":[]},
+{"id":"GF-T2","rotation":0,"slab":2.6666666666666665,"solid":[[100.66666667,0.0,0,192.0,63.0,2.6666666666666665],[100.66666667,0.0,30.666666666666668,106.66666666666666,2.6666666666666665,42.666666666666664],[106.66666666666666,0.0,2.6666666666666665,145.33333333333334,2.6666666666666665,42.666666666666664],[145.33333333333334,0.0,2.6666666666666665,165.33333333333334,2.6666666666666665,14.0],[145.33333333333334,0.0,34.0,165.33333333333334,2.6666666666666665,42.666666666666664],[165.33333333333334,0.0,2.6666666666666665,190.66666666666666,2.6666666666666665,42.666666666666664],[189.33333333333331,1.3333333333333333,2.6666666666666665,192.0,18.666666666666664,42.666666666666664],[189.33333333333331,18.666666666666664,2.6666666666666665,192.0,38.66666666666667,14.0],[189.33333333333331,18.666666666666664,34.0,192.0,38.66666666666667,42.666666666666664],[189.33333333333331,38.66666666666667,2.6666666666666665,192.0,63.0,42.666666666666664],[156.0,29.333333333333332,2.6666666666666665,170.66666666666666,47.333333333333336,8.0],[144.90333333499999,63.0,0,147.763333335,64.4,2.6666666666666665],[143.733333335,64.4,0,148.933333335,65.8,2.6666666666666665]],"voids":[[100.66666667,29.89,0,101.88666667,33.11,2.6666666666666665],[101.88666667,28.72,0,103.64666667,34.28,2.6666666666666665]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":100.66666667,"at_mm":31.5,"span_mm":[0.0,63.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,29.89,101.88666667,33.11],[101.88666667,28.72,103.64666667,34.28]]},{"kind":"tenon","mate":"GF-T4","axis":"y","cut_mm":63.0,"at_mm":146.333333335,"span_mm":[100.66666667,192.0],"clearance_mm":0.18,"rects_mm":[[144.90333333499999,63.0,147.763333335,64.4],[143.733333335,64.4,148.933333335,65.8]]}],"cups":[]},
+{"id":"GF-T3","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,63.0,0,100.66666667,128.0,2.6666666666666665],[1.3333333333333333,125.33333333333334,2.6666666666666665,34.66666666666667,128.0,42.666666666666664],[34.66666666666667,125.33333333333334,2.6666666666666665,54.66666666666667,128.0,14.0],[34.66666666666667,125.33333333333334,34.0,54.66666666666667,128.0,42.666666666666664],[54.66666666666667,125.33333333333334,2.6666666666666665,100.66666667,128.0,42.666666666666664],[0.0,63.0,2.6666666666666665,2.6666666666666665,74.66666666666666,42.666666666666664],[0.0,74.66666666666666,2.6666666666666665,2.6666666666666665,94.66666666666666,14.0],[0.0,74.66666666666666,34.0,2.6666666666666665,94.66666666666666,42.666666666666664],[0.0,94.66666666666666,2.6666666666666665,2.6666666666666665,126.66666666666667,42.666666666666664],[79.0,63.0,2.6666666666666665,81.0,126.66666666666667,42.666666666666664],[1.3333333333333333,63.0,2.6666666666666665,96.0,65.0,42.666666666666664],[96.0,63.0,30.666666666666668,100.66666667,65.0,42.666666666666664],[97.33333333333333,86.0,2.6666666666666665,100.66666667,99.33333333333333,14.666666666666666],[0.92,125.38000000000001,2.6666666666666665,2.62,127.08,42.666666666666664],[100.66666667,94.07,0,102.06666667,96.93,2.6666666666666665],[102.06666667,92.9,0,103.46666667,98.1,2.6666666666666665]],"voids":[[48.723333335,63.0,0,51.943333335,64.22,2.6666666666666665],[47.553333335,64.22,0,53.113333335,65.98,2.6666666666666665]],"features":[[1.77,126.23,0.75,0.5625,42.666666666666664,1.6,"pin"],[4.8730070560178245,67.20634038601783,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"],[76.79365961398217,123.12699294398217,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"]],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"y","cut_mm":63.0,"at_mm":50.333333335,"span_mm":[0.0,100.66666667],"clearance_mm":0.18,"rects_mm":[[48.723333335,63.0,51.943333335,64.22],[47.553333335,64.22,53.113333335,65.98]]},{"kind":"tenon","mate":"GF-T4","axis":"x","cut_mm":100.66666667,"at_mm":95.5,"span_mm":[63.0,128.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,94.07,102.06666667,96.93],[102.06666667,92.9,103.46666667,98.1]]}],"cups":[{"kind":"film-facing cup","floor_z_mm":2.66666667,"relieved":true,"bore_indices":[0,1]}]},
+{"id":"GF-T4","rotation":0,"slab":2.6666666666666665,"solid":[[100.66666667,63.0,0,192.0,128.0,2.6666666666666665],[189.33333333333331,63.0,2.6666666666666665,192.0,81.33333333333333,42.666666666666664],[189.33333333333331,81.33333333333333,2.6666666666666665,192.0,101.33333333333333,14.0],[189.33333333333331,81.33333333333333,34.0,192.0,101.33333333333333,42.666666666666664],[189.33333333333331,101.33333333333333,2.6666666666666665,192.0,126.66666666666667,42.666666666666664],[100.66666667,125.33333333333334,2.6666666666666665,105.33333333333333,128.0,42.666666666666664],[105.33333333333333,125.33333333333334,2.6666666666666665,125.33333333333333,128.0,14.0],[105.33333333333333,125.33333333333334,34.0,125.33333333333333,128.0,42.666666666666664],[125.33333333333333,125.33333333333334,2.6666666666666665,154.66666666666669,128.0,42.666666666666664],[154.66666666666669,125.33333333333334,2.6666666666666665,174.66666666666669,128.0,14.0],[154.66666666666669,125.33333333333334,34.0,174.66666666666669,128.0,42.666666666666664],[174.66666666666669,125.33333333333334,2.6666666666666665,190.66666666666666,128.0,42.666666666666664],[100.66666667,63.0,30.666666666666668,108.0,65.0,42.666666666666664],[108.0,63.0,2.6666666666666665,190.66666666666666,65.0,42.666666666666664],[139.0,64.0,2.6666666666666665,141.0,77.33333333333333,42.666666666666664],[139.0,77.33333333333333,30.666666666666668,141.0,89.33333333333333,42.666666666666664],[139.0,89.33333333333333,2.6666666666666665,141.0,126.66666666666667,42.666666666666664],[100.66666667,86.0,2.6666666666666665,125.33333333333333,99.33333333333333,14.666666666666666],[104.66666666666667,116.0,2.6666666666666665,128.66666666666666,124.0,14.666666666666666],[189.38,125.38000000000001,2.6666666666666665,191.07999999999998,127.08,42.666666666666664]],"voids":[[144.72333333499998,63.0,0,147.943333335,64.22,2.6666666666666665],[143.553333335,64.22,0,149.113333335,65.98,2.6666666666666665],[100.66666667,93.89,0,101.88666667,97.11,2.6666666666666665],[101.88666667,92.72,0,103.64666667,98.28,2.6666666666666665]],"features":[[190.23,126.23,0.75,0.5625,42.666666666666664,1.6,"pin"]],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"y","cut_mm":63.0,"at_mm":146.333333335,"span_mm":[100.66666667,192.0],"clearance_mm":0.18,"rects_mm":[[144.72333333499998,63.0,147.943333335,64.22],[143.553333335,64.22,149.113333335,65.98]]},{"kind":"mortise","mate":"GF-T3","axis":"x","cut_mm":100.66666667,"at_mm":95.5,"span_mm":[63.0,128.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,93.89,101.88666667,97.11],[101.88666667,92.72,103.64666667,98.28]]}],"cups":[]},
+{"id":"1F-T1","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,100.66666667,62.8,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,17.333333333333332,2.6666666666666665,42.666666666666664],[17.333333333333332,0.0,2.6666666666666665,37.333333333333336,2.6666666666666665,14.0],[17.333333333333332,0.0,34.0,37.333333333333336,2.6666666666666665,42.666666666666664],[37.333333333333336,0.0,2.6666666666666665,50.66666666666667,2.6666666666666665,42.666666666666664],[50.66666666666667,0.0,2.6666666666666665,70.66666666666666,2.6666666666666665,14.0],[50.66666666666667,0.0,34.0,70.66666666666666,2.6666666666666665,42.666666666666664],[70.66666666666666,0.0,2.6666666666666665,94.66666666666666,2.6666666666666665,42.666666666666664],[94.66666666666666,0.0,30.666666666666668,100.66666667,2.6666666666666665,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,62.8,42.666666666666664],[79.0,1.3333333333333333,2.6666666666666665,81.0,14.666666666666668,42.666666666666664],[79.0,14.666666666666668,30.666666666666668,81.0,26.666666666666664,42.666666666666664],[79.0,26.666666666666664,2.6666666666666665,81.0,62.8,42.666666666666664],[100.66666667,29.97,0,102.06666667,32.83,2.6666666666666665],[102.06666667,28.799999999999997,0,103.46666667,34.0,2.6666666666666665],[48.903333335,62.8,0,51.763333335,64.2,2.6666666666666665],[47.733333335,64.2,0,52.933333335,65.6,2.6666666666666665]],"voids":[],"features":[[1.77,1.77,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"tenon","mate":"1F-T2","axis":"x","cut_mm":100.66666667,"at_mm":31.4,"span_mm":[0.0,62.8],"clearance_mm":0.18,"rects_mm":[[100.66666667,29.97,102.06666667,32.83],[102.06666667,28.799999999999997,103.46666667,34.0]]},{"kind":"tenon","mate":"1F-T3","axis":"y","cut_mm":62.8,"at_mm":50.333333335,"span_mm":[0.0,100.66666667],"clearance_mm":0.18,"rects_mm":[[48.903333335,62.8,51.763333335,64.2],[47.733333335,64.2,52.933333335,65.6]]}],"cups":[]},
+{"id":"1F-T2","rotation":0,"slab":2.6666666666666665,"solid":[[100.66666667,0.0,0,192.0,62.8,2.6666666666666665],[100.66666667,0.0,30.666666666666668,106.66666666666666,2.6666666666666665,42.666666666666664],[106.66666666666666,0.0,2.6666666666666665,145.33333333333334,2.6666666666666665,42.666666666666664],[145.33333333333334,0.0,2.6666666666666665,165.33333333333334,2.6666666666666665,14.0],[145.33333333333334,0.0,34.0,165.33333333333334,2.6666666666666665,42.666666666666664],[165.33333333333334,0.0,2.6666666666666665,190.66666666666666,2.6666666666666665,42.666666666666664],[189.33333333333331,1.3333333333333333,2.6666666666666665,192.0,18.666666666666664,42.666666666666664],[189.33333333333331,18.666666666666664,2.6666666666666665,192.0,38.66666666666667,14.0],[189.33333333333331,18.666666666666664,34.0,192.0,38.66666666666667,42.666666666666664],[189.33333333333331,38.66666666666667,2.6666666666666665,192.0,62.8,42.666666666666664],[139.0,1.3333333333333333,2.6666666666666665,141.0,29.333333333333332,42.666666666666664],[139.0,29.333333333333332,30.666666666666668,141.0,41.333333333333336,42.666666666666664],[139.0,41.333333333333336,2.6666666666666665,141.0,62.8,42.666666666666664],[144.90333333499999,62.8,0,147.763333335,64.2,2.6666666666666665],[143.733333335,64.2,0,148.933333335,65.6,2.6666666666666665]],"voids":[[100.66666667,29.79,0,101.88666667,33.01,2.6666666666666665],[101.88666667,28.619999999999997,0,103.64666667,34.18,2.6666666666666665]],"features":[],"joints":[{"kind":"mortise","mate":"1F-T1","axis":"x","cut_mm":100.66666667,"at_mm":31.4,"span_mm":[0.0,62.8],"clearance_mm":0.18,"rects_mm":[[100.66666667,29.79,101.88666667,33.01],[101.88666667,28.619999999999997,103.64666667,34.18]]},{"kind":"tenon","mate":"1F-T4","axis":"y","cut_mm":62.8,"at_mm":146.333333335,"span_mm":[100.66666667,192.0],"clearance_mm":0.18,"rects_mm":[[144.90333333499999,62.8,147.763333335,64.2],[143.733333335,64.2,148.933333335,65.6]]}],"cups":[]},
+{"id":"1F-T3","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,62.8,0,100.66666667,128.0,2.6666666666666665],[1.3333333333333333,125.33333333333334,2.6666666666666665,34.66666666666667,128.0,42.666666666666664],[34.66666666666667,125.33333333333334,2.6666666666666665,54.66666666666667,128.0,14.0],[34.66666666666667,125.33333333333334,34.0,54.66666666666667,128.0,42.666666666666664],[54.66666666666667,125.33333333333334,2.6666666666666665,100.66666667,128.0,42.666666666666664],[0.0,62.8,2.6666666666666665,2.6666666666666665,74.66666666666666,42.666666666666664],[0.0,74.66666666666666,2.6666666666666665,2.6666666666666665,94.66666666666666,14.0],[0.0,74.66666666666666,34.0,2.6666666666666665,94.66666666666666,42.666666666666664],[0.0,94.66666666666666,2.6666666666666665,2.6666666666666665,126.66666666666667,42.666666666666664],[79.0,62.8,2.6666666666666665,81.0,126.66666666666667,42.666666666666664],[1.3333333333333333,63.0,2.6666666666666665,96.0,65.0,42.666666666666664],[96.0,63.0,30.666666666666668,100.66666667,65.0,42.666666666666664],[16.0,72.0,2.6666666666666665,44.0,94.66666666666667,9.333333333333334],[16.0,109.33333333333333,2.6666666666666665,53.333333333333336,118.0,34.666666666666664],[100.66666667,93.97,0,102.06666667,96.83000000000001,2.6666666666666665],[102.06666667,92.80000000000001,0,103.46666667,98.0,2.6666666666666665]],"voids":[[48.723333335,62.8,0,51.943333335,64.02,2.6666666666666665],[47.553333335,64.02,0,53.113333335,65.78,2.6666666666666665]],"features":[[1.77,126.23,0.97,0.97,0,1.9000000000000001,"socket"],[4.8730070560178245,67.20634038601783,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"],[76.79365961398217,123.12699294398217,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"]],"joints":[{"kind":"mortise","mate":"1F-T1","axis":"y","cut_mm":62.8,"at_mm":50.333333335,"span_mm":[0.0,100.66666667],"clearance_mm":0.18,"rects_mm":[[48.723333335,62.8,51.943333335,64.02],[47.553333335,64.02,53.113333335,65.78]]},{"kind":"tenon","mate":"1F-T4","axis":"x","cut_mm":100.66666667,"at_mm":95.4,"span_mm":[62.8,128.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,93.97,102.06666667,96.83000000000001],[102.06666667,92.80000000000001,103.46666667,98.0]]}],"cups":[{"kind":"film-facing cup","floor_z_mm":2.66666667,"relieved":true,"bore_indices":[0,1]}]},
+{"id":"1F-T4","rotation":0,"slab":2.6666666666666665,"solid":[[100.66666667,62.8,0,192.0,128.0,2.6666666666666665],[189.33333333333331,62.8,2.6666666666666665,192.0,81.33333333333333,42.666666666666664],[189.33333333333331,81.33333333333333,2.6666666666666665,192.0,101.33333333333333,14.0],[189.33333333333331,81.33333333333333,34.0,192.0,101.33333333333333,42.666666666666664],[189.33333333333331,101.33333333333333,2.6666666666666665,192.0,126.66666666666667,42.666666666666664],[100.66666667,125.33333333333334,2.6666666666666665,105.33333333333333,128.0,42.666666666666664],[105.33333333333333,125.33333333333334,2.6666666666666665,125.33333333333333,128.0,14.0],[105.33333333333333,125.33333333333334,34.0,125.33333333333333,128.0,42.666666666666664],[125.33333333333333,125.33333333333334,2.6666666666666665,154.66666666666669,128.0,42.666666666666664],[154.66666666666669,125.33333333333334,2.6666666666666665,174.66666666666669,128.0,14.0],[154.66666666666669,125.33333333333334,34.0,174.66666666666669,128.0,42.666666666666664],[174.66666666666669,125.33333333333334,2.6666666666666665,190.66666666666666,128.0,42.666666666666664],[100.66666667,63.0,30.666666666666668,108.0,65.0,42.666666666666664],[108.0,63.0,2.6666666666666665,190.66666666666666,65.0,42.666666666666664],[139.0,64.0,2.6666666666666665,141.0,77.33333333333333,42.666666666666664],[139.0,77.33333333333333,30.666666666666668,141.0,89.33333333333333,42.666666666666664],[139.0,89.33333333333333,2.6666666666666665,141.0,126.66666666666667,42.666666666666664],[139.0,62.8,2.6666666666666665,141.0,64.0,42.666666666666664],[153.33333333333334,85.33333333333333,2.6666666666666665,173.33333333333334,113.33333333333333,11.333333333333332]],"voids":[[144.72333333499998,62.8,0,147.943333335,64.02,2.6666666666666665],[143.553333335,64.02,0,149.113333335,65.78,2.6666666666666665],[100.66666667,93.79,0,101.88666667,97.01,2.6666666666666665],[101.88666667,92.62,0,103.64666667,98.18,2.6666666666666665]],"features":[[190.23,126.23,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"mortise","mate":"1F-T2","axis":"y","cut_mm":62.8,"at_mm":146.333333335,"span_mm":[100.66666667,192.0],"clearance_mm":0.18,"rects_mm":[[144.72333333499998,62.8,147.943333335,64.02],[143.553333335,64.02,149.113333335,65.78]]},{"kind":"mortise","mate":"1F-T3","axis":"x","cut_mm":100.66666667,"at_mm":95.4,"span_mm":[62.8,128.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,93.79,101.88666667,97.01],[101.88666667,92.62,103.64666667,98.18]]}],"cups":[]}],
+"maquette/msla_compact_6in/100":[
+{"id":"GF-T1","rotation":90,"slab":2.0,"solid":[[0.0,0.0,0,75.5,96.0,2.0],[1.0,0.0,2.0,13.0,2.0,32.0],[13.0,0.0,2.0,28.0,2.0,10.5],[13.0,0.0,25.5,28.0,2.0,32.0],[28.0,0.0,2.0,38.0,2.0,32.0],[38.0,0.0,2.0,53.0,2.0,10.5],[38.0,0.0,25.5,53.0,2.0,32.0],[53.0,0.0,2.0,71.0,2.0,32.0],[71.0,0.0,23.0,75.5,2.0,32.0],[1.0,94.0,2.0,26.0,96.0,32.0],[26.0,94.0,2.0,41.0,96.0,10.5],[26.0,94.0,25.5,41.0,96.0,32.0],[41.0,94.0,2.0,75.5,96.0,32.0],[0.0,1.0,2.0,2.0,56.0,32.0],[0.0,56.0,2.0,2.0,71.0,10.5],[0.0,56.0,25.5,2.0,71.0,32.0],[0.0,71.0,2.0,2.0,95.0,32.0],[59.25,1.0,2.0,60.75,11.0,32.0],[59.25,11.0,23.0,60.75,20.0,32.0],[59.25,20.0,2.0,60.75,95.0,32.0],[1.0,47.25,2.0,72.0,48.75,32.0],[72.0,47.25,23.0,75.5,48.75,32.0],[13.0,8.0,2.0,35.0,17.0,9.5],[73.0,64.5,2.0,75.5,74.5,11.0],[46.5,6.5,2.0,56.5,9.5,4.5],[46.5,9.5,2.0,56.5,12.5,7.0],[46.5,12.5,2.0,56.5,15.5,9.5],[46.5,15.5,2.0,56.5,18.5,12.0],[46.5,18.5,2.0,56.5,21.5,14.5],[46.5,21.5,2.0,56.5,24.5,17.0],[46.5,24.5,2.0,56.5,27.5,19.5],[46.5,27.5,2.0,56.5,30.5,22.0],[46.5,30.5,2.0,56.5,33.5,24.5],[46.5,33.5,2.0,56.5,36.5,27.0],[46.5,36.5,2.0,56.5,39.5,29.5],[46.5,39.5,2.0,56.5,42.5,32.0],[0.92,0.92,2.0,2.62,2.62,32.0],[0.92,93.38000000000001,2.0,2.62,95.08,32.0]],"voids":[[74.28,46.39,0,75.5,49.61,2.0],[72.52,45.22,0,74.28,50.78,2.0]],"features":[[1.77,1.77,0.75,0.5625,32.0,1.5999999999999999,"pin"],[1.77,94.23,0.75,0.5625,32.0,1.5999999999999999,"pin"],[4.206340386017824,50.95634038601782,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"],[57.04365961398218,91.79365961398217,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"]],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"x","cut_mm":75.5,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[74.28,46.39,75.5,49.61],[72.52,45.22,74.28,50.78]]}],"cups":[{"kind":"film-facing cup","floor_z_mm":2.0,"relieved":true,"bore_indices":[0,1]}]},
+{"id":"GF-T2","rotation":90,"slab":2.0,"solid":[[75.5,0.0,0,144.0,96.0,2.0],[75.5,0.0,23.0,80.0,2.0,32.0],[80.0,0.0,2.0,109.0,2.0,32.0],[109.0,0.0,2.0,124.0,2.0,10.5],[109.0,0.0,25.5,124.0,2.0,32.0],[124.0,0.0,2.0,143.0,2.0,32.0],[142.0,1.0,2.0,144.0,14.0,32.0],[142.0,14.0,2.0,144.0,29.0,10.5],[142.0,14.0,25.5,144.0,29.0,32.0],[142.0,29.0,2.0,144.0,61.0,32.0],[142.0,61.0,2.0,144.0,76.0,10.5],[142.0,61.0,25.5,144.0,76.0,32.0],[142.0,76.0,2.0,144.0,95.0,32.0],[75.5,94.0,2.0,79.0,96.0,32.0],[79.0,94.0,2.0,94.0,96.0,10.5],[79.0,94.0,25.5,94.0,96.0,32.0],[94.0,94.0,2.0,116.0,96.0,32.0],[116.0,94.0,2.0,131.0,96.0,10.5],[116.0,94.0,25.5,131.0,96.0,32.0],[131.0,94.0,2.0,143.0,96.0,32.0],[75.5,47.25,23.0,81.0,48.75,32.0],[81.0,47.25,2.0,143.0,48.75,32.0],[104.25,48.0,2.0,105.75,58.0,32.0],[104.25,58.0,23.0,105.75,67.0,32.0],[104.25,67.0,2.0,105.75,95.0,32.0],[75.5,64.5,2.0,94.0,74.5,11.0],[78.5,87.0,2.0,96.5,93.0,11.0],[117.0,22.0,2.0,128.0,35.5,6.0],[141.38,93.38000000000001,2.0,143.07999999999998,95.08,32.0],[74.1,46.57,0,75.5,49.43,2.0],[72.7,45.4,0,74.1,50.6,2.0]],"voids":[],"features":[[142.23,94.23,0.75,0.5625,32.0,1.5999999999999999,"pin"]],"joints":[{"kind":"tenon","mate":"GF-T1","axis":"x","cut_mm":75.5,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[74.1,46.57,75.5,49.43],[72.7,45.4,74.1,50.6]]}],"cups":[]},
+{"id":"1F-T1","rotation":90,"slab":2.0,"solid":[[0.0,0.0,0,75.5,96.0,2.0],[1.0,0.0,2.0,13.0,2.0,32.0],[13.0,0.0,2.0,28.0,2.0,10.5],[13.0,0.0,25.5,28.0,2.0,32.0],[28.0,0.0,2.0,38.0,2.0,32.0],[38.0,0.0,2.0,53.0,2.0,10.5],[38.0,0.0,25.5,53.0,2.0,32.0],[53.0,0.0,2.0,71.0,2.0,32.0],[71.0,0.0,23.0,75.5,2.0,32.0],[1.0,94.0,2.0,26.0,96.0,32.0],[26.0,94.0,2.0,41.0,96.0,10.5],[26.0,94.0,25.5,41.0,96.0,32.0],[41.0,94.0,2.0,75.5,96.0,32.0],[0.0,1.0,2.0,2.0,56.0,32.0],[0.0,56.0,2.0,2.0,71.0,10.5],[0.0,56.0,25.5,2.0,71.0,32.0],[0.0,71.0,2.0,2.0,95.0,32.0],[59.25,1.0,2.0,60.75,11.0,32.0],[59.25,11.0,23.0,60.75,20.0,32.0],[59.25,20.0,2.0,60.75,95.0,32.0],[1.0,47.25,2.0,72.0,48.75,32.0],[72.0,47.25,23.0,75.5,48.75,32.0],[12.0,54.0,2.0,33.0,71.0,7.0],[12.0,82.0,2.0,40.0,88.5,26.0]],"voids":[[74.28,46.39,0,75.5,49.61,2.0],[72.52,45.22,0,74.28,50.78,2.0]],"features":[[1.77,1.77,0.97,0.97,0,1.9,"socket"],[1.77,94.23,0.97,0.97,0,1.9,"socket"],[4.206340386017824,50.95634038601782,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"],[57.04365961398218,91.79365961398217,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"]],"joints":[{"kind":"mortise","mate":"1F-T2","axis":"x","cut_mm":75.5,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[74.28,46.39,75.5,49.61],[72.52,45.22,74.28,50.78]]}],"cups":[{"kind":"film-facing cup","floor_z_mm":2.0,"relieved":true,"bore_indices":[0,1]}]},
+{"id":"1F-T2","rotation":90,"slab":2.0,"solid":[[75.5,0.0,0,144.0,96.0,2.0],[75.5,0.0,23.0,80.0,2.0,32.0],[80.0,0.0,2.0,109.0,2.0,32.0],[109.0,0.0,2.0,124.0,2.0,10.5],[109.0,0.0,25.5,124.0,2.0,32.0],[124.0,0.0,2.0,143.0,2.0,32.0],[142.0,1.0,2.0,144.0,14.0,32.0],[142.0,14.0,2.0,144.0,29.0,10.5],[142.0,14.0,25.5,144.0,29.0,32.0],[142.0,29.0,2.0,144.0,61.0,32.0],[142.0,61.0,2.0,144.0,76.0,10.5],[142.0,61.0,25.5,144.0,76.0,32.0],[142.0,76.0,2.0,144.0,95.0,32.0],[75.5,94.0,2.0,79.0,96.0,32.0],[79.0,94.0,2.0,94.0,96.0,10.5],[79.0,94.0,25.5,94.0,96.0,32.0],[94.0,94.0,2.0,116.0,96.0,32.0],[116.0,94.0,2.0,131.0,96.0,10.5],[116.0,94.0,25.5,131.0,96.0,32.0],[131.0,94.0,2.0,143.0,96.0,32.0],[75.5,47.25,23.0,81.0,48.75,32.0],[81.0,47.25,2.0,143.0,48.75,32.0],[104.25,48.0,2.0,105.75,58.0,32.0],[104.25,58.0,23.0,105.75,67.0,32.0],[104.25,67.0,2.0,105.75,95.0,32.0],[104.25,1.0,2.0,105.75,22.0,32.0],[104.25,22.0,23.0,105.75,31.0,32.0],[104.25,31.0,2.0,105.75,48.0,32.0],[115.0,64.0,2.0,130.0,85.0,8.5],[74.1,46.57,0,75.5,49.43,2.0],[72.7,45.4,0,74.1,50.6,2.0]],"voids":[],"features":[[142.23,94.23,0.97,0.97,0,1.9,"socket"]],"joints":[{"kind":"tenon","mate":"1F-T1","axis":"x","cut_mm":75.5,"at_mm":48.0,"span_mm":[0.0,96.0],"clearance_mm":0.18,"rects_mm":[[74.1,46.57,75.5,49.43],[72.7,45.4,74.1,50.6]]}],"cups":[]}],
+"maquette/msla_mid_10in/50":[
+{"id":"GF-T1","rotation":90,"slab":4.0,"solid":[[0.0,0.0,0,118.5,192.0,4.0],[2.0,0.0,4.0,26.0,4.0,64.0],[26.0,0.0,4.0,56.0,4.0,21.0],[26.0,0.0,51.0,56.0,4.0,64.0],[56.0,0.0,4.0,76.0,4.0,64.0],[76.0,0.0,4.0,106.0,4.0,21.0],[76.0,0.0,51.0,106.0,4.0,64.0],[106.0,0.0,4.0,118.5,4.0,64.0],[2.0,188.0,4.0,52.0,192.0,64.0],[52.0,188.0,4.0,82.0,192.0,21.0],[52.0,188.0,51.0,82.0,192.0,64.0],[82.0,188.0,4.0,118.5,192.0,64.0],[0.0,2.0,4.0,4.0,112.0,64.0],[0.0,112.0,4.0,4.0,142.0,21.0],[0.0,112.0,51.0,4.0,142.0,64.0],[0.0,142.0,4.0,4.0,190.0,64.0],[2.0,94.5,4.0,118.5,97.5,64.0],[26.0,16.0,4.0,70.0,34.0,19.0],[93.0,13.0,4.0,113.0,19.0,9.0],[93.0,19.0,4.0,113.0,25.0,14.0],[93.0,25.0,4.0,113.0,31.0,19.0],[93.0,31.0,4.0,113.0,37.0,24.0],[93.0,37.0,4.0,113.0,43.0,29.0],[93.0,43.0,4.0,113.0,49.0,34.0],[93.0,49.0,4.0,113.0,55.0,39.0],[93.0,55.0,4.0,113.0,61.0,44.0],[93.0,61.0,4.0,113.0,67.0,49.0],[93.0,67.0,4.0,113.0,73.0,54.0],[93.0,73.0,4.0,113.0,79.0,59.0],[93.0,79.0,4.0,113.0,85.0,64.0],[1.15,1.15,4.0,2.85,2.85,64.0],[1.15,189.15,4.0,2.85,190.85,64.0]],"voids":[[117.28,94.39,0,118.5,97.61,4.0],[115.52,93.22,0,117.28,98.78,4.0]],"features":[[2.0,2.0,0.75,0.5625,64.0,1.6,"pin"],[2.0,190.0,0.75,0.5625,64.0,1.6,"pin"]],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"x","cut_mm":118.5,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.18,"rects_mm":[[117.28,94.39,118.5,97.61],[115.52,93.22,117.28,98.78]]}],"cups":[]},
+{"id":"GF-T2","rotation":90,"slab":4.0,"solid":[[118.5,0.0,0,208.5,192.0,4.0],[118.5,0.0,4.0,142.0,4.0,64.0],[142.0,0.0,46.0,160.0,4.0,64.0],[160.0,0.0,4.0,208.5,4.0,64.0],[118.5,188.0,4.0,158.0,192.0,64.0],[158.0,188.0,4.0,188.0,192.0,21.0],[158.0,188.0,51.0,188.0,192.0,64.0],[188.0,188.0,4.0,208.5,192.0,64.0],[118.5,2.0,4.0,121.5,22.0,64.0],[118.5,22.0,46.0,121.5,40.0,64.0],[118.5,40.0,4.0,121.5,190.0,64.0],[118.5,94.5,4.0,144.0,97.5,64.0],[144.0,94.5,46.0,162.0,97.5,64.0],[162.0,94.5,4.0,208.5,97.5,64.0],[146.0,129.0,4.0,188.0,149.0,22.0],[157.0,174.0,4.0,193.0,186.0,22.0],[117.1,94.57,0,118.5,97.43,4.0],[115.7,93.4,0,117.1,98.6,4.0]],"voids":[[207.28,94.39,0,208.5,97.61,4.0],[205.51999999999998,93.22,0,207.28,98.78,4.0]],"features":[],"joints":[{"kind":"tenon","mate":"GF-T1","axis":"x","cut_mm":118.5,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.18,"rects_mm":[[117.1,94.57,118.5,97.43],[115.7,93.4,117.1,98.6]]},{"kind":"mortise","mate":"GF-T3","axis":"x","cut_mm":208.5,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.18,"rects_mm":[[207.28,94.39,208.5,97.61],[205.51999999999998,93.22,207.28,98.78]]}],"cups":[]},
+{"id":"GF-T3","rotation":90,"slab":4.0,"solid":[[208.5,0.0,0,288.0,192.0,4.0],[208.5,0.0,4.0,218.0,4.0,64.0],[218.0,0.0,4.0,248.0,4.0,21.0],[218.0,0.0,51.0,248.0,4.0,64.0],[248.0,0.0,4.0,286.0,4.0,64.0],[284.0,2.0,4.0,288.0,28.0,64.0],[284.0,28.0,4.0,288.0,58.0,21.0],[284.0,28.0,51.0,288.0,58.0,64.0],[284.0,58.0,4.0,288.0,122.0,64.0],[284.0,122.0,4.0,288.0,152.0,21.0],[284.0,122.0,51.0,288.0,152.0,64.0],[284.0,152.0,4.0,288.0,190.0,64.0],[208.5,188.0,4.0,232.0,192.0,64.0],[232.0,188.0,4.0,262.0,192.0,21.0],[232.0,188.0,51.0,262.0,192.0,64.0],[262.0,188.0,4.0,286.0,192.0,64.0],[208.5,94.5,4.0,286.0,97.5,64.0],[208.5,96.0,4.0,211.5,116.0,64.0],[208.5,116.0,46.0,211.5,134.0,64.0],[208.5,134.0,4.0,211.5,190.0,64.0],[234.0,44.0,4.0,256.0,71.0,12.0],[285.15,189.15,4.0,286.85,190.85,64.0],[207.1,94.57,0,208.5,97.43,4.0],[205.7,93.4,0,207.1,98.6,4.0]],"voids":[],"features":[[286.0,190.0,0.75,0.5625,64.0,1.6,"pin"]],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":208.5,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.18,"rects_mm":[[207.1,94.57,208.5,97.43],[205.7,93.4,207.1,98.6]]}],"cups":[]},
+{"id":"1F-T1","rotation":90,"slab":4.0,"solid":[[0.0,0.0,0,118.5,192.0,4.0],[2.0,0.0,4.0,26.0,4.0,64.0],[26.0,0.0,4.0,56.0,4.0,21.0],[26.0,0.0,51.0,56.0,4.0,64.0],[56.0,0.0,4.0,76.0,4.0,64.0],[76.0,0.0,4.0,106.0,4.0,21.0],[76.0,0.0,51.0,106.0,4.0,64.0],[106.0,0.0,4.0,118.5,4.0,64.0],[2.0,188.0,4.0,52.0,192.0,64.0],[52.0,188.0,4.0,82.0,192.0,21.0],[52.0,188.0,51.0,82.0,192.0,64.0],[82.0,188.0,4.0,118.5,192.0,64.0],[0.0,2.0,4.0,4.0,112.0,64.0],[0.0,112.0,4.0,4.0,142.0,21.0],[0.0,112.0,51.0,4.0,142.0,64.0],[0.0,142.0,4.0,4.0,190.0,64.0],[2.0,94.5,4.0,118.5,97.5,64.0],[24.0,108.0,4.0,66.0,142.0,14.0],[24.0,164.0,4.0,80.0,177.0,52.0]],"voids":[[117.28,94.39,0,118.5,97.61,4.0],[115.52,93.22,0,117.28,98.78,4.0]],"features":[[2.0,2.0,0.97,0.97,0,1.9000000000000001,"socket"],[2.0,190.0,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"mortise","mate":"1F-T2","axis":"x","cut_mm":118.5,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.18,"rects_mm":[[117.28,94.39,118.5,97.61],[115.52,93.22,117.28,98.78]]}],"cups":[]},
+{"id":"1F-T2","rotation":90,"slab":4.0,"solid":[[118.5,0.0,0,208.5,192.0,4.0],[118.5,0.0,4.0,142.0,4.0,64.0],[142.0,0.0,46.0,160.0,4.0,64.0],[160.0,0.0,4.0,208.5,4.0,64.0],[118.5,188.0,4.0,158.0,192.0,64.0],[158.0,188.0,4.0,188.0,192.0,21.0],[158.0,188.0,51.0,188.0,192.0,64.0],[188.0,188.0,4.0,208.5,192.0,64.0],[118.5,2.0,4.0,121.5,22.0,64.0],[118.5,22.0,46.0,121.5,40.0,64.0],[118.5,40.0,4.0,121.5,190.0,64.0],[118.5,94.5,4.0,144.0,97.5,64.0],[144.0,94.5,46.0,162.0,97.5,64.0],[162.0,94.5,4.0,208.5,97.5,64.0],[117.1,94.57,0,118.5,97.43,4.0],[115.7,93.4,0,117.1,98.6,4.0]],"voids":[[207.28,94.39,0,208.5,97.61,4.0],[205.51999999999998,93.22,0,207.28,98.78,4.0]],"features":[],"joints":[{"kind":"tenon","mate":"1F-T1","axis":"x","cut_mm":118.5,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.18,"rects_mm":[[117.1,94.57,118.5,97.43],[115.7,93.4,117.1,98.6]]},{"kind":"mortise","mate":"1F-T3","axis":"x","cut_mm":208.5,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.18,"rects_mm":[[207.28,94.39,208.5,97.61],[205.51999999999998,93.22,207.28,98.78]]}],"cups":[]},
+{"id":"1F-T3","rotation":90,"slab":4.0,"solid":[[208.5,0.0,0,288.0,192.0,4.0],[208.5,0.0,4.0,218.0,4.0,64.0],[218.0,0.0,4.0,248.0,4.0,21.0],[218.0,0.0,51.0,248.0,4.0,64.0],[248.0,0.0,4.0,286.0,4.0,64.0],[284.0,2.0,4.0,288.0,28.0,64.0],[284.0,28.0,4.0,288.0,58.0,21.0],[284.0,28.0,51.0,288.0,58.0,64.0],[284.0,58.0,4.0,288.0,122.0,64.0],[284.0,122.0,4.0,288.0,152.0,21.0],[284.0,122.0,51.0,288.0,152.0,64.0],[284.0,152.0,4.0,288.0,190.0,64.0],[208.5,188.0,4.0,232.0,192.0,64.0],[232.0,188.0,4.0,262.0,192.0,21.0],[232.0,188.0,51.0,262.0,192.0,64.0],[262.0,188.0,4.0,286.0,192.0,64.0],[208.5,94.5,4.0,286.0,97.5,64.0],[208.5,96.0,4.0,211.5,116.0,64.0],[208.5,116.0,46.0,211.5,134.0,64.0],[208.5,134.0,4.0,211.5,190.0,64.0],[208.5,2.0,4.0,211.5,44.0,64.0],[208.5,44.0,46.0,211.5,62.0,64.0],[208.5,62.0,4.0,211.5,96.0,64.0],[230.0,128.0,4.0,260.0,170.0,17.0],[207.1,94.57,0,208.5,97.43,4.0],[205.7,93.4,0,207.1,98.6,4.0]],"voids":[],"features":[[286.0,190.0,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"tenon","mate":"1F-T2","axis":"x","cut_mm":208.5,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.18,"rects_mm":[[207.1,94.57,208.5,97.43],[205.7,93.4,207.1,98.6]]}],"cups":[]}],
+"maquette/msla_mid_10in/75":[
+{"id":"GF-T1","rotation":90,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,100.66666667,128.0,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,17.333333333333332,2.6666666666666665,42.666666666666664],[17.333333333333332,0.0,2.6666666666666665,37.333333333333336,2.6666666666666665,14.0],[17.333333333333332,0.0,34.0,37.333333333333336,2.6666666666666665,42.666666666666664],[37.333333333333336,0.0,2.6666666666666665,50.66666666666667,2.6666666666666665,42.666666666666664],[50.66666666666667,0.0,2.6666666666666665,70.66666666666666,2.6666666666666665,14.0],[50.66666666666667,0.0,34.0,70.66666666666666,2.6666666666666665,42.666666666666664],[70.66666666666666,0.0,2.6666666666666665,94.66666666666666,2.6666666666666665,42.666666666666664],[94.66666666666666,0.0,30.666666666666668,100.66666667,2.6666666666666665,42.666666666666664],[1.3333333333333333,125.33333333333334,2.6666666666666665,34.66666666666667,128.0,42.666666666666664],[34.66666666666667,125.33333333333334,2.6666666666666665,54.66666666666667,128.0,14.0],[34.66666666666667,125.33333333333334,34.0,54.66666666666667,128.0,42.666666666666664],[54.66666666666667,125.33333333333334,2.6666666666666665,100.66666667,128.0,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,74.66666666666666,42.666666666666664],[0.0,74.66666666666666,2.6666666666666665,2.6666666666666665,94.66666666666666,14.0],[0.0,74.66666666666666,34.0,2.6666666666666665,94.66666666666666,42.666666666666664],[0.0,94.66666666666666,2.6666666666666665,2.6666666666666665,126.66666666666667,42.666666666666664],[79.0,1.3333333333333333,2.6666666666666665,81.0,14.666666666666668,42.666666666666664],[79.0,14.666666666666668,30.666666666666668,81.0,26.666666666666664,42.666666666666664],[79.0,26.666666666666664,2.6666666666666665,81.0,126.66666666666667,42.666666666666664],[1.3333333333333333,63.0,2.6666666666666665,96.0,65.0,42.666666666666664],[96.0,63.0,30.666666666666668,100.66666667,65.0,42.666666666666664],[17.333333333333332,10.666666666666666,2.6666666666666665,46.666666666666664,22.666666666666668,12.666666666666666],[97.33333333333333,86.0,2.6666666666666665,100.66666667,99.33333333333333,14.666666666666666],[62.0,8.666666666666666,2.6666666666666665,75.33333333333333,12.666666666666666,6.0],[62.0,12.666666666666666,2.6666666666666665,75.33333333333333,16.666666666666664,9.333333333333334],[62.0,16.666666666666664,2.6666666666666665,75.33333333333333,20.666666666666664,12.666666666666666],[62.0,20.666666666666664,2.6666666666666665,75.33333333333333,24.666666666666664,16.0],[62.0,24.666666666666664,2.6666666666666665,75.33333333333333,28.666666666666664,19.333333333333336],[62.0,28.666666666666664,2.6666666666666665,75.33333333333333,32.666666666666664,22.666666666666668],[62.0,32.666666666666664,2.6666666666666665,75.33333333333333,36.666666666666664,26.000000000000004],[62.0,36.666666666666664,2.6666666666666665,75.33333333333333,40.666666666666664,29.333333333333336],[62.0,40.666666666666664,2.6666666666666665,75.33333333333333,44.666666666666664,32.666666666666664],[62.0,44.666666666666664,2.6666666666666665,75.33333333333333,48.666666666666664,36.0],[62.0,48.666666666666664,2.6666666666666665,75.33333333333333,52.666666666666664,39.333333333333336],[62.0,52.666666666666664,2.6666666666666665,75.33333333333333,56.666666666666664,42.666666666666664],[0.92,0.92,2.6666666666666665,2.62,2.62,42.666666666666664],[0.92,125.38000000000001,2.6666666666666665,2.62,127.08,42.666666666666664],[100.66666667,62.57,0,102.06666667,65.43,2.6666666666666665],[102.06666667,61.4,0,103.46666667,66.6,2.6666666666666665]],"voids":[],"features":[[1.77,1.77,0.75,0.5625,42.666666666666664,1.6,"pin"],[1.77,126.23,0.75,0.5625,42.666666666666664,1.6,"pin"],[4.8730070560178245,67.20634038601783,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"],[76.79365961398217,123.12699294398217,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"]],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":100.66666667,"at_mm":64.0,"span_mm":[0.0,128.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,62.57,102.06666667,65.43],[102.06666667,61.4,103.46666667,66.6]]}],"cups":[{"kind":"film-facing cup","floor_z_mm":2.66666667,"relieved":true,"bore_indices":[0,1]}]},
+{"id":"GF-T2","rotation":90,"slab":2.6666666666666665,"solid":[[100.66666667,0.0,0,192.0,128.0,2.6666666666666665],[100.66666667,0.0,30.666666666666668,106.66666666666666,2.6666666666666665,42.666666666666664],[106.66666666666666,0.0,2.6666666666666665,145.33333333333334,2.6666666666666665,42.666666666666664],[145.33333333333334,0.0,2.6666666666666665,165.33333333333334,2.6666666666666665,14.0],[145.33333333333334,0.0,34.0,165.33333333333334,2.6666666666666665,42.666666666666664],[165.33333333333334,0.0,2.6666666666666665,190.66666666666666,2.6666666666666665,42.666666666666664],[189.33333333333331,1.3333333333333333,2.6666666666666665,192.0,18.666666666666664,42.666666666666664],[189.33333333333331,18.666666666666664,2.6666666666666665,192.0,38.66666666666667,14.0],[189.33333333333331,18.666666666666664,34.0,192.0,38.66666666666667,42.666666666666664],[189.33333333333331,38.66666666666667,2.6666666666666665,192.0,81.33333333333333,42.666666666666664],[189.33333333333331,81.33333333333333,2.6666666666666665,192.0,101.33333333333333,14.0],[189.33333333333331,81.33333333333333,34.0,192.0,101.33333333333333,42.666666666666664],[189.33333333333331,101.33333333333333,2.6666666666666665,192.0,126.66666666666667,42.666666666666664],[100.66666667,125.33333333333334,2.6666666666666665,105.33333333333333,128.0,42.666666666666664],[105.33333333333333,125.33333333333334,2.6666666666666665,125.33333333333333,128.0,14.0],[105.33333333333333,125.33333333333334,34.0,125.33333333333333,128.0,42.666666666666664],[125.33333333333333,125.33333333333334,2.6666666666666665,154.66666666666669,128.0,42.666666666666664],[154.66666666666669,125.33333333333334,2.6666666666666665,174.66666666666669,128.0,14.0],[154.66666666666669,125.33333333333334,34.0,174.66666666666669,128.0,42.666666666666664],[174.66666666666669,125.33333333333334,2.6666666666666665,190.66666666666666,128.0,42.666666666666664],[100.66666667,63.0,30.666666666666668,108.0,65.0,42.666666666666664],[108.0,63.0,2.6666666666666665,190.66666666666666,65.0,42.666666666666664],[139.0,64.0,2.6666666666666665,141.0,77.33333333333333,42.666666666666664],[139.0,77.33333333333333,30.666666666666668,141.0,89.33333333333333,42.666666666666664],[139.0,89.33333333333333,2.6666666666666665,141.0,126.66666666666667,42.666666666666664],[100.66666667,86.0,2.6666666666666665,125.33333333333333,99.33333333333333,14.666666666666666],[104.66666666666667,116.0,2.6666666666666665,128.66666666666666,124.0,14.666666666666666],[156.0,29.333333333333332,2.6666666666666665,170.66666666666666,47.333333333333336,8.0],[189.38,125.38000000000001,2.6666666666666665,191.07999999999998,127.08,42.666666666666664]],"voids":[[100.66666667,62.39,0,101.88666667,65.61,2.6666666666666665],[101.88666667,61.22,0,103.64666667,66.78,2.6666666666666665]],"features":[[190.23,126.23,0.75,0.5625,42.666666666666664,1.6,"pin"]],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":100.66666667,"at_mm":64.0,"span_mm":[0.0,128.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,62.39,101.88666667,65.61],[101.88666667,61.22,103.64666667,66.78]]}],"cups":[]},
+{"id":"1F-T1","rotation":90,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,100.66666667,128.0,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,17.333333333333332,2.6666666666666665,42.666666666666664],[17.333333333333332,0.0,2.6666666666666665,37.333333333333336,2.6666666666666665,14.0],[17.333333333333332,0.0,34.0,37.333333333333336,2.6666666666666665,42.666666666666664],[37.333333333333336,0.0,2.6666666666666665,50.66666666666667,2.6666666666666665,42.666666666666664],[50.66666666666667,0.0,2.6666666666666665,70.66666666666666,2.6666666666666665,14.0],[50.66666666666667,0.0,34.0,70.66666666666666,2.6666666666666665,42.666666666666664],[70.66666666666666,0.0,2.6666666666666665,94.66666666666666,2.6666666666666665,42.666666666666664],[94.66666666666666,0.0,30.666666666666668,100.66666667,2.6666666666666665,42.666666666666664],[1.3333333333333333,125.33333333333334,2.6666666666666665,34.66666666666667,128.0,42.666666666666664],[34.66666666666667,125.33333333333334,2.6666666666666665,54.66666666666667,128.0,14.0],[34.66666666666667,125.33333333333334,34.0,54.66666666666667,128.0,42.666666666666664],[54.66666666666667,125.33333333333334,2.6666666666666665,100.66666667,128.0,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,74.66666666666666,42.666666666666664],[0.0,74.66666666666666,2.6666666666666665,2.6666666666666665,94.66666666666666,14.0],[0.0,74.66666666666666,34.0,2.6666666666666665,94.66666666666666,42.666666666666664],[0.0,94.66666666666666,2.6666666666666665,2.6666666666666665,126.66666666666667,42.666666666666664],[79.0,1.3333333333333333,2.6666666666666665,81.0,14.666666666666668,42.666666666666664],[79.0,14.666666666666668,30.666666666666668,81.0,26.666666666666664,42.666666666666664],[79.0,26.666666666666664,2.6666666666666665,81.0,126.66666666666667,42.666666666666664],[1.3333333333333333,63.0,2.6666666666666665,96.0,65.0,42.666666666666664],[96.0,63.0,30.666666666666668,100.66666667,65.0,42.666666666666664],[16.0,72.0,2.6666666666666665,44.0,94.66666666666667,9.333333333333334],[16.0,109.33333333333333,2.6666666666666665,53.333333333333336,118.0,34.666666666666664],[100.66666667,62.57,0,102.06666667,65.43,2.6666666666666665],[102.06666667,61.4,0,103.46666667,66.6,2.6666666666666665]],"voids":[],"features":[[1.77,1.77,0.97,0.97,0,1.9000000000000001,"socket"],[1.77,126.23,0.97,0.97,0,1.9000000000000001,"socket"],[4.8730070560178245,67.20634038601783,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"],[76.79365961398217,123.12699294398217,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"]],"joints":[{"kind":"tenon","mate":"1F-T2","axis":"x","cut_mm":100.66666667,"at_mm":64.0,"span_mm":[0.0,128.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,62.57,102.06666667,65.43],[102.06666667,61.4,103.46666667,66.6]]}],"cups":[{"kind":"film-facing cup","floor_z_mm":2.66666667,"relieved":true,"bore_indices":[0,1]}]},
+{"id":"1F-T2","rotation":90,"slab":2.6666666666666665,"solid":[[100.66666667,0.0,0,192.0,128.0,2.6666666666666665],[100.66666667,0.0,30.666666666666668,106.66666666666666,2.6666666666666665,42.666666666666664],[106.66666666666666,0.0,2.6666666666666665,145.33333333333334,2.6666666666666665,42.666666666666664],[145.33333333333334,0.0,2.6666666666666665,165.33333333333334,2.6666666666666665,14.0],[145.33333333333334,0.0,34.0,165.33333333333334,2.6666666666666665,42.666666666666664],[165.33333333333334,0.0,2.6666666666666665,190.66666666666666,2.6666666666666665,42.666666666666664],[189.33333333333331,1.3333333333333333,2.6666666666666665,192.0,18.666666666666664,42.666666666666664],[189.33333333333331,18.666666666666664,2.6666666666666665,192.0,38.66666666666667,14.0],[189.33333333333331,18.666666666666664,34.0,192.0,38.66666666666667,42.666666666666664],[189.33333333333331,38.66666666666667,2.6666666666666665,192.0,81.33333333333333,42.666666666666664],[189.33333333333331,81.33333333333333,2.6666666666666665,192.0,101.33333333333333,14.0],[189.33333333333331,81.33333333333333,34.0,192.0,101.33333333333333,42.666666666666664],[189.33333333333331,101.33333333333333,2.6666666666666665,192.0,126.66666666666667,42.666666666666664],[100.66666667,125.33333333333334,2.6666666666666665,105.33333333333333,128.0,42.666666666666664],[105.33333333333333,125.33333333333334,2.6666666666666665,125.33333333333333,128.0,14.0],[105.33333333333333,125.33333333333334,34.0,125.33333333333333,128.0,42.666666666666664],[125.33333333333333,125.33333333333334,2.6666666666666665,154.66666666666669,128.0,42.666666666666664],[154.66666666666669,125.33333333333334,2.6666666666666665,174.66666666666669,128.0,14.0],[154.66666666666669,125.33333333333334,34.0,174.66666666666669,128.0,42.666666666666664],[174.66666666666669,125.33333333333334,2.6666666666666665,190.66666666666666,128.0,42.666666666666664],[100.66666667,63.0,30.666666666666668,108.0,65.0,42.666666666666664],[108.0,63.0,2.6666666666666665,190.66666666666666,65.0,42.666666666666664],[139.0,64.0,2.6666666666666665,141.0,77.33333333333333,42.666666666666664],[139.0,77.33333333333333,30.666666666666668,141.0,89.33333333333333,42.666666666666664],[139.0,89.33333333333333,2.6666666666666665,141.0,126.66666666666667,42.666666666666664],[139.0,1.3333333333333333,2.6666666666666665,141.0,29.333333333333332,42.666666666666664],[139.0,29.333333333333332,30.666666666666668,141.0,41.333333333333336,42.666666666666664],[139.0,41.333333333333336,2.6666666666666665,141.0,64.0,42.666666666666664],[153.33333333333334,85.33333333333333,2.6666666666666665,173.33333333333334,113.33333333333333,11.333333333333332]],"voids":[[100.66666667,62.39,0,101.88666667,65.61,2.6666666666666665],[101.88666667,61.22,0,103.64666667,66.78,2.6666666666666665]],"features":[[190.23,126.23,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"mortise","mate":"1F-T1","axis":"x","cut_mm":100.66666667,"at_mm":64.0,"span_mm":[0.0,128.0],"clearance_mm":0.18,"rects_mm":[[100.66666667,62.39,101.88666667,65.61],[101.88666667,61.22,103.64666667,66.78]]}],"cups":[]}],
+"maquette/msla_mid_10in/100":[
+{"id":"GF-T1","rotation":0,"slab":2.0,"solid":[[0.0,0.0,0,144.0,96.0,2.0],[1.0,0.0,2.0,13.0,2.0,32.0],[13.0,0.0,2.0,28.0,2.0,10.5],[13.0,0.0,25.5,28.0,2.0,32.0],[28.0,0.0,2.0,38.0,2.0,32.0],[38.0,0.0,2.0,53.0,2.0,10.5],[38.0,0.0,25.5,53.0,2.0,32.0],[53.0,0.0,2.0,71.0,2.0,32.0],[71.0,0.0,23.0,80.0,2.0,32.0],[80.0,0.0,2.0,109.0,2.0,32.0],[109.0,0.0,2.0,124.0,2.0,10.5],[109.0,0.0,25.5,124.0,2.0,32.0],[124.0,0.0,2.0,143.0,2.0,32.0],[142.0,1.0,2.0,144.0,14.0,32.0],[142.0,14.0,2.0,144.0,29.0,10.5],[142.0,14.0,25.5,144.0,29.0,32.0],[142.0,29.0,2.0,144.0,61.0,32.0],[142.0,61.0,2.0,144.0,76.0,10.5],[142.0,61.0,25.5,144.0,76.0,32.0],[142.0,76.0,2.0,144.0,95.0,32.0],[1.0,94.0,2.0,26.0,96.0,32.0],[26.0,94.0,2.0,41.0,96.0,10.5],[26.0,94.0,25.5,41.0,96.0,32.0],[41.0,94.0,2.0,79.0,96.0,32.0],[79.0,94.0,2.0,94.0,96.0,10.5],[79.0,94.0,25.5,94.0,96.0,32.0],[94.0,94.0,2.0,116.0,96.0,32.0],[116.0,94.0,2.0,131.0,96.0,10.5],[116.0,94.0,25.5,131.0,96.0,32.0],[131.0,94.0,2.0,143.0,96.0,32.0],[0.0,1.0,2.0,2.0,56.0,32.0],[0.0,56.0,2.0,2.0,71.0,10.5],[0.0,56.0,25.5,2.0,71.0,32.0],[0.0,71.0,2.0,2.0,95.0,32.0],[59.25,1.0,2.0,60.75,11.0,32.0],[59.25,11.0,23.0,60.75,20.0,32.0],[59.25,20.0,2.0,60.75,95.0,32.0],[1.0,47.25,2.0,72.0,48.75,32.0],[72.0,47.25,23.0,81.0,48.75,32.0],[81.0,47.25,2.0,143.0,48.75,32.0],[104.25,48.0,2.0,105.75,58.0,32.0],[104.25,58.0,23.0,105.75,67.0,32.0],[104.25,67.0,2.0,105.75,95.0,32.0],[13.0,8.0,2.0,35.0,17.0,9.5],[73.0,64.5,2.0,94.0,74.5,11.0],[78.5,87.0,2.0,96.5,93.0,11.0],[117.0,22.0,2.0,128.0,35.5,6.0],[46.5,6.5,2.0,56.5,9.5,4.5],[46.5,9.5,2.0,56.5,12.5,7.0],[46.5,12.5,2.0,56.5,15.5,9.5],[46.5,15.5,2.0,56.5,18.5,12.0],[46.5,18.5,2.0,56.5,21.5,14.5],[46.5,21.5,2.0,56.5,24.5,17.0],[46.5,24.5,2.0,56.5,27.5,19.5],[46.5,27.5,2.0,56.5,30.5,22.0],[46.5,30.5,2.0,56.5,33.5,24.5],[46.5,33.5,2.0,56.5,36.5,27.0],[46.5,36.5,2.0,56.5,39.5,29.5],[46.5,39.5,2.0,56.5,42.5,32.0],[0.92,0.92,2.0,2.62,2.62,32.0],[141.38,93.38000000000001,2.0,143.07999999999998,95.08,32.0],[0.92,93.38000000000001,2.0,2.62,95.08,32.0]],"voids":[],"features":[[1.77,1.77,0.75,0.5625,32.0,1.5999999999999999,"pin"],[142.23,94.23,0.75,0.5625,32.0,1.5999999999999999,"pin"],[1.77,94.23,0.75,0.5625,32.0,1.5999999999999999,"pin"],[4.206340386017824,50.95634038601782,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"],[57.04365961398218,91.79365961398217,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"]],"joints":[],"cups":[{"kind":"film-facing cup","floor_z_mm":2.0,"relieved":true,"bore_indices":[0,1]}]},
+{"id":"1F-T1","rotation":0,"slab":2.0,"solid":[[0.0,0.0,0,144.0,96.0,2.0],[1.0,0.0,2.0,13.0,2.0,32.0],[13.0,0.0,2.0,28.0,2.0,10.5],[13.0,0.0,25.5,28.0,2.0,32.0],[28.0,0.0,2.0,38.0,2.0,32.0],[38.0,0.0,2.0,53.0,2.0,10.5],[38.0,0.0,25.5,53.0,2.0,32.0],[53.0,0.0,2.0,71.0,2.0,32.0],[71.0,0.0,23.0,80.0,2.0,32.0],[80.0,0.0,2.0,109.0,2.0,32.0],[109.0,0.0,2.0,124.0,2.0,10.5],[109.0,0.0,25.5,124.0,2.0,32.0],[124.0,0.0,2.0,143.0,2.0,32.0],[142.0,1.0,2.0,144.0,14.0,32.0],[142.0,14.0,2.0,144.0,29.0,10.5],[142.0,14.0,25.5,144.0,29.0,32.0],[142.0,29.0,2.0,144.0,61.0,32.0],[142.0,61.0,2.0,144.0,76.0,10.5],[142.0,61.0,25.5,144.0,76.0,32.0],[142.0,76.0,2.0,144.0,95.0,32.0],[1.0,94.0,2.0,26.0,96.0,32.0],[26.0,94.0,2.0,41.0,96.0,10.5],[26.0,94.0,25.5,41.0,96.0,32.0],[41.0,94.0,2.0,79.0,96.0,32.0],[79.0,94.0,2.0,94.0,96.0,10.5],[79.0,94.0,25.5,94.0,96.0,32.0],[94.0,94.0,2.0,116.0,96.0,32.0],[116.0,94.0,2.0,131.0,96.0,10.5],[116.0,94.0,25.5,131.0,96.0,32.0],[131.0,94.0,2.0,143.0,96.0,32.0],[0.0,1.0,2.0,2.0,56.0,32.0],[0.0,56.0,2.0,2.0,71.0,10.5],[0.0,56.0,25.5,2.0,71.0,32.0],[0.0,71.0,2.0,2.0,95.0,32.0],[59.25,1.0,2.0,60.75,11.0,32.0],[59.25,11.0,23.0,60.75,20.0,32.0],[59.25,20.0,2.0,60.75,95.0,32.0],[1.0,47.25,2.0,72.0,48.75,32.0],[72.0,47.25,23.0,81.0,48.75,32.0],[81.0,47.25,2.0,143.0,48.75,32.0],[104.25,48.0,2.0,105.75,58.0,32.0],[104.25,58.0,23.0,105.75,67.0,32.0],[104.25,67.0,2.0,105.75,95.0,32.0],[104.25,1.0,2.0,105.75,22.0,32.0],[104.25,22.0,23.0,105.75,31.0,32.0],[104.25,31.0,2.0,105.75,48.0,32.0],[12.0,54.0,2.0,33.0,71.0,7.0],[12.0,82.0,2.0,40.0,88.5,26.0],[115.0,64.0,2.0,130.0,85.0,8.5]],"voids":[],"features":[[1.77,1.77,0.97,0.97,0,1.9,"socket"],[142.23,94.23,0.97,0.97,0,1.9,"socket"],[1.77,94.23,0.97,0.97,0,1.9,"socket"],[4.206340386017824,50.95634038601782,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"],[57.04365961398218,91.79365961398217,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"]],"joints":[],"cups":[{"kind":"film-facing cup","floor_z_mm":2.0,"relieved":true,"bore_indices":[0,1]}]}],
+"maquette/fdm_256/50":[
+{"id":"GF-T1","rotation":0,"slab":4.0,"solid":[[0.0,0.0,0,151.0,192.0,4.0],[2.0,0.0,4.0,26.0,4.0,64.0],[26.0,0.0,4.0,56.0,4.0,21.0],[26.0,0.0,51.0,56.0,4.0,64.0],[56.0,0.0,4.0,76.0,4.0,64.0],[76.0,0.0,4.0,106.0,4.0,21.0],[76.0,0.0,51.0,106.0,4.0,64.0],[106.0,0.0,4.0,142.0,4.0,64.0],[142.0,0.0,46.0,151.0,4.0,64.0],[2.0,188.0,4.0,52.0,192.0,64.0],[52.0,188.0,4.0,82.0,192.0,21.0],[52.0,188.0,51.0,82.0,192.0,64.0],[82.0,188.0,4.0,151.0,192.0,64.0],[0.0,2.0,4.0,4.0,112.0,64.0],[0.0,112.0,4.0,4.0,142.0,21.0],[0.0,112.0,51.0,4.0,142.0,64.0],[0.0,142.0,4.0,4.0,190.0,64.0],[118.5,2.0,4.0,121.5,22.0,64.0],[118.5,22.0,46.0,121.5,40.0,64.0],[118.5,40.0,4.0,121.5,190.0,64.0],[2.0,94.5,4.0,144.0,97.5,64.0],[144.0,94.5,46.0,151.0,97.5,64.0],[26.0,16.0,4.0,70.0,34.0,19.0],[146.0,129.0,4.0,151.0,149.0,22.0],[93.0,13.0,4.0,113.0,19.0,9.0],[93.0,19.0,4.0,113.0,25.0,14.0],[93.0,25.0,4.0,113.0,31.0,19.0],[93.0,31.0,4.0,113.0,37.0,24.0],[93.0,37.0,4.0,113.0,43.0,29.0],[93.0,43.0,4.0,113.0,49.0,34.0],[93.0,49.0,4.0,113.0,55.0,39.0],[93.0,55.0,4.0,113.0,61.0,44.0],[93.0,61.0,4.0,113.0,67.0,49.0],[93.0,67.0,4.0,113.0,73.0,54.0],[93.0,73.0,4.0,113.0,79.0,59.0],[93.0,79.0,4.0,113.0,85.0,64.0],[1.15,1.15,4.0,2.85,2.85,64.0],[1.15,189.15,4.0,2.85,190.85,64.0],[151.0,94.57,0,152.4,97.43,4.0],[152.4,93.4,0,153.8,98.6,4.0]],"voids":[],"features":[[2.0,2.0,0.75,0.5625,64.0,1.6,"pin"],[2.0,190.0,0.75,0.5625,64.0,1.6,"pin"]],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":151.0,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.25,"rects_mm":[[151.0,94.57,152.4,97.43],[152.4,93.4,153.8,98.6]]}],"cups":[]},
+{"id":"GF-T2","rotation":0,"slab":4.0,"solid":[[151.0,0.0,0,288.0,192.0,4.0],[151.0,0.0,46.0,160.0,4.0,64.0],[160.0,0.0,4.0,218.0,4.0,64.0],[218.0,0.0,4.0,248.0,4.0,21.0],[218.0,0.0,51.0,248.0,4.0,64.0],[248.0,0.0,4.0,286.0,4.0,64.0],[284.0,2.0,4.0,288.0,28.0,64.0],[284.0,28.0,4.0,288.0,58.0,21.0],[284.0,28.0,51.0,288.0,58.0,64.0],[284.0,58.0,4.0,288.0,122.0,64.0],[284.0,122.0,4.0,288.0,152.0,21.0],[284.0,122.0,51.0,288.0,152.0,64.0],[284.0,152.0,4.0,288.0,190.0,64.0],[151.0,188.0,4.0,158.0,192.0,64.0],[158.0,188.0,4.0,188.0,192.0,21.0],[158.0,188.0,51.0,188.0,192.0,64.0],[188.0,188.0,4.0,232.0,192.0,64.0],[232.0,188.0,4.0,262.0,192.0,21.0],[232.0,188.0,51.0,262.0,192.0,64.0],[262.0,188.0,4.0,286.0,192.0,64.0],[151.0,94.5,46.0,162.0,97.5,64.0],[162.0,94.5,4.0,286.0,97.5,64.0],[208.5,96.0,4.0,211.5,116.0,64.0],[208.5,116.0,46.0,211.5,134.0,64.0],[208.5,134.0,4.0,211.5,190.0,64.0],[151.0,129.0,4.0,188.0,149.0,22.0],[157.0,174.0,4.0,193.0,186.0,22.0],[234.0,44.0,4.0,256.0,71.0,12.0],[285.15,189.15,4.0,286.85,190.85,64.0]],"voids":[[151.0,94.32,0,152.15,97.68,4.0],[152.15,93.15,0,154.05,98.85,4.0]],"features":[[286.0,190.0,0.75,0.5625,64.0,1.6,"pin"]],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":151.0,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.25,"rects_mm":[[151.0,94.32,152.15,97.68],[152.15,93.15,154.05,98.85]]}],"cups":[]},
+{"id":"1F-T1","rotation":0,"slab":4.0,"solid":[[0.0,0.0,0,151.0,192.0,4.0],[2.0,0.0,4.0,26.0,4.0,64.0],[26.0,0.0,4.0,56.0,4.0,21.0],[26.0,0.0,51.0,56.0,4.0,64.0],[56.0,0.0,4.0,76.0,4.0,64.0],[76.0,0.0,4.0,106.0,4.0,21.0],[76.0,0.0,51.0,106.0,4.0,64.0],[106.0,0.0,4.0,142.0,4.0,64.0],[142.0,0.0,46.0,151.0,4.0,64.0],[2.0,188.0,4.0,52.0,192.0,64.0],[52.0,188.0,4.0,82.0,192.0,21.0],[52.0,188.0,51.0,82.0,192.0,64.0],[82.0,188.0,4.0,151.0,192.0,64.0],[0.0,2.0,4.0,4.0,112.0,64.0],[0.0,112.0,4.0,4.0,142.0,21.0],[0.0,112.0,51.0,4.0,142.0,64.0],[0.0,142.0,4.0,4.0,190.0,64.0],[118.5,2.0,4.0,121.5,22.0,64.0],[118.5,22.0,46.0,121.5,40.0,64.0],[118.5,40.0,4.0,121.5,190.0,64.0],[2.0,94.5,4.0,144.0,97.5,64.0],[144.0,94.5,46.0,151.0,97.5,64.0],[24.0,108.0,4.0,66.0,142.0,14.0],[24.0,164.0,4.0,80.0,177.0,52.0],[151.0,94.57,0,152.4,97.43,4.0],[152.4,93.4,0,153.8,98.6,4.0]],"voids":[],"features":[[2.0,2.0,0.97,0.97,0,1.9000000000000001,"socket"],[2.0,190.0,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"tenon","mate":"1F-T2","axis":"x","cut_mm":151.0,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.25,"rects_mm":[[151.0,94.57,152.4,97.43],[152.4,93.4,153.8,98.6]]}],"cups":[]},
+{"id":"1F-T2","rotation":0,"slab":4.0,"solid":[[151.0,0.0,0,288.0,192.0,4.0],[151.0,0.0,46.0,160.0,4.0,64.0],[160.0,0.0,4.0,218.0,4.0,64.0],[218.0,0.0,4.0,248.0,4.0,21.0],[218.0,0.0,51.0,248.0,4.0,64.0],[248.0,0.0,4.0,286.0,4.0,64.0],[284.0,2.0,4.0,288.0,28.0,64.0],[284.0,28.0,4.0,288.0,58.0,21.0],[284.0,28.0,51.0,288.0,58.0,64.0],[284.0,58.0,4.0,288.0,122.0,64.0],[284.0,122.0,4.0,288.0,152.0,21.0],[284.0,122.0,51.0,288.0,152.0,64.0],[284.0,152.0,4.0,288.0,190.0,64.0],[151.0,188.0,4.0,158.0,192.0,64.0],[158.0,188.0,4.0,188.0,192.0,21.0],[158.0,188.0,51.0,188.0,192.0,64.0],[188.0,188.0,4.0,232.0,192.0,64.0],[232.0,188.0,4.0,262.0,192.0,21.0],[232.0,188.0,51.0,262.0,192.0,64.0],[262.0,188.0,4.0,286.0,192.0,64.0],[151.0,94.5,46.0,162.0,97.5,64.0],[162.0,94.5,4.0,286.0,97.5,64.0],[208.5,96.0,4.0,211.5,116.0,64.0],[208.5,116.0,46.0,211.5,134.0,64.0],[208.5,134.0,4.0,211.5,190.0,64.0],[208.5,2.0,4.0,211.5,44.0,64.0],[208.5,44.0,46.0,211.5,62.0,64.0],[208.5,62.0,4.0,211.5,96.0,64.0],[230.0,128.0,4.0,260.0,170.0,17.0]],"voids":[[151.0,94.32,0,152.15,97.68,4.0],[152.15,93.15,0,154.05,98.85,4.0]],"features":[[286.0,190.0,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[{"kind":"mortise","mate":"1F-T1","axis":"x","cut_mm":151.0,"at_mm":96.0,"span_mm":[0.0,192.0],"clearance_mm":0.25,"rects_mm":[[151.0,94.32,152.15,97.68],[152.15,93.15,154.05,98.85]]}],"cups":[]}],
+"maquette/fdm_256/75":[
+{"id":"GF-T1","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,192.0,128.0,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,17.333333333333332,2.6666666666666665,42.666666666666664],[17.333333333333332,0.0,2.6666666666666665,37.333333333333336,2.6666666666666665,14.0],[17.333333333333332,0.0,34.0,37.333333333333336,2.6666666666666665,42.666666666666664],[37.333333333333336,0.0,2.6666666666666665,50.66666666666667,2.6666666666666665,42.666666666666664],[50.66666666666667,0.0,2.6666666666666665,70.66666666666666,2.6666666666666665,14.0],[50.66666666666667,0.0,34.0,70.66666666666666,2.6666666666666665,42.666666666666664],[70.66666666666666,0.0,2.6666666666666665,94.66666666666666,2.6666666666666665,42.666666666666664],[94.66666666666666,0.0,30.666666666666668,106.66666666666666,2.6666666666666665,42.666666666666664],[106.66666666666666,0.0,2.6666666666666665,145.33333333333334,2.6666666666666665,42.666666666666664],[145.33333333333334,0.0,2.6666666666666665,165.33333333333334,2.6666666666666665,14.0],[145.33333333333334,0.0,34.0,165.33333333333334,2.6666666666666665,42.666666666666664],[165.33333333333334,0.0,2.6666666666666665,190.66666666666666,2.6666666666666665,42.666666666666664],[189.33333333333331,1.3333333333333333,2.6666666666666665,192.0,18.666666666666664,42.666666666666664],[189.33333333333331,18.666666666666664,2.6666666666666665,192.0,38.66666666666667,14.0],[189.33333333333331,18.666666666666664,34.0,192.0,38.66666666666667,42.666666666666664],[189.33333333333331,38.66666666666667,2.6666666666666665,192.0,81.33333333333333,42.666666666666664],[189.33333333333331,81.33333333333333,2.6666666666666665,192.0,101.33333333333333,14.0],[189.33333333333331,81.33333333333333,34.0,192.0,101.33333333333333,42.666666666666664],[189.33333333333331,101.33333333333333,2.6666666666666665,192.0,126.66666666666667,42.666666666666664],[1.3333333333333333,125.33333333333334,2.6666666666666665,34.66666666666667,128.0,42.666666666666664],[34.66666666666667,125.33333333333334,2.6666666666666665,54.66666666666667,128.0,14.0],[34.66666666666667,125.33333333333334,34.0,54.66666666666667,128.0,42.666666666666664],[54.66666666666667,125.33333333333334,2.6666666666666665,105.33333333333333,128.0,42.666666666666664],[105.33333333333333,125.33333333333334,2.6666666666666665,125.33333333333333,128.0,14.0],[105.33333333333333,125.33333333333334,34.0,125.33333333333333,128.0,42.666666666666664],[125.33333333333333,125.33333333333334,2.6666666666666665,154.66666666666669,128.0,42.666666666666664],[154.66666666666669,125.33333333333334,2.6666666666666665,174.66666666666669,128.0,14.0],[154.66666666666669,125.33333333333334,34.0,174.66666666666669,128.0,42.666666666666664],[174.66666666666669,125.33333333333334,2.6666666666666665,190.66666666666666,128.0,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,74.66666666666666,42.666666666666664],[0.0,74.66666666666666,2.6666666666666665,2.6666666666666665,94.66666666666666,14.0],[0.0,74.66666666666666,34.0,2.6666666666666665,94.66666666666666,42.666666666666664],[0.0,94.66666666666666,2.6666666666666665,2.6666666666666665,126.66666666666667,42.666666666666664],[79.0,1.3333333333333333,2.6666666666666665,81.0,14.666666666666668,42.666666666666664],[79.0,14.666666666666668,30.666666666666668,81.0,26.666666666666664,42.666666666666664],[79.0,26.666666666666664,2.6666666666666665,81.0,126.66666666666667,42.666666666666664],[1.3333333333333333,63.0,2.6666666666666665,96.0,65.0,42.666666666666664],[96.0,63.0,30.666666666666668,108.0,65.0,42.666666666666664],[108.0,63.0,2.6666666666666665,190.66666666666666,65.0,42.666666666666664],[139.0,64.0,2.6666666666666665,141.0,77.33333333333333,42.666666666666664],[139.0,77.33333333333333,30.666666666666668,141.0,89.33333333333333,42.666666666666664],[139.0,89.33333333333333,2.6666666666666665,141.0,126.66666666666667,42.666666666666664],[17.333333333333332,10.666666666666666,2.6666666666666665,46.666666666666664,22.666666666666668,12.666666666666666],[97.33333333333333,86.0,2.6666666666666665,125.33333333333333,99.33333333333333,14.666666666666666],[104.66666666666667,116.0,2.6666666666666665,128.66666666666666,124.0,14.666666666666666],[156.0,29.333333333333332,2.6666666666666665,170.66666666666666,47.333333333333336,8.0],[62.0,8.666666666666666,2.6666666666666665,75.33333333333333,12.666666666666666,6.0],[62.0,12.666666666666666,2.6666666666666665,75.33333333333333,16.666666666666664,9.333333333333334],[62.0,16.666666666666664,2.6666666666666665,75.33333333333333,20.666666666666664,12.666666666666666],[62.0,20.666666666666664,2.6666666666666665,75.33333333333333,24.666666666666664,16.0],[62.0,24.666666666666664,2.6666666666666665,75.33333333333333,28.666666666666664,19.333333333333336],[62.0,28.666666666666664,2.6666666666666665,75.33333333333333,32.666666666666664,22.666666666666668],[62.0,32.666666666666664,2.6666666666666665,75.33333333333333,36.666666666666664,26.000000000000004],[62.0,36.666666666666664,2.6666666666666665,75.33333333333333,40.666666666666664,29.333333333333336],[62.0,40.666666666666664,2.6666666666666665,75.33333333333333,44.666666666666664,32.666666666666664],[62.0,44.666666666666664,2.6666666666666665,75.33333333333333,48.666666666666664,36.0],[62.0,48.666666666666664,2.6666666666666665,75.33333333333333,52.666666666666664,39.333333333333336],[62.0,52.666666666666664,2.6666666666666665,75.33333333333333,56.666666666666664,42.666666666666664],[0.5200000000000001,0.5200000000000001,2.6666666666666665,2.22,2.22,42.666666666666664],[189.78,125.78,2.6666666666666665,191.48,127.47999999999999,42.666666666666664],[0.5200000000000001,125.78,2.6666666666666665,2.22,127.47999999999999,42.666666666666664]],"voids":[],"features":[[1.37,1.37,0.75,0.5625,42.666666666666664,1.6,"pin"],[190.63,126.63,0.75,0.5625,42.666666666666664,1.6,"pin"],[1.37,126.63,0.75,0.5625,42.666666666666664,1.6,"pin"]],"joints":[],"cups":[]},
+{"id":"1F-T1","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,192.0,128.0,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,17.333333333333332,2.6666666666666665,42.666666666666664],[17.333333333333332,0.0,2.6666666666666665,37.333333333333336,2.6666666666666665,14.0],[17.333333333333332,0.0,34.0,37.333333333333336,2.6666666666666665,42.666666666666664],[37.333333333333336,0.0,2.6666666666666665,50.66666666666667,2.6666666666666665,42.666666666666664],[50.66666666666667,0.0,2.6666666666666665,70.66666666666666,2.6666666666666665,14.0],[50.66666666666667,0.0,34.0,70.66666666666666,2.6666666666666665,42.666666666666664],[70.66666666666666,0.0,2.6666666666666665,94.66666666666666,2.6666666666666665,42.666666666666664],[94.66666666666666,0.0,30.666666666666668,106.66666666666666,2.6666666666666665,42.666666666666664],[106.66666666666666,0.0,2.6666666666666665,145.33333333333334,2.6666666666666665,42.666666666666664],[145.33333333333334,0.0,2.6666666666666665,165.33333333333334,2.6666666666666665,14.0],[145.33333333333334,0.0,34.0,165.33333333333334,2.6666666666666665,42.666666666666664],[165.33333333333334,0.0,2.6666666666666665,190.66666666666666,2.6666666666666665,42.666666666666664],[189.33333333333331,1.3333333333333333,2.6666666666666665,192.0,18.666666666666664,42.666666666666664],[189.33333333333331,18.666666666666664,2.6666666666666665,192.0,38.66666666666667,14.0],[189.33333333333331,18.666666666666664,34.0,192.0,38.66666666666667,42.666666666666664],[189.33333333333331,38.66666666666667,2.6666666666666665,192.0,81.33333333333333,42.666666666666664],[189.33333333333331,81.33333333333333,2.6666666666666665,192.0,101.33333333333333,14.0],[189.33333333333331,81.33333333333333,34.0,192.0,101.33333333333333,42.666666666666664],[189.33333333333331,101.33333333333333,2.6666666666666665,192.0,126.66666666666667,42.666666666666664],[1.3333333333333333,125.33333333333334,2.6666666666666665,34.66666666666667,128.0,42.666666666666664],[34.66666666666667,125.33333333333334,2.6666666666666665,54.66666666666667,128.0,14.0],[34.66666666666667,125.33333333333334,34.0,54.66666666666667,128.0,42.666666666666664],[54.66666666666667,125.33333333333334,2.6666666666666665,105.33333333333333,128.0,42.666666666666664],[105.33333333333333,125.33333333333334,2.6666666666666665,125.33333333333333,128.0,14.0],[105.33333333333333,125.33333333333334,34.0,125.33333333333333,128.0,42.666666666666664],[125.33333333333333,125.33333333333334,2.6666666666666665,154.66666666666669,128.0,42.666666666666664],[154.66666666666669,125.33333333333334,2.6666666666666665,174.66666666666669,128.0,14.0],[154.66666666666669,125.33333333333334,34.0,174.66666666666669,128.0,42.666666666666664],[174.66666666666669,125.33333333333334,2.6666666666666665,190.66666666666666,128.0,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,74.66666666666666,42.666666666666664],[0.0,74.66666666666666,2.6666666666666665,2.6666666666666665,94.66666666666666,14.0],[0.0,74.66666666666666,34.0,2.6666666666666665,94.66666666666666,42.666666666666664],[0.0,94.66666666666666,2.6666666666666665,2.6666666666666665,126.66666666666667,42.666666666666664],[79.0,1.3333333333333333,2.6666666666666665,81.0,14.666666666666668,42.666666666666664],[79.0,14.666666666666668,30.666666666666668,81.0,26.666666666666664,42.666666666666664],[79.0,26.666666666666664,2.6666666666666665,81.0,126.66666666666667,42.666666666666664],[1.3333333333333333,63.0,2.6666666666666665,96.0,65.0,42.666666666666664],[96.0,63.0,30.666666666666668,108.0,65.0,42.666666666666664],[108.0,63.0,2.6666666666666665,190.66666666666666,65.0,42.666666666666664],[139.0,64.0,2.6666666666666665,141.0,77.33333333333333,42.666666666666664],[139.0,77.33333333333333,30.666666666666668,141.0,89.33333333333333,42.666666666666664],[139.0,89.33333333333333,2.6666666666666665,141.0,126.66666666666667,42.666666666666664],[139.0,1.3333333333333333,2.6666666666666665,141.0,29.333333333333332,42.666666666666664],[139.0,29.333333333333332,30.666666666666668,141.0,41.333333333333336,42.666666666666664],[139.0,41.333333333333336,2.6666666666666665,141.0,64.0,42.666666666666664],[16.0,72.0,2.6666666666666665,44.0,94.66666666666667,9.333333333333334],[16.0,109.33333333333333,2.6666666666666665,53.333333333333336,118.0,34.666666666666664],[153.33333333333334,85.33333333333333,2.6666666666666665,173.33333333333334,113.33333333333333,11.333333333333332]],"voids":[],"features":[[1.37,1.37,0.97,0.97,0,1.9000000000000001,"socket"],[190.63,126.63,0.97,0.97,0,1.9000000000000001,"socket"],[1.37,126.63,0.97,0.97,0,1.9000000000000001,"socket"]],"joints":[],"cups":[]}],
+"maquette/fdm_256/100":[
+{"id":"GF-T1","rotation":0,"slab":2.0,"solid":[[0.0,0.0,0,144.0,96.0,2.0],[1.0,0.0,2.0,13.0,2.0,32.0],[13.0,0.0,2.0,28.0,2.0,10.5],[13.0,0.0,25.5,28.0,2.0,32.0],[28.0,0.0,2.0,38.0,2.0,32.0],[38.0,0.0,2.0,53.0,2.0,10.5],[38.0,0.0,25.5,53.0,2.0,32.0],[53.0,0.0,2.0,71.0,2.0,32.0],[71.0,0.0,23.0,80.0,2.0,32.0],[80.0,0.0,2.0,109.0,2.0,32.0],[109.0,0.0,2.0,124.0,2.0,10.5],[109.0,0.0,25.5,124.0,2.0,32.0],[124.0,0.0,2.0,143.0,2.0,32.0],[142.0,1.0,2.0,144.0,14.0,32.0],[142.0,14.0,2.0,144.0,29.0,10.5],[142.0,14.0,25.5,144.0,29.0,32.0],[142.0,29.0,2.0,144.0,61.0,32.0],[142.0,61.0,2.0,144.0,76.0,10.5],[142.0,61.0,25.5,144.0,76.0,32.0],[142.0,76.0,2.0,144.0,95.0,32.0],[1.0,94.0,2.0,26.0,96.0,32.0],[26.0,94.0,2.0,41.0,96.0,10.5],[26.0,94.0,25.5,41.0,96.0,32.0],[41.0,94.0,2.0,79.0,96.0,32.0],[79.0,94.0,2.0,94.0,96.0,10.5],[79.0,94.0,25.5,94.0,96.0,32.0],[94.0,94.0,2.0,116.0,96.0,32.0],[116.0,94.0,2.0,131.0,96.0,10.5],[116.0,94.0,25.5,131.0,96.0,32.0],[131.0,94.0,2.0,143.0,96.0,32.0],[0.0,1.0,2.0,2.0,56.0,32.0],[0.0,56.0,2.0,2.0,71.0,10.5],[0.0,56.0,25.5,2.0,71.0,32.0],[0.0,71.0,2.0,2.0,95.0,32.0],[59.25,1.0,2.0,60.75,11.0,32.0],[59.25,11.0,23.0,60.75,20.0,32.0],[59.25,20.0,2.0,60.75,95.0,32.0],[1.0,47.25,2.0,72.0,48.75,32.0],[72.0,47.25,23.0,81.0,48.75,32.0],[81.0,47.25,2.0,143.0,48.75,32.0],[104.25,48.0,2.0,105.75,58.0,32.0],[104.25,58.0,23.0,105.75,67.0,32.0],[104.25,67.0,2.0,105.75,95.0,32.0],[13.0,8.0,2.0,35.0,17.0,9.5],[73.0,64.5,2.0,94.0,74.5,11.0],[78.5,87.0,2.0,96.5,93.0,11.0],[117.0,22.0,2.0,128.0,35.5,6.0],[46.5,6.5,2.0,56.5,9.5,4.5],[46.5,9.5,2.0,56.5,12.5,7.0],[46.5,12.5,2.0,56.5,15.5,9.5],[46.5,15.5,2.0,56.5,18.5,12.0],[46.5,18.5,2.0,56.5,21.5,14.5],[46.5,21.5,2.0,56.5,24.5,17.0],[46.5,24.5,2.0,56.5,27.5,19.5],[46.5,27.5,2.0,56.5,30.5,22.0],[46.5,30.5,2.0,56.5,33.5,24.5],[46.5,33.5,2.0,56.5,36.5,27.0],[46.5,36.5,2.0,56.5,39.5,29.5],[46.5,39.5,2.0,56.5,42.5,32.0],[0.5200000000000001,0.5200000000000001,2.0,2.22,2.22,32.0],[141.78,93.78,2.0,143.48,95.47999999999999,32.0],[0.5200000000000001,93.78,2.0,2.22,95.47999999999999,32.0]],"voids":[],"features":[[1.37,1.37,0.75,0.5625,32.0,1.2999999999999998,"pin"],[142.63,94.63,0.75,0.5625,32.0,1.2999999999999998,"pin"],[1.37,94.63,0.75,0.5625,32.0,1.2999999999999998,"pin"]],"joints":[],"cups":[]},
+{"id":"1F-T1","rotation":0,"slab":2.0,"solid":[[0.0,0.0,0,144.0,96.0,2.0],[1.0,0.0,2.0,13.0,2.0,32.0],[13.0,0.0,2.0,28.0,2.0,10.5],[13.0,0.0,25.5,28.0,2.0,32.0],[28.0,0.0,2.0,38.0,2.0,32.0],[38.0,0.0,2.0,53.0,2.0,10.5],[38.0,0.0,25.5,53.0,2.0,32.0],[53.0,0.0,2.0,71.0,2.0,32.0],[71.0,0.0,23.0,80.0,2.0,32.0],[80.0,0.0,2.0,109.0,2.0,32.0],[109.0,0.0,2.0,124.0,2.0,10.5],[109.0,0.0,25.5,124.0,2.0,32.0],[124.0,0.0,2.0,143.0,2.0,32.0],[142.0,1.0,2.0,144.0,14.0,32.0],[142.0,14.0,2.0,144.0,29.0,10.5],[142.0,14.0,25.5,144.0,29.0,32.0],[142.0,29.0,2.0,144.0,61.0,32.0],[142.0,61.0,2.0,144.0,76.0,10.5],[142.0,61.0,25.5,144.0,76.0,32.0],[142.0,76.0,2.0,144.0,95.0,32.0],[1.0,94.0,2.0,26.0,96.0,32.0],[26.0,94.0,2.0,41.0,96.0,10.5],[26.0,94.0,25.5,41.0,96.0,32.0],[41.0,94.0,2.0,79.0,96.0,32.0],[79.0,94.0,2.0,94.0,96.0,10.5],[79.0,94.0,25.5,94.0,96.0,32.0],[94.0,94.0,2.0,116.0,96.0,32.0],[116.0,94.0,2.0,131.0,96.0,10.5],[116.0,94.0,25.5,131.0,96.0,32.0],[131.0,94.0,2.0,143.0,96.0,32.0],[0.0,1.0,2.0,2.0,56.0,32.0],[0.0,56.0,2.0,2.0,71.0,10.5],[0.0,56.0,25.5,2.0,71.0,32.0],[0.0,71.0,2.0,2.0,95.0,32.0],[59.25,1.0,2.0,60.75,11.0,32.0],[59.25,11.0,23.0,60.75,20.0,32.0],[59.25,20.0,2.0,60.75,95.0,32.0],[1.0,47.25,2.0,72.0,48.75,32.0],[72.0,47.25,23.0,81.0,48.75,32.0],[81.0,47.25,2.0,143.0,48.75,32.0],[104.25,48.0,2.0,105.75,58.0,32.0],[104.25,58.0,23.0,105.75,67.0,32.0],[104.25,67.0,2.0,105.75,95.0,32.0],[104.25,1.0,2.0,105.75,22.0,32.0],[104.25,22.0,23.0,105.75,31.0,32.0],[104.25,31.0,2.0,105.75,48.0,32.0],[12.0,54.0,2.0,33.0,71.0,7.0],[12.0,82.0,2.0,40.0,88.5,26.0],[115.0,64.0,2.0,130.0,85.0,8.5]],"voids":[],"features":[[1.37,1.37,0.97,0.97,0,1.5999999999999999,"socket"],[142.63,94.63,0.97,0.97,0,1.5999999999999999,"socket"],[1.37,94.63,0.97,0.97,0,1.5999999999999999,"socket"]],"joints":[],"cups":[]}],
+"maquette-l/msla_compact_6in/50":[
+{"id":"GF-T1","rotation":90,"slab":4.0,"solid":[[0.0,0.0,0,53.33333333,124.0,4.0],[2.0,0.0,4.0,16.0,4.0,64.0],[16.0,0.0,4.0,46.0,4.0,21.0],[16.0,0.0,51.0,46.0,4.0,64.0],[46.0,0.0,4.0,53.33333333,4.0,64.0],[0.0,2.0,4.0,4.0,38.0,64.0],[0.0,38.0,4.0,4.0,68.0,21.0],[0.0,38.0,51.0,4.0,68.0,64.0],[0.0,68.0,4.0,4.0,102.0,64.0],[0.0,102.0,4.0,4.0,124.0,21.0],[0.0,102.0,51.0,4.0,124.0,64.0],[2.0,120.4,4.0,53.33333333,123.6,64.0],[53.33333333,60.57,0,54.73333333,63.43,4.0],[54.73333333,59.4,0,56.13333333,64.6,4.0]],"voids":[[25.056666665,122.78,0,28.276666665,124.0,4.0],[23.886666665,121.02,0,29.446666665000002,122.78,4.0]],"features":[],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":53.33333333,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[53.33333333,60.57,54.73333333,63.43],[54.73333333,59.4,56.13333333,64.6]]},{"kind":"mortise","mate":"GF-T6","axis":"y","cut_mm":124.0,"at_mm":26.666666665,"span_mm":[0.0,53.33333333],"clearance_mm":0.18,"rects_mm":[[25.056666665,122.78,28.276666665,124.0],[23.886666665,121.02,29.446666665000002,122.78]]}],"cups":[]},
+{"id":"GF-T2","rotation":90,"slab":4.0,"solid":[[53.33333333,0.0,0,101.0,124.0,4.0],[53.33333333,0.0,4.0,92.0,4.0,64.0],[92.0,0.0,46.0,101.0,4.0,64.0],[53.33333333,120.4,4.0,101.0,123.6,64.0],[101.0,60.57,0,102.4,63.43,4.0],[102.4,59.4,0,103.8,64.6,4.0]],"voids":[[53.33333333,60.39,0,54.55333333,63.61,4.0],[54.55333333,59.22,0,56.31333333,64.78,4.0],[75.55666666500001,122.78,0,78.77666666500001,124.0,4.0],[74.386666665,121.02,0,79.94666666500001,122.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":53.33333333,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[53.33333333,60.39,54.55333333,63.61],[54.55333333,59.22,56.31333333,64.78]]},{"kind":"tenon","mate":"GF-T3","axis":"x","cut_mm":101.0,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[101.0,60.57,102.4,63.43],[102.4,59.4,103.8,64.6]]},{"kind":"mortise","mate":"GF-T7","axis":"y","cut_mm":124.0,"at_mm":77.16666666500001,"span_mm":[53.33333333,101.0],"clearance_mm":0.18,"rects_mm":[[75.55666666500001,122.78,78.77666666500001,124.0],[74.386666665,121.02,79.94666666500001,122.78]]}],"cups":[]},
+{"id":"GF-T3","rotation":90,"slab":4.0,"solid":[[101.0,0.0,0,170.8,124.0,4.0],[101.0,0.0,46.0,110.0,4.0,64.0],[110.0,0.0,4.0,170.8,4.0,64.0],[150.0,120.0,4.0,170.8,124.0,64.0],[148.0,122.0,4.0,152.0,124.0,64.0],[148.4,2.0,4.0,151.6,42.0,64.0],[148.4,42.0,46.0,151.6,60.0,64.0],[148.4,60.0,4.0,151.6,122.0,64.0],[101.0,120.4,4.0,150.0,123.6,64.0],[170.8,60.57,0,172.20000000000002,63.43,4.0],[172.20000000000002,59.4,0,173.60000000000002,64.6,4.0]],"voids":[[101.0,60.39,0,102.22,63.61,4.0],[102.22,59.22,0,103.98,64.78,4.0],[124.89,122.78,0,128.11,124.0,4.0],[123.72,121.02,0,129.28,122.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"x","cut_mm":101.0,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[101.0,60.39,102.22,63.61],[102.22,59.22,103.98,64.78]]},{"kind":"tenon","mate":"GF-T4","axis":"x","cut_mm":170.8,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[170.8,60.57,172.20000000000002,63.43],[172.20000000000002,59.4,173.60000000000002,64.6]]},{"kind":"mortise","mate":"GF-T8","axis":"y","cut_mm":124.0,"at_mm":126.5,"span_mm":[101.0,152.0],"clearance_mm":0.18,"rects_mm":[[124.89,122.78,128.11,124.0],[123.72,121.02,129.28,122.78]]}],"cups":[]},
+{"id":"GF-T4","rotation":90,"slab":4.0,"solid":[[170.8,0.0,0,244.0,124.0,4.0],[170.8,0.0,4.0,178.0,4.0,64.0],[178.0,0.0,4.0,208.0,4.0,21.0],[178.0,0.0,51.0,208.0,4.0,64.0],[208.0,0.0,4.0,244.0,4.0,64.0],[170.8,120.0,4.0,198.0,124.0,64.0],[198.0,120.0,4.0,228.0,124.0,21.0],[198.0,120.0,51.0,228.0,124.0,64.0],[228.0,120.0,4.0,244.0,124.0,64.0],[238.4,2.0,4.0,241.6,50.0,64.0],[238.4,50.0,46.0,241.6,68.0,64.0],[238.4,68.0,4.0,241.6,122.0,64.0],[180.0,34.0,4.0,203.0,88.0,20.0],[244.0,60.57,0,245.4,63.43,4.0],[245.4,59.4,0,246.8,64.6,4.0]],"voids":[[170.8,60.39,0,172.02,63.61,4.0],[172.02,59.22,0,173.78000000000003,64.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T3","axis":"x","cut_mm":170.8,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[170.8,60.39,172.02,63.61],[172.02,59.22,173.78000000000003,64.78]]},{"kind":"tenon","mate":"GF-T5","axis":"x","cut_mm":244.0,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[244.0,60.57,245.4,63.43],[245.4,59.4,246.8,64.6]]}],"cups":[]},
+{"id":"GF-T5","rotation":90,"slab":4.0,"solid":[[244.0,0.0,0,320.0,124.0,4.0],[244.0,0.0,4.0,250.0,4.0,64.0],[250.0,0.0,4.0,280.0,4.0,21.0],[250.0,0.0,51.0,280.0,4.0,64.0],[280.0,0.0,4.0,318.0,4.0,64.0],[316.0,2.0,4.0,320.0,30.0,64.0],[316.0,30.0,4.0,320.0,60.0,21.0],[316.0,30.0,51.0,320.0,60.0,64.0],[316.0,60.0,4.0,320.0,122.0,64.0],[244.0,120.0,4.0,248.0,124.0,64.0],[248.0,120.0,4.0,278.0,124.0,21.0],[248.0,120.0,51.0,278.0,124.0,64.0],[278.0,120.0,4.0,318.0,124.0,64.0]],"voids":[[244.0,60.39,0,245.22,63.61,4.0],[245.22,59.22,0,246.98000000000002,64.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T4","axis":"x","cut_mm":244.0,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[244.0,60.39,245.22,63.61],[245.22,59.22,246.98000000000002,64.78]]}],"cups":[]},
+{"id":"GF-T6","rotation":90,"slab":4.0,"solid":[[0.0,124.0,0,53.33333333,236.0,4.0],[2.0,232.0,4.0,28.0,236.0,64.0],[28.0,232.0,4.0,53.33333333,236.0,21.0],[28.0,232.0,51.0,53.33333333,236.0,64.0],[0.0,124.0,4.0,4.0,132.0,21.0],[0.0,124.0,51.0,4.0,132.0,64.0],[0.0,132.0,4.0,4.0,170.0,64.0],[0.0,170.0,4.0,4.0,200.0,21.0],[0.0,170.0,51.0,4.0,200.0,64.0],[0.0,200.0,4.0,4.0,234.0,64.0],[18.0,168.0,4.0,53.33333333,203.0,15.0],[25.236666665,122.6,0,28.096666665,124.0,4.0],[24.066666665,121.2,0,29.266666665000002,122.6,4.0],[53.33333333,178.57,0,54.73333333,181.43,4.0],[54.73333333,177.4,0,56.13333333,182.6,4.0]],"voids":[],"features":[],"joints":[{"kind":"tenon","mate":"GF-T1","axis":"y","cut_mm":124.0,"at_mm":26.666666665,"span_mm":[0.0,53.33333333],"clearance_mm":0.18,"rects_mm":[[25.236666665,122.6,28.096666665,124.0],[24.066666665,121.2,29.266666665000002,122.6]]},{"kind":"tenon","mate":"GF-T7","axis":"x","cut_mm":53.33333333,"at_mm":180.0,"span_mm":[124.0,236.0],"clearance_mm":0.18,"rects_mm":[[53.33333333,178.57,54.73333333,181.43],[54.73333333,177.4,56.13333333,182.6]]}],"cups":[]},
+{"id":"GF-T7","rotation":90,"slab":4.0,"solid":[[53.33333333,124.0,0,101.0,236.0,4.0],[53.33333333,232.0,4.0,58.0,236.0,21.0],[53.33333333,232.0,51.0,58.0,236.0,64.0],[58.0,232.0,4.0,96.0,236.0,64.0],[96.0,232.0,4.0,101.0,236.0,21.0],[96.0,232.0,51.0,101.0,236.0,64.0],[53.33333333,168.0,4.0,65.0,203.0,15.0],[75.736666665,122.6,0,78.59666666500001,124.0,4.0],[74.56666666500001,121.2,0,79.766666665,122.6,4.0],[101.0,178.57,0,102.4,181.43,4.0],[102.4,177.4,0,103.8,182.6,4.0]],"voids":[[53.33333333,178.39,0,54.55333333,181.61,4.0],[54.55333333,177.22,0,56.31333333,182.78,4.0]],"features":[],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"y","cut_mm":124.0,"at_mm":77.16666666500001,"span_mm":[53.33333333,101.0],"clearance_mm":0.18,"rects_mm":[[75.736666665,122.6,78.59666666500001,124.0],[74.56666666500001,121.2,79.766666665,122.6]]},{"kind":"mortise","mate":"GF-T6","axis":"x","cut_mm":53.33333333,"at_mm":180.0,"span_mm":[124.0,236.0],"clearance_mm":0.18,"rects_mm":[[53.33333333,178.39,54.55333333,181.61],[54.55333333,177.22,56.31333333,182.78]]},{"kind":"tenon","mate":"GF-T8","axis":"x","cut_mm":101.0,"at_mm":180.0,"span_mm":[124.0,236.0],"clearance_mm":0.18,"rects_mm":[[101.0,178.57,102.4,181.43],[102.4,177.4,103.8,182.6]]}],"cups":[]},
+{"id":"GF-T8","rotation":90,"slab":4.0,"solid":[[101.0,124.0,0,152.0,236.0,4.0],[148.0,124.0,4.0,152.0,162.0,64.0],[148.0,162.0,4.0,152.0,192.0,21.0],[148.0,162.0,51.0,152.0,192.0,64.0],[148.0,192.0,4.0,152.0,234.0,64.0],[101.0,232.0,4.0,126.0,236.0,21.0],[101.0,232.0,51.0,126.0,236.0,64.0],[126.0,232.0,4.0,150.0,236.0,64.0],[105.0,142.0,4.0,125.0,206.0,22.0],[125.07,122.6,0,127.93,124.0,4.0],[123.9,121.2,0,129.1,122.6,4.0]],"voids":[[101.0,178.39,0,102.22,181.61,4.0],[102.22,177.22,0,103.98,182.78,4.0]],"features":[],"joints":[{"kind":"tenon","mate":"GF-T3","axis":"y","cut_mm":124.0,"at_mm":126.5,"span_mm":[101.0,152.0],"clearance_mm":0.18,"rects_mm":[[125.07,122.6,127.93,124.0],[123.9,121.2,129.1,122.6]]},{"kind":"mortise","mate":"GF-T7","axis":"x","cut_mm":101.0,"at_mm":180.0,"span_mm":[124.0,236.0],"clearance_mm":0.18,"rects_mm":[[101.0,178.39,102.22,181.61],[102.22,177.22,103.98,182.78]]}],"cups":[]}],
+"maquette-l/msla_compact_6in/75":[
+{"id":"GF-T1","rotation":90,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,67.33333333,82.66666666666667,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,10.666666666666668,2.6666666666666665,42.666666666666664],[10.666666666666668,0.0,2.6666666666666665,30.666666666666664,2.6666666666666665,14.0],[10.666666666666668,0.0,34.0,30.666666666666664,2.6666666666666665,42.666666666666664],[30.666666666666664,0.0,2.6666666666666665,61.333333333333336,2.6666666666666665,42.666666666666664],[61.333333333333336,0.0,30.666666666666668,67.33333333,2.6666666666666665,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,25.333333333333332,42.666666666666664],[0.0,25.333333333333332,2.6666666666666665,2.6666666666666665,45.333333333333336,14.0],[0.0,25.333333333333332,34.0,2.6666666666666665,45.333333333333336,42.666666666666664],[0.0,45.333333333333336,2.6666666666666665,2.6666666666666665,68.0,42.666666666666664],[0.0,68.0,2.6666666666666665,2.6666666666666665,82.66666667,14.0],[0.0,68.0,34.0,2.6666666666666665,82.66666667,42.666666666666664],[1.3333333333333333,80.26666666666667,2.6666666666666665,67.33333333,82.39999999999999,42.666666666666664],[67.33333333,39.903333333333336,0,68.73333333000001,42.763333333333335,2.6666666666666665],[68.73333333000001,38.733333333333334,0,70.13333333,43.93333333333334,2.6666666666666665],[32.236666665,82.66666667,0,35.096666665,84.06666667,2.6666666666666665],[31.066666665,84.06666667,0,36.266666665,85.46666667,2.6666666666666665]],"voids":[],"features":[],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":67.33333333,"at_mm":41.333333333333336,"span_mm":[0.0,82.66666666666667],"clearance_mm":0.18,"rects_mm":[[67.33333333,39.903333333333336,68.73333333000001,42.763333333333335],[68.73333333000001,38.733333333333334,70.13333333,43.93333333333334]]},{"kind":"tenon","mate":"GF-T4","axis":"y","cut_mm":82.66666667,"at_mm":33.666666665,"span_mm":[0.0,67.33333333],"clearance_mm":0.18,"rects_mm":[[32.236666665,82.66666667,35.096666665,84.06666667],[31.066666665,84.06666667,36.266666665,85.46666667]]}],"cups":[]},
+{"id":"GF-T2","rotation":90,"slab":2.6666666666666665,"solid":[[67.33333333,0.0,0,139.86666667,82.66666666666667,2.6666666666666665],[67.33333333,0.0,30.666666666666668,73.33333333333333,2.6666666666666665,42.666666666666664],[73.33333333333333,0.0,2.6666666666666665,118.66666666666666,2.6666666666666665,42.666666666666664],[118.66666666666666,0.0,2.6666666666666665,138.66666666666669,2.6666666666666665,14.0],[118.66666666666666,0.0,34.0,138.66666666666669,2.6666666666666665,42.666666666666664],[138.66666666666669,0.0,2.6666666666666665,139.86666667,2.6666666666666665,42.666666666666664],[100.0,80.0,2.6666666666666665,132.0,82.66666666666666,42.666666666666664],[132.0,80.0,2.6666666666666665,139.86666667,82.66666666666666,14.0],[132.0,80.0,34.0,139.86666667,82.66666666666666,42.666666666666664],[98.66666666666667,81.33333333333333,2.6666666666666665,101.33333333333333,82.66666667,42.666666666666664],[98.93333333333334,1.3333333333333333,2.6666666666666665,101.06666666666666,28.0,42.666666666666664],[98.93333333333334,28.0,30.666666666666668,101.06666666666666,40.0,42.666666666666664],[98.93333333333334,40.0,2.6666666666666665,101.06666666666666,81.33333333333333,42.666666666666664],[67.33333333,80.26666666666667,2.6666666666666665,100.0,82.39999999999999,42.666666666666664],[120.0,22.666666666666668,2.6666666666666665,135.33333333333334,58.666666666666664,13.333333333333332],[139.86666667,39.903333333333336,0,141.26666667,42.763333333333335,2.6666666666666665],[141.26666667,38.733333333333334,0,142.66666667,43.93333333333334,2.6666666666666665],[82.90333333166666,82.66666667,0,85.76333333166667,84.06666667,2.6666666666666665],[81.73333333166667,84.06666667,0,86.93333333166666,85.46666667,2.6666666666666665]],"voids":[[67.33333333,39.723333333333336,0,68.55333333,42.943333333333335,2.6666666666666665],[68.55333333,38.553333333333335,0,70.31333333,44.11333333333334,2.6666666666666665]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":67.33333333,"at_mm":41.333333333333336,"span_mm":[0.0,82.66666666666667],"clearance_mm":0.18,"rects_mm":[[67.33333333,39.723333333333336,68.55333333,42.943333333333335],[68.55333333,38.553333333333335,70.31333333,44.11333333333334]]},{"kind":"tenon","mate":"GF-T3","axis":"x","cut_mm":139.86666667,"at_mm":41.333333333333336,"span_mm":[0.0,82.66666666666667],"clearance_mm":0.18,"rects_mm":[[139.86666667,39.903333333333336,141.26666667,42.763333333333335],[141.26666667,38.733333333333334,142.66666667,43.93333333333334]]},{"kind":"tenon","mate":"GF-T5","axis":"y","cut_mm":82.66666667,"at_mm":84.33333333166667,"span_mm":[67.33333333,101.33333333333333],"clearance_mm":0.18,"rects_mm":[[82.90333333166666,82.66666667,85.76333333166667,84.06666667],[81.73333333166667,84.06666667,86.93333333166666,85.46666667]]}],"cups":[]},
+{"id":"GF-T3","rotation":90,"slab":2.6666666666666665,"solid":[[139.86666667,0.0,0,213.33333333333334,82.66666666666667,2.6666666666666665],[139.86666667,0.0,2.6666666666666665,166.66666666666669,2.6666666666666665,42.666666666666664],[166.66666666666669,0.0,2.6666666666666665,186.66666666666669,2.6666666666666665,14.0],[166.66666666666669,0.0,34.0,186.66666666666669,2.6666666666666665,42.666666666666664],[186.66666666666669,0.0,2.6666666666666665,212.0,2.6666666666666665,42.666666666666664],[210.66666666666666,1.3333333333333333,2.6666666666666665,213.33333333333334,20.0,42.666666666666664],[210.66666666666666,20.0,2.6666666666666665,213.33333333333334,40.0,14.0],[210.66666666666666,20.0,34.0,213.33333333333334,40.0,42.666666666666664],[210.66666666666666,40.0,2.6666666666666665,213.33333333333334,81.33333333333333,42.666666666666664],[139.86666667,80.0,2.6666666666666665,152.0,82.66666666666666,14.0],[139.86666667,80.0,34.0,152.0,82.66666666666666,42.666666666666664],[152.0,80.0,2.6666666666666665,165.33333333333331,82.66666666666666,42.666666666666664],[165.33333333333331,80.0,2.6666666666666665,185.33333333333331,82.66666666666666,14.0],[165.33333333333331,80.0,34.0,185.33333333333331,82.66666666666666,42.666666666666664],[185.33333333333331,80.0,2.6666666666666665,212.0,82.66666666666666,42.666666666666664],[158.93333333333334,1.3333333333333333,2.6666666666666665,161.06666666666666,33.333333333333336,42.666666666666664],[158.93333333333334,33.333333333333336,30.666666666666668,161.06666666666666,45.333333333333336,42.666666666666664],[158.93333333333334,45.333333333333336,2.6666666666666665,161.06666666666666,81.33333333333333,42.666666666666664]],"voids":[[139.86666667,39.723333333333336,0,141.08666667,42.943333333333335,2.6666666666666665],[141.08666667,38.553333333333335,0,142.84666667000002,44.11333333333334,2.6666666666666665]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"x","cut_mm":139.86666667,"at_mm":41.333333333333336,"span_mm":[0.0,82.66666666666667],"clearance_mm":0.18,"rects_mm":[[139.86666667,39.723333333333336,141.08666667,42.943333333333335],[141.08666667,38.553333333333335,142.84666667000002,44.11333333333334]]}],"cups":[]},
+{"id":"GF-T4","rotation":90,"slab":2.6666666666666665,"solid":[[0.0,82.66666667,0,67.33333333,157.33333333333334,2.6666666666666665],[1.3333333333333333,154.66666666666666,2.6666666666666665,18.666666666666664,157.33333333333334,42.666666666666664],[18.666666666666664,154.66666666666666,2.6666666666666665,38.66666666666667,157.33333333333334,14.0],[18.666666666666664,154.66666666666666,34.0,38.66666666666667,157.33333333333334,42.666666666666664],[38.66666666666667,154.66666666666666,2.6666666666666665,64.0,157.33333333333334,42.666666666666664],[64.0,154.66666666666666,2.6666666666666665,67.33333333,157.33333333333334,14.0],[64.0,154.66666666666666,34.0,67.33333333,157.33333333333334,42.666666666666664],[0.0,82.66666667,2.6666666666666665,2.6666666666666665,88.0,14.0],[0.0,82.66666667,34.0,2.6666666666666665,88.0,42.666666666666664],[0.0,88.0,2.6666666666666665,2.6666666666666665,113.33333333333333,42.666666666666664],[0.0,113.33333333333333,2.6666666666666665,2.6666666666666665,133.33333333333334,14.0],[0.0,113.33333333333333,34.0,2.6666666666666665,133.33333333333334,42.666666666666664],[0.0,133.33333333333334,2.6666666666666665,2.6666666666666665,156.0,42.666666666666664],[12.0,112.0,2.6666666666666665,43.333333333333336,135.33333333333334,10.0],[67.33333333,118.57000000166667,0,68.73333333000001,121.43000000166668,2.6666666666666665],[68.73333333000001,117.40000000166668,0,70.13333333,122.60000000166667,2.6666666666666665]],"voids":[[32.056666665,82.66666667,0,35.276666665,83.88666667,2.6666666666666665],[30.886666665,83.88666667,0,36.446666665,85.64666667,2.6666666666666665]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"y","cut_mm":82.66666667,"at_mm":33.666666665,"span_mm":[0.0,67.33333333],"clearance_mm":0.18,"rects_mm":[[32.056666665,82.66666667,35.276666665,83.88666667],[30.886666665,83.88666667,36.446666665,85.64666667]]},{"kind":"tenon","mate":"GF-T5","axis":"x","cut_mm":67.33333333,"at_mm":120.00000000166668,"span_mm":[82.66666667,157.33333333333334],"clearance_mm":0.18,"rects_mm":[[67.33333333,118.57000000166667,68.73333333000001,121.43000000166668],[68.73333333000001,117.40000000166668,70.13333333,122.60000000166667]]}],"cups":[]},
+{"id":"GF-T5","rotation":90,"slab":2.6666666666666665,"solid":[[67.33333333,82.66666667,0,101.33333333333333,157.33333333333334,2.6666666666666665],[98.66666666666667,82.66666667,2.6666666666666665,101.33333333333333,108.0,42.666666666666664],[98.66666666666667,108.0,2.6666666666666665,101.33333333333333,128.0,14.0],[98.66666666666667,108.0,34.0,101.33333333333333,128.0,42.666666666666664],[98.66666666666667,128.0,2.6666666666666665,101.33333333333333,156.0,42.666666666666664],[67.33333333,154.66666666666666,2.6666666666666665,84.0,157.33333333333334,14.0],[67.33333333,154.66666666666666,34.0,84.0,157.33333333333334,42.666666666666664],[84.0,154.66666666666666,2.6666666666666665,100.0,157.33333333333334,42.666666666666664],[70.0,94.66666666666667,2.6666666666666665,83.33333333333333,137.33333333333334,14.666666666666666]],"voids":[[82.72333333166667,82.66666667,0,85.94333333166666,83.88666667,2.6666666666666665],[81.55333333166666,83.88666667,0,87.11333333166667,85.64666667,2.6666666666666665],[67.33333333,118.39000000166668,0,68.55333333,121.61000000166668,2.6666666666666665],[68.55333333,117.22000000166668,0,70.31333333,122.78000000166668,2.6666666666666665]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"y","cut_mm":82.66666667,"at_mm":84.33333333166667,"span_mm":[67.33333333,101.33333333333333],"clearance_mm":0.18,"rects_mm":[[82.72333333166667,82.66666667,85.94333333166666,83.88666667],[81.55333333166666,83.88666667,87.11333333166667,85.64666667]]},{"kind":"mortise","mate":"GF-T4","axis":"x","cut_mm":67.33333333,"at_mm":120.00000000166668,"span_mm":[82.66666667,157.33333333333334],"clearance_mm":0.18,"rects_mm":[[67.33333333,118.39000000166668,68.55333333,121.61000000166668],[68.55333333,117.22000000166668,70.31333333,122.78000000166668]]}],"cups":[]}],
+"maquette-l/msla_compact_6in/100":[
+{"id":"GF-T1","rotation":90,"slab":2.0,"solid":[[0.0,0.0,0,50.5,62.0,2.0],[0.0,62.0,0,50.5,118.0,2.0],[1.0,0.0,2.0,8.0,2.0,32.0],[8.0,0.0,2.0,23.0,2.0,10.5],[8.0,0.0,25.5,23.0,2.0,32.0],[23.0,0.0,2.0,46.0,2.0,32.0],[46.0,0.0,23.0,50.5,2.0,32.0],[1.0,116.0,2.0,14.0,118.0,32.0],[14.0,116.0,2.0,29.0,118.0,10.5],[14.0,116.0,25.5,29.0,118.0,32.0],[29.0,116.0,2.0,48.0,118.0,32.0],[48.0,116.0,2.0,50.5,118.0,10.5],[48.0,116.0,25.5,50.5,118.0,32.0],[0.0,1.0,2.0,2.0,19.0,32.0],[0.0,19.0,2.0,2.0,34.0,10.5],[0.0,19.0,25.5,2.0,34.0,32.0],[0.0,34.0,2.0,2.0,51.0,32.0],[0.0,51.0,2.0,2.0,66.0,10.5],[0.0,51.0,25.5,2.0,66.0,32.0],[0.0,66.0,2.0,2.0,85.0,32.0],[0.0,85.0,2.0,2.0,100.0,10.5],[0.0,85.0,25.5,2.0,100.0,32.0],[0.0,100.0,2.0,2.0,117.0,32.0],[1.0,60.2,2.0,50.5,61.8,32.0],[9.0,84.0,2.0,32.5,101.5,7.5],[50.5,57.57,0,51.9,60.43,2.0],[51.9,56.4,0,53.3,61.6,2.0]],"voids":[],"features":[],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":50.5,"at_mm":59.0,"span_mm":[0.0,118.0],"clearance_mm":0.18,"rects_mm":[[50.5,57.57,51.9,60.43],[51.9,56.4,53.3,61.6]]}],"cups":[]},
+{"id":"GF-T2","rotation":90,"slab":2.0,"solid":[[50.5,0.0,0,119.2,62.0,2.0],[50.5,62.0,0,76.0,118.0,2.0],[50.5,0.0,23.0,55.0,2.0,32.0],[55.0,0.0,2.0,89.0,2.0,32.0],[89.0,0.0,2.0,104.0,2.0,10.5],[89.0,0.0,25.5,104.0,2.0,32.0],[104.0,0.0,2.0,119.2,2.0,32.0],[75.0,60.0,2.0,99.0,62.0,32.0],[99.0,60.0,2.0,114.0,62.0,10.5],[99.0,60.0,25.5,114.0,62.0,32.0],[114.0,60.0,2.0,119.2,62.0,32.0],[74.0,61.0,2.0,76.0,81.0,32.0],[74.0,81.0,2.0,76.0,96.0,10.5],[74.0,81.0,25.5,76.0,96.0,32.0],[74.0,96.0,2.0,76.0,117.0,32.0],[50.5,116.0,2.0,63.0,118.0,10.5],[50.5,116.0,25.5,63.0,118.0,32.0],[63.0,116.0,2.0,75.0,118.0,32.0],[74.2,1.0,2.0,75.8,21.0,32.0],[74.2,21.0,23.0,75.8,30.0,32.0],[74.2,30.0,2.0,75.8,61.0,32.0],[50.5,60.2,2.0,75.0,61.8,32.0],[52.5,71.0,2.0,62.5,103.0,11.0],[90.0,17.0,2.0,101.5,44.0,10.0],[119.2,29.57,0,120.60000000000001,32.43,2.0],[120.60000000000001,28.4,0,122.0,33.6,2.0]],"voids":[[50.5,57.39,0,51.72,60.61,2.0],[51.72,56.22,0,53.48,61.78,2.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":50.5,"at_mm":59.0,"span_mm":[0.0,118.0],"clearance_mm":0.18,"rects_mm":[[50.5,57.39,51.72,60.61],[51.72,56.22,53.48,61.78]]},{"kind":"tenon","mate":"GF-T3","axis":"x","cut_mm":119.2,"at_mm":31.0,"span_mm":[0.0,62.0],"clearance_mm":0.18,"rects_mm":[[119.2,29.57,120.60000000000001,32.43],[120.60000000000001,28.4,122.0,33.6]]}],"cups":[]},
+{"id":"GF-T3","rotation":90,"slab":2.0,"solid":[[119.2,0.0,0,160.0,62.0,2.0],[119.2,0.0,2.0,125.0,2.0,32.0],[125.0,0.0,2.0,140.0,2.0,10.5],[125.0,0.0,25.5,140.0,2.0,32.0],[140.0,0.0,2.0,159.0,2.0,32.0],[158.0,1.0,2.0,160.0,15.0,32.0],[158.0,15.0,2.0,160.0,30.0,10.5],[158.0,15.0,25.5,160.0,30.0,32.0],[158.0,30.0,2.0,160.0,61.0,32.0],[119.2,60.0,2.0,124.0,62.0,32.0],[124.0,60.0,2.0,139.0,62.0,10.5],[124.0,60.0,25.5,139.0,62.0,32.0],[139.0,60.0,2.0,159.0,62.0,32.0],[119.2,1.0,2.0,120.8,25.0,32.0],[119.2,25.0,23.0,120.8,34.0,32.0],[119.2,34.0,2.0,120.8,61.0,32.0]],"voids":[[119.2,29.39,0,120.42,32.61,2.0],[120.42,28.22,0,122.18,33.78,2.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"x","cut_mm":119.2,"at_mm":31.0,"span_mm":[0.0,62.0],"clearance_mm":0.18,"rects_mm":[[119.2,29.39,120.42,32.61],[120.42,28.22,122.18,33.78]]}],"cups":[]}],
+"maquette-l/msla_mid_10in/50":[
+{"id":"GF-T1","rotation":90,"slab":4.0,"solid":[[0.0,0.0,0,101.0,124.0,4.0],[2.0,0.0,4.0,16.0,4.0,64.0],[16.0,0.0,4.0,46.0,4.0,21.0],[16.0,0.0,51.0,46.0,4.0,64.0],[46.0,0.0,4.0,92.0,4.0,64.0],[92.0,0.0,46.0,101.0,4.0,64.0],[0.0,2.0,4.0,4.0,38.0,64.0],[0.0,38.0,4.0,4.0,68.0,21.0],[0.0,38.0,51.0,4.0,68.0,64.0],[0.0,68.0,4.0,4.0,102.0,64.0],[0.0,102.0,4.0,4.0,124.0,21.0],[0.0,102.0,51.0,4.0,124.0,64.0],[2.0,120.4,4.0,101.0,123.6,64.0],[101.0,60.57,0,102.4,63.43,4.0],[102.4,59.4,0,103.8,64.6,4.0],[49.07,124.0,0,51.93,125.4,4.0],[47.9,125.4,0,53.1,126.8,4.0]],"voids":[],"features":[],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":101.0,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[101.0,60.57,102.4,63.43],[102.4,59.4,103.8,64.6]]},{"kind":"tenon","mate":"GF-T4","axis":"y","cut_mm":124.0,"at_mm":50.5,"span_mm":[0.0,101.0],"clearance_mm":0.18,"rects_mm":[[49.07,124.0,51.93,125.4],[47.9,125.4,53.1,126.8]]}],"cups":[]},
+{"id":"GF-T2","rotation":90,"slab":4.0,"solid":[[101.0,0.0,0,209.2,124.0,4.0],[101.0,0.0,46.0,110.0,4.0,64.0],[110.0,0.0,4.0,178.0,4.0,64.0],[178.0,0.0,4.0,208.0,4.0,21.0],[178.0,0.0,51.0,208.0,4.0,64.0],[208.0,0.0,4.0,209.2,4.0,64.0],[150.0,120.0,4.0,198.0,124.0,64.0],[198.0,120.0,4.0,209.2,124.0,21.0],[198.0,120.0,51.0,209.2,124.0,64.0],[148.0,122.0,4.0,152.0,124.0,64.0],[148.4,2.0,4.0,151.6,42.0,64.0],[148.4,42.0,46.0,151.6,60.0,64.0],[148.4,60.0,4.0,151.6,122.0,64.0],[101.0,120.4,4.0,150.0,123.6,64.0],[180.0,34.0,4.0,203.0,88.0,20.0],[209.2,60.57,0,210.6,63.43,4.0],[210.6,59.4,0,212.0,64.6,4.0],[125.07,124.0,0,127.93,125.4,4.0],[123.9,125.4,0,129.1,126.8,4.0]],"voids":[[101.0,60.39,0,102.22,63.61,4.0],[102.22,59.22,0,103.98,64.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":101.0,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[101.0,60.39,102.22,63.61],[102.22,59.22,103.98,64.78]]},{"kind":"tenon","mate":"GF-T3","axis":"x","cut_mm":209.2,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[209.2,60.57,210.6,63.43],[210.6,59.4,212.0,64.6]]},{"kind":"tenon","mate":"GF-T5","axis":"y","cut_mm":124.0,"at_mm":126.5,"span_mm":[101.0,152.0],"clearance_mm":0.18,"rects_mm":[[125.07,124.0,127.93,125.4],[123.9,125.4,129.1,126.8]]}],"cups":[]},
+{"id":"GF-T3","rotation":90,"slab":4.0,"solid":[[209.2,0.0,0,320.0,124.0,4.0],[209.2,0.0,4.0,250.0,4.0,64.0],[250.0,0.0,4.0,280.0,4.0,21.0],[250.0,0.0,51.0,280.0,4.0,64.0],[280.0,0.0,4.0,318.0,4.0,64.0],[316.0,2.0,4.0,320.0,30.0,64.0],[316.0,30.0,4.0,320.0,60.0,21.0],[316.0,30.0,51.0,320.0,60.0,64.0],[316.0,60.0,4.0,320.0,122.0,64.0],[209.2,120.0,4.0,228.0,124.0,21.0],[209.2,120.0,51.0,228.0,124.0,64.0],[228.0,120.0,4.0,248.0,124.0,64.0],[248.0,120.0,4.0,278.0,124.0,21.0],[248.0,120.0,51.0,278.0,124.0,64.0],[278.0,120.0,4.0,318.0,124.0,64.0],[238.4,2.0,4.0,241.6,50.0,64.0],[238.4,50.0,46.0,241.6,68.0,64.0],[238.4,68.0,4.0,241.6,122.0,64.0]],"voids":[[209.2,60.39,0,210.42,63.61,4.0],[210.42,59.22,0,212.18,64.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"x","cut_mm":209.2,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.18,"rects_mm":[[209.2,60.39,210.42,63.61],[210.42,59.22,212.18,64.78]]}],"cups":[]},
+{"id":"GF-T4","rotation":90,"slab":4.0,"solid":[[0.0,124.0,0,101.0,236.0,4.0],[2.0,232.0,4.0,28.0,236.0,64.0],[28.0,232.0,4.0,58.0,236.0,21.0],[28.0,232.0,51.0,58.0,236.0,64.0],[58.0,232.0,4.0,96.0,236.0,64.0],[96.0,232.0,4.0,101.0,236.0,21.0],[96.0,232.0,51.0,101.0,236.0,64.0],[0.0,124.0,4.0,4.0,132.0,21.0],[0.0,124.0,51.0,4.0,132.0,64.0],[0.0,132.0,4.0,4.0,170.0,64.0],[0.0,170.0,4.0,4.0,200.0,21.0],[0.0,170.0,51.0,4.0,200.0,64.0],[0.0,200.0,4.0,4.0,234.0,64.0],[18.0,168.0,4.0,65.0,203.0,15.0],[101.0,178.57,0,102.4,181.43,4.0],[102.4,177.4,0,103.8,182.6,4.0]],"voids":[[48.89,124.0,0,52.11,125.22,4.0],[47.72,125.22,0,53.28,126.98,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"y","cut_mm":124.0,"at_mm":50.5,"span_mm":[0.0,101.0],"clearance_mm":0.18,"rects_mm":[[48.89,124.0,52.11,125.22],[47.72,125.22,53.28,126.98]]},{"kind":"tenon","mate":"GF-T5","axis":"x","cut_mm":101.0,"at_mm":180.0,"span_mm":[124.0,236.0],"clearance_mm":0.18,"rects_mm":[[101.0,178.57,102.4,181.43],[102.4,177.4,103.8,182.6]]}],"cups":[]},
+{"id":"GF-T5","rotation":90,"slab":4.0,"solid":[[101.0,124.0,0,152.0,236.0,4.0],[148.0,124.0,4.0,152.0,162.0,64.0],[148.0,162.0,4.0,152.0,192.0,21.0],[148.0,162.0,51.0,152.0,192.0,64.0],[148.0,192.0,4.0,152.0,234.0,64.0],[101.0,232.0,4.0,126.0,236.0,21.0],[101.0,232.0,51.0,126.0,236.0,64.0],[126.0,232.0,4.0,150.0,236.0,64.0],[105.0,142.0,4.0,125.0,206.0,22.0]],"voids":[[124.89,124.0,0,128.11,125.22,4.0],[123.72,125.22,0,129.28,126.98,4.0],[101.0,178.39,0,102.22,181.61,4.0],[102.22,177.22,0,103.98,182.78,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T2","axis":"y","cut_mm":124.0,"at_mm":126.5,"span_mm":[101.0,152.0],"clearance_mm":0.18,"rects_mm":[[124.89,124.0,128.11,125.22],[123.72,125.22,129.28,126.98]]},{"kind":"mortise","mate":"GF-T4","axis":"x","cut_mm":101.0,"at_mm":180.0,"span_mm":[124.0,236.0],"clearance_mm":0.18,"rects_mm":[[101.0,178.39,102.22,181.61],[102.22,177.22,103.98,182.78]]}],"cups":[]}],
+"maquette-l/msla_mid_10in/75":[
+{"id":"GF-T1","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,213.33333333333334,80.0,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,10.666666666666668,2.6666666666666665,42.666666666666664],[10.666666666666668,0.0,2.6666666666666665,30.666666666666664,2.6666666666666665,14.0],[10.666666666666668,0.0,34.0,30.666666666666664,2.6666666666666665,42.666666666666664],[30.666666666666664,0.0,2.6666666666666665,61.333333333333336,2.6666666666666665,42.666666666666664],[61.333333333333336,0.0,30.666666666666668,73.33333333333333,2.6666666666666665,42.666666666666664],[73.33333333333333,0.0,2.6666666666666665,118.66666666666666,2.6666666666666665,42.666666666666664],[118.66666666666666,0.0,2.6666666666666665,138.66666666666669,2.6666666666666665,14.0],[118.66666666666666,0.0,34.0,138.66666666666669,2.6666666666666665,42.666666666666664],[138.66666666666669,0.0,2.6666666666666665,166.66666666666669,2.6666666666666665,42.666666666666664],[166.66666666666669,0.0,2.6666666666666665,186.66666666666669,2.6666666666666665,14.0],[166.66666666666669,0.0,34.0,186.66666666666669,2.6666666666666665,42.666666666666664],[186.66666666666669,0.0,2.6666666666666665,212.0,2.6666666666666665,42.666666666666664],[210.66666666666666,1.3333333333333333,2.6666666666666665,213.33333333333334,20.0,42.666666666666664],[210.66666666666666,20.0,2.6666666666666665,213.33333333333334,40.0,14.0],[210.66666666666666,20.0,34.0,213.33333333333334,40.0,42.666666666666664],[210.66666666666666,40.0,2.6666666666666665,213.33333333333334,80.0,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,25.333333333333332,42.666666666666664],[0.0,25.333333333333332,2.6666666666666665,2.6666666666666665,45.333333333333336,14.0],[0.0,25.333333333333332,34.0,2.6666666666666665,45.333333333333336,42.666666666666664],[0.0,45.333333333333336,2.6666666666666665,2.6666666666666665,68.0,42.666666666666664],[0.0,68.0,2.6666666666666665,2.6666666666666665,80.0,14.0],[0.0,68.0,34.0,2.6666666666666665,80.0,42.666666666666664],[98.93333333333334,1.3333333333333333,2.6666666666666665,101.06666666666666,28.0,42.666666666666664],[98.93333333333334,28.0,30.666666666666668,101.06666666666666,40.0,42.666666666666664],[98.93333333333334,40.0,2.6666666666666665,101.06666666666666,80.0,42.666666666666664],[158.93333333333334,1.3333333333333333,2.6666666666666665,161.06666666666666,33.333333333333336,42.666666666666664],[158.93333333333334,33.333333333333336,30.666666666666668,161.06666666666666,45.333333333333336,42.666666666666664],[158.93333333333334,45.333333333333336,2.6666666666666665,161.06666666666666,80.0,42.666666666666664],[120.0,22.666666666666668,2.6666666666666665,135.33333333333334,58.666666666666664,13.333333333333332],[2.15,80.0,0,5.01,81.4,2.6666666666666665],[0.98,81.4,0,6.18,82.8,2.6666666666666665]],"voids":[],"features":[],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"y","cut_mm":80.0,"at_mm":3.58,"span_mm":[0.0,213.33333333333334],"clearance_mm":0.18,"rects_mm":[[2.15,80.0,5.01,81.4],[0.98,81.4,6.18,82.8]]}],"cups":[]},
+{"id":"GF-T2","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,80.0,0,213.33333333333334,82.66666666666667,2.6666666666666665],[0.0,82.66666666666667,0,101.33333333333333,157.33333333333334,2.6666666666666665],[210.66666666666666,80.0,2.6666666666666665,213.33333333333334,81.33333333333333,42.666666666666664],[100.0,80.0,2.6666666666666665,132.0,82.66666666666666,42.666666666666664],[132.0,80.0,2.6666666666666665,152.0,82.66666666666666,14.0],[132.0,80.0,34.0,152.0,82.66666666666666,42.666666666666664],[152.0,80.0,2.6666666666666665,165.33333333333331,82.66666666666666,42.666666666666664],[165.33333333333331,80.0,2.6666666666666665,185.33333333333331,82.66666666666666,14.0],[165.33333333333331,80.0,34.0,185.33333333333331,82.66666666666666,42.666666666666664],[185.33333333333331,80.0,2.6666666666666665,212.0,82.66666666666666,42.666666666666664],[98.66666666666667,81.33333333333333,2.6666666666666665,101.33333333333333,108.0,42.666666666666664],[98.66666666666667,108.0,2.6666666666666665,101.33333333333333,128.0,14.0],[98.66666666666667,108.0,34.0,101.33333333333333,128.0,42.666666666666664],[98.66666666666667,128.0,2.6666666666666665,101.33333333333333,156.0,42.666666666666664],[1.3333333333333333,154.66666666666666,2.6666666666666665,18.666666666666664,157.33333333333334,42.666666666666664],[18.666666666666664,154.66666666666666,2.6666666666666665,38.66666666666667,157.33333333333334,14.0],[18.666666666666664,154.66666666666666,34.0,38.66666666666667,157.33333333333334,42.666666666666664],[38.66666666666667,154.66666666666666,2.6666666666666665,64.0,157.33333333333334,42.666666666666664],[64.0,154.66666666666666,2.6666666666666665,84.0,157.33333333333334,14.0],[64.0,154.66666666666666,34.0,84.0,157.33333333333334,42.666666666666664],[84.0,154.66666666666666,2.6666666666666665,100.0,157.33333333333334,42.666666666666664],[0.0,80.0,2.6666666666666665,2.6666666666666665,88.0,14.0],[0.0,80.0,34.0,2.6666666666666665,88.0,42.666666666666664],[0.0,88.0,2.6666666666666665,2.6666666666666665,113.33333333333333,42.666666666666664],[0.0,113.33333333333333,2.6666666666666665,2.6666666666666665,133.33333333333334,14.0],[0.0,113.33333333333333,34.0,2.6666666666666665,133.33333333333334,42.666666666666664],[0.0,133.33333333333334,2.6666666666666665,2.6666666666666665,156.0,42.666666666666664],[98.93333333333334,80.0,2.6666666666666665,101.06666666666666,81.33333333333333,42.666666666666664],[1.3333333333333333,80.26666666666667,2.6666666666666665,100.0,82.39999999999999,42.666666666666664],[158.93333333333334,80.0,2.6666666666666665,161.06666666666666,81.33333333333333,42.666666666666664],[12.0,112.0,2.6666666666666665,43.333333333333336,135.33333333333334,10.0],[70.0,94.66666666666667,2.6666666666666665,83.33333333333333,137.33333333333334,14.666666666666666]],"voids":[[1.97,80.0,0,5.19,81.22,2.6666666666666665],[0.8,81.22,0,6.359999999999999,82.98,2.6666666666666665]],"features":[[4.8730070560178245,85.18634038601783,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"],[96.46032628398217,152.4603262839822,1.3063403860178238,1.3063403860178238,0.0,2.66666667,"bore"]],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"y","cut_mm":80.0,"at_mm":3.58,"span_mm":[0.0,213.33333333333334],"clearance_mm":0.18,"rects_mm":[[1.97,80.0,5.19,81.22],[0.8,81.22,6.359999999999999,82.98]]}],"cups":[{"kind":"film-facing cup","floor_z_mm":2.66666667,"relieved":true,"bore_indices":[0,1]}]}],
+"maquette-l/msla_mid_10in/100":[
+{"id":"GF-T1","rotation":0,"slab":2.0,"solid":[[0.0,0.0,0,160.0,62.0,2.0],[0.0,62.0,0,76.0,118.0,2.0],[1.0,0.0,2.0,8.0,2.0,32.0],[8.0,0.0,2.0,23.0,2.0,10.5],[8.0,0.0,25.5,23.0,2.0,32.0],[23.0,0.0,2.0,46.0,2.0,32.0],[46.0,0.0,23.0,55.0,2.0,32.0],[55.0,0.0,2.0,89.0,2.0,32.0],[89.0,0.0,2.0,104.0,2.0,10.5],[89.0,0.0,25.5,104.0,2.0,32.0],[104.0,0.0,2.0,125.0,2.0,32.0],[125.0,0.0,2.0,140.0,2.0,10.5],[125.0,0.0,25.5,140.0,2.0,32.0],[140.0,0.0,2.0,159.0,2.0,32.0],[158.0,1.0,2.0,160.0,15.0,32.0],[158.0,15.0,2.0,160.0,30.0,10.5],[158.0,15.0,25.5,160.0,30.0,32.0],[158.0,30.0,2.0,160.0,61.0,32.0],[75.0,60.0,2.0,99.0,62.0,32.0],[99.0,60.0,2.0,114.0,62.0,10.5],[99.0,60.0,25.5,114.0,62.0,32.0],[114.0,60.0,2.0,124.0,62.0,32.0],[124.0,60.0,2.0,139.0,62.0,10.5],[124.0,60.0,25.5,139.0,62.0,32.0],[139.0,60.0,2.0,159.0,62.0,32.0],[74.0,61.0,2.0,76.0,81.0,32.0],[74.0,81.0,2.0,76.0,96.0,10.5],[74.0,81.0,25.5,76.0,96.0,32.0],[74.0,96.0,2.0,76.0,117.0,32.0],[1.0,116.0,2.0,14.0,118.0,32.0],[14.0,116.0,2.0,29.0,118.0,10.5],[14.0,116.0,25.5,29.0,118.0,32.0],[29.0,116.0,2.0,48.0,118.0,32.0],[48.0,116.0,2.0,63.0,118.0,10.5],[48.0,116.0,25.5,63.0,118.0,32.0],[63.0,116.0,2.0,75.0,118.0,32.0],[0.0,1.0,2.0,2.0,19.0,32.0],[0.0,19.0,2.0,2.0,34.0,10.5],[0.0,19.0,25.5,2.0,34.0,32.0],[0.0,34.0,2.0,2.0,51.0,32.0],[0.0,51.0,2.0,2.0,66.0,10.5],[0.0,51.0,25.5,2.0,66.0,32.0],[0.0,66.0,2.0,2.0,85.0,32.0],[0.0,85.0,2.0,2.0,100.0,10.5],[0.0,85.0,25.5,2.0,100.0,32.0],[0.0,100.0,2.0,2.0,117.0,32.0],[74.2,1.0,2.0,75.8,21.0,32.0],[74.2,21.0,23.0,75.8,30.0,32.0],[74.2,30.0,2.0,75.8,61.0,32.0],[1.0,60.2,2.0,75.0,61.8,32.0],[119.2,1.0,2.0,120.8,25.0,32.0],[119.2,25.0,23.0,120.8,34.0,32.0],[119.2,34.0,2.0,120.8,61.0,32.0],[9.0,84.0,2.0,32.5,101.5,7.5],[52.5,71.0,2.0,62.5,103.0,11.0],[90.0,17.0,2.0,101.5,44.0,10.0]],"voids":[],"features":[[4.206340386017824,64.00634038601783,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"],[71.79365961398217,113.79365961398217,1.3063403860178238,1.3063403860178238,0.0,2.0,"bore"]],"joints":[],"cups":[{"kind":"film-facing cup","floor_z_mm":2.0,"relieved":true,"bore_indices":[0,1]}]}],
+"maquette-l/fdm_256/50":[
+{"id":"GF-T1","rotation":0,"slab":4.0,"solid":[[0.0,0.0,0,152.0,124.0,4.0],[0.0,124.0,0,152.0,236.0,4.0],[2.0,0.0,4.0,16.0,4.0,64.0],[16.0,0.0,4.0,46.0,4.0,21.0],[16.0,0.0,51.0,46.0,4.0,64.0],[46.0,0.0,4.0,92.0,4.0,64.0],[92.0,0.0,46.0,110.0,4.0,64.0],[110.0,0.0,4.0,152.0,4.0,64.0],[150.0,120.0,4.0,152.0,124.0,64.0],[148.0,122.0,4.0,152.0,162.0,64.0],[148.0,162.0,4.0,152.0,192.0,21.0],[148.0,162.0,51.0,152.0,192.0,64.0],[148.0,192.0,4.0,152.0,234.0,64.0],[2.0,232.0,4.0,28.0,236.0,64.0],[28.0,232.0,4.0,58.0,236.0,21.0],[28.0,232.0,51.0,58.0,236.0,64.0],[58.0,232.0,4.0,96.0,236.0,64.0],[96.0,232.0,4.0,126.0,236.0,21.0],[96.0,232.0,51.0,126.0,236.0,64.0],[126.0,232.0,4.0,150.0,236.0,64.0],[0.0,2.0,4.0,4.0,38.0,64.0],[0.0,38.0,4.0,4.0,68.0,21.0],[0.0,38.0,51.0,4.0,68.0,64.0],[0.0,68.0,4.0,4.0,102.0,64.0],[0.0,102.0,4.0,4.0,132.0,21.0],[0.0,102.0,51.0,4.0,132.0,64.0],[0.0,132.0,4.0,4.0,170.0,64.0],[0.0,170.0,4.0,4.0,200.0,21.0],[0.0,170.0,51.0,4.0,200.0,64.0],[0.0,200.0,4.0,4.0,234.0,64.0],[148.4,2.0,4.0,151.6,42.0,64.0],[148.4,42.0,46.0,151.6,60.0,64.0],[148.4,60.0,4.0,151.6,122.0,64.0],[2.0,120.4,4.0,150.0,123.6,64.0],[18.0,168.0,4.0,65.0,203.0,15.0],[105.0,142.0,4.0,125.0,206.0,22.0],[152.0,60.57,0,153.4,63.43,4.0],[153.4,59.4,0,154.8,64.6,4.0]],"voids":[],"features":[],"joints":[{"kind":"tenon","mate":"GF-T2","axis":"x","cut_mm":152.0,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.25,"rects_mm":[[152.0,60.57,153.4,63.43],[153.4,59.4,154.8,64.6]]}],"cups":[]},
+{"id":"GF-T2","rotation":0,"slab":4.0,"solid":[[152.0,0.0,0,320.0,124.0,4.0],[152.0,0.0,4.0,178.0,4.0,64.0],[178.0,0.0,4.0,208.0,4.0,21.0],[178.0,0.0,51.0,208.0,4.0,64.0],[208.0,0.0,4.0,250.0,4.0,64.0],[250.0,0.0,4.0,280.0,4.0,21.0],[250.0,0.0,51.0,280.0,4.0,64.0],[280.0,0.0,4.0,318.0,4.0,64.0],[316.0,2.0,4.0,320.0,30.0,64.0],[316.0,30.0,4.0,320.0,60.0,21.0],[316.0,30.0,51.0,320.0,60.0,64.0],[316.0,60.0,4.0,320.0,122.0,64.0],[152.0,120.0,4.0,198.0,124.0,64.0],[198.0,120.0,4.0,228.0,124.0,21.0],[198.0,120.0,51.0,228.0,124.0,64.0],[228.0,120.0,4.0,248.0,124.0,64.0],[248.0,120.0,4.0,278.0,124.0,21.0],[248.0,120.0,51.0,278.0,124.0,64.0],[278.0,120.0,4.0,318.0,124.0,64.0],[238.4,2.0,4.0,241.6,50.0,64.0],[238.4,50.0,46.0,241.6,68.0,64.0],[238.4,68.0,4.0,241.6,122.0,64.0],[180.0,34.0,4.0,203.0,88.0,20.0]],"voids":[[152.0,60.32,0,153.15,63.68,4.0],[153.15,59.15,0,155.05,64.85,4.0]],"features":[],"joints":[{"kind":"mortise","mate":"GF-T1","axis":"x","cut_mm":152.0,"at_mm":62.0,"span_mm":[0.0,124.0],"clearance_mm":0.25,"rects_mm":[[152.0,60.32,153.15,63.68],[153.15,59.15,155.05,64.85]]}],"cups":[]}],
+"maquette-l/fdm_256/75":[
+{"id":"GF-T1","rotation":0,"slab":2.6666666666666665,"solid":[[0.0,0.0,0,213.33333333333334,82.66666666666667,2.6666666666666665],[0.0,82.66666666666667,0,101.33333333333333,157.33333333333334,2.6666666666666665],[1.3333333333333333,0.0,2.6666666666666665,10.666666666666668,2.6666666666666665,42.666666666666664],[10.666666666666668,0.0,2.6666666666666665,30.666666666666664,2.6666666666666665,14.0],[10.666666666666668,0.0,34.0,30.666666666666664,2.6666666666666665,42.666666666666664],[30.666666666666664,0.0,2.6666666666666665,61.333333333333336,2.6666666666666665,42.666666666666664],[61.333333333333336,0.0,30.666666666666668,73.33333333333333,2.6666666666666665,42.666666666666664],[73.33333333333333,0.0,2.6666666666666665,118.66666666666666,2.6666666666666665,42.666666666666664],[118.66666666666666,0.0,2.6666666666666665,138.66666666666669,2.6666666666666665,14.0],[118.66666666666666,0.0,34.0,138.66666666666669,2.6666666666666665,42.666666666666664],[138.66666666666669,0.0,2.6666666666666665,166.66666666666669,2.6666666666666665,42.666666666666664],[166.66666666666669,0.0,2.6666666666666665,186.66666666666669,2.6666666666666665,14.0],[166.66666666666669,0.0,34.0,186.66666666666669,2.6666666666666665,42.666666666666664],[186.66666666666669,0.0,2.6666666666666665,212.0,2.6666666666666665,42.666666666666664],[210.66666666666666,1.3333333333333333,2.6666666666666665,213.33333333333334,20.0,42.666666666666664],[210.66666666666666,20.0,2.6666666666666665,213.33333333333334,40.0,14.0],[210.66666666666666,20.0,34.0,213.33333333333334,40.0,42.666666666666664],[210.66666666666666,40.0,2.6666666666666665,213.33333333333334,81.33333333333333,42.666666666666664],[100.0,80.0,2.6666666666666665,132.0,82.66666666666666,42.666666666666664],[132.0,80.0,2.6666666666666665,152.0,82.66666666666666,14.0],[132.0,80.0,34.0,152.0,82.66666666666666,42.666666666666664],[152.0,80.0,2.6666666666666665,165.33333333333331,82.66666666666666,42.666666666666664],[165.33333333333331,80.0,2.6666666666666665,185.33333333333331,82.66666666666666,14.0],[165.33333333333331,80.0,34.0,185.33333333333331,82.66666666666666,42.666666666666664],[185.33333333333331,80.0,2.6666666666666665,212.0,82.66666666666666,42.666666666666664],[98.66666666666667,81.33333333333333,2.6666666666666665,101.33333333333333,108.0,42.666666666666664],[98.66666666666667,108.0,2.6666666666666665,101.33333333333333,128.0,14.0],[98.66666666666667,108.0,34.0,101.33333333333333,128.0,42.666666666666664],[98.66666666666667,128.0,2.6666666666666665,101.33333333333333,156.0,42.666666666666664],[1.3333333333333333,154.66666666666666,2.6666666666666665,18.666666666666664,157.33333333333334,42.666666666666664],[18.666666666666664,154.66666666666666,2.6666666666666665,38.66666666666667,157.33333333333334,14.0],[18.666666666666664,154.66666666666666,34.0,38.66666666666667,157.33333333333334,42.666666666666664],[38.66666666666667,154.66666666666666,2.6666666666666665,64.0,157.33333333333334,42.666666666666664],[64.0,154.66666666666666,2.6666666666666665,84.0,157.33333333333334,14.0],[64.0,154.66666666666666,34.0,84.0,157.33333333333334,42.666666666666664],[84.0,154.66666666666666,2.6666666666666665,100.0,157.33333333333334,42.666666666666664],[0.0,1.3333333333333333,2.6666666666666665,2.6666666666666665,25.333333333333332,42.666666666666664],[0.0,25.333333333333332,2.6666666666666665,2.6666666666666665,45.333333333333336,14.0],[0.0,25.333333333333332,34.0,2.6666666666666665,45.333333333333336,42.666666666666664],[0.0,45.333333333333336,2.6666666666666665,2.6666666666666665,68.0,42.666666666666664],[0.0,68.0,2.6666666666666665,2.6666666666666665,88.0,14.0],[0.0,68.0,34.0,2.6666666666666665,88.0,42.666666666666664],[0.0,88.0,2.6666666666666665,2.6666666666666665,113.33333333333333,42.666666666666664],[0.0,113.33333333333333,2.6666666666666665,2.6666666666666665,133.33333333333334,14.0],[0.0,113.33333333333333,34.0,2.6666666666666665,133.33333333333334,42.666666666666664],[0.0,133.33333333333334,2.6666666666666665,2.6666666666666665,156.0,42.666666666666664],[98.93333333333334,1.3333333333333333,2.6666666666666665,101.06666666666666,28.0,42.666666666666664],[98.93333333333334,28.0,30.666666666666668,101.06666666666666,40.0,42.666666666666664],[98.93333333333334,40.0,2.6666666666666665,101.06666666666666,81.33333333333333,42.666666666666664],[1.3333333333333333,80.26666666666667,2.6666666666666665,100.0,82.39999999999999,42.666666666666664],[158.93333333333334,1.3333333333333333,2.6666666666666665,161.06666666666666,33.333333333333336,42.666666666666664],[158.93333333333334,33.333333333333336,30.666666666666668,161.06666666666666,45.333333333333336,42.666666666666664],[158.93333333333334,45.333333333333336,2.6666666666666665,161.06666666666666,81.33333333333333,42.666666666666664],[12.0,112.0,2.6666666666666665,43.333333333333336,135.33333333333334,10.0],[70.0,94.66666666666667,2.6666666666666665,83.33333333333333,137.33333333333334,14.666666666666666],[120.0,22.666666666666668,2.6666666666666665,135.33333333333334,58.666666666666664,13.333333333333332]],"voids":[],"features":[],"joints":[],"cups":[]}],
+"maquette-l/fdm_256/100":[
+{"id":"GF-T1","rotation":0,"slab":2.0,"solid":[[0.0,0.0,0,160.0,62.0,2.0],[0.0,62.0,0,76.0,118.0,2.0],[1.0,0.0,2.0,8.0,2.0,32.0],[8.0,0.0,2.0,23.0,2.0,10.5],[8.0,0.0,25.5,23.0,2.0,32.0],[23.0,0.0,2.0,46.0,2.0,32.0],[46.0,0.0,23.0,55.0,2.0,32.0],[55.0,0.0,2.0,89.0,2.0,32.0],[89.0,0.0,2.0,104.0,2.0,10.5],[89.0,0.0,25.5,104.0,2.0,32.0],[104.0,0.0,2.0,125.0,2.0,32.0],[125.0,0.0,2.0,140.0,2.0,10.5],[125.0,0.0,25.5,140.0,2.0,32.0],[140.0,0.0,2.0,159.0,2.0,32.0],[158.0,1.0,2.0,160.0,15.0,32.0],[158.0,15.0,2.0,160.0,30.0,10.5],[158.0,15.0,25.5,160.0,30.0,32.0],[158.0,30.0,2.0,160.0,61.0,32.0],[75.0,60.0,2.0,99.0,62.0,32.0],[99.0,60.0,2.0,114.0,62.0,10.5],[99.0,60.0,25.5,114.0,62.0,32.0],[114.0,60.0,2.0,124.0,62.0,32.0],[124.0,60.0,2.0,139.0,62.0,10.5],[124.0,60.0,25.5,139.0,62.0,32.0],[139.0,60.0,2.0,159.0,62.0,32.0],[74.0,61.0,2.0,76.0,81.0,32.0],[74.0,81.0,2.0,76.0,96.0,10.5],[74.0,81.0,25.5,76.0,96.0,32.0],[74.0,96.0,2.0,76.0,117.0,32.0],[1.0,116.0,2.0,14.0,118.0,32.0],[14.0,116.0,2.0,29.0,118.0,10.5],[14.0,116.0,25.5,29.0,118.0,32.0],[29.0,116.0,2.0,48.0,118.0,32.0],[48.0,116.0,2.0,63.0,118.0,10.5],[48.0,116.0,25.5,63.0,118.0,32.0],[63.0,116.0,2.0,75.0,118.0,32.0],[0.0,1.0,2.0,2.0,19.0,32.0],[0.0,19.0,2.0,2.0,34.0,10.5],[0.0,19.0,25.5,2.0,34.0,32.0],[0.0,34.0,2.0,2.0,51.0,32.0],[0.0,51.0,2.0,2.0,66.0,10.5],[0.0,51.0,25.5,2.0,66.0,32.0],[0.0,66.0,2.0,2.0,85.0,32.0],[0.0,85.0,2.0,2.0,100.0,10.5],[0.0,85.0,25.5,2.0,100.0,32.0],[0.0,100.0,2.0,2.0,117.0,32.0],[74.2,1.0,2.0,75.8,21.0,32.0],[74.2,21.0,23.0,75.8,30.0,32.0],[74.2,30.0,2.0,75.8,61.0,32.0],[1.0,60.2,2.0,75.0,61.8,32.0],[119.2,1.0,2.0,120.8,25.0,32.0],[119.2,25.0,23.0,120.8,34.0,32.0],[119.2,34.0,2.0,120.8,61.0,32.0],[9.0,84.0,2.0,32.5,101.5,7.5],[52.5,71.0,2.0,62.5,103.0,11.0],[90.0,17.0,2.0,101.5,44.0,10.0]],"voids":[],"features":[],"joints":[],"cups":[]}]
+}}
+</script>
+<script id="geometry">
+"use strict";
+// Mesh the same compressed solids used by the Python compiler. Face patches
+// for sockets, pins and through holes share every edge with the surrounding grid.
+const numeric = (a,b) => a-b;
+const snap = x => Math.round(x * 1e8) / 1e8;
+const distinct = xs => [...new Set(xs.map(snap))].sort(numeric);
+const encoder = new TextEncoder();
+
+// Merge equal runs in both directions, so that a small bore does not
+// propagate thin facets across the entire storey.
+function stripes(flat,nu,nv,transpose) {
+  let previous=new Map();
+  const runs=[];
+  const value=(i,j)=>transpose?flat[j*nu+i]:flat[i*nv+j];
+  for(let i=0;i<nu;i++) {
+    const current=new Map();
+    for(let a=0,b=1;b<=nv;b++) {
+      const sign=value(i,a);
+      if(b<nv && value(i,b)===sign) continue;
+      if(sign) {
+        const key=[sign,a,b].join(",");
+        let run=previous.get(key);
+        if(run) run[3]=i+1;
+        else {run=[sign,i,a,i+1,b];runs.push(run);}
+        current.set(key,run);
+      }
+      a=b;
+    }
+    previous=current;
+  }
+  return transpose?runs.map(([s,a,b,c,d])=>[s,b,a,d,c]):runs;
+}
+function planarFaces(axes,occupied,patch,seeds,points,vertex,tri,slab) {
+  const lines=new Map(), quads=[], dims=axes.map(a=>a.length-1);
+  const lineId=(i,p)=>[i,p[(i+1)%3],p[(i+2)%3]].join(",");
+  function record(p) {
+    for(let i=0;i<3;i++) {
+      const id=lineId(i,p);
+      if(!lines.has(id)) lines.set(id,new Set());
+      lines.get(id).add(p[i]);
+    }
+    return p;
+  }
+  for(const [a,b,c,d,z] of seeds) {
+    for(let x=a;x<=c;x++) {record([x,b,z]);record([x,d,z]);}
+    for(let y=b;y<=d;y++) {record([a,y,z]);record([c,y,z]);}
+  }
+  for(let axis=0;axis<3;axis++) {
+    const u=(axis+1)%3,v=(axis+2)%3,nu=dims[u],nv=dims[v];
+    const flat=new Int8Array(nu*nv), p=[0,0,0];
+    const priority=([,a,b,c,d])=>{
+      const w=axes[u][c]-axes[u][a], h=axes[v][d]-axes[v][b];
+      return w*h*Math.min(1,Math.min(w,h)/1.2);
+    };
+    for(let level=0;level<=dims[axis];level++) {
+      for(let a=0;a<nu;a++) for(let b=0;b<nv;b++) {
+        p[u]=a; p[v]=b; p[axis]=level-1;
+        const lo=level?occupied(p):0; p[axis]=level;
+        const hi=level<dims[axis]?occupied(p):0;
+        flat[a*nv+b]=axis===2 && patch.has((a*nv+b)*(dims[2]+1)+level)?0:lo-hi;
+      }
+      while(flat.some(Boolean)) {
+        const runs=stripes(flat,nu,nv,false).concat(stripes(flat,nv,nu,true));
+        next: for(const [sign,a,b,c,d] of runs.sort((x,y)=>priority(y)-priority(x))) {
+          for(let i=a;i<c;i++) for(let j=b;j<d;j++) if(flat[i*nv+j]!==sign) continue next;
+          for(let i=a;i<c;i++) flat.fill(0,i*nv+b,i*nv+d);
+          const corners=[[a,b],[c,b],[c,d],[a,d]].map(([x,y])=>{
+            const q=[0,0,0];q[axis]=level;q[u]=x;q[v]=y;
+            return record(q);
+          });
+          quads.push({axis,level,u,v,sign,corners});
+        }
+      }
+    }
+  }
+  function edge(a,b) {
+    const i=a.findIndex((v,k)=>v!==b[k]),lo=Math.min(a[i],b[i]),hi=Math.max(a[i],b[i]);
+    const ticks=[...lines.get(lineId(i,a))].filter(t=>t>=lo&&t<=hi).sort(a[i]<b[i]?numeric:(x,y)=>y-x);
+    const p=a.map((t,k)=>axes[k][t]);
+    return ticks.map(t=>{p[i]=axes[i][t];return vertex(...p);});
+  }
+  const distance=(a,b)=>Math.hypot(points[3*a]-points[3*b],points[3*a+1]-points[3*b+1],points[3*a+2]-points[3*b+2]);
+  const planes=new Map();
+  for(const {axis,level,u,v,sign,corners} of quads) {
+    const key=[axis,level,sign].join(",");
+    if(!planes.has(key)) planes.set(key,{u,v,sign,faces:[]});
+    const faces=planes.get(key).faces;
+    const sides=corners.map((a,i)=>edge(a,corners[(i+1)%4]));
+    for(const k of [0,2]) {
+      const a=sides[k],b=sides[(k+3)%4].toReversed();
+      let i=1,j=1;
+      faces.push([a[0],a[i],b[j]]);
+      while(i+1<a.length || j+1<b.length) {
+        if(j+1===b.length || (i+1<a.length && distance(a[0],a[i+1])<=distance(a[0],b[j+1]))) {
+          faces.push([a[i],a[i+1],b[j]]);i++;
+        } else {faces.push([a[i],b[j+1],b[j]]);j++;}
+      }
+    }
+  }
+  // Only flip an internal diagonal if both resulting triangles improve
+  // the smaller altitude and preserve winding on this plane.
+  const n=points.length/3;
+  for(const {u,v,sign,faces} of planes.values()) {
+    const edges=new Map(),pending=[];
+    const altitude=(a,b,c)=>{
+      const area=(points[3*b+u]-points[3*a+u])*(points[3*c+v]-points[3*a+v])
+                -(points[3*b+v]-points[3*a+v])*(points[3*c+u]-points[3*a+u]);
+      return area/Math.max(distance(a,b),distance(a,c),distance(b,c));
+    };
+    const setFace=(f,index)=>{
+      faces[index]=f;
+      for(let k=0;k<3;k++) {
+        const key=f[k]*n+f[(k+1)%3];
+        edges.set(key,[index,f[(k+2)%3]]);pending.push(key);
+      }
+    };
+    faces.forEach(setFace);
+    while(pending.length) {
+      const key=pending.pop(),a=Math.floor(key/n),b=key%n,back=b*n+a;
+      if(!edges.has(key)||!edges.has(back)) continue;
+      const [i,c]=edges.get(key),[j,d]=edges.get(back);
+      const old=Math.min(altitude(a,b,c),altitude(b,a,d));
+      if(old>=1.2 || Math.min(altitude(c,d,b),altitude(d,c,a))<=old+1e-8) continue;
+      edges.delete(key);edges.delete(back);
+      setFace([c,d,b],i); setFace([d,c,a],j);
+    }
+    for(const [a,b,c] of faces) {
+      const z=Math.max(points[3*a+2],points[3*b+2],points[3*c+2]);
+      tri(a,b,c,sign<0,z<=slab+1e-5?0:1);
+    }
+  }
+}
+
+function meshTile(recipe, vent, safe) {
+  const {solid,voids,rotation} = recipe;
+  const features = recipe.features.filter(f => f[6] !== "bore" || vent);
+  const axes = [0,1,2].map(i => {
+    const xs = solid.concat(voids).flatMap(b => [b[i],b[i+3]]);
+    if(i < 2) for(const f of features) xs.push(f[i]-f[2]-.1, f[i]+f[2]+.1);
+    return distinct(xs);
+  });
+  const [xs,ys,zs] = axes;
+  const center = [(xs[0]+xs.at(-1))/2,(ys[0]+ys.at(-1))/2,0];
+  const [nx,ny,nz] = axes.map(x => x.length-1);
+  const cells = new Uint8Array(nx*ny*nz);
+  const index = (x,y,z) => (x*ny+y)*nz+z;
+  const coordinate = (x,i) => axes[i%3].indexOf(snap(x));
+  function fill(bounds,value) {
+    const [a,b,c,d,e,f] = bounds.map(coordinate);
+    for(let x=a;x<d;x++) for(let y=b;y<e;y++) for(let z=c;z<f;z++) cells[index(x,y,z)] = value;
+  }
+  solid.forEach(b => fill(b,1));
+  voids.forEach(b => fill(b,0));
+  const points = [], faces = [], kinds = [], vertices = new Map(), patch = new Set(), seeds = [];
+  const vertex = (x,y,z) => {
+    x = Math.fround(snap(x-center[0]));
+    y = Math.fround(snap(y-center[1]));
+    z = Math.fround(snap(z));
+    const key = x+","+y+","+z;
+    if(vertices.has(key)) return vertices.get(key);
+    const id = points.length/3;
+    points.push(x,y,z);
+    vertices.set(key,id);
+    return id;
+  };
+  function tri(a,b,c,flip,kind) {
+    if(flip) faces.push(c,b,a);
+    else faces.push(a,b,c);
+    kinds.push(kind);
+  }
+  for(const [x,y,r,tip,z,h,type] of features) {
+    const half = r+.1, invert = type !== "pin", through = type === "bore";
+    const [a,b,d,e] = [x-half,y-half,x+half,y+half].map((v,i) => coordinate(v,i%2));
+    const planes = through ? [z,z+h] : [z];
+    const circles = [r,tip].map((radius,level) => Array.from({length:32},(_,k) => {
+      const angle = (k-12)*Math.PI/16;
+      return vertex(x+radius*Math.cos(angle),y+radius*Math.sin(angle),z+h*level);
+    }));
+    planes.forEach((base,level) => {
+      const plane = coordinate(base,2);
+      seeds.push([a,b,d,e,plane]);
+      for(let i=a;i<d;i++) for(let j=b;j<e;j++) patch.add((i*ny+j)*(nz+1)+plane);
+      const edges = [
+        xs.slice(a,d+1).map(t=>vertex(t,ys[b],base)), ys.slice(b,e+1).map(t=>vertex(xs[d],t,base)),
+        xs.slice(a,d+1).reverse().map(t=>vertex(t,ys[e],base)), ys.slice(b,e+1).reverse().map(t=>vertex(xs[a],t,base))
+      ];
+      const ring = circles[level], flip = level===0 && invert;
+      edges.forEach((edge,side) => {
+        const mid=side*8+4;
+        for(let i=1;i<edge.length;i++) tri(edge[i-1],edge[i],ring[mid],flip,level || invert ? 0 : 1);
+        for(let i=mid-4;i<mid+4;i++) tri(i<mid ? edge[0] : edge.at(-1),ring[(i+1)%32],ring[i],flip,level || invert ? 0 : 1);
+      });
+    });
+    const [foot,head] = circles;
+    for(let k=0;k<32;k++) {
+      const j=(k+1)%32;
+      tri(foot[k],foot[j],head[j],invert,through ? 3 : 2);
+      tri(foot[k],head[j],head[k],invert,through ? 3 : 2);
+      if(!through) tri(head[k],head[j],vertex(x,y,z+h),invert,2);
+    }
+  }
+  planarFaces(axes,([x,y,z])=>cells[index(x,y,z)],patch,seeds,points,vertex,tri,recipe.slab);
+  const count=faces.length/3, normals = new Float32Array(faces.length);
+  let volume=0, bottom=Infinity, top=-Infinity;
+  for(let i=0;i<faces.length;i+=3) {
+    const a=3*faces[i],b=3*faces[i+1],c=3*faces[i+2];
+    const u=points[b]-points[a],v=points[b+1]-points[a+1],w=points[b+2]-points[a+2];
+    const l=points[c]-points[a],m=points[c+1]-points[a+1],n=points[c+2]-points[a+2];
+    const x=v*n-w*m,y=w*l-u*n,z=u*m-v*l,len=Math.hypot(x,y,z);
+    if(!(len>2e-9)) throw new Error("Degenerate triangle in "+recipe.id);
+    normals[i]=x/len; normals[i+1]=y/len; normals[i+2]=z/len;
+    volume+=(points[a]*x+points[a+1]*y+points[a+2]*z)/6;
+    bottom=Math.min(bottom,points[a+2]); top=Math.max(top,points[a+2]);
+  }
+  const size = [Math.fround(xs.at(-1)-xs[0]),Math.fround(ys.at(-1)-ys[0]),top];
+  if(rotation) [size[0],size[1]]=[size[1],size[0]];
+  if(bottom!==0 || !(volume>0) || size.some((s,i)=>s>safe[i])) throw new Error("Plate fit failed on "+recipe.id);
+  return {recipe,center,size,count,volume,features,points:new Float32Array(points),
+          faces:new Uint32Array(faces),kinds:new Uint8Array(kinds),normals};
+}
+
+function buildKit(data,model,printer,scale,vent=true) {
+  const profile = data.profiles[printer], safe=profile.safe_mm;
+  const parts=data.kits[[model,printer,scale].join("/")].map(r=>meshTile(r,vent,safe));
+  const plates=[];
+  for(const part of parts.toSorted((a,b)=>b.size[0]*b.size[1]-a.size[0]*a.size[1])) {
+    const [w,h]=part.size;
+    place: for(let i=0;i<=plates.length;i++) {
+      const used=plates[i]??[];
+      const xs=[0,...used.map(t=>t.origin[0]+t.size[0]+2)].sort(numeric);
+      const ys=[0,...used.map(t=>t.origin[1]+t.size[1]+2)].sort(numeric);
+      for(const y of ys) for(const x of xs) {
+        if(x+w>safe[0] || y+h>safe[1] || used.some(({origin:[a,b],size:[u,v]})=>
+          x<a+u+2 && x+w+2>a && y<b+v+2 && y+h+2>b)) continue;
+        part.batch=i+1; part.origin=[x,y];
+        used.push(part); plates[i]=used;
+        break place;
+      }
+    }
+  }
+  const cups=parts.reduce((n,t)=>n+t.recipe.cups.length,0);
+  const bores=parts.reduce((n,t)=>n+t.features.filter(f=>f[6]==="bore").length,0);
+  const ml=parts.reduce((v,t)=>v+t.volume,0)/1000;
+  return {model,printer,scale,profile,parts,plates,cups,bores,ml,passed:bores===cups*2};
+}
+
+// Check exact edge orientation and a single cyclic link per vertex before writing.
+function binarySTL(t) {
+  const {points,faces,normals,recipe,count}=t;
+  const bytes=new Uint8Array(84+count*50), view=new DataView(bytes.buffer);
+  bytes.set(encoder.encode("ArchLux | "+recipe.id+" | mm"));
+  view.setUint32(80,count,true);
+  const links=Array.from({length:points.length/3},()=>new Map());
+  let offset=84;
+  function write(x,y,z) {
+    view.setFloat32(offset,recipe.rotation ? -y : x,true);
+    view.setFloat32(offset+4,recipe.rotation ? x : y,true);
+    view.setFloat32(offset+8,z,true); offset+=12;
+  }
+  for(let i=0;i<faces.length;i+=3) {
+    write(normals[i],normals[i+1],normals[i+2]);
+    for(let j=0;j<3;j++) {
+      const a=faces[i+j], b=faces[i+(j+1)%3], c=faces[i+(j+2)%3];
+      if(links[a].has(b)) throw new Error("Non-manifold edge in "+recipe.id);
+      links[a].set(b,c);
+      write(points[3*a],points[3*a+1],points[3*a+2]);
+    }
+    offset+=2;
+  }
+  const seen=new Set([0]);
+  for(const a of seen) {
+    const fan=links[a], start=fan.keys().next().value;
+    let next=start;
+    for(let k=0;k<fan.size;k++) {
+      if(!links[next]?.has(a) || (k>0 && next===start)) throw new Error("Broken fan in "+recipe.id);
+      seen.add(next); next=fan.get(next);
+    }
+  }
+  if(seen.size!==links.length) throw new Error("Disconnected shells in "+recipe.id);
+  return bytes;
+}
+
+function manifest(kit) {
+  const resin=kit.profile.process==="MSLA";
+  return {
+    gate:"G33",passed:kit.passed,scale:kit.scale,printer:kit.printer,profile:kit.profile,
+    tile_count:kit.parts.length,batch_count:kit.plates.length,volume_ml:kit.ml,
+    resin_ml:resin?kit.ml:0,mass_g:resin?kit.ml*1.12:null,suction_cups_detected:kit.cups,
+    vent_count:kit.bores,unrelieved_cups:kit.cups-kit.bores/2,
+    batches:kit.plates.map(plate=>plate.map(t=>t.recipe.id)),
+    parts:kit.parts.map(t=>{
+      const r=t.recipe;
+      function fits(kind) {
+        return t.features.filter(f=>f[6]===kind).map(([x,y,r,tip,base,height],i)=>({
+          xy_mm:[x-t.center[0],y-t.center[1]],radius_mm:r,tip_radius_mm:tip,height_mm:height,
+          ...kind==="bore" ? {base_z_mm:base,diameter_mm:2.6,purpose:i%2?"drain":"vent"} : {}
+        }));
+      }
+      return {tile_id:r.id,file:r.id+".stl",storey:r.id.split("-")[0],rotation_deg:r.rotation,
+        center_mm:t.center.slice(0,2),plate_origin_mm:t.origin,batch:t.batch,size_mm:t.size,
+        triangle_count:t.count,volume_mm3:t.volume,joints:r.joints,cups:r.cups,
+        vents:fits("bore"),pins:fits("pin"),sockets:fits("socket")};
+    })
+  };
+}
+
+// Store-only ZIP. Fixed DOS date and stable file order keep repeat downloads identical.
+function crc32(bytes) {
+  let c=-1;
+  for(const byte of bytes) {
+    c^=byte;
+    for(let k=0;k<8;k++) c=(c>>>1)^((c&1)?0xedb88320:0);
+  }
+  return (c^-1)>>>0;
+}
+function archive(kit) {
+  if(!kit.passed) throw new Error("Relieve all suction cups before exporting.");
+  const files=kit.parts.map(t=>[t.recipe.id+".stl",binarySTL(t)]);
+  files.push(["manifest.json",encoder.encode(JSON.stringify(manifest(kit),null,2))]);
+  const payload=[], directory=[];
+  let offset=0,dirSize=0;
+  for(const [filename,bytes] of files) {
+    const name=encoder.encode(filename), local=new Uint8Array(30+name.length), l=new DataView(local.buffer);
+    l.setUint32(0,0x04034b50,true); l.setUint16(4,20,true); l.setUint16(12,33,true);
+    l.setUint32(14,crc32(bytes),true); l.setUint32(18,bytes.length,true); l.setUint32(22,bytes.length,true);
+    l.setUint16(26,name.length,true); local.set(name,30);
+    const central=new Uint8Array(46+name.length), d=new DataView(central.buffer);
+    d.setUint32(0,0x02014b50,true); d.setUint16(4,20,true);
+    central.set(local.subarray(4,30),6); d.setUint32(42,offset,true); central.set(name,46);
+    payload.push(local,bytes); directory.push(central);
+    offset+=local.length+bytes.length; dirSize+=central.length;
+  }
+  const end=new Uint8Array(22), e=new DataView(end.buffer);
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true);
+  e.setUint32(12,dirSize,true); e.setUint32(16,offset,true);
+  return new Blob([...payload,...directory,end],{type:"application/zip"});
+}
+
+function generate(input) {
+  const {data,model,printer,scale,vent}=input;
+  const kit=buildKit(data,model,printer,scale,vent);
+  return {kit,zip:kit.passed ? archive(kit) : null};
+}
+if(typeof WorkerGlobalScope!=="undefined") {
+  self.onmessage=({data})=>{
+    try { self.postMessage({job:data.job,...generate(data)}); }
+    catch(error) { self.postMessage({job:data.job,error:error.message}); }
+  };
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("recipes").textContent);
+const view=$("view"),ctx=view.getContext("2d"),raster=document.createElement("canvas");
+const buffer=raster.getContext("2d");
+const rad=Math.PI/180;
+let kit, zip, job=0, worker, plate=false, yaw=32, pitch=31, zoom=1, frame=0, resting=0;
+let depth, image, pixels, drag;
+const fmt=n=>n.toFixed(1);
+const show=(id,text)=>{$(id).textContent=text;};
+function fail(error) {
+  $("fault").hidden=false;
+  show("fault",String(error.message||error));
+  $("download").disabled=true;
+}
+function save(blob,name) {
+  const link=document.createElement("a");
+  link.download=name; link.href=URL.createObjectURL(blob);
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+function populateFocus() {
+  const menu=$("focus");
+  show("focusLabel",plate?"Plate batch":"Storey or tile");
+  $("explode").parentElement.hidden=plate;
+  if(plate) {
+    menu.replaceChildren(...kit.plates.map((items,i)=>new Option(
+      "Plate "+(i+1)+" · "+items.map(t=>t.recipe.id).join(", "),String(i))));
+  } else {
+    const levels=kit.model==="maquette"?[new Option("Ground floor","GF"),new Option("First floor","1F")]:[];
+    menu.replaceChildren(new Option("All storeys","all"),...levels,...kit.parts.map((t,i)=>new Option(
+      t.recipe.id+" · "+t.size.map(fmt).join(" × "),String(i))));
+  }
+}
+function update({data:result}) {
+  if(result.job!==job) return;
+  if(result.error) return fail(result.error);
+  kit=result.kit; zip=result.zip;
+  const resin=kit.profile.process==="MSLA";
+  $("badge").classList.toggle("hold",!kit.passed);
+  show("badge",kit.passed?"G33 PASS":"G33 HOLD");
+  show("tiles",kit.parts.length); show("batches",kit.plates.length);
+  show("volumeName",resin?"Cured resin":"Solid volume"); show("volume",fmt(kit.ml)+" mL");
+  show("massName",resin?"Est. mass":"Layer height");
+  show("mass",resin?fmt(kit.ml*1.12)+" g":kit.profile.layer_height_mm.toFixed(2)+" mm");
+  let note="FDM · No resin cup check. Volume assumes a fully solid print.";
+  if(resin) note=kit.cups ? (kit.passed ? kit.cups+" suction cup"+(kit.cups===1?"":"s")+" relieved · "+kit.bores+" bores Ø2.6 mm."
+      : kit.cups+" unvented. Enable relief pairs to export.") : "No suction cups in this tile orientation.";
+  show("cups",note);
+  const pairs=kit.parts.reduce((n,t)=>n+t.recipe.joints.length,0)/2;
+  show("description","Drag to orbit, or use the camera buttons. "+(pairs?
+    pairs+" T-shaped keys locate the seams with "+kit.profile.seam_clearance_mm.toFixed(2)+" mm clearance per side. ":
+    "Each storey fits a single plate. ")+(kit.model==="maquette"?"Three tapered pins register the upper floor.":"The open court is excluded from the slab."));
+  show("slicer",resin?
+    "Allow for supports below the slab and keep bore mouths open. Check orientation and supports in your slicer. Mass uses 1.12 g/mL and excludes supports.":
+    "Orient the flat base on the plate. Check bridges and confirm the fit with a test print. Plate estimates allow 2 mm between parts.");
+  $("keyLegend").hidden=!pairs || !$("seams").checked;
+  $("ventLegend").hidden=!kit.bores;
+  $("pinLegend").hidden=kit.model!=="maquette";
+  $("download").disabled=!kit.passed;
+  $("parts").replaceChildren(...kit.parts.map(t=>{
+    const tr=document.createElement("tr");
+    [t.recipe.id,t.batch,t.size.map(fmt).join(" × "),t.recipe.joints.length,
+      t.features.filter(f=>f[6]==="bore").length,fmt(t.volume/1000)].forEach((value,i)=>{
+      const cell=document.createElement(i?"td":"th");
+      if(!i) cell.scope="row";
+      cell.textContent=value; tr.append(cell);
+    });
+    const cell=document.createElement("td"),button=document.createElement("button");
+    button.type="button"; button.textContent="STL"; button.disabled=!kit.passed;
+    button.setAttribute("aria-label","STL for "+t.recipe.id);
+    button.addEventListener("click",()=>save(new Blob([binarySTL(t)],{type:"model/stl"}),t.recipe.id+".stl"));
+    cell.append(button); tr.append(cell);
+    return tr;
+  }));
+  populateFocus(); schedule(false);
+}
+function rebuild() {
+  const printer=$("printer").value, profile=data.profiles[printer], resin=profile.process==="MSLA";
+  const model=$("model").value,scale=Number($("settings").elements.scale.value);
+  $("vent").disabled=!resin; $("download").disabled=true; $("fault").hidden=true;
+  $("parts").replaceChildren();
+  show("envelope","Safe "+profile.safe_mm.join("×")+" mm"+(resin?" · "+profile.xy_pitch_mm+" mm XY":""));
+  show("badge","Checking");
+  const input={job:++job,data,model,printer,scale,vent:$("vent").checked};
+  if(worker) return worker.postMessage(input);
+  try { update({data:{job,...generate(input)}}); } catch(e) { fail(e); }
+}
+// A local worker keeps the controls responsive during triangulation and ZIP
+// assembly. Opening this file in a restrictive viewer still works synchronously.
+if(typeof Worker!=="undefined") {
+  const url=URL.createObjectURL(new Blob([$("geometry").textContent],{type:"text/javascript"}));
+  try {
+    worker=new Worker(url); worker.onmessage=update;
+    worker.onerror=()=>{worker.terminate();worker=null;rebuild();};
+  } catch { worker=null; }
+  URL.revokeObjectURL(url);
+}
+
+// Orthographic CPU depth buffer, also used on devices without a WebGL context.
+// Only camera and control changes schedule frames. Models stay in print mm.
+const tones=[[226,215,193],[251,249,238],[84,112,131],[12,115,96]];
+function triangleMesh(part,project,offset,rotated,width,height) {
+  const {points,faces,normals,kinds}=part, p=new Float32Array(points.length);
+  for(let i=0;i<points.length;i+=3) {
+    const x=points[i],y=points[i+1];
+    const pos=project(offset[0]+(rotated?-y:x),offset[1]+(rotated?x:y),offset[2]+points[i+2]);
+    p[i]=pos[0]; p[i+1]=pos[1]; p[i+2]=pos[2];
+  }
+  for(let i=0;i<faces.length;i+=3) {
+    const a=faces[i]*3,b=faces[i+1]*3,c=faces[i+2]*3;
+    const x=p[a],y=p[a+1],z=p[a+2],u=p[b]-x,v=p[b+1]-y,l=p[c]-x,m=p[c+1]-y;
+    const determinant=u*m-v*l;
+    if(determinant>=-1e-6) continue;
+    const x0=Math.max(0,Math.ceil(Math.min(x,p[b],p[c]))), x1=Math.min(width-1,Math.max(x,p[b],p[c]));
+    const y0=Math.max(0,Math.ceil(Math.min(y,p[b+1],p[c+1]))), y1=Math.min(height-1,Math.max(y,p[b+1],p[c+1]));
+    const normalX=rotated?-normals[i+1]:normals[i], normalY=rotated?normals[i]:normals[i+1];
+    const shade=.73-.125*normalX-.092*normalY+.26*normals[i+2], color=tones[kinds[i/3]];
+    const rgb=0xff000000 | (shade*color[0]) | ((shade*color[1])<<8) | ((shade*color[2])<<16);
+    const da=p[b+2]-z, db=p[c+2]-z;
+    for(let row=y0;row<=y1;row++) {
+      const sy=row-y;
+      let k=row*width+x0;
+      for(let col=x0;col<=x1;col++,k++) {
+        const sx=col-x,t=sx*m-sy*l,q=sy*u-sx*v;
+        if(t>1e-6 || q>1e-6 || t+q<determinant-1e-6) continue;
+        const value=z+(t*da+q*db)/determinant;
+        if(value>depth[k]) {depth[k]=value;pixels[k]=rgb;}
+      }
+    }
+  }
+}
+function shadeEdges(w,h,ratio) {
+  const rgba=image.data, distance=Math.max(3,Math.round(5*ratio));
+  for(let y=1;y<h-1;y++) for(let x=1,i=y*w+1;x<w-1;x++,i++) {
+    if(!pixels[i]) continue;
+    const v=depth[i];
+    // Fine silhouette and contact shadows at depth discontinuities.
+    let a=1;
+    if(v-Math.min(depth[i-1],depth[i+1],depth[i-w],depth[i+w])>3) a=.68;
+    if(Math.max(depth[i-1],depth[i+1],depth[i-w],depth[i+w])-v>3) a*=.73;
+    if(x>=distance && y>=distance && (depth[i-distance]-v>distance || depth[i-w*distance]-v>distance)) a*=.89;
+    if(a!==1) {
+      const k=i*4;
+      rgba[k]*=a; rgba[k+1]*=a; rgba[k+2]*=a;
+    }
+  }
+}
+function render(moving) {
+  if(!kit) return;
+  const W=view.clientWidth,H=view.clientHeight;
+  if(!W || !H) return;
+  const ratio=moving ? .95 : Math.min(2.4,Math.max(1.65,window.devicePixelRatio));
+  const w=Math.round(W*ratio), h=Math.round(H*ratio);
+  if(view.width!==w || view.height!==h || !image) {
+    view.width=raster.width=w; view.height=raster.height=h;
+    image=buffer.createImageData(w,h); pixels=new Uint32Array(image.data.buffer);
+    depth=new Float32Array(w*h);
+  }
+  depth.fill(-Infinity); pixels.fill(0); ctx.clearRect(0,0,w,h);
+  const focus=$("focus").value, choice=Number(focus);
+  const storey=focus==="GF" || focus==="1F";
+  const picked=plate?kit.plates[choice]:focus==="all"?kit.parts:
+      storey?kit.parts.filter(t=>t.recipe.id.startsWith(focus)):[kit.parts[choice]];
+  if(!picked?.[0]) return;
+  $("explode").disabled=picked.length===1;
+  const exploded=plate || picked.length===1?0:Number($("explode").value)/100;
+  const [pw,ph]=kit.profile.safe_mm, dist=75/kit.scale;
+  const ca=Math.cos(yaw*rad),sa=Math.sin(yaw*rad),se=Math.sin(pitch*rad),ce=Math.cos(pitch*rad);
+  const raw=(x,y,z)=>[ca*x+sa*y,(sa*x-ca*y)*se-z*ce,(sa*x-ca*y)*ce+z*se];
+  const entries=picked.map(t=>{
+    const upper=t.recipe.id.startsWith("1F");
+    const offset=plate?[t.origin[0]+t.size[0]/2,t.origin[1]+t.size[1]/2,0]:
+        [t.center[0]*(1+.13*exploded)-(upper?dist*26*exploded:0),
+         t.center[1]*(1+.13*exploded)+(upper?dist*8*exploded:0),
+         upper?(3200/kit.scale+dist*72*exploded):0];
+    const rotated=plate && t.recipe.rotation!==0;
+    return {t,offset,rotated,locate:(x,y,z)=>{
+      const a=x-t.center[0], b=y-t.center[1];
+      return [offset[0]+(rotated?-b:a),offset[1]+(rotated?a:b),offset[2]+z];
+    }};
+  });
+  const bounds=[];
+  for(const {t,offset:[x,y,z]} of entries) {
+    const swap=!plate && t.recipe.rotation!==0;
+    for(const i of [-.5,.5]) for(const j of [-.5,.5]) for(const k of [0,1])
+      bounds.push(raw(x+i*t.size[swap?1:0],y+j*t.size[swap?0:1],z+k*t.size[2]));
+  }
+  if(plate) for(const x of [0,pw]) for(const y of [0,ph]) bounds.push(raw(x,y,0));
+  const limits=[0,1].map(i=>[Math.min(...bounds.map(p=>p[i])),Math.max(...bounds.map(p=>p[i]))]);
+  const [[x0,x1],[y0,y1]]=limits;
+  const scale=zoom*Math.min(w*.89/(x1-x0),(h-92*ratio)/(y1-y0));
+  const dx=w*.5-(x1+x0)*scale/2,dy=h*.5-(y1+y0)*scale/2;
+  function project(x,y,z) {
+    const [u,v,d]=raw(x,y,z);
+    return [dx+scale*u,dy+scale*v,d*scale];
+  }
+  function path(pts) {
+    ctx.beginPath();
+    pts.forEach((p,i)=>{const [x,y]=project(...p);if(i) ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+  }
+  ctx.save();
+  if(plate) {
+    path([[0,0,0],[pw,0,0],[pw,ph,0],[0,ph,0]]); ctx.closePath();
+    ctx.fillStyle="#dadfdc"; ctx.fill(); ctx.lineWidth=1.3*ratio;
+    ctx.strokeStyle="#576362";ctx.stroke();
+    ctx.strokeStyle="#a8b7b4";ctx.lineWidth=.5*ratio;
+    for(let x=10;x<pw;x+=10){path([[x,0,0],[x,ph,0]]);ctx.stroke();}
+    for(let y=10;y<ph;y+=10){path([[0,y,0],[pw,y,0]]);ctx.stroke();}
+  }
+  ctx.shadowColor="#0c232c66"; ctx.shadowBlur=13*ratio;ctx.shadowOffsetX=3*ratio;ctx.shadowOffsetY=8*ratio;
+  for(const {t,offset,rotated,locate} of entries) {
+    for(const [a,b,z,c,d,e] of t.recipe.solid) if(z===0 && e<=t.recipe.slab) {
+      path([[a,b],[c,b],[c,d],[a,d]].map(([x,y])=>locate(x,y,0)));
+      ctx.closePath();ctx.fillStyle="#505e61";ctx.fill();
+    }
+    triangleMesh(t,project,offset,rotated,w,h);
+  }
+  ctx.restore();
+  shadeEdges(w,h,ratio);buffer.putImageData(image,0,0);ctx.drawImage(raster,0,0);
+  const seams=$("seams").checked;
+  ctx.save();
+  for(const {t,locate} of entries) {
+    const slab=t.recipe.slab;
+    if(seams) for(const key of t.recipe.joints) {
+      const {cut_mm:cut,span_mm:[a,b],axis,rects_mm:boxes}=key;
+      const toWorld=(u,v)=>axis==="x"?locate(u,v,slab):locate(v,u,slab);
+      path([toWorld(cut,a),toWorld(cut,b)]);
+      ctx.setLineDash([3*ratio,3*ratio]);ctx.lineWidth=1.25*ratio;ctx.strokeStyle="#ba361e";ctx.stroke();
+      ctx.setLineDash([]);
+      for(const [x,y,u,v] of boxes) {
+        path([[x,y],[u,y],[u,v],[x,v]].map(([i,j])=>locate(i,j,slab)));
+        ctx.closePath();ctx.lineWidth=1.2*ratio;ctx.stroke();
+        if(key.kind==="tenon") {ctx.fillStyle="#de4a27";ctx.fill();}
+      }
+    }
+    for(const [x,y,r,,z,height,type] of t.features) if(type==="bore" || type==="pin") {
+      const [u,v]=project(...locate(x,y,z+height));
+      ctx.beginPath();ctx.ellipse(u,v,Math.max(3*ratio,scale*r),Math.max(2*ratio,scale*r*se),0,0,2*Math.PI);
+      ctx.strokeStyle=type==="bore"?"#006e56":"#37546a";ctx.lineWidth=1.6*ratio;ctx.stroke();
+    }
+  }
+  // Leaders stay outside the model. Never add graphic labels to the STL.
+  if(!plate && W>620 && zoom<=1 && pitch<75) {
+    for(const level of ["GF","1F"]) {
+      const floor=entries.filter(({t})=>t.recipe.id.startsWith(level));
+      if(!floor.length) continue;
+      const ends=floor.flatMap(({t,locate})=>t.recipe.solid.filter(b=>b[2]===0).flatMap(
+        ([x,y,,u,v,z])=>[[x,y],[u,y],[u,v],[x,v]].map(([a,b])=>project(...locate(a,b,z)))));
+      const [x,y]=ends.reduce((a,b)=>a[0]<b[0]?a:b);
+      if(x<102*ratio || y<60*ratio || y>h-54*ratio) continue;
+      ctx.fillStyle="#34443f";ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=ratio*.85;
+      ctx.beginPath();ctx.moveTo(x-5*ratio,y);ctx.lineTo(x-24*ratio,y-14*ratio);ctx.lineTo(x-62*ratio,y-14*ratio);ctx.stroke();
+      ctx.font="bold "+12*ratio+"px monospace";
+      ctx.fillText(level,x-62*ratio,y-20*ratio);
+    }
+  }
+  ctx.restore();
+  show("caption",plate?"Plate "+(+focus+1)+" / "+kit.plates.length:
+    (focus==="all"?"Assembly":storey?focus:picked[0].recipe.id)+" · 1:"+kit.scale);
+  show("tileInfo",plate?pw+" × "+ph+" mm":picked.length===1?picked[0].size.map(fmt).join(" × ")+" mm":pitch===90?"Plan":"Orbit "+Math.round(pitch)+"°");
+}
+function schedule(moving=true) {
+  cancelAnimationFrame(frame); clearTimeout(resting);
+  frame=requestAnimationFrame(()=>render(moving));
+  if(moving) resting=setTimeout(()=>schedule(false),130);
+}
+function aim(a,e,z) {
+  yaw=a; pitch=Math.max(8,Math.min(90,e)); zoom=Math.max(.5,Math.min(3,z));
+  $("planView").setAttribute("aria-pressed",String(pitch===90));
+  schedule();
+}
+function switchView(onPlate) {
+  if(!kit) return;
+  plate=onPlate;
+  $("assembly").setAttribute("aria-pressed",String(!plate));
+  $("plate").setAttribute("aria-pressed",String(plate));
+  populateFocus(); aim(plate?0:32,plate?90:31,1);
+}
+$("assembly").addEventListener("click",()=>switchView(false));
+$("plate").addEventListener("click",()=>switchView(true));
+$("focus").addEventListener("change",()=>aim(yaw,pitch,1));
+$("left").addEventListener("click",()=>aim(yaw-15,pitch,zoom));
+$("right").addEventListener("click",()=>aim(yaw+15,pitch,zoom));
+$("plus").addEventListener("click",()=>aim(yaw,pitch,zoom*1.15));
+$("minus").addEventListener("click",()=>aim(yaw,pitch,zoom/1.15));
+$("planView").addEventListener("click",()=>pitch===90?aim(32,31,1):aim(0,90,1));
+$("reset").addEventListener("click",()=>aim(32,31,1));
+$("download").addEventListener("click",()=>{
+  if(kit?.passed && zip) save(zip,kit.model+"-"+kit.printer+"-"+kit.scale+".zip");
+});
+$("settings").addEventListener("change",event=>{
+  if(event.target.id==="seams") {
+    $("keyLegend").hidden=!event.target.checked || !kit?.parts.some(t=>t.recipe.joints.length);
+    schedule(false);
+  } else rebuild();
+});
+$("settings").addEventListener("submit",event=>event.preventDefault());
+function explode() {
+  const value=$("explode").value+"%";
+  show("explodeText",value);$("explode").setAttribute("aria-valuetext",value);
+  schedule();
+}
+$("explode").addEventListener("input",explode);
+view.addEventListener("pointerdown",e=>{
+  if(e.button!==0 || !e.isPrimary) return;
+  drag=[e.clientX,e.clientY,yaw,pitch]; view.setPointerCapture(e.pointerId);
+  view.classList.add("active");
+});
+view.addEventListener("pointermove",e=>{
+  if(drag && view.hasPointerCapture(e.pointerId)) aim(drag[2]+(e.clientX-drag[0])*.45,drag[3]+(e.clientY-drag[1])*.32,zoom);
+});
+view.addEventListener("lostpointercapture",()=>{
+  drag=null; view.classList.remove("active");schedule(false);
+});
+new ResizeObserver(()=>schedule(false)).observe(view);
+explode();rebuild();
+</script>
+</body>
+</html>

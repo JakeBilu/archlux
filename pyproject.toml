@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "archlux"
-version = "0.9.1"
-description = "Architectural design and Blender visualization toolkit with camera choreography, audio mastering, tropical GI, measured junctions, Malaysian room checks, swatch PBR, MEP, CAD and offline VR."
+version = "0.9.2"
+description = "Architectural design and Blender visualization toolkit with MSLA/FDM scale models, kitchen joinery checks, camera choreography, tropical GI, swatch PBR, MEP, CAD and offline VR."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -27,6 +27,9 @@ keywords = [
     "offline-vr",
     "dxf",
     "cad",
+    "stl",
+    "msla",
+    "kitchen-joinery",
     "mep",
     "bill-of-quantities",
     "prompt-compiler",

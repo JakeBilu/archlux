@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArchLux v0.9.1 · Temporal LightMix (G32), architectural film planning, offline VR, PBR, CAD &amp; MEP</title>
-<meta name="description" content="Plan a tropical villa film, scrub C2 Day-to-Evening LightMix curves (G32), preview motion and focus, check two-stem audio and export a camera rig. ArchLux v0.9.1 includes 32 code gates and six offline browser labs.">
+<title>ArchLux v0.9.2 · Printable maquettes, kitchen QA, architectural film, VR, PBR, CAD &amp; MEP</title>
+<meta name="description" content="Build keyed MSLA or FDM maquettes and check kitchen joinery before cutting. ArchLux v0.9.2 includes 34 code gates and eight offline browser labs.">
 <link rel="canonical" href="https://jakebilu.github.io/archlux/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ArchLux">
 <meta property="og:url" content="https://jakebilu.github.io/archlux/">
-<meta property="og:title" content="ArchLux v0.9.1 — Architecture that grades itself (32 Code Gates, MIT)">
-<meta property="og:description" content="Explore a 16-shot tropical villa film, interactive VR, PBR, Temporal LightMix (G32), MEP and wainscoting with six zero-CDN labs.">
+<meta property="og:title" content="ArchLux v0.9.2 — Architecture that grades itself (34 Code Gates, MIT)">
+<meta property="og:description" content="Explore printable maquettes, kitchen QA, film, VR, PBR, temporal LightMix, MEP and trim in eight zero-CDN labs.">
 <meta property="og:image" content="https://jakebilu.github.io/archlux/media/og_card_v06.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ArchLux v0.6.1 comparison card: Vanilla Cycles 69.8 vs ArchLux 93.7, 7.82 MiB WebGL2 Baked-GI VR with 5-layer MEP X-Ray, and G18 Single-Swatch CPU PBR Darkroom.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ArchLux v0.9.1 — Architecture that grades itself (32 Code Gates, MIT)">
+<meta name="twitter:title" content="ArchLux v0.9.2 — Architecture that grades itself (34 Code Gates, MIT)">
 <meta name="twitter:description" content="Blender 5.2 Cycles gates (69.8 → 93.7), 7.82 MiB zero-CDN WebGL2 Baked-GI VR + 5-layer MEP X-Ray, CPU single-swatch PBR darkroom (G18), and video-to-layout DXF. MIT.">
 <meta name="twitter:image" content="https://jakebilu.github.io/archlux/media/og_card_v06.jpg">
 <meta name="twitter:image:alt" content="ArchLux v0.6.1 comparison card: Vanilla Cycles 69.8 vs ArchLux 93.7, WebGL2 MEP X-Ray, and G18 Swatch PBR Darkroom.">
@@ -37,7 +37,7 @@ nav{display:flex;flex-wrap:wrap;gap:12px 15px}
 nav a{font-size:12px;text-transform:uppercase;letter-spacing:.08em;text-decoration:none}
 .hero{padding:36px 0 48px}
 .eyebrow{font:500 12px/1.35 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--mute)}
-h1{font-weight:700;font-size:clamp(32px,5vw,64px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 24px;max-width:24ch}
+h1{font-weight:700;font-size:clamp(32px,5vw,64px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 24px;max-width:24ch;text-wrap:balance}
 .lede{font-size:clamp(16px,1.9vw,19px);line-height:1.52;max-width:72ch;color:#222;margin:0}
 .lede b{font-weight:600}
 .cta{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
@@ -57,6 +57,9 @@ h1{font-weight:700;font-size:clamp(32px,5vw,64px);line-height:1.02;letter-spacin
 .hook-card .hk-spec{font:500 12px/1.45 var(--mono);color:var(--mute);margin-top:8px}
 .hook-card.dark .hk-spec{color:#9aa0aa}
 .hook-card .hk-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fab-preview{display:block;inline-size:100%;block-size:9rem;margin-block:.8rem;background:#eef2f0}
+.fab-preview text{font:500 11px var(--mono);fill:#394d49}
+.fab-preview .accent{stroke:#bf391d;stroke-width:1.5;fill:none}
 .hook-card.dark .btn{border-color:rgba(255,255,255,.32);color:#f3f4f6}
 .hook-card.dark .btn.sig{border-color:var(--sig);color:#fff}
 .hook-card.dark .btn:hover{background:var(--sig);border-color:var(--sig);color:#fff}
@@ -111,11 +114,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v0.9.1</span></div>
+  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v0.9.2</span></div>
   <nav aria-label="Main">
+    <a href="maquette_lab.html">Maquette</a><a href="kitchen_qa_lab.html">Kitchen QA</a>
     <a href="#showcase">Film</a><a href="#proof">Proof</a><a href="#vr">3D VR</a><a href="#swatch">Swatch</a>
     <a href="lightmix_lab.html">LightMix</a><a href="mep_lab.html">MEP</a><a href="wainscoting_lab.html">Trim &amp; 48V</a>
-    <a href="walkthrough_lab.html">Walkthrough Lab</a><a href="#modules">Modules</a><a href="#gate">32 Gates</a>
+    <a href="walkthrough_lab.html">Walkthrough Lab</a><a href="#modules">Modules</a><a href="#gate">34 Gates</a>
     <a href="#start">Start</a><a href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </div></header>
@@ -123,10 +127,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 <main>
 <div class="wrap hero">
   <div class="eyebrow">Why ArchLux · Blender ArchViz agents · MIT</div>
-  <h1>Code-Gates <span style="color:var(--sig)">(G1–G32)</span> &gt; Prompt Prose</h1>
-  <p class="lede">Catch a rushed camera move, strobing fan, swapped lightmap or overloaded 48V track before delivery. Each failed check identifies the object and stops the build.</p>
+  <h1>Code-Gates <span style="color:var(--sig)">(G1–G34)</span> &gt; Prompt Prose</h1>
+  <p class="lede">Catch an oversized print, a drawer that hits the hob, a swapped lightmap or an overloaded 48V track before delivery. Each failed check identifies the item and stops the build.</p>
   <div class="cta">
-    <a class="btn sig" href="walkthrough_lab.html">Direct a 16-shot film · G30–G31 &rarr;</a>
+    <a class="btn sig" href="maquette_lab.html">Build a maquette · G33 &rarr;</a>
+    <a class="btn sig" href="kitchen_qa_lab.html">Check kitchen joinery · G34 &rarr;</a>
+    <a class="btn pri" href="walkthrough_lab.html">Direct a 16-shot film · G30–G31 &rarr;</a>
     <a class="btn pri" href="viewer_demo.html">Cycles baked-GI walkthrough · 0 fps idle &rarr;</a>
     <a class="btn pri" href="swatch_lab.html">Single-swatch PBR darkroom · G18 &rarr;</a>
     <a class="btn pri" href="lightmix_lab.html">Interactive LightMix lab · G21 &rarr;</a>
@@ -135,10 +141,65 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     <a class="btn" href="#showcase">Watch 40s Flagship Film &darr;</a>
     <a class="btn" href="https://github.com/JakeBilu/archlux">☆ Star on GitHub</a>
   </div>
-  <p class="cap">Six zero-CDN browser labs. Explore a baked interior, make six maps from a swatch, rebalance light, check electrical symbols, size trim and track lighting, or direct a 69-second architectural film.</p>
-  <p class="cap" lang="zh">免安装零 CDN 六大浏览器实验室 · 烘焙光照漫游 · 单图转 PBR · 交互式 LightMix · 机电符号 · 欧式护墙板与 48V 磁吸轨道 · 建筑运镜与微动态 · 31 道代码门禁</p>
+  <p class="cap">Eight zero-CDN browser labs. Start with the new fabrication tools below or explore VR, swatches, lighting, MEP, trim and film.</p>
+  <p class="cap" lang="zh">免安装零 CDN 八大浏览器实验室 · 建筑模型分块打印 · 厨房制作检查 · 烘焙光照漫游 · 单图转 PBR · 交互式 LightMix · 机电符号 · 欧式护墙板与 48V 磁吸轨道 · 建筑运镜与微动态 · 34 道代码门禁</p>
 
   <div class="hook-grid" aria-label="Live zero-CDN interactive browser demos">
+    <div class="hook-card">
+      <div>
+        <div class="hk-top"><span>New · G33</span><span>MSLA / FDM</span></div>
+        <svg class="fab-preview" role="img" aria-label="Two exploded storeys with keyed seams" viewBox="0 0 420 144">
+          <defs>
+            <g id="storey" stroke="#44534f" stroke-linejoin="round" stroke-width="1">
+              <path fill="#ddd2bf" d="M94 31 187 5 324 37 230 65Z"/>
+              <path fill="#fbfaf2" d="M94 31V15L187 -11V5ZM187 -11 324 21V37L187 5Z"/>
+              <path fill="#bfbbb0" d="M94 31V15L230 49V65ZM230 65V49L324 21V37Z"/>
+              <path fill="#fff" d="M119 37V28L143 34V43ZM179 52V43L200 48V57ZM253 58V49L278 42V51Z"/>
+              <path fill="#fefdf7" d="M156 46V30L250 4V19Z"/>
+              <path stroke="#bf391d" stroke-width="1.5" fill="none" stroke-dasharray="3 2" d="M164 49 205 37l-7 -2 9 -3 7 2 42 -12"/>
+            </g>
+          </defs>
+          <use href="#storey" x="9" y="67"/>
+          <use href="#storey" x="-9" y="18"/>
+          <path stroke="#5f6e66" fill="none" d="M41 42h36l9 -9M50 99h37l13 -11M354 55V102m-4 -47h8m-8 47h8"/>
+          <text x="41" y="36">1F</text><text x="50" y="93">GF</text><text x="362" y="81">1:75</text>
+        </svg>
+        <h3>Maquette workshop</h3>
+        <p>Orbit a two-storey model, switch to a compact plate and inspect the keys and resin vents. Download the printable STL tiles with an assembly manifest.</p>
+        <div class="hk-spec">3 scales · 3 printers · local ZIP export</div>
+      </div>
+      <div class="hk-actions">
+        <a class="btn pri" href="maquette_lab.html">Open maquette lab &rarr;</a>
+        <a class="btn" href="examples/maquette-l.json" download>L plan JSON</a>
+      </div>
+    </div>
+    <div class="hook-card">
+      <div>
+        <div class="hk-top"><span>New · G34</span><span>Stone / hardware</span></div>
+        <svg class="fab-preview" role="img" aria-label="Kitchen elevation and enlarged mitred stone section" viewBox="0 0 420 144">
+          <g fill="#fafbf9" stroke="#44534f" stroke-width="1.1">
+            <path d="M24 25H250V54H24ZM70 25V54M119 25V54M171 25V54M214 25V54"/>
+            <path fill="#eadbc6" d="M24 82H250V124H24ZM70 82V124M119 82V124M155 82V124M171 82V124M214 82V124M171 96H214"/>
+            <path fill="#d8efe7" d="M70 25H119V54H70ZM155 82H171V124H155Z"/>
+            <path fill="none" d="M73 36H116M73 47H116M158 100H168M158 115H168M93 80V67Q93 58 101 65V69M175 78H209"/>
+            <path stroke-width="3" d="M22 81H252M25 126H249"/>
+            <path fill="#d4ded9" d="M291 25H390V35H301V69H291Z M291 25 301 35"/>
+            <path fill="#eadbc6" d="M305 35H337V47H305ZM305 85H316V123H305Z"/>
+            <path fill="#bcc9c8" d="M343 35H390V81H343Z"/>
+            <path fill="none" d="M358 81V93H373M327 103V124H390" stroke-width="3"/>
+          </g>
+          <path class="accent" d="M70 13H119M70 9V17M119 9V17M297 69V85M291 69H302M291 85H302"/>
+          <text x="129" y="17">800.0</text><text x="332" y="17">45°</text>
+        </svg>
+        <h3>Kitchen joinery QA</h3>
+        <p>Match a dish rack to its bay, change the apron drop and check drawer clearance. A range-only hob template puts the cut on hold.</p>
+        <div class="hk-spec">Elevation · plan · section · 0.1 mm callouts</div>
+      </div>
+      <div class="hk-actions">
+        <a class="btn pri" href="kitchen_qa_lab.html">Open kitchen lab &rarr;</a>
+        <a class="btn" href="examples/kitchen.json" download>Kitchen JSON</a>
+      </div>
+    </div>
     <div class="hook-card dark">
       <div>
         <div class="hk-top"><span>Live Browser Demo 01 · Zero CDN</span><span>viewer_demo.html</span></div>
@@ -227,7 +288,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 </div></section>
 
 <section id="modules"><div class="wrap">
-  <h2><span>04</span> Thirty-one modules, one single source of truth</h2>
+  <h2><span>04</span> Architectural modules and delivery tools</h2>
   <svg class="flow" viewBox="0 0 1124 150" role="img" aria-label="Pipeline: video-to-layout and plan SSOT, G16 through G20 gates, single-swatch PBR and Cycles GPU multilayer EXR, studio stack and VFB, offline VR HTML DXF BQ and X-Ray">
     <g fill="none" stroke="#111" stroke-width="1">
       <rect x="1" y="30" width="180" height="70"/><rect x="216" y="30" width="180" height="70"/><rect x="431" y="30" width="180" height="70"/>
@@ -245,6 +306,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     </g>
   </svg>
   <div class="grid2">
+    <div class="mod"><h3>archlux.maquette_stl <span class="new">v0.9.2</span></h3><p>Generate stackable, keyed MSLA and FDM model tiles with a binary manifold check. <a href="maquette_lab.html">Test a build plate</a>.</p></div>
+    <div class="mod"><h3>archlux.kitchen_joinery_qa <span class="new">v0.9.2</span></h3><p>Audit module widths, cutouts, stone webs, drawer gaps and services. <a href="kitchen_qa_lab.html">Try the kitchen drawings</a>.</p></div>
     <div class="mod"><h3>archlux.walkthrough_director <span class="new">v0.9.0</span></h3><p>Block a 16-shot tropical villa film. <a href="walkthrough_lab.html">Try the walkthrough lab</a> to inspect lens shift, rack focus, parallax, pinned motion and two-stem loudness targets (G30–G31).</p></div>
     <div class="mod"><h3>archlux.surface_imperfections <span class="new">v0.8.0</span></h3><p>Apply cloth traces, skim and roller texture, recessed grout and HPL edge polish to swatches or Blender materials.</p></div>
     <div class="mod"><h3>archlux.gi_transport <span class="new">v0.8.0</span></h3><p>Configure a tropical sky, window portals and Cycles guiding. Check diffuse bounce amplification and color shift before rendering.</p></div>
@@ -275,12 +338,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     <div class="mod"><h3>archlux.lightmix_lab <span class="new">v0.9.1</span></h3><p>Zero-CDN single-file interactive browser LightMix &amp; Post-Stack Lab exporter (<code>archlux lightmix-lab</code> &rarr; <a href="lightmix_lab.html">lightmix_lab.html</a>, 0&nbsp;fps idle sleep, 5 linear LightGroups + C2 Day&rarr;Evening temporal scrubber + Kelvin tint + AO/Cryptomatte/Reflect/Trans/Depth + live <code>G5/G6/G12</code> HUD + JSON recipe export).</p></div>
     <div class="mod"><h3>archlux.vfb</h3><p>ACES 2.0 darkroom: soft highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear .cube LUTs, tilt-shift 0.4&nbsp;px radial CA, shadow-guarded vignette and 35mm optical grain.</p></div>
     <div class="mod"><h3>archlux.evolver</h3><p>Four-axis, resolution-normalised perceptual judge and gate-aware closed-loop optimiser (<code>evolve_studio_multilayer_exr</code>): accepts an improvement only when every gate stays green.</p></div>
-    <div class="mod"><h3>archlux.lint_gate</h3><p>Thirty-two deterministic code gates (<code>G1–G32</code>) covering temporal LightMix coherence, camera paths, micro-motion, loudness, floorplan geometry, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops &amp; 48V tracks, single-swatch PBR, pre-render Blender scenes, multi-layer Studio EXRs, post-render optical outputs, pre-exposure CMOS realism, UV2 lightmaps and object exports. Any violation exits 1.</p></div>
+    <div class="mod"><h3>archlux.lint_gate</h3><p>Thirty-four deterministic code gates (<code>G1–G34</code>) covering temporal LightMix coherence, camera paths, micro-motion, loudness, floorplan geometry, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops &amp; 48V tracks, single-swatch PBR, pre-render Blender scenes, multi-layer Studio EXRs, post-render optical outputs, pre-exposure CMOS realism, UV2 lightmaps and object exports. Any violation exits 1.</p></div>
   </div>
 </div></section>
 
 <section id="gate"><div class="wrap">
-  <h2><span>05</span> Code-Gate &gt; prose (G1–G32)</h2>
+  <h2><span>05</span> Code-Gate &gt; prose (G1–G34)</h2>
   <table>
     <thead><tr><th>Gate</th><th>Rule</th><th>Phase</th></tr></thead>
     <tbody>
@@ -316,15 +379,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
       <tr><td>G30</td><td>Camera paths and two-point verticals. Check travel speed, target turns, roll, approved atrium pitch, shutter, foreground parallax, rack focus and cut rhythm.</td><td class="ph">camera / edit</td></tr>
       <tr><td>G31</td><td>Harmonic motion and two-stem loudness. Check blade sampling, fabric and tree anchors, −16 / −26 LUFS stem targets and the −1.5 dBTP ceiling.</td><td class="ph">motion / audio</td></tr>
       <tr><td>G32</td><td>Temporal LightMix &amp; cross-shot coherence: smooth C2 Day&rarr;Evening exposure (&le;0.35&nbsp;EV/frame) &amp; CIE <code>u'v'</code> white-balance ramps, safe per-material <code>CryptomatteGroupGrade</code> bounds, matched cross-room exposure (&le;0.35&nbsp;EV) &amp; zero per-frame <code>G5–G12</code> regressions.</td><td class="ph">lightmix / seq</td></tr>
+      <tr><td>G33</td><td>Verify safe printer envelopes, manifold STL tiles, wall and mullion thickness, keyed seams and MSLA pressure relief.</td><td class="ph">maquette</td></tr>
+      <tr><td>G34</td><td>Check kitchen hardware, stone and appliance templates, grips, drawers, ventilation, service cavities and socket distances.</td><td class="ph">kitchen QA</td></tr>
     </tbody>
   </table>
-  <p class="cap"><a href="https://github.com/JakeBilu/archlux/blob/main/docs/studio-benchmark.md">Multi-scene studio benchmark &amp; G21 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md">Export manifest and UV2 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/vggt-monocular-drift.md">VGGT-1B field note on 20% median unanchored drift</a></p>
+  <p class="cap"><a href="https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md">Fabrication guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/studio-benchmark.md">Multi-scene studio benchmark &amp; G21 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md">Export manifest and UV2 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/vggt-monocular-drift.md">VGGT-1B field note on 20% median unanchored drift</a></p>
 </div></section>
 
 <section id="start"><div class="wrap">
   <h2><span>06</span> Quick start</h2>
-<pre><span class="c"># install + run full unit &amp; G1–G32 gate suite</span>
+<pre><span class="c"># install + run full unit &amp; G1–G34 gate suite</span>
 pip install -e ".[dev]" &amp;&amp; pytest
+
+<span class="c"># v0.9.2 print-scale tiles and kitchen checks (G33–G34)</span>
+archlux maquette --input docs/examples/maquette.json --out-dir out/model --printer msla_compact_6in --auto-tile --json
+archlux kitchen-qa --input docs/examples/kitchen.json --json
 
 <span class="c"># v0.9.1 temporal LightMix &amp; cross-room CIE u'v' sequence coherence (G32)</span>
 archlux lint-lightmix-sequence demo --frames 5
@@ -374,7 +443,7 @@ archlux studio-evolve --exr scene_layers.exr --out-png champion.png --report stu
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>MIT License · 100&nbsp;% clean-room · no trademarks, no client data, no private studio pricing in the repository.</span><span>ArchLux v0.9.1</span></div></footer>
+<footer><div class="wrap"><span>MIT License · 100&nbsp;% clean-room · no trademarks, no client data, no private studio pricing in the repository.</span><span>ArchLux v0.9.2</span></div></footer>
 
 <script>
 const SCENES=[{"title": "Milanese master suite", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.6.1 · Studio Stack", "stats": [["Score", "69.8 → 93.7", "of 100, four-axis judge"], ["Gates G1–G20", "PASS", "before: fail G5 G9 G12"], ["Texture pore", "75.4 → 77.5", "1 px weave & open-pore wood"], ["Black crush", "2.61% → 0.56%", "albedo-aware G12: 0.47%"]], "caption": "Cracked-open floor-to-ceiling terrace door with Cloth-Physics breeze-billowing sheer voile & puddled Belgian linen drape, 513k-vert sculpted upholstered bed, sunlit cashmere bench throw (Sheen 0.86), 122k-vert cognac leather lounge chair, Italian tapered travertine-terracotta urn planter with dark soil & river pebbles, and micro-chamfered walnut/micro-cement walls. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}, {"title": "Roman travertine living loft", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.6.1 · Studio Stack", "stats": [["Score", "82.6 → 96.5", "of 100, four-axis judge"], ["Gates G1–G20", "PASS", "before: fail G5 G7 G9 G12"], ["Texture pore", "75.4 → 87.6", "1 px weave & open-pore wood"], ["Black crush", "1.89% → 0.85%", "albedo-aware G12: 0.75%"]], "caption": "Large-format micro-chamfered Roman travertine slabs with 8mm shadow reveals, recessed walnut float-framed wabi-sabi lime-plaster bas-relief, cracked-open East terrace door with Cloth-Physics billowing sheer voile, 178k-vert modular velvet sofa, sunlit cashmere throw on 122k-vert cognac chair, Italian tapered travertine-terracotta urn planter with river pebbles, and hotel-folded Belgian linen napkins with brushed-brass rings. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}];
