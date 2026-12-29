@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cloudburst runoff, blocked outlets and rooftop solar access. Inspect dimensioned sections and export measurements for ArchLux G52 entirely offline.">
+<title>Roof drainage &amp; PV · G52 | ArchLux v1.5.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#155C78; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.warn{color:#684306;background:#fff1ce}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+thead{position:sticky;inset-block-start:0;background:var(--paper);z-index:1}
+tbody th{overflow-wrap:anywhere;min-inline-size:8rem}
+dd{overflow-wrap:anywhere}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+.exact{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:auto}
+.exact input{cursor:text;inline-size:6rem;min-block-size:2rem;border:1px solid var(--line);border-radius:3px;background:white;font-size:1rem;text-align:end}
+.exact input[aria-invalid=true]{border-color:var(--stop);background:var(--warn)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:3rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.5.0</span><a href="fire_egress_lab.html">Fire escape</a> <a href="structural_screening_lab.html">Structure</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G52 / Construction checks</p><h1 tabindex="-1" id="title">Roof drainage &amp; PV</h1><p class="sub">Cloudburst runoff, blocked outlets and rooftop solar access</p><p class="sub"><strong>Early screening only.</strong> Obtain PE, PSP and Bomba endorsement as applicable.</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G52</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Roof plan and drainage capacity</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Roof plan and drainage capacity" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G52 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "intensity_mm_h": 250,
+  "use": "residential",
+  "catchments": [
+    {
+      "width_mm": 12000,
+      "run_mm": 8500,
+      "wind_wall_m2": 28,
+      "cover": "metal_sheet",
+      "pitch_deg": 6,
+      "abutment": true,
+      "flashing_mm": 180,
+      "gutter": {
+        "kind": "box",
+        "width_mm": 300,
+        "depth_mm": 250,
+        "freeboard_mm": 90,
+        "run_mm": 12000,
+        "fall_mm": 75,
+        "manning_n": 0.013,
+        "straight": true
+      },
+      "downpipes": {
+        "count": 1,
+        "diameter_mm": 110
+      },
+      "overflow": {
+        "width_mm": 450,
+        "crest_mm": 170,
+        "height_mm": 80,
+        "external": true
+      },
+      "skylights_mm": [
+        [
+          9900,
+          2500,
+          1100,
+          1800
+        ]
+      ],
+      "valleys_mm": [
+        [
+          10800,
+          6500,
+          12000,
+          8000
+        ]
+      ],
+      "pv": {
+        "x_mm": 900,
+        "y_mm": 900,
+        "rows": 3,
+        "columns": 7,
+        "module_width_mm": 1100,
+        "module_length_mm": 2100,
+        "gap_x_mm": 40,
+        "gap_y_mm": 100,
+        "tilt_deg": 12,
+        "module_w": 510,
+        "module_kg": 26,
+        "mounting_kg": 5,
+        "allowance_kg_m2": 18,
+        "setback_mm": 600,
+        "skylight_buffer_mm": 600,
+        "latitude_deg": 1.5,
+        "plane_sun_hours_day": 4.3,
+        "performance_ratio": 0.78
+      }
+    },
+    {
+      "width_mm": 3000,
+      "run_mm": 2200,
+      "wind_wall_m2": 6,
+      "cover": "glass_skylight",
+      "pitch_deg": 7,
+      "abutment": true,
+      "flashing_mm": 160,
+      "gutter": {
+        "kind": "eaves",
+        "width_mm": 150,
+        "depth_mm": 120,
+        "freeboard_mm": 30,
+        "run_mm": 3000,
+        "fall_mm": 10,
+        "manning_n": 0.013,
+        "straight": true
+      },
+      "downpipes": {
+        "count": 1,
+        "diameter_mm": 75
+      },
+      "overflow": null,
+      "skylights_mm": [],
+      "valleys_mm": [],
+      "pv": null
+    }
+  ]
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const csvFields=["Catchment","Roof","Area_m2","Runoff_L_s","Gutter_L_s","Outlets_L_s","Blocked_required_L_s","Overflow_L_s","PV_modules","PV_kWp","PV_kg_m2","Yield_kWh_year","Result","Gate"];
+const pitches={"metal_sheet":3,"tile":17.5,"polycarbonate":5,"glass_skylight":5};
+const gravity=9.80665;
+// All table cells come from fixed labels and numeric measurements.
+const pad=(n,size=2)=>String(n).padStart(size,"0");
+const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
+function exportSheet(spec){
+ if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
+ const drawing=svg.cloneNode(true),space=svg.namespaceURI;
+ const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
+ const caption=$("badge").textContent+" · "+$("summary").textContent;
+ title.textContent=drawing.getAttribute("aria-label")+" · "+caption;
+ description.textContent=$("diagramNote").textContent+" "+copy.limits;
+ drawing.removeAttribute("aria-describedby");
+ drawing.setAttribute("aria-label",title.textContent);
+ drawing.setAttribute("viewBox","0 0 840 567");drawing.setAttribute("height",567);
+ const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
+ for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
+ for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
+ footer.textContent=caption+" · "+(typeof screeningNote==="string"?"Early screen. Obtain PE, PSP and Bomba endorsement.":gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ drawing.prepend(title,description);drawing.append(background,footer);
+ return new XMLSerializer().serializeToString(drawing)+"\n";
+}
+function setup(){
+ for(const [id,control] of inputs){
+  const {input,unit,row,initial}=control;
+  if(input.type!=="range")continue;
+  const value=$(id+"Value"),field=element("input"),label=element("label"),hint=element("p");
+  const caption=value.parentElement;
+  caption.classList.add("entry");value.hidden=true;
+  // Sliders remain useful for broad changes. Exact entry shares the same
+  // native bounds and step so a typed number can never silently snap.
+  if(unit==="mm")input.step=gate==="G50"?".1":"1";
+  if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
+  Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
+   step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});
+  field.setAttribute("aria-label",row.querySelector("label").textContent+" in "+unit);
+  label.className="value exact";label.htmlFor=field.id;label.append(field,unit);caption.append(label);
+  hint.id=id+"Hint";hint.className="sub problem";hint.hidden=true;
+  hint.textContent="Enter "+field.min+" to "+field.max+" "+unit+" in steps of "+field.step+".";
+  row.append(hint);
+  field.addEventListener("input",()=>{
+   if(field.validity.valid)input.value=field.value;
+   else for(const key of ["export","saveCsv","saveDrawing"])$(key).disabled=true;
+  });
+  input.addEventListener("input",()=>field.value=input.value);
+  Object.assign(control,{field,hint});
+ }
+ const button=element("button");
+ button.type="button";button.id="saveCsv";button.textContent="Save CSV";
+ $("saveDrawing").after(button);
+ button.addEventListener("click",()=>{
+  refresh();
+  if(!button.disabled)save(csvRows(schedule(evaluate(read()))),slug+".csv","text/csv;charset=utf-8");
+ });
+ const section=element("details"),heading=element("summary"),scroll=element("div"),table=element("table");
+ section.className="summary";heading.id="tableTitle";heading.textContent=copy.register;
+ scroll.className="scroll";scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-labelledby",heading.id);
+ table.id="quantities";scroll.append(table);section.append(heading,scroll);
+ document.querySelector(".information").before(section);
+}
+function syncEntries(report){
+ let valid=true;
+ for(const {field,hint,input} of inputs.values()){
+  if(!field)continue;
+  if(field.validity.valid&&document.activeElement!==field)field.value=input.value;
+  const invalid=!field.validity.valid,problem=input.getAttribute("aria-invalid")==="true";
+  hint.hidden=!invalid;
+  field.setAttribute("aria-invalid",String(invalid||problem));
+  if(invalid||problem)field.setAttribute("aria-describedby",invalid?hint.id:"issues");
+  else field.removeAttribute("aria-describedby");
+  if(invalid)valid=false;
+ }
+ $("export").disabled=!valid;
+ $("saveCsv").disabled=$("saveDrawing").disabled=!valid||(gate==="G50"&&!report.passed);
+ if(!valid){
+  show("badge",gate+" INPUT");$("badge").className="badge fail";
+  show("summary","Correct the highlighted inputs. The drawing retains their last valid values.");
+  show("compact","Check inputs");$("compact").classList.add("problem");
+ }
+}
+function tableView(rows,description){
+ const caption=element("caption"),head=element("thead"),body=element("tbody");
+ caption.textContent=description;
+ rows.forEach((row,j)=>{
+  const tr=element("tr");
+  row.forEach((value,i)=>{
+   const cell=element(!j||!i?"th":"td");
+   if(!j||!i)cell.scope=j?"row":"col";
+   cell.textContent=value;
+   if(value==="CLASH"||value==="HOLD")cell.className="problem";
+   tr.append(cell);
+  });
+  (j?body:head).append(tr);
+ });
+ $("quantities").replaceChildren(caption,head,body);
+}
+const screeningNote="Early design screening only. Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable. A pass grants no approval.";
+const dec=n=>n==null?"N/A":String(Math.sign(n)*Math.floor(Math.abs(n)*1000+.5)/1000);
+const sum=values=>values.reduce((a,b)=>a+b,0);
+const signed=(value,unit)=>value===null?"N/A":dec(value)+" "+unit;
+function screened(a,extra){
+ const r=a.finish(extra);
+ r.status=r.passed?"PASS":"HOLD";
+ for(const c of r.checks)c.status=c.ok?"PASS":"HOLD";
+ return r;
+}
+function safetyTable(report,note){
+ tableView(schedule(report),note);
+}
+function optionList(values,suffix=""){return values.map(v=>[v,v+suffix]);}
+const copy={
+ heading:"Test a blocked outlet",
+ info:"Runoff includes half the wind-facing wall. The normal gutter section excludes freeboard. The blue line marks demand. The overflow test closes one downpipe, reserves 20 mm to the rim and requires an independent discharge outside. The glass canopy drains separately.",
+ limits:screeningNote+" Confirm the local MSMA design storm, actual outlet chart, covering, PV access and support loads. Annual energy uses the entered equivalent sun hours in the panel plane.",
+ register:"Catchment and PV register",
+ pass:"Both roof zones carry the study storm. The overflow, flashing, PV access and load screens pass."
+};
+const groups=[
+ ["Cloudburst and covering",true,[
+  ["rain","Rainfall intensity",250,[150,450,5],"mm/h"],
+  ["wall","Wind-facing wall",28,[0,140,1],"m²"],
+  ["cover","Main covering","metal_sheet",[["metal_sheet","Metal sheet"],["tile","Roof tile"],["polycarbonate","Polycarbonate"],["glass_skylight","Glazed skylight"]]],
+  ["pitch","Roof pitch",6,[0,35,.5],"°"],["flashing","Abutment upstand",180,[50,300,5]]
+ ]],
+ ["Main gutter and outlet",true,[
+  ["kind","Profile","box",[["box","Concealed box"],["eaves","External eaves"]]],
+  ["width","Gutter base",300,[100,500,10]],["fall","Fall in 12 m",75,[-20,350,5]],
+  ["reserve","Freeboard",90,[10,220,5]],
+  ["pipes","Downpipes",1,[0,4,1],"pcs"],
+  ["bore","Internal diameter",110,optionList([65,75,90,100,110,125,150,200]," mm")]
+ ]],
+ ["Emergency overflow",false,[
+  ["weir","Provide a scupper",true],["outside","Independent discharge outside",true],
+  ["opening","Weir width",450,[100,900,10]],["crest","Crest above invert",170,[80,245,5]],
+  ["clear","Clear opening height",80,[10,170,5]]
+ ]],
+ ["PV layout · 1.5° N",false,[
+  ["columns","Columns",7,[1,10,1],"modules"],["rows","Rows",3,[1,4,1],"modules"],
+  ["x","West edge offset",900,[0,4500,50]],["y","Ridge offset",900,[0,3800,50]],
+  ["tilt","Module tilt",12,[0,40,1],"°"],["setback","Access clearance",600,[600,1600,50]],
+  ["buffer","Skylight keepout",600,[600,2000,50]],["mount","Frame and ballast",5,[0,65,1],"kg"],
+  ["support","Support allowance",18,[5,40,.5],"kg/m²"],
+  ["sun","Equivalent sun hours",4.3,[2,6,.1],"h/day"]
+ ]]
+];
+const faults={rain:300,cover:"tile",flashing:95,fall:35,bore:75,opening:200,tilt:5,columns:9,x:400,mount:20};
+function measurements(base,v){
+ const s=structuredClone(base),z=s.catchments[0];
+ s.intensity_mm_h=v.rain;
+ Object.assign(z,{wind_wall_m2:v.wall,cover:v.cover,pitch_deg:v.pitch,flashing_mm:v.flashing});
+ Object.assign(z.gutter,{kind:v.kind,width_mm:v.width,fall_mm:v.fall,freeboard_mm:v.reserve});
+ Object.assign(z.downpipes,{diameter_mm:v.bore,count:v.pipes});
+ z.overflow=v.weir?{width_mm:v.opening,crest_mm:v.crest,height_mm:v.clear,external:v.outside}:null;
+ Object.assign(z.pv,{columns:v.columns,rows:v.rows,x_mm:v.x,y_mm:v.y,tilt_deg:v.tilt,setback_mm:v.setback,
+  skylight_buffer_mm:v.buffer,mounting_kg:v.mount,allowance_kg_m2:v.support,plane_sun_hours_day:v.sun});
+ return s;
+}
+function valleyGap([x,y,w,h],[a,b,c,d]){
+ const dx=c-a,dy=d-b;
+ let t0=0,t1=1;
+ for(const [v,delta,lo,hi] of [[a,dx,x,x+w],[b,dy,y,y+h]]){
+  if(!delta){if(v<lo||v>hi){t0=2;break;}continue;}
+  const l=(lo-v)/delta,u=(hi-v)/delta;
+  t0=Math.max(t0,Math.min(l,u));t1=Math.min(t1,Math.max(l,u));
+ }
+ if(t0<=t1)return 0;
+ const gaps=[[a,b],[c,d]].map(([u,v])=>Math.hypot(Math.max(x-u,u-x-w,0),Math.max(y-v,v-y-h,0)));
+ for(const u of [x,x+w])for(const v of [y,y+h]){
+  const t=Math.min(1,Math.max(0,((u-a)*dx+(v-b)*dy)/(dx*dx+dy*dy)));
+  gaps.push(Math.hypot(u-a-t*dx,v-b-t*dy));
+ }
+ return Math.min(...gaps);
+}
+function evaluate(s){
+ const a=audit(),{check,checks,metrics:m}=a,catchments=[];
+ check("CLOUDBURST",s.intensity_mm_h>=200,s.intensity_mm_h+" mm/h","Review the study storm of at least 200 mm/h.",["rain"]);
+ for(const [i,z] of s.catchments.entries()){
+  const id="R"+pad(i+1),first=checks.length,g=z.gutter,box=g.kind==="box",pipes=z.downpipes;
+  const test=(code,ok,value,message,ids=[])=>check(code,ok,value,message,i?[]:ids,id);
+  test("ROOF_PITCH",minimum(z.pitch_deg,pitches[z.cover]),z.pitch_deg+"°","Check the covering minimum of "+pitches[z.cover]+"°.",["cover","pitch"]);
+  if(z.abutment)test("FLASHING",z.flashing_mm>=150,mm(z.flashing_mm),"Turn flashing up at least 150 mm.",["flashing"]);
+  const area=z.width_mm*z.run_mm/1e6+.5*z.wind_wall_m2,q=s.intensity_mm_h*area/3600;
+  const grade=g.fall_mm/g.run_mm,water=g.depth_mm-g.freeboard_mm,w=g.width_mm/1000,h=water/1000;
+  const capacity=1000*w*h*(w*h/(w+2*h))**(2/3)*Math.sqrt(Math.max(0,grade))/g.manning_n;
+  if(box){
+   test("BOX_WIDTH",g.width_mm>=(s.use==="commercial"?300:200),mm(g.width_mm),"Check the minimum box gutter width.",["width"]);
+   test("BOX_ALIGNMENT",g.straight,g.straight?"Straight":"Bend","Run directly to the sump.");
+   test("GUTTER_GRADE",between(grade,1/200,1/40),ratio(grade),"Use a constant 1:200 to 1:40 fall.",["fall"]);
+  }else test("GUTTER_GRADE",minimum(grade,1/500),ratio(grade),"Provide at least 1:500 fall.",["fall"]);
+  test("FREEBOARD",g.freeboard_mm>=(box?50:25),mm(g.freeboard_mm),"Keep reserve above normal water level.",["reserve"]);
+  test("GUTTER_FLOW",minimum(capacity,q),signed(capacity,"L/s"),"Increase section or reduce tributary area.",["width","fall","reserve","wall","rain"]);
+  const bore=pipes.diameter_mm,n=pipes.count,aperture=Math.PI*(bore/2000)**2;
+  const inlet=1000*.62*aperture*Math.sqrt(2*gravity*water/1000),vertical=1000*aperture*1.5,one=Math.min(inlet,vertical);
+  test("OUTLET_HEAD",minimum(water,bore/2),mm(water),"Allow head for the outlet bore.",["bore","reserve"]);
+  test("DOWNPIPE_FLOW",minimum(n*one,q),signed(n*one,"L/s"),"Check inlet and vertical capacity at peak flow.",["bore","pipes","reserve","rain"]);
+  const o=z.overflow,blocked=box||o?Math.max(q/Math.max(n,1),q-Math.max(0,n-1)*one):0;
+  let spill=0,stage=null;
+  if(box)test("BOX_OVERFLOW",Boolean(o),o?"Present":"Absent","Provide a concealed box gutter overflow.",["kind","weir"]);
+  if(o){
+   const crest=o.crest_mm,b=o.width_mm/1000,head=Math.max(0,Math.min(o.height_mm,g.depth_mm-20-crest))/1000;
+   test("SAFE_DISCHARGE",o.external,o.external?"Outside":"Blocked","Discharge to an independent external route.",["outside"]);
+   test("WEIR_LEVEL",crest>=water&&crest+o.height_mm<=g.depth_mm,crest+"–"+(crest+o.height_mm)+" mm",
+    "Fit the opening inside the freeboard.",["crest","clear","reserve"]);
+   if(o.external){spill=1700*b*head**1.5;stage=crest+1000*(blocked/(1700*b))**(2/3);}
+  }
+  if(box||o)test("BLOCKED_OUTLET",minimum(spill,blocked),signed(spill,"L/s"),"Allow for one blocked outlet and 20 mm reserve.",["crest","clear","opening","weir","outside"]);
+  const p=z.pv,panels=[];
+  let kwp=0,load=0,energy=0,edge=null,valley=null,light=null;
+  if(p){
+   const u=p.module_width_mm,v=p.module_length_mm*Math.cos(p.tilt_deg*Math.PI/180);
+   const dx=u+p.gap_x_mm,dy=v+p.gap_y_mm;
+   for(let j=0;j<p.rows;j++)for(let i=0;i<p.columns;i++)panels.push([p.x_mm+i*dx,p.y_mm+j*dy,u,v]);
+   edge=Math.min(p.x_mm,p.y_mm,z.width_mm-p.x_mm-(p.columns-1)*dx-u,z.run_mm-p.y_mm-(p.rows-1)*dy-v);
+   const setback=Math.max(600,p.setback_mm),buffer=Math.max(600,p.skylight_buffer_mm);
+   const ids=["rows","columns","x","y","tilt"];
+   test("PV_PERIMETER",minimum(edge,setback),mm(edge),"Keep the perimeter access strip clear.",[...ids,"setback"]);
+   if(z.valleys_mm.length){
+    valley=Math.min(...z.valleys_mm.flatMap(l=>panels.map(rect=>valleyGap(rect,l))));
+    test("PV_VALLEY",minimum(valley,setback),mm(valley),"Keep the drainage valley clear.",[...ids,"setback"]);
+   }
+   if(z.skylights_mm.length){
+    light=Math.min(...z.skylights_mm.flatMap(([a,b,d,e])=>panels.map(([x,y])=>Math.hypot(Math.max(a-x-u,x-a-d,0),Math.max(b-y-v,y-b-e,0)))));
+    test("SKYLIGHT_BUFFER",minimum(light,buffer),mm(light),"Clear the skylight and shadow buffer.",[...ids,"buffer"]);
+   }
+   test("SELF_WASH",minimum(p.tilt_deg,10),p.tilt_deg+"°","Allow at least 10° tilt for self-washing.",["tilt"]);
+   load=(p.module_kg+p.mounting_kg)*1e6/(u*v);
+   test("PV_SURCHARGE",load<=p.allowance_kg_m2+1e-9,signed(load,"kg/m²"),"Check support and ballast with the PE.",["mount","support","tilt"]);
+   kwp=panels.length*p.module_w/1000;energy=kwp*p.plane_sun_hours_day*365*p.performance_ratio;
+  }
+  catchments.push({id,cover:z.cover,effective_m2:area,runoff_l_s:q,gutter_l_s:capacity,downpipes_l_s:n*one,orifice_l_s:inlet,vertical_l_s:vertical,
+   blocked_required_l_s:blocked,overflow_l_s:spill,blocked_water_level_mm:stage,panels_mm:panels,array_kwp:kwp,load_kg_m2:load,yield_kwh_year:energy,
+   edge_mm:edge,valley_mm:valley,skylight_mm:light,status:checks.slice(first).every(c=>c.ok)?"PASS":"HOLD"});
+ }
+ const total=key=>sum(catchments.map(c=>c[key]));
+ Object.assign(m,{catchment_count:catchments.length,effective_m2:total("effective_m2"),runoff_l_s:total("runoff_l_s"),
+  minimum_flow_margin_l_s:Math.min(...catchments.map(c=>Math.min(c.gutter_l_s,c.downpipes_l_s)-c.runoff_l_s)),
+  module_count:sum(catchments.map(c=>c.panels_mm.length)),array_kwp:total("array_kwp"),yield_kwh_year:total("yield_kwh_year"),
+  peak_load_kg_m2:Math.max(...catchments.map(c=>c.load_kg_m2))});
+ return screened(a,{catchments});
+}
+function schedule(r){
+ return [csvFields,...r.catchments.map(z=>[z.id,z.cover,...[z.effective_m2,z.runoff_l_s,z.gutter_l_s,z.downpipes_l_s,
+  z.blocked_required_l_s,z.overflow_l_s].map(dec),z.panels_mm.length,...[z.array_kwp,z.load_kg_m2,z.yield_kwh_year].map(dec),z.status,r.status])];
+}
+
+function draw(d,v,s,r,has){
+ const {title,text,box,line}=d,z=r.catchments[0],canopy=r.catchments[1],source=s.catchments[0],m=r.metrics;
+ const W=source.width_mm,H=source.run_mm,x=19,y=61,k=409/W,grey="#b5c7c2",orange="#945721";
+ title(14,26,"01   ROOF PLAN");text(426,26,"12,000 × 8,500 mm","end",muted,13);
+ text(19,50,"RIDGE","start",muted,12);text(426,50,z.panels_mm.length+" MODULES","end",accent,13,true);
+ box(x,y,W*k,H*k,"#f1f5f4",ink,2);
+ const strip=v.setback*k;
+ box(x+strip,y+strip,W*k-2*strip,H*k-2*strip,"none",good,1.4,{"stroke-dasharray":"6 4"});
+ for(const [a,b,u,t] of source.skylights_mm){
+  const pad=v.buffer*k;
+  box(x+a*k-pad,y+b*k-pad,Math.min((u+v.buffer)*k,(W-a)*k)+pad,t*k+2*pad,"#fff1db",orange,1,{"stroke-dasharray":"3 3"});
+  box(x+a*k,y+b*k,u*k,t*k,paper,orange,1.8);
+  line(x+a*k,y+b*k,x+(a+u)*k,y+(b+t)*k,orange);
+ }
+ for(const [a,b,u,t] of source.valleys_mm)line(x+a*k,y+b*k,x+u*k,y+t*k,accent,3);
+ for(const [a,b,u,t] of z.panels_mm){
+  if(a>=W||b>=H)continue;
+  const px=x+a*k,py=y+b*k,pw=Math.min(u,W-a)*k,ph=Math.min(t,H-b)*k;
+  const clash=Math.min(a,b,W-a-u,H-b-t)<v.setback||
+   source.valleys_mm.some(l=>valleyGap([a,b,u,t],l)<v.setback)||
+   source.skylights_mm.some(([l,n,w,h])=>Math.hypot(Math.max(l-a-u,a-l-w,0),Math.max(n-b-t,b-n-h,0))<v.buffer);
+  const c=clash?bad:accent;
+  box(px,py,pw,ph,clash?"#ffded3":"#c3dce7",c,1);
+  for(let j=1;j<4;j++)line(px,py+ph*j/4,px+pw,py+ph*j/4,c,.55);
+  line(px+pw/2,py,px+pw/2,py+ph,c,.55);
+ }
+ line(x,y+H*k,x+W*k,y+H*k,has("GUTTER_FLOW","GUTTER_GRADE")?bad:accent,5);
+ for(let i=0;i<v.pipes;i++)d.circle(x+W*k*(i+1)/(v.pipes+1),y+H*k,6,paper,has("DOWNPIPE_FLOW")?bad:ink,2);
+ text(19,377,"EAVE  /  "+v.pipes+" × Ø"+v.bore,"start",muted,13);
+ text(429,377,"Min edge "+fmt(z.edge_mm)+" mm","end",has("PV_PERIMETER")?bad:good,14,true);
+ line(448,13,448,389,grey);
+ title(467,26,"02   MAIN GUTTER");text(823,26,"L/s","end",muted,13);
+ const charts=[["Runoff",z.runoff_l_s,null],["Channel",z.gutter_l_s,z.runoff_l_s],
+  ["Outlets",z.downpipes_l_s,z.runoff_l_s],["Overflow",z.overflow_l_s,z.blocked_required_l_s]];
+ const max=Math.max(...charts.map(row=>row[1])),scale=184/max;
+ charts.forEach(([label,value,need],i)=>{
+  const py=55+i*39,c=need===null?accent:value<need?bad:good;
+  text(467,py+10,label,"start",muted,14);box(551,py-4,184,16,light,"none");
+  box(551,py-4,value*scale,16,c,"none");
+  if(need)line(551+need*scale,py-8,551+need*scale,py+16,accent,2.2);
+  text(824,py+10,value.toFixed(2),"end",c,15,true);
+ });
+ line(467,213,824,213,grey);
+ title(467,239,"03   FREEBOARD");
+ const end=812,base=370,sx=.38,wl=base-(250-v.reserve)*sx;
+ box(478,wl,145,base-wl,"#cce6f0","none");d.path("M478 275V370H623V275",ink,"none",2);
+ line(478,wl,623,wl,accent,2);
+ if(v.weir){
+  const crest=base-v.crest*sx,clash=has("BLOCKED_OUTLET","SAFE_DISCHARGE","WEIR_LEVEL");
+  line(623,crest,623,Math.max(275,crest-v.clear*sx),paper,4);
+  line(623,crest,645,crest,clash?bad:orange,3);
+  if(v.outside)d.arrow(628,crest-7,648,crest-7,clash?bad:orange);
+ }
+ text(550,264,"250 mm deep","middle",muted,12);
+ text(end,261,"Spare "+v.reserve+" mm","end",has("FREEBOARD")?bad:ink,13);
+ text(end,292,"Required spill","end",muted,13);
+ text(end,315,z.blocked_required_l_s.toFixed(2)+" L/s","end",has("BLOCKED_OUTLET")?bad:ink,16,true);
+ text(end,345,"Blocked level","end",muted,13);
+ text(end,367,z.blocked_water_level_mm===null?"—":fmt(z.blocked_water_level_mm)+" mm","end",has("BLOCKED_OUTLET")?bad:good,15,true);
+ line(14,396,824,396,grey);
+ title(14,423,"04   SOLAR ARRAY");title(467,423,"05   GLASS CANOPY");
+ text(15,453,fmt(m.peak_load_kg_m2)+" kg/m²   /   "+v.tilt+"° tilt","start",has("PV_SURCHARGE","SELF_WASH")?bad:ink,15,true);
+ text(15,482,"Valley "+fmt(z.valley_mm)+" mm · Skylight "+fmt(z.skylight_mm)+" mm","start",has("PV_VALLEY","SKYLIGHT_BUFFER")?bad:ink,13);
+ text(467,453,fmt(canopy.effective_m2)+" m²   /   "+canopy.runoff_l_s.toFixed(2)+" L/s","start",ink,15,true);
+ text(467,482,"Separate eaves outlet · "+canopy.status,"start",canopy.status==="PASS"?good:bad,13,true);
+ safetyTable(r,"Each roof drains separately. Blocked demand includes the lost tributary share.");
+ return {note:"Dashed green marks the access strip. Ochre marks the skylight keepout. The blue diagonal is a valley. Off-roof portions are clipped.",
+  readings:[["Runoff",m.runoff_l_s.toFixed(2)+" L/s","GUTTER_FLOW","DOWNPIPE_FLOW"],["Overflow",z.overflow_l_s.toFixed(2)+" L/s","BOX_OVERFLOW","BLOCKED_OUTLET"],
+   ["Array",m.array_kwp.toFixed(2)+" kWp","PV_PERIMETER","PV_VALLEY","SKYLIGHT_BUFFER"],["Yearly proxy",Math.round(m.yield_kwh_year)+" kWh","SELF_WASH"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G52", slug="roof_stormwater_pv", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#155C78",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(sourceSvg) {
+    const root=new DOMParser().parseFromString(sourceSvg,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=report.status??(passed?"PASS":"CLASH");
+  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  $("badge").classList.toggle("warn",state==="WARN");
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(state==="WARN"?count:passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.status??(item.ok?"PASS":"CLASH"),item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+  if(typeof syncEntries==="function")syncEntries(report);
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

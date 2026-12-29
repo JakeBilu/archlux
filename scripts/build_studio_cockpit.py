@@ -59,6 +59,12 @@ def _options(manifest):
             ("560 mm", 560), ("610 mm", 610), ("1,210 mm", 1210)]),
         ("skirting", "G51", 0, "Scheduled skirting", ["schedule", "skirting_m"], [
             ("12.9 m", 12.9), ("13.3 m", 13.3), ("14.5 m", 14.5)]),
+        ("weir", "G52", 0, "Overflow discharge", ["catchments", 0, "overflow", "external"], [
+            ("Independent outside", True), ("Blocked", False)]),
+        ("escape", "G53", 0, "Second exit", ["exits", 1, "available"], [
+            ("Available", True), ("Locked", False)]),
+        ("lintel", "G54", 0, "RC lintel depth", ["walls", 0, "openings", 0, "depth_mm"], [
+            ("200 mm", 200), ("120 mm", 120), ("350 mm", 350)]),
     ]
 
 

@@ -1,0 +1,98 @@
+{
+  "walls": [
+    {
+      "length_mm": 8000,
+      "party": false,
+      "load_bearing": false,
+      "pier_faces_mm": [
+        0,
+        8000
+      ],
+      "voids_mm": [],
+      "removals_mm": [],
+      "openings": [
+        {
+          "start_mm": 2300,
+          "span_mm": 1800,
+          "material": "rc",
+          "depth_mm": 200,
+          "bearing_left_mm": 200,
+          "bearing_right_mm": 200,
+          "top_mm": 2400
+        }
+      ]
+    },
+    {
+      "length_mm": 6000,
+      "party": false,
+      "load_bearing": false,
+      "pier_faces_mm": [
+        0,
+        6000
+      ],
+      "voids_mm": [
+        [
+          4300,
+          5200
+        ]
+      ],
+      "removals_mm": [
+        [
+          2100,
+          3000
+        ]
+      ],
+      "openings": []
+    },
+    {
+      "length_mm": 4000,
+      "party": true,
+      "load_bearing": false,
+      "pier_faces_mm": [
+        0,
+        4000
+      ],
+      "voids_mm": [],
+      "removals_mm": [],
+      "openings": []
+    }
+  ],
+  "major_pct": 25,
+  "slabs": [
+    {
+      "width_mm": 6000,
+      "length_mm": 4500,
+      "suspended": true,
+      "use": "residential",
+      "allowance_kn_m2": 1.5,
+      "loads": [
+        {
+          "kind": "stone_island",
+          "footprint_mm": [
+            500,
+            700,
+            2400,
+            1000
+          ],
+          "dry_kg": 300,
+          "water_l": 0,
+          "users_kg": 0,
+          "removed_kg": 40
+        },
+        {
+          "kind": "bathtub",
+          "footprint_mm": [
+            3400,
+            2200,
+            1900,
+            1000
+          ],
+          "dry_kg": 55,
+          "water_l": 150,
+          "users_kg": 75,
+          "removed_kg": 15
+        }
+      ]
+    }
+  ]
+}

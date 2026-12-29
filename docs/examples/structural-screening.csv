@@ -1,0 +1,8 @@
+Item,Type,Length_mm,Removed_mm,Span_mm,Bearing_L_mm,Bearing_R_mm,Depth_mm,Soffit_mm,Area_m2,Delta_kN,Peak_kN_m2,Limit_kN_m2,Result,Gate
+W01,internal,8000,1800,,,,,,,,,,PASS,PASS
+W01-L01,rc,,,1800,200,200,200,2200,,,,,PASS,PASS
+W02,internal,5100,900,,,,,,,,,,PASS,PASS
+W03,party,4000,0,,,,,,,,,,PASS,PASS
+S01-Q01,stone_island,,,,,,,,2.4,2.55,1.062,1.5,PASS,PASS
+S01-Q02,bathtub,,,,,,,,1.9,2.599,1.368,1.5,PASS,PASS
+S01,suspended,,,,,,,,27,5.148,1.368,1.5,PASS,PASS

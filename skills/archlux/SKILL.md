@@ -1,16 +1,16 @@
 ---
 name: archlux
-description: Plan and verify architectural layouts, print keyed MSLA or FDM scale models, check kitchens, wet-area drainage, HPL wardrobes and ceiling coves, measure wet works, check stairs, glazing, cameras, gates and driveway clearances, size tropical cooling, estimate room decay and speech privacy, audit multi-room projects, compile AC1027 plans, balance DB and EV circuits, trace daylight through lightwells, screen sanitary drainage and booster duty, nest grain-locked sheets, reconcile physical quantities, compile four-view shop sheets, and prepare Blender renders, film, CAD, MEP and offline VR. Use for floorplan reconstruction from video or point clouds, calibrated architectural details, fabrication review, Malaysian room screening, single-swatch PBR, lighting, camera and audio checks, AutoCAD DXF and quantities, editorial prompts or interactive browser delivery.
+description: Plan and verify architectural layouts, print keyed MSLA or FDM scale models, check kitchens, wet-area drainage, HPL wardrobes and ceiling coves, measure wet works, check stairs, glazing, cameras, gates and driveway clearances, size tropical cooling, estimate room decay and speech privacy, audit multi-room projects, compile AC1027 plans, balance DB and EV circuits, trace daylight through lightwells, screen sanitary drainage and booster duty, nest grain-locked sheets, reconcile physical quantities, check roof drainage and PV, trace fire escape routes, screen structural changes, compile four-view shop sheets, and prepare Blender renders, film, CAD, MEP and offline VR. Use for floorplan reconstruction from video or point clouds, calibrated architectural details, fabrication review, Malaysian room screening, single-swatch PBR, lighting, camera and audio checks, AutoCAD DXF and quantities, editorial prompts or interactive browser delivery.
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v1.4.0 — Architectural Design, Interior Construction, Shop Drawings, Visualisation, CAD and MEP
+# ArchLux v1.5.0 — Architectural Design, Interior Construction, Shop Drawings, Visualisation, CAD and MEP
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G51`) to the following deliverables.
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G54`) to the following deliverables.
 
 1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
 2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
@@ -40,12 +40,15 @@ ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit th
 26. **Tropical sanitary branches, grease interception and booster head** (`G49`)
 27. **Grain-locked HPL and plywood cutting layouts and cutlists** (`G50`)
 28. **Physical drawing-to-schedule reconciliation** (`G51`)
+29. **Roof stormwater, emergency overflow and solar layout** (`G52`)
+30. **Fire escape paths, windows and life safety** (`G53`)
+31. **Structural changes, lintel seats and local floor loads** (`G54`)
 
 ---
 
 ## End-to-End Autonomous Execution Workflow
 
-Follow these phases in strict order. **Never bypass a failing `G1–G51` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
+Follow these phases in strict order. **Never bypass a failing `G1–G54` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
 
 ### Phase 0 (Optional) — Reconstruct Site Floorplan from Walkthrough Video or `.ply` (`video-to-layout`)
 When starting from a real-world site walkthrough `.mp4` or Z-up `.ply` point cloud plus handheld laser measurements:
@@ -91,7 +94,7 @@ For Malaysian residential work, run `archlux lint-malaysia spec.json`. Inspect `
    - Zero parallel `< 100mm` power/data EMI clashes.
 
 ### Phase 3 — Export AutoCAD DXF, Swiss Bilingual SVG & Bill of Quantities
-Export millimeter AutoCAD R2000 (`AC1015`, `$INSUNITS = 4`) layered CAD (`01_SHELL`, `02_FURNITURE`, `03_LIGHTING_RCP`, `04_ELECTRICAL_MEP` + 5 MEP sub-layers, `05_DIMENSIONS`), Swiss-minimalist bilingual SVG dimension-chain plans, and the Bill of Quantities from the exact same SSOT:
+Export millimeter AutoCAD R2000 (`AC1015`, `$INSUNITS = 4`) layered CAD (`01_SHELL`, `02_FURNITURE`, `03_LIGHTING_RCP`, `04_ELECTRICAL_MEP` + 5 MEP sub-layers, `05_DIMENSIONS`), Swiss-minimalist bilingual SVG dimension-chain plans, and a physical quantity schedule from the same plan. Use each item’s quantity with its unit (m², m or pcs).
 ```bash
 archlux cad-bq --plan my_plan.json \
   --out-dxf out/floorplan_mep.dxf \
@@ -103,9 +106,24 @@ archlux cad-bq --plan my_plan.json \
 
 Use `archlux export-junctions-dxf --out out/details.dxf` for standard sections and matching SVG. Run `lint_architectural_junction_detailing(scene)` and `lint_wet_area_drop_and_plinth(scene)` on the project assemblies. Check actual skirting height and depth before sizing a cabinet notch. Paths use metres and section dimensions use millimetres.
 
+### Roof, fire and structural checks (`G52–G54`)
+
+Use the [measurement guide](https://jakebilu.github.io/archlux/roof-fire-structure.md) and physical inputs from the [roof](https://jakebilu.github.io/archlux/roof_stormwater_pv_lab.html), [escape](https://jakebilu.github.io/archlux/fire_egress_lab.html) and [structural](https://jakebilu.github.io/archlux/structural_screening_lab.html) workbenches. These are early design screens. Obtain endorsement by a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable. A passing screen grants no approval.
+
+```sh
+archlux roof-stormwater-pv --input docs/examples/roof-stormwater-pv.json --out-svg out/roof.svg --out-csv out/runoff.csv
+archlux fire-egress --input docs/examples/fire-egress.json --out-svg out/escape.svg --out-json out/fire.json
+archlux structural-screening --input docs/examples/structural-screening.json --out-csv out/loads.csv --out-json out/walls.json
+archlux benchmark-studio --with-safety-suite
+```
+
+- For G52 use local design intensities, exposed wall projections, the shallowest gutter section and independent emergency discharge. Check each PV module against access strips, valleys and skylights. Verify real outlet charts and supporting members.
+- For G53 classify occupancy with the PSP. Trace actual walking centrelines through each bend to clear, independent exits. Identify shared discharges. Check bedroom rescue access, interconnected smoke and heat detection, KELUAR signs, luminaires and ABC reach. Use `--preset office` for a 20-person Level 3 example.
+- For G54 measure each baseline, existing void, pier face, removal interval and proposed opening. Verify retained masonry behind both seats. Check both removal ratios and overlapping wet loads. Refer structural or party-wall changes, major removals and cuts close to piers for PE and PBT review before demolition.
+
 ### Plumbing, sheet layouts and physical takeoff (`G49–G51`)
 
-Use the [measurement guide](docs/plumbing-nesting-takeoff.md) and the three synthetic input templates. The [plumbing](docs/sanitary_plumbing_lab.html), [nesting](docs/sheet_nesting_lab.html) and [takeoff](docs/quantity_takeoff_lab.html) labs export offline JSON inputs, SVG drawings and CSV registers.
+Use the [measurement guide](https://jakebilu.github.io/archlux/plumbing-nesting-takeoff.md) and the three synthetic input templates. The [plumbing](https://jakebilu.github.io/archlux/sanitary_plumbing_lab.html), [nesting](https://jakebilu.github.io/archlux/sheet_nesting_lab.html) and [takeoff](https://jakebilu.github.io/archlux/quantity_takeoff_lab.html) labs export offline JSON inputs, SVG drawings and CSV registers.
 
 ```sh
 archlux sanitary-plumbing --input docs/examples/sanitary-plumbing.json --out-svg out/riser.svg --out-json out/water.json
@@ -120,7 +138,7 @@ archlux benchmark-studio --with-physical-suite
 
 ### Drawing, electrical and daylight review (`G46–G48`)
 
-Use the [measurement guide](docs/cad-db-daylight.md) and remove private context from all public examples. The [DXF lab](docs/dxf_cad_lab.html), [board lab](docs/db_panel_lab.html) and [daylight lab](docs/daylight_glare_lab.html) export compatible measurement inputs. Keep measured projects outside the public tree.
+Use the [measurement guide](https://jakebilu.github.io/archlux/cad-db-daylight.md) and remove private context from all public examples. The [DXF lab](https://jakebilu.github.io/archlux/dxf_cad_lab.html), [board lab](https://jakebilu.github.io/archlux/db_panel_lab.html) and [daylight lab](https://jakebilu.github.io/archlux/daylight_glare_lab.html) export compatible measurement inputs. Keep measured projects outside the public tree.
 
 ```sh
 archlux dxf-cad --input docs/examples/dxf-cad.json --out-dxf out/plan.dxf
@@ -136,7 +154,7 @@ archlux benchmark-studio --with-design-suite --out-md out/design.md
 
 ### Building physics and project readiness (`G43–G45`)
 
-Use the [measurement guide](docs/building-physics.md) and synthetic templates in `docs/examples/`. Keep measured inputs outside the public repository. For `G43` supply the design day, local solar hour, glazing orientation, SHGC, measured occupation and outside air. Check the riskiest hours, rated equipment data, throw targets, charge length, each drain station and permitted discharge. For `G44` use six tested coefficients per material where available. Apply feasible treatment areas to free surfaces and rerun all six bands, flutter pairs, speech and leakage checks. These estimates require professional verification.
+Use the [measurement guide](https://jakebilu.github.io/archlux/building-physics.md) and synthetic templates in `docs/examples/`. Keep measured inputs outside the public repository. For `G43` supply the design day, local solar hour, glazing orientation, SHGC, measured occupation and outside air. Check the riskiest hours, rated equipment data, throw targets, charge length, each drain station and permitted discharge. For `G44` use six tested coefficients per material where available. Apply feasible treatment areas to free surfaces and rerun all six bands, flutter pairs, speech and leakage checks. These estimates require professional verification.
 
 ```sh
 archlux tropical-hvac --input docs/examples/tropical-hvac.json --out-json out/cooling.json
@@ -145,7 +163,7 @@ archlux audit-project --preset semi-d --out-manifest out/project.json
 archlux audit-project --input out/project.json --out-json out/readiness.json --out-html out/readiness.html
 ```
 
-In the manifest, group measured `G33–G44` and `G46–G51` specifications by room for the 19-gate cockpit. Share one XYZ origin in millimetres and place ducts and beams in the kitchen's `coordination` object. `G45` is derived. Check the full matrix for omissions, review each warning and resolve every hold. A score alone cannot authorize release. The [Studio Cockpit](docs/studio_cockpit.html), [tropical cooling lab](docs/tropical_hvac_lab.html) and [acoustics lab](docs/acoustics_lab.html) export compatible inputs offline.
+In the manifest, group measured `G33–G44` and `G46–G54` specifications by room for the 22-gate cockpit. Share one XYZ origin in millimetres and place ducts and beams in the kitchen's `coordination` object. `G45` is derived. Check the full matrix for omissions, review each warning and resolve every hold. A score alone cannot authorize release. The [Studio Cockpit](https://jakebilu.github.io/archlux/studio_cockpit.html), [tropical cooling lab](https://jakebilu.github.io/archlux/tropical_hvac_lab.html) and [acoustics lab](https://jakebilu.github.io/archlux/acoustics_lab.html) export compatible inputs offline.
 
 ### Landed site coordination and takeoff (`G39–G42`)
 
@@ -250,7 +268,7 @@ Run `archlux maquette --input docs/examples/maquette.json --out-dir out/model --
 
 Run `archlux kitchen-qa --input docs/examples/kitchen.json --json` or use measurements exported from the [kitchen lab](https://jakebilu.github.io/archlux/kitchen_qa_lab.html). Respect `HOLD_TEMPLATE_REQUIRED` until the exact model, cutout dimensions and corner radius are confirmed. Check hardware and appliance instructions and applicable rules with the fabricator. See the [measurement guide](https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md).
 
-## Deterministic Code-Gate Reference (`G1–G51`)
+## Deterministic Code-Gate Reference (`G1–G54`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -293,8 +311,11 @@ Run `archlux kitchen-qa --input docs/examples/kitchen.json --json` or use measur
 | `G49` | Sanitary plumbing (`sanitary-plumbing`) | Check grades, trap seals, venting, grease retention, reserve and pump duty. |
 | `G50` | Sheet cutting (`sheet-nesting`) | Check locked orientation, seams, cold bends, blade loss and offcuts. |
 | `G51` | Physical quantities (`quantity-takeoff`) | Compare eight declared quantities with measured drawings. |
+| `G52` | Roof and PV (`roof-stormwater-pv`) | Check peak flow, blocked outlets, overflow, roof covering, PV clearance and mass. |
+| `G53` | Life safety (`fire-egress`) | Check occupants, doors, routes, bedroom windows and fire equipment. |
+| `G54` | Structural screening (`structural-screening`) | Review demolition, lintels, overlapping loads and mandatory referral triggers. |
 
 ## Hard Agent Guardrails
 - **Zero External CDN in Browser Labs**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.
-- **Protect measurements and identities.** Keep private information outside public examples. G50 and G51 accept only physical engineering quantities and the fixed measurement fields.
+- **Protect measurements and identities.** Keep private information outside public examples. G50–G54 accept only physical engineering quantities and the fixed measurement fields.
 - **Always Verify with Exit Codes**: Treat `archlux lint-plan`, `archlux swatch-to-pbr`, `archlux lint-blend`, and `archlux lint-image` returning exit code `0` as the mandatory definition of done.

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="701" viewBox="0 0 1000 701" role="img" font-family="Arial, sans-serif">
+<title>G53 · Escape paths and detection · PASS</title>
+<desc>Early design screening only. Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable. A pass grants no approval.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="34" font-size="21" fill="#153633" text-anchor="start">G53 / Escape paths and detection</text>
+<text x="976" y="34" font-size="20" fill="#126456" text-anchor="end">PASS</text>
+<path d="M24 52 L976 52" stroke="#153633" stroke-width="1" />
+<text x="24" y="82" font-size="18" fill="#235d89" text-anchor="start">6 people   ·   2 usable exits   ·   2 independent exits required</text>
+<path d="M223.571 134.5 L315.714 134.5" stroke="#235d89" stroke-width="5" class="walk" data-nodes="0 1" data-mm="3000"/>
+<path d="M315.714 134.5 L500 134.5" stroke="#235d89" stroke-width="5" class="walk" data-nodes="1 2" data-mm="6000"/>
+<path d="M315.714 134.5 L315.714 272.714" stroke="#235d89" stroke-width="5" class="walk" data-nodes="1 8" data-mm="4500"/>
+<path d="M500 134.5 L684.286 134.5" stroke="#235d89" stroke-width="5" class="walk" data-nodes="2 3" data-mm="6000"/>
+<path d="M500 134.5 L500 257.357" stroke="#235d89" stroke-width="5" class="walk" data-nodes="2 5" data-mm="4000"/>
+<path d="M684.286 134.5 L776.429 134.5" stroke="#235d89" stroke-width="5" class="walk" data-nodes="3 4" data-mm="3000"/>
+<path d="M500 257.357 L622.857 257.357" stroke="#235d89" stroke-width="5" class="walk" data-nodes="5 6" data-mm="4000"/>
+<path d="M622.857 257.357 L622.857 349.5" stroke="#235d89" stroke-width="5" class="walk" data-nodes="6 7" data-mm="3000"/>
+<rect x="212.571" y="123.5" width="22" height="22" fill="#126456" stroke="none" class="node" data-node="0"/>
+<text x="223.571" y="139.5" font-size="13" fill="white" text-anchor="middle">0</text>
+<text x="223.571" y="167.5" font-size="15" fill="#126456" text-anchor="middle">EXIT</text>
+<rect x="304.714" y="123.5" width="22" height="22" fill="#153633" stroke="none" class="node" data-node="1"/>
+<text x="315.714" y="139.5" font-size="13" fill="white" text-anchor="middle">1</text>
+<rect x="489" y="123.5" width="22" height="22" fill="#153633" stroke="none" class="node" data-node="2"/>
+<text x="500" y="139.5" font-size="13" fill="white" text-anchor="middle">2</text>
+<text x="500" y="115.5" font-size="15" fill="#9b2e16" text-anchor="middle">ABC</text>
+<rect x="673.286" y="123.5" width="22" height="22" fill="#153633" stroke="none" class="node" data-node="3"/>
+<text x="684.286" y="139.5" font-size="13" fill="white" text-anchor="middle">3</text>
+<rect x="765.429" y="123.5" width="22" height="22" fill="#126456" stroke="none" class="node" data-node="4"/>
+<text x="776.429" y="139.5" font-size="13" fill="white" text-anchor="middle">4</text>
+<text x="776.429" y="167.5" font-size="15" fill="#126456" text-anchor="middle">EXIT</text>
+<rect x="489" y="246.357" width="22" height="22" fill="#153633" stroke="none" class="node" data-node="5"/>
+<text x="500" y="262.357" font-size="13" fill="white" text-anchor="middle">5</text>
+<rect x="611.857" y="246.357" width="22" height="22" fill="#153633" stroke="none" class="node" data-node="6"/>
+<text x="622.857" y="262.357" font-size="13" fill="white" text-anchor="middle">6</text>
+<rect x="611.857" y="338.5" width="22" height="22" fill="#153633" stroke="none" class="node" data-node="7"/>
+<text x="622.857" y="354.5" font-size="13" fill="white" text-anchor="middle">7</text>
+<rect x="304.714" y="261.714" width="22" height="22" fill="#153633" stroke="none" class="node" data-node="8"/>
+<text x="315.714" y="277.714" font-size="13" fill="white" text-anchor="middle">8</text>
+<text x="24" y="408" font-size="16" fill="#235d89" text-anchor="start">Walked travel, common path and ABC reach in mm</text>
+<text x="970" y="408" font-size="16" fill="#153633" text-anchor="end">20000  /  11000  /  11000</text>
+<path d="M24 424 L976 424" stroke="#b9cbc6" stroke-width="1" />
+<text x="24" y="450" font-size="15" fill="#235d89" text-anchor="start">Room</text>
+<text x="211" y="450" font-size="15" fill="#235d89" text-anchor="start">Node</text>
+<text x="288" y="450" font-size="15" fill="#235d89" text-anchor="start">People</text>
+<text x="387" y="450" font-size="15" fill="#235d89" text-anchor="start">Travel m</text>
+<text x="505" y="450" font-size="15" fill="#235d89" text-anchor="start">Common m</text>
+<text x="635" y="450" font-size="15" fill="#235d89" text-anchor="start">ABC m</text>
+<text x="730" y="450" font-size="15" fill="#235d89" text-anchor="start">Detector</text>
+<text x="910" y="450" font-size="15" fill="#235d89" text-anchor="start">Result</text>
+<text x="24" y="482" font-size="15" fill="#153633" text-anchor="start">R01 · hallway</text>
+<text x="211" y="482" font-size="15" fill="#153633" text-anchor="start">2</text>
+<text x="288" y="482" font-size="15" fill="#153633" text-anchor="start">0</text>
+<text x="387" y="482" font-size="15" fill="#153633" text-anchor="start">9</text>
+<text x="505" y="482" font-size="15" fill="#153633" text-anchor="start">0</text>
+<text x="635" y="482" font-size="15" fill="#153633" text-anchor="start">0</text>
+<text x="730" y="482" font-size="15" fill="#153633" text-anchor="start">1 × photoelectric</text>
+<text x="910" y="482" font-size="15" fill="#153633" text-anchor="start">PASS</text>
+<text x="24" y="514" font-size="15" fill="#153633" text-anchor="start">R02 · bedroom</text>
+<text x="211" y="514" font-size="15" fill="#153633" text-anchor="start">7</text>
+<text x="288" y="514" font-size="15" fill="#153633" text-anchor="start">2</text>
+<text x="387" y="514" font-size="15" fill="#153633" text-anchor="start">20</text>
+<text x="505" y="514" font-size="15" fill="#153633" text-anchor="start">11</text>
+<text x="635" y="514" font-size="15" fill="#153633" text-anchor="start">11</text>
+<text x="730" y="514" font-size="15" fill="#153633" text-anchor="start">1 × photoelectric</text>
+<text x="910" y="514" font-size="15" fill="#153633" text-anchor="start">PASS</text>
+<text x="24" y="546" font-size="15" fill="#153633" text-anchor="start">R03 · kitchen</text>
+<text x="211" y="546" font-size="15" fill="#153633" text-anchor="start">8</text>
+<text x="288" y="546" font-size="15" fill="#153633" text-anchor="start">2</text>
+<text x="387" y="546" font-size="15" fill="#153633" text-anchor="start">7.5</text>
+<text x="505" y="546" font-size="15" fill="#153633" text-anchor="start">4.5</text>
+<text x="635" y="546" font-size="15" fill="#153633" text-anchor="start">10.5</text>
+<text x="730" y="546" font-size="15" fill="#153633" text-anchor="start">1 × heat</text>
+<text x="910" y="546" font-size="15" fill="#153633" text-anchor="start">PASS</text>
+<text x="24" y="578" font-size="15" fill="#153633" text-anchor="start">R04 · bedroom</text>
+<text x="211" y="578" font-size="15" fill="#153633" text-anchor="start">5</text>
+<text x="288" y="578" font-size="15" fill="#153633" text-anchor="start">2</text>
+<text x="387" y="578" font-size="15" fill="#153633" text-anchor="start">13</text>
+<text x="505" y="578" font-size="15" fill="#153633" text-anchor="start">4</text>
+<text x="635" y="578" font-size="15" fill="#153633" text-anchor="start">4</text>
+<text x="730" y="578" font-size="15" fill="#153633" text-anchor="start">1 × photoelectric</text>
+<text x="910" y="578" font-size="15" fill="#153633" text-anchor="start">PASS</text>
+<path d="M24 641 L976 641" stroke="#b9cbc6" stroke-width="1" />
+<text x="24" y="666" font-size="15" fill="#9b2e16" text-anchor="start">Early design screening only. A pass grants no approval.</text>
+<text x="24" y="688" font-size="15" fill="#153633" text-anchor="start">Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable.</text>
+</svg>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0 — Roof stormwater, solar PV, fire escape and structural changes · 2026-12-30
+
+- G52 and [the roof lab](docs/roof_stormwater_pv_lab.html) screen runoff, gutter and downpipe limits, blocked-outlet overflow, flashing and projected PV modules. `archlux roof-stormwater-pv` exports the plan and flow register.
+- G53 and [the escape lab](docs/fire_egress_lab.html) trace walking routes, check independent exits and emergency equipment, and review bedroom windows and alarms. `archlux fire-egress --preset office` demonstrates a 20-person Level 3 office.
+- G54 and [the renovation lab](docs/structural_screening_lab.html) reconcile demolished lengths with and without party walls, test lintel seats and locate overlapping slab loads. `archlux structural-screening` flags PE and PBT referrals.
+- The [Studio Cockpit](docs/studio_cockpit.html) combines G33–G54. All three new screens export physical JSON, SVG and CSV offline. See the [measurement guide](docs/roof-fire-structure.md) and `benchmark-studio --with-safety-suite`. Designs require professional and authority review. Runtime dependencies are unchanged.
+- Faster STL triangulation and vertex checks preserve the printable meshes. Each camera now prepares the room and obstruction edges once for all its rays.
+
+**G17 compatibility.** The CAD takeoff and VR drawer now report physical quantities only. Read each item's `quantity` and `unit` (`m²`, `m` or `pcs`). The CLI returns `bq_items`. The old optional lookup table and extra summary fields have been removed.
+
 ## 1.4.0 — Sanitary plumbing, grain-locked sheet nesting and physical quantities · 2026-12-30
 
 - G49 and [the plumbing lab](docs/sanitary_plumbing_lab.html) check pipe grades, recesses, trap seals, vent reach, grease retention, usable reserve and pump duty. `archlux sanitary-plumbing` exports a riser and branch register for licensed review.

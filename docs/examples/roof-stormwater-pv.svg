@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="840" viewBox="0 0 1000 840" role="img" font-family="Arial, sans-serif">
+<title>G52 · Stormwater and rooftop PV · PASS</title>
+<desc>Early design screening only. Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable. A pass grants no approval.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="34" font-size="21" fill="#153633" text-anchor="start">G52 / Stormwater and rooftop PV</text>
+<text x="976" y="34" font-size="20" fill="#126456" text-anchor="end">PASS</text>
+<path d="M24 52 L976 52" stroke="#153633" stroke-width="1" />
+<text x="24" y="85" font-size="18" fill="#126456" text-anchor="start">R01  ·  metal sheet  ·  PASS</text>
+<rect x="64.294" y="116" width="361.412" height="256" fill="#eff3f1" stroke="#153633" />
+<rect x="82.365" y="134.071" width="325.271" height="219.859" fill="none" stroke="#126456" class="setback" data-mm="600" stroke-dasharray="4 4"/>
+<rect x="362.459" y="191.294" width="33.129" height="54.212" fill="#ffedce" stroke="#9b2e16" class="skylight"/>
+<path d="M389.565 311.765 L425.706 356.941" stroke="#235d89" stroke-width="3" class="valley"/>
+<rect x="91.4" y="143.106" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="125.734" y="143.106" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="160.068" y="143.106" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="194.402" y="143.106" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="228.736" y="143.106" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="263.071" y="143.106" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="297.405" y="143.106" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="91.4" y="207.983" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="125.734" y="207.983" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="160.068" y="207.983" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="194.402" y="207.983" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="228.736" y="207.983" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="263.071" y="207.983" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="297.405" y="207.983" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="91.4" y="272.859" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="125.734" y="272.859" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="160.068" y="272.859" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="194.402" y="272.859" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="228.736" y="272.859" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="263.071" y="272.859" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<rect x="297.405" y="272.859" width="33.129" height="61.865" fill="#c2dce8" stroke="#235d89" class="module"/>
+<path d="M64.294 372 L425.706 372" stroke="#235d89" stroke-width="4" class="gutter"/>
+<text x="26" y="395" font-size="15" fill="#153633" text-anchor="start">12000 × 8500 mm   /   21 modules</text>
+<text x="510" y="313" font-size="15" fill="#235d89" text-anchor="start">Box gutter   /   1 × Ø110 mm</text>
+<text x="510" y="85" font-size="17" fill="#235d89" text-anchor="start">116 m²  ·  250 mm/h</text>
+<text x="510" y="124" font-size="15" fill="#153633" text-anchor="start">Runoff</text>
+<rect x="630" y="111" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="111" width="31.904" height="14" fill="#235d89" stroke="none" class="runoff_l_s" data-l-s="8.056"/>
+<text x="975" y="124" font-size="15" fill="#153633" text-anchor="end">8.056 L/s</text>
+<text x="510" y="166" font-size="15" fill="#153633" text-anchor="start">Gutter</text>
+<rect x="630" y="153" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="153" width="210" height="14" fill="#126456" stroke="none" class="gutter_l_s" data-l-s="53.024"/>
+<text x="975" y="166" font-size="15" fill="#153633" text-anchor="end">53.024 L/s</text>
+<text x="510" y="208" font-size="15" fill="#153633" text-anchor="start">Outlets</text>
+<rect x="630" y="195" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="195" width="41.338" height="14" fill="#126456" stroke="none" class="downpipes_l_s" data-l-s="10.438"/>
+<text x="975" y="208" font-size="15" fill="#153633" text-anchor="end">10.438 L/s</text>
+<text x="510" y="250" font-size="15" fill="#153633" text-anchor="start">One blocked</text>
+<rect x="630" y="237" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="237" width="31.904" height="14" fill="#235d89" stroke="none" class="blocked_required_l_s" data-l-s="8.056"/>
+<text x="975" y="250" font-size="15" fill="#153633" text-anchor="end">8.056 L/s</text>
+<text x="510" y="292" font-size="15" fill="#153633" text-anchor="start">Overflow</text>
+<rect x="630" y="279" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="279" width="44.528" height="14" fill="#126456" stroke="none" class="overflow_l_s" data-l-s="11.243"/>
+<text x="975" y="292" font-size="15" fill="#153633" text-anchor="end">11.243 L/s</text>
+<text x="510" y="343" font-size="15" fill="#153633" text-anchor="start">10.71 kWp  ·  13.72 kg/m²</text>
+<text x="510" y="371" font-size="15" fill="#153633" text-anchor="start">Annual proxy   13111.289 kWh</text>
+<path d="M24 415 L976 415" stroke="#b9cbc6" stroke-width="1" />
+<text x="24" y="435" font-size="18" fill="#126456" text-anchor="start">R02  ·  glass skylight  ·  PASS</text>
+<rect x="70.455" y="466" width="349.091" height="256" fill="#eff3f1" stroke="#153633" />
+<path d="M70.455 722 L419.545 722" stroke="#235d89" stroke-width="4" class="gutter"/>
+<text x="26" y="745" font-size="15" fill="#153633" text-anchor="start">3000 × 2200 mm   /   0 modules</text>
+<text x="510" y="663" font-size="15" fill="#235d89" text-anchor="start">Eaves gutter   /   1 × Ø75 mm</text>
+<text x="510" y="435" font-size="17" fill="#235d89" text-anchor="start">9.6 m²  ·  250 mm/h</text>
+<text x="510" y="474" font-size="15" fill="#153633" text-anchor="start">Runoff</text>
+<rect x="630" y="461" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="461" width="19.668" height="14" fill="#235d89" stroke="none" class="runoff_l_s" data-l-s="0.667"/>
+<text x="975" y="474" font-size="15" fill="#153633" text-anchor="end">0.667 L/s</text>
+<text x="510" y="516" font-size="15" fill="#153633" text-anchor="start">Gutter</text>
+<rect x="630" y="503" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="503" width="210" height="14" fill="#126456" stroke="none" class="gutter_l_s" data-l-s="7.118"/>
+<text x="975" y="516" font-size="15" fill="#153633" text-anchor="end">7.118 L/s</text>
+<text x="510" y="558" font-size="15" fill="#153633" text-anchor="start">Outlets</text>
+<rect x="630" y="545" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="545" width="107.36" height="14" fill="#126456" stroke="none" class="downpipes_l_s" data-l-s="3.639"/>
+<text x="975" y="558" font-size="15" fill="#153633" text-anchor="end">3.639 L/s</text>
+<text x="510" y="600" font-size="15" fill="#153633" text-anchor="start">One blocked</text>
+<rect x="630" y="587" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="587" width="0" height="14" fill="#235d89" stroke="none" class="blocked_required_l_s" data-l-s="0"/>
+<text x="975" y="600" font-size="15" fill="#153633" text-anchor="end">0 L/s</text>
+<text x="510" y="642" font-size="15" fill="#153633" text-anchor="start">Overflow</text>
+<rect x="630" y="629" width="210" height="14" fill="#e7efed" stroke="none" />
+<rect x="630" y="629" width="0" height="14" fill="#126456" stroke="none" class="overflow_l_s" data-l-s="0"/>
+<text x="975" y="642" font-size="15" fill="#153633" text-anchor="end">0 L/s</text>
+<text x="510" y="693" font-size="15" fill="#153633" text-anchor="start">0 kWp  ·  0 kg/m²</text>
+<text x="510" y="721" font-size="15" fill="#153633" text-anchor="start">Annual proxy   0 kWh</text>
+<path d="M24 765 L976 765" stroke="#b9cbc6" stroke-width="1" />
+<path d="M24 780 L976 780" stroke="#b9cbc6" stroke-width="1" />
+<text x="24" y="805" font-size="15" fill="#9b2e16" text-anchor="start">Early design screening only. A pass grants no approval.</text>
+<text x="24" y="827" font-size="15" fill="#153633" text-anchor="start">Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable.</text>
+</svg>

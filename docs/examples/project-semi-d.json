@@ -1126,6 +1126,378 @@
           },
           "warning_pct": 2,
           "hold_pct": 5
+        },
+        "G52": {
+          "intensity_mm_h": 250,
+          "use": "residential",
+          "catchments": [
+            {
+              "width_mm": 12000,
+              "run_mm": 8500,
+              "wind_wall_m2": 28,
+              "cover": "metal_sheet",
+              "pitch_deg": 6,
+              "abutment": true,
+              "flashing_mm": 180,
+              "gutter": {
+                "kind": "box",
+                "width_mm": 300,
+                "depth_mm": 250,
+                "freeboard_mm": 90,
+                "run_mm": 12000,
+                "fall_mm": 75,
+                "manning_n": 0.013,
+                "straight": true
+              },
+              "downpipes": {
+                "count": 1,
+                "diameter_mm": 110
+              },
+              "overflow": {
+                "width_mm": 450,
+                "crest_mm": 170,
+                "height_mm": 80,
+                "external": true
+              },
+              "skylights_mm": [
+                [
+                  9900,
+                  2500,
+                  1100,
+                  1800
+                ]
+              ],
+              "valleys_mm": [
+                [
+                  10800,
+                  6500,
+                  12000,
+                  8000
+                ]
+              ],
+              "pv": {
+                "x_mm": 900,
+                "y_mm": 900,
+                "rows": 3,
+                "columns": 7,
+                "module_width_mm": 1100,
+                "module_length_mm": 2100,
+                "gap_x_mm": 40,
+                "gap_y_mm": 100,
+                "tilt_deg": 12,
+                "module_w": 510,
+                "module_kg": 26,
+                "mounting_kg": 5,
+                "allowance_kg_m2": 18,
+                "setback_mm": 600,
+                "skylight_buffer_mm": 600,
+                "latitude_deg": 1.5,
+                "plane_sun_hours_day": 4.3,
+                "performance_ratio": 0.78
+              }
+            },
+            {
+              "width_mm": 3000,
+              "run_mm": 2200,
+              "wind_wall_m2": 6,
+              "cover": "glass_skylight",
+              "pitch_deg": 7,
+              "abutment": true,
+              "flashing_mm": 160,
+              "gutter": {
+                "kind": "eaves",
+                "width_mm": 150,
+                "depth_mm": 120,
+                "freeboard_mm": 30,
+                "run_mm": 3000,
+                "fall_mm": 10,
+                "manning_n": 0.013,
+                "straight": true
+              },
+              "downpipes": {
+                "count": 1,
+                "diameter_mm": 75
+              },
+              "overflow": null,
+              "skylights_mm": [],
+              "valleys_mm": [],
+              "pv": null
+            }
+          ]
+        },
+        "G53": {
+          "use": "landed",
+          "level": 2,
+          "sprinklered": false,
+          "nodes_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              3000,
+              0
+            ],
+            [
+              9000,
+              0
+            ],
+            [
+              15000,
+              0
+            ],
+            [
+              18000,
+              0
+            ],
+            [
+              9000,
+              4000
+            ],
+            [
+              13000,
+              4000
+            ],
+            [
+              13000,
+              7000
+            ],
+            [
+              3000,
+              4500
+            ]
+          ],
+          "links": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "exits": [
+            {
+              "node": 0,
+              "route_group": 1,
+              "clear_mm": 1000,
+              "swing": "out",
+              "available": true,
+              "protected": true
+            },
+            {
+              "node": 4,
+              "route_group": 2,
+              "clear_mm": 1000,
+              "swing": "out",
+              "available": true,
+              "protected": true
+            }
+          ],
+          "stairs": [
+            0,
+            4
+          ],
+          "keluar_signs": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "emergency_lights": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "extinguishers": [
+            {
+              "node": 2,
+              "kind": "ABC",
+              "serviced": true
+            }
+          ],
+          "rooms": [
+            {
+              "purpose": "hallway",
+              "area_m2": 32,
+              "people": 0,
+              "node": 2,
+              "detector": "photoelectric",
+              "interconnected": true,
+              "detectors": 1,
+              "window": null
+            },
+            {
+              "purpose": "bedroom",
+              "area_m2": 18,
+              "people": 2,
+              "node": 7,
+              "detector": "photoelectric",
+              "interconnected": true,
+              "detectors": 1,
+              "window": {
+                "clear_width_mm": 700,
+                "clear_height_mm": 900,
+                "sill_mm": 900,
+                "operable": true,
+                "safe_landing": true
+              }
+            },
+            {
+              "purpose": "kitchen",
+              "area_m2": 20,
+              "people": 2,
+              "node": 8,
+              "detector": "heat",
+              "interconnected": true,
+              "detectors": 1,
+              "window": null
+            },
+            {
+              "purpose": "bedroom",
+              "area_m2": 19,
+              "people": 2,
+              "node": 5,
+              "detector": "photoelectric",
+              "interconnected": true,
+              "detectors": 1,
+              "window": {
+                "clear_width_mm": 700,
+                "clear_height_mm": 900,
+                "sill_mm": 900,
+                "operable": true,
+                "safe_landing": true
+              }
+            }
+          ]
+        },
+        "G54": {
+          "walls": [
+            {
+              "length_mm": 8000,
+              "party": false,
+              "load_bearing": false,
+              "pier_faces_mm": [
+                0,
+                8000
+              ],
+              "voids_mm": [],
+              "removals_mm": [],
+              "openings": [
+                {
+                  "start_mm": 2300,
+                  "span_mm": 1800,
+                  "material": "rc",
+                  "depth_mm": 200,
+                  "bearing_left_mm": 200,
+                  "bearing_right_mm": 200,
+                  "top_mm": 2400
+                }
+              ]
+            },
+            {
+              "length_mm": 6000,
+              "party": false,
+              "load_bearing": false,
+              "pier_faces_mm": [
+                0,
+                6000
+              ],
+              "voids_mm": [
+                [
+                  4300,
+                  5200
+                ]
+              ],
+              "removals_mm": [
+                [
+                  2100,
+                  3000
+                ]
+              ],
+              "openings": []
+            },
+            {
+              "length_mm": 4000,
+              "party": true,
+              "load_bearing": false,
+              "pier_faces_mm": [
+                0,
+                4000
+              ],
+              "voids_mm": [],
+              "removals_mm": [],
+              "openings": []
+            }
+          ],
+          "major_pct": 25,
+          "slabs": [
+            {
+              "width_mm": 6000,
+              "length_mm": 4500,
+              "suspended": true,
+              "use": "residential",
+              "allowance_kn_m2": 1.5,
+              "loads": [
+                {
+                  "kind": "stone_island",
+                  "footprint_mm": [
+                    500,
+                    700,
+                    2400,
+                    1000
+                  ],
+                  "dry_kg": 300,
+                  "water_l": 0,
+                  "users_kg": 0,
+                  "removed_kg": 40
+                },
+                {
+                  "kind": "bathtub",
+                  "footprint_mm": [
+                    3400,
+                    2200,
+                    1900,
+                    1000
+                  ],
+                  "dry_kg": 55,
+                  "water_l": 150,
+                  "users_kg": 75,
+                  "removed_kg": 15
+                }
+              ]
+            }
+          ]
         }
       }
     },

@@ -1,0 +1,5 @@
+Room,Purpose,Area_m2,Occupants,Travel_m,Common_m,ABC_m,Detector,Units,Required_units,Window_m2,Room_result,Gate
+R01,hallway,32,0,9,0,0,photoelectric,1,1,N/A,PASS,PASS
+R02,bedroom,18,2,20,11,11,photoelectric,1,1,0.63,PASS,PASS
+R03,kitchen,20,2,7.5,4.5,10.5,heat,1,1,N/A,PASS,PASS
+R04,bedroom,19,2,13,4,4,photoelectric,1,1,0.63,PASS,PASS

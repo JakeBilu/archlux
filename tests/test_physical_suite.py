@@ -78,14 +78,14 @@ def test_new_cli_gate_statuses_roll_up_with_their_room_and_never_hide_other_issu
     site["G51"]["schedule"]["skirting_m"] = 13.3
     warning = audit_project(s)
     assert warning["passed"] and warning["status"] == "WARN" and len(warning["warnings"]) == 1
-    assert warning["metrics"]["score_pct"] == 100*18.5/19
+    assert warning["metrics"]["score_pct"] == 100*21.5/22
     assert warning["warnings"][0].startswith("R01 / G51")
     site["G49"]["branches"][1]["trap_seal_mm"] = 50
     kitchen["G50"]["parts"][0]["width_mm"] = 1210
     site["G51"]["schedule"]["electrical_pcs"] += 1
     r = audit_project(s)
     assert r["status"] == "HOLD" and len(r["warnings"]) == 1
-    assert r["metrics"]["counts"] == {"PASS": 16, "WARN": 0, "HOLD": 3, "NA": 0}
+    assert r["metrics"]["counts"] == {"PASS": 19, "WARN": 0, "HOLD": 3, "NA": 0}
     assert [v["code"] for v in r["violations"]] == ["TRAP_SEAL", "SEAM_REQUIRED", "SCHEDULE_DRIFT"]
     assert [v["target"].split(" / ")[0] for v in r["violations"]] == ["R01", "R03", "R01"]
     html = render_readiness_html(r)

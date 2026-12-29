@@ -55,6 +55,6 @@ In Python, use `run_landed_site_benchmark()` from `archlux.studio_benchmark`. Pa
 
 ## Construction and project timing
 
-Run `archlux benchmark-studio --with-design-suite --with-physical-suite` to include the G46–G48 drafting, board and daylight examples and G49–G51 [plumbing, sheet nesting and physical quantities](plumbing-nesting-takeoff.md). A failed discipline makes the aggregate fail. The individual results are in `design_suite` and `physical_suite`.
+Run `archlux benchmark-studio --with-design-suite --with-physical-suite` to include the G46–G48 drafting, board and daylight examples and G49–G51 [plumbing, sheet nesting and physical quantities](plumbing-nesting-takeoff.md). A failed discipline makes the aggregate fail. Add `--with-safety-suite` for the three [roof, fire and structural screens](roof-fire-structure.md). Individual results appear under `design_suite`, `physical_suite` and `safety_suite`.
 
-Run `python -m scripts.benchmark_cockpit` from a checkout to test the three complete [project manifests](building-physics.md). It loads the JSON once, warms each preset, rotates their order over twenty measured runs and compares every report with its reference. All 19 gates must run. The command exits 1 if any median is at least 120 ms. The intentional homestay hold remains in the comparison.
+Run `python -m scripts.benchmark_cockpit` from a checkout to test the three complete [project manifests](building-physics.md). It loads the JSON once, warms each preset, rotates their order over twenty measured runs and compares every report with its reference. All 22 gates must run. The command exits 1 if any median is at least 120 ms. The intentional homestay hold remains in the comparison.

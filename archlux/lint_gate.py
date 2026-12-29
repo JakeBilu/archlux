@@ -3790,3 +3790,31 @@ def lint_quantity_reconciliation(spec_or_path: Any, *, strict: bool = True) -> G
 
     return _craft_report(spec_or_path, audit_quantity_reconciliation, G51_QUANTITY_RECONCILIATION,
                          "quantity_takeoff", strict)
+
+
+G52_ROOF_STORMWATER_PV_QA = "G52_ROOF_STORMWATER_PV_QA"
+G53_FIRE_EGRESS_UBBL_QA = "G53_FIRE_EGRESS_UBBL_QA"
+G54_STRUCTURAL_RENO_SCREENING = "G54_STRUCTURAL_RENO_SCREENING"
+
+
+def lint_roof_stormwater_pv_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G52. Check catchments, blocked drains, coverings and solar modules."""
+    from .roof_stormwater_pv_qa import audit_roof_stormwater_pv
+
+    return _craft_report(spec_or_path, audit_roof_stormwater_pv, G52_ROOF_STORMWATER_PV_QA,
+                         "roof_stormwater_pv", strict)
+
+
+def lint_fire_egress_ubbl_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G53. Screen life safety and measured escape networks."""
+    from .fire_egress_ubbl_qa import audit_fire_egress
+
+    return _craft_report(spec_or_path, audit_fire_egress, G53_FIRE_EGRESS_UBBL_QA, "fire_egress", strict)
+
+
+def lint_structural_reno_screening(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G54. Refer wall, lintel and floor loading issues for engineering review."""
+    from .structural_reno_screening import audit_structural_reno
+
+    return _craft_report(spec_or_path, audit_structural_reno, G54_STRUCTURAL_RENO_SCREENING,
+                         "structural_screening", strict)

@@ -1,0 +1,98 @@
+{
+  "intensity_mm_h": 250,
+  "use": "residential",
+  "catchments": [
+    {
+      "width_mm": 12000,
+      "run_mm": 8500,
+      "wind_wall_m2": 28,
+      "cover": "metal_sheet",
+      "pitch_deg": 6,
+      "abutment": true,
+      "flashing_mm": 180,
+      "gutter": {
+        "kind": "box",
+        "width_mm": 300,
+        "depth_mm": 250,
+        "freeboard_mm": 90,
+        "run_mm": 12000,
+        "fall_mm": 75,
+        "manning_n": 0.013,
+        "straight": true
+      },
+      "downpipes": {
+        "count": 1,
+        "diameter_mm": 110
+      },
+      "overflow": {
+        "width_mm": 450,
+        "crest_mm": 170,
+        "height_mm": 80,
+        "external": true
+      },
+      "skylights_mm": [
+        [
+          9900,
+          2500,
+          1100,
+          1800
+        ]
+      ],
+      "valleys_mm": [
+        [
+          10800,
+          6500,
+          12000,
+          8000
+        ]
+      ],
+      "pv": {
+        "x_mm": 900,
+        "y_mm": 900,
+        "rows": 3,
+        "columns": 7,
+        "module_width_mm": 1100,
+        "module_length_mm": 2100,
+        "gap_x_mm": 40,
+        "gap_y_mm": 100,
+        "tilt_deg": 12,
+        "module_w": 510,
+        "module_kg": 26,
+        "mounting_kg": 5,
+        "allowance_kg_m2": 18,
+        "setback_mm": 600,
+        "skylight_buffer_mm": 600,
+        "latitude_deg": 1.5,
+        "plane_sun_hours_day": 4.3,
+        "performance_ratio": 0.78
+      }
+    },
+    {
+      "width_mm": 3000,
+      "run_mm": 2200,
+      "wind_wall_m2": 6,
+      "cover": "glass_skylight",
+      "pitch_deg": 7,
+      "abutment": true,
+      "flashing_mm": 160,
+      "gutter": {
+        "kind": "eaves",
+        "width_mm": 150,
+        "depth_mm": 120,
+        "freeboard_mm": 30,
+        "run_mm": 3000,
+        "fall_mm": 10,
+        "manning_n": 0.013,
+        "straight": true
+      },
+      "downpipes": {
+        "count": 1,
+        "diameter_mm": 75
+      },
+      "overflow": null,
+      "skylights_mm": [],
+      "valleys_mm": [],
+      "pv": null
+    }
+  ]
+}

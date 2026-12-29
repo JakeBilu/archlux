@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="730" viewBox="0 0 1000 730" role="img" font-family="Arial, sans-serif">
+<title>G54 · Wall changes and floor surcharge · PASS</title>
+<desc>Early design screening only. Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable. A pass grants no approval.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="34" font-size="21" fill="#153633" text-anchor="start">G54 / Wall changes and floor surcharge</text>
+<text x="976" y="34" font-size="20" fill="#126456" text-anchor="end">PASS</text>
+<path d="M24 52 L976 52" stroke="#153633" stroke-width="1" />
+<text x="24" y="85" font-size="18" fill="#235d89" text-anchor="start">Masonry removal   ·   all 15.789%   /   internal 20.611%</text>
+<text x="24" y="113" font-size="15" fill="#153633" text-anchor="start">Green · retained masonry   /   Red · demolition   /   White · existing void   /   Blue · lintel</text>
+<text x="976" y="85" font-size="16" fill="#153633" text-anchor="end">DESIGN SCREEN ONLY</text>
+<text x="24" y="150" font-size="15" fill="#153633" text-anchor="start">W01 · internal</text>
+<rect x="162" y="137" width="670" height="23" fill="white" stroke="#b9cbc6" />
+<rect x="162" y="137" width="192.625" height="23" fill="#126456" stroke="none" class="retained_mm" data-length-mm="2300"/>
+<rect x="505.375" y="137" width="326.625" height="23" fill="#126456" stroke="none" class="retained_mm" data-length-mm="3900"/>
+<rect x="354.625" y="137" width="150.75" height="23" fill="#9b2e16" stroke="none" class="removed_mm" data-length-mm="1800"/>
+<path d="M162 131 L162 165" stroke="#153633" stroke-width="3" />
+<path d="M832 131 L832 165" stroke="#153633" stroke-width="3" />
+<text x="976" y="150" font-size="15" fill="#153633" text-anchor="end">1800 mm</text>
+<path d="M337.875 132 L522.125 132" stroke="#235d89" stroke-width="6" class="lintel" data-span-mm="1800"/>
+<text x="162" y="182" font-size="15" fill="#235d89" text-anchor="start">W01-L01  ·  RC   /   span 1800   /   seats 200 + 200   /   soffit 2200 mm</text>
+<text x="24" y="266" font-size="15" fill="#153633" text-anchor="start">W02 · internal</text>
+<rect x="162" y="253" width="670" height="23" fill="white" stroke="#b9cbc6" />
+<rect x="162" y="253" width="234.5" height="23" fill="#126456" stroke="none" class="retained_mm" data-length-mm="2100"/>
+<rect x="497" y="253" width="145.167" height="23" fill="#126456" stroke="none" class="retained_mm" data-length-mm="1300"/>
+<rect x="742.667" y="253" width="89.333" height="23" fill="#126456" stroke="none" class="retained_mm" data-length-mm="800"/>
+<rect x="396.5" y="253" width="100.5" height="23" fill="#9b2e16" stroke="none" class="removed_mm" data-length-mm="900"/>
+<path d="M162 247 L162 281" stroke="#153633" stroke-width="3" />
+<path d="M832 247 L832 281" stroke="#153633" stroke-width="3" />
+<text x="976" y="266" font-size="15" fill="#153633" text-anchor="end">900 mm</text>
+<text x="24" y="350" font-size="15" fill="#153633" text-anchor="start">W03 · party</text>
+<rect x="162" y="337" width="670" height="23" fill="white" stroke="#b9cbc6" />
+<rect x="162" y="337" width="670" height="23" fill="#126456" stroke="none" class="retained_mm" data-length-mm="4000"/>
+<path d="M162 331 L162 365" stroke="#153633" stroke-width="3" />
+<path d="M832 331 L832 365" stroke="#153633" stroke-width="3" />
+<text x="976" y="350" font-size="15" fill="#153633" text-anchor="end">0 mm</text>
+<rect x="24" y="434" width="232" height="174" fill="#f4f7f6" stroke="#153633" />
+<rect x="43.333" y="461.067" width="92.8" height="38.667" fill="#c2dce8" stroke="#235d89" class="load" data-id="S01-Q01"/>
+<rect x="155.467" y="519.067" width="73.467" height="38.667" fill="#c2dce8" stroke="#235d89" class="load" data-id="S01-Q02"/>
+<rect x="155.467" y="519.067" width="73.467" height="38.667" fill="#126456" stroke="none" class="peak"/>
+<text x="520" y="464" font-size="18" fill="#126456" text-anchor="start">S01   /   PASS</text>
+<text x="520" y="499" font-size="15" fill="#153633" text-anchor="start">Added load   5.148 kN</text>
+<text x="520" y="532" font-size="15" fill="#126456" text-anchor="start">Local peak   1.368 kN/m²</text>
+<text x="520" y="565" font-size="15" fill="#153633" text-anchor="start">Screen   1.5 kN/m²</text>
+<path d="M24 670 L976 670" stroke="#b9cbc6" stroke-width="1" />
+<text x="24" y="695" font-size="15" fill="#9b2e16" text-anchor="start">Early design screening only. A pass grants no approval.</text>
+<text x="24" y="717" font-size="15" fill="#153633" text-anchor="start">Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable.</text>
+</svg>

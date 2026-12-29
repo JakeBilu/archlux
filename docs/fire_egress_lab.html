@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Measure travel to safety, single-direction paths and equipment reach. Inspect dimensioned sections and export measurements for ArchLux G53 entirely offline.">
+<title>Fire escape · G53 | ArchLux v1.5.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#933719; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.warn{color:#684306;background:#fff1ce}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+thead{position:sticky;inset-block-start:0;background:var(--paper);z-index:1}
+tbody th{overflow-wrap:anywhere;min-inline-size:8rem}
+dd{overflow-wrap:anywhere}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+.exact{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:auto}
+.exact input{cursor:text;inline-size:6rem;min-block-size:2rem;border:1px solid var(--line);border-radius:3px;background:white;font-size:1rem;text-align:end}
+.exact input[aria-invalid=true]{border-color:var(--stop);background:var(--warn)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:3rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.5.0</span><a href="roof_stormwater_pv_lab.html">Roof &amp; PV</a> <a href="structural_screening_lab.html">Structure</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G53 / Construction checks</p><h1 tabindex="-1" id="title">Fire escape</h1><p class="sub">Measure travel to safety, single-direction paths and equipment reach</p><p class="sub"><strong>Early screening only.</strong> Obtain PE, PSP and Bomba endorsement as applicable.</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G53</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Escape network and room checks</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Escape network and room checks" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G53 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "use": "homestay",
+  "level": 2,
+  "sprinklered": false,
+  "nodes_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      3000,
+      0
+    ],
+    [
+      9000,
+      0
+    ],
+    [
+      15000,
+      0
+    ],
+    [
+      18000,
+      0
+    ],
+    [
+      9000,
+      4000
+    ],
+    [
+      13000,
+      4000
+    ],
+    [
+      13000,
+      7000
+    ],
+    [
+      3000,
+      4500
+    ]
+  ],
+  "links": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      1,
+      8
+    ]
+  ],
+  "exits": [
+    {
+      "node": 0,
+      "route_group": 1,
+      "clear_mm": 1000,
+      "swing": "out",
+      "available": true,
+      "protected": true
+    },
+    {
+      "node": 4,
+      "route_group": 2,
+      "clear_mm": 1000,
+      "swing": "out",
+      "available": true,
+      "protected": true
+    }
+  ],
+  "stairs": [
+    0,
+    4
+  ],
+  "keluar_signs": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6
+  ],
+  "emergency_lights": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6
+  ],
+  "extinguishers": [
+    {
+      "node": 2,
+      "kind": "ABC",
+      "serviced": true
+    }
+  ],
+  "rooms": [
+    {
+      "purpose": "hallway",
+      "area_m2": 32,
+      "people": 0,
+      "node": 2,
+      "detector": "photoelectric",
+      "interconnected": true,
+      "detectors": 1,
+      "window": null
+    },
+    {
+      "purpose": "bedroom",
+      "area_m2": 18,
+      "people": 2,
+      "node": 7,
+      "detector": "photoelectric",
+      "interconnected": true,
+      "detectors": 1,
+      "window": {
+        "clear_width_mm": 700,
+        "clear_height_mm": 900,
+        "sill_mm": 900,
+        "operable": true,
+        "safe_landing": true
+      }
+    },
+    {
+      "purpose": "kitchen",
+      "area_m2": 20,
+      "people": 2,
+      "node": 8,
+      "detector": "heat",
+      "interconnected": true,
+      "detectors": 1,
+      "window": null
+    },
+    {
+      "purpose": "bedroom",
+      "area_m2": 19,
+      "people": 2,
+      "node": 5,
+      "detector": "photoelectric",
+      "interconnected": true,
+      "detectors": 1,
+      "window": {
+        "clear_width_mm": 700,
+        "clear_height_mm": 900,
+        "sill_mm": 900,
+        "operable": true,
+        "safe_landing": true
+      }
+    }
+  ]
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const csvFields=["Room","Purpose","Area_m2","Occupants","Travel_m","Common_m","ABC_m","Detector","Units","Required_units","Window_m2","Room_result","Gate"];
+const limitsM={"landed":[30,45,15],"homestay":[30,45,15],"office":[45,60,15]};
+const loadM2={"office":10,"meeting":1.5,"bedroom":20,"living":20,"kitchen":10,"hallway":null};
+const officeExample={"use":"office","level":3,"sprinklered":false,"nodes_mm":[[0,0],[3000,0],[9000,0],[15000,0],[18000,0],[9000,4000],[13000,4000],[13000,7000],[3000,4500]],"links":[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,7],[1,8]],"exits":[{"node":0,"route_group":1,"clear_mm":1000,"swing":"out","available":true,"protected":true},{"node":4,"route_group":2,"clear_mm":1000,"swing":"out","available":true,"protected":true}],"stairs":[0,4],"keluar_signs":[0,1,2,4,5,6],"emergency_lights":[0,1,2,4,5,6],"extinguishers":[{"node":2,"kind":"ABC","serviced":true}],"rooms":[{"purpose":"hallway","area_m2":32,"people":0,"node":2,"detector":"photoelectric","interconnected":true,"detectors":1,"window":null},{"purpose":"office","area_m2":150,"people":15,"node":7,"detector":"photoelectric","interconnected":true,"detectors":3,"window":null},{"purpose":"meeting","area_m2":7.5,"people":5,"node":8,"detector":"photoelectric","interconnected":true,"detectors":1,"window":null}]};
+// All table cells come from fixed labels and numeric measurements.
+const pad=(n,size=2)=>String(n).padStart(size,"0");
+const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
+function exportSheet(spec){
+ if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
+ const drawing=svg.cloneNode(true),space=svg.namespaceURI;
+ const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
+ const caption=$("badge").textContent+" · "+$("summary").textContent;
+ title.textContent=drawing.getAttribute("aria-label")+" · "+caption;
+ description.textContent=$("diagramNote").textContent+" "+copy.limits;
+ drawing.removeAttribute("aria-describedby");
+ drawing.setAttribute("aria-label",title.textContent);
+ drawing.setAttribute("viewBox","0 0 840 567");drawing.setAttribute("height",567);
+ const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
+ for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
+ for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
+ footer.textContent=caption+" · "+(typeof screeningNote==="string"?"Early screen. Obtain PE, PSP and Bomba endorsement.":gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ drawing.prepend(title,description);drawing.append(background,footer);
+ return new XMLSerializer().serializeToString(drawing)+"\n";
+}
+function setup(){
+ for(const [id,control] of inputs){
+  const {input,unit,row,initial}=control;
+  if(input.type!=="range")continue;
+  const value=$(id+"Value"),field=element("input"),label=element("label"),hint=element("p");
+  const caption=value.parentElement;
+  caption.classList.add("entry");value.hidden=true;
+  // Sliders remain useful for broad changes. Exact entry shares the same
+  // native bounds and step so a typed number can never silently snap.
+  if(unit==="mm")input.step=gate==="G50"?".1":"1";
+  if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
+  Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
+   step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});
+  field.setAttribute("aria-label",row.querySelector("label").textContent+" in "+unit);
+  label.className="value exact";label.htmlFor=field.id;label.append(field,unit);caption.append(label);
+  hint.id=id+"Hint";hint.className="sub problem";hint.hidden=true;
+  hint.textContent="Enter "+field.min+" to "+field.max+" "+unit+" in steps of "+field.step+".";
+  row.append(hint);
+  field.addEventListener("input",()=>{
+   if(field.validity.valid)input.value=field.value;
+   else for(const key of ["export","saveCsv","saveDrawing"])$(key).disabled=true;
+  });
+  input.addEventListener("input",()=>field.value=input.value);
+  Object.assign(control,{field,hint});
+ }
+ const button=element("button");
+ button.type="button";button.id="saveCsv";button.textContent="Save CSV";
+ $("saveDrawing").after(button);
+ button.addEventListener("click",()=>{
+  refresh();
+  if(!button.disabled)save(csvRows(schedule(evaluate(read()))),slug+".csv","text/csv;charset=utf-8");
+ });
+ const section=element("details"),heading=element("summary"),scroll=element("div"),table=element("table");
+ section.className="summary";heading.id="tableTitle";heading.textContent=copy.register;
+ scroll.className="scroll";scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-labelledby",heading.id);
+ table.id="quantities";scroll.append(table);section.append(heading,scroll);
+ document.querySelector(".information").before(section);
+}
+function syncEntries(report){
+ let valid=true;
+ for(const {field,hint,input} of inputs.values()){
+  if(!field)continue;
+  if(field.validity.valid&&document.activeElement!==field)field.value=input.value;
+  const invalid=!field.validity.valid,problem=input.getAttribute("aria-invalid")==="true";
+  hint.hidden=!invalid;
+  field.setAttribute("aria-invalid",String(invalid||problem));
+  if(invalid||problem)field.setAttribute("aria-describedby",invalid?hint.id:"issues");
+  else field.removeAttribute("aria-describedby");
+  if(invalid)valid=false;
+ }
+ $("export").disabled=!valid;
+ $("saveCsv").disabled=$("saveDrawing").disabled=!valid||(gate==="G50"&&!report.passed);
+ if(!valid){
+  show("badge",gate+" INPUT");$("badge").className="badge fail";
+  show("summary","Correct the highlighted inputs. The drawing retains their last valid values.");
+  show("compact","Check inputs");$("compact").classList.add("problem");
+ }
+}
+function tableView(rows,description){
+ const caption=element("caption"),head=element("thead"),body=element("tbody");
+ caption.textContent=description;
+ rows.forEach((row,j)=>{
+  const tr=element("tr");
+  row.forEach((value,i)=>{
+   const cell=element(!j||!i?"th":"td");
+   if(!j||!i)cell.scope=j?"row":"col";
+   cell.textContent=value;
+   if(value==="CLASH"||value==="HOLD")cell.className="problem";
+   tr.append(cell);
+  });
+  (j?body:head).append(tr);
+ });
+ $("quantities").replaceChildren(caption,head,body);
+}
+const screeningNote="Early design screening only. Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable. A pass grants no approval.";
+const dec=n=>n==null?"N/A":String(Math.sign(n)*Math.floor(Math.abs(n)*1000+.5)/1000);
+const sum=values=>values.reduce((a,b)=>a+b,0);
+const signed=(value,unit)=>value===null?"N/A":dec(value)+" "+unit;
+function screened(a,extra){
+ const r=a.finish(extra);
+ r.status=r.passed?"PASS":"HOLD";
+ for(const c of r.checks)c.status=c.ok?"PASS":"HOLD";
+ return r;
+}
+function safetyTable(report,note){
+ tableView(schedule(report),note);
+}
+function optionList(values,suffix=""){return values.map(v=>[v,v+suffix]);}
+const copy={
+ heading:"Follow the walked route",
+ info:"The diagram shows a measured corridor with three spurs. Lengths follow every bend to a protected exit. The common path ends where independent routes separate. A serviced ABC unit is checked by walked distance, including the interior of each link.",
+ limits:screeningNote+" This UBBL Part VII comparison cannot certify fire resistance, evacuation strategy, stair capacity or safe rescue access. Confirm the state rules and occupancy class.",
+ register:"Room, detector and travel register",
+ pass:"The measured travel, independent exit, detection and equipment checks pass for the selected study."
+};
+const groups=[
+ ["Use and doors",true,[
+  ["use","Purpose group","homestay",[["landed","Landed house · level 2"],["homestay","Homestay · level 2"],["office","Office · level 3"]]],
+  ["extra","Extra people in main room",0,[0,160,1],"people"],
+  ["sprinklers","Sprinkler system verified",false],
+  ["width","Door clear width",1000,[650,1600,10]],
+  ["swing","Swing","out",[["out","Outward"],["in","Inward"]]],
+  ["access","Second exit available",true],["separate","Independent discharge routes",true]
+ ]],
+ ["Walked centrelines",true,[
+  ["half","Half corridor length",9000,[6500,60000,500]],
+  ["leg","Common path first leg",4000,[1000,24000,500]],
+  ["tail","Last leg to remote point",3000,[1000,16000,500]]
+ ]],
+ ["Signs and equipment",false,[
+  ["sign","KELUAR signs at turns",true],["lamp","Emergency lights at stairs",true],
+  ["abc","ABC extinguisher station",2,[[2,"Centre junction"],[0,"First exit"],[7,"Remote room"]]],
+  ["service","Extinguisher serviced",true],["linked","Detectors interconnected",true],
+  ["alarms","Main room detector count","auto",[["auto","Design count"],...["0","1","2","3","4","5","6"].map(v=>[v,v+" units"])]],
+  ["smoke","Photoelectric smoke in hall",true]
+ ]],
+ ["Residential rooms",false,[
+  ["heat","Kitchen heat detector",true],["window","Bedroom escape window",true],
+  ["clearW","Clear opening width",700,[250,1200,10]],["clearH","Clear opening height",900,[250,1400,10]],
+  ["sill","Finished sill height",900,[550,1500,10]],["safe","Safe rescue access verified",true]
+ ]]
+];
+const faults={access:false,extra:55,swing:"in",leg:14000,clearW:380,sill:1300,heat:false,sign:false,lamp:false,service:false};
+function measurements(base,v){
+ const s=structuredClone(v.use==="office"?officeExample:base);
+ s.use=v.use;s.sprinklered=v.sprinklers;
+ const x=v.half,u=v.leg;
+ s.nodes_mm=[[0,0],[3000,0],[x,0],[2*x-3000,0],[2*x,0],[x,u],[x+4000,u],[x+4000,u+v.tail],[3000,4500]];
+ for(const door of s.exits)Object.assign(door,{clear_mm:v.width,swing:v.swing});
+ s.exits[1].available=v.access;s.exits[1].route_group=v.separate?2:1;
+ s.keluar_signs=v.sign?s.keluar_signs:[0,4];
+ if(!v.lamp)s.emergency_lights=s.emergency_lights.filter(i=>!s.stairs.includes(i));
+ Object.assign(s.extinguishers[0],{node:v.abc,serviced:v.service});
+ for(const room of s.rooms)room.interconnected=v.linked;
+ if(!v.smoke)s.rooms[0].detector="none";
+ s.rooms[1].people+=v.extra;
+ if(v.alarms!=="auto")s.rooms[1].detectors=Number(v.alarms);
+ if(v.use!=="office"){
+  if(!v.heat)s.rooms[2].detector="photoelectric";
+  s.rooms[1].window=v.window?{clear_width_mm:v.clearW,clear_height_mm:v.clearH,sill_mm:v.sill,operable:true,safe_landing:v.safe}:null;
+ }
+ return s;
+}
+const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function routes(graph,source){
+ const d=graph.map(()=>Infinity),parent=graph.map(()=>null),done=new Set();
+ d[source]=0;
+ for(const _ of graph){
+  let i=-1;
+  for(let j=0;j<graph.length;j++)if(!done.has(j)&&(i===-1||d[j]<d[i]))i=j;
+  done.add(i);
+  for(const [j,w] of graph[i]){
+   if(d[i]+w<d[j]){d[j]=d[i]+w;parent[j]=i;}
+  }
+ }
+ return {d,parent};
+}
+function worst(links,d){
+ if(!d.length)return [null,null];
+ let best=-1,point=null;
+ for(const [a,b,w] of links){
+  const x=Math.min(w,Math.max(0,(d[b]+w-d[a])/2)),value=Math.min(d[a]+x,d[b]+w-x);
+  if(value>best){best=value;point=[a,b,x];}
+ }
+ return [best,point];
+}
+function evaluate(s){
+ const a=audit(),{check,metrics:m,checks}=a,rooms=[],points=s.nodes_mm,graph=points.map(()=>[]);
+ const links=s.links.map(([i,j])=>{
+  const dist=distance(points[i],points[j]);graph[i].push([j,dist]);graph[j].push([i,dist]);
+  return [i,j,dist];
+ }).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ for(const [i,room] of s.rooms.entries()){
+  const id="R"+pad(i+1),first=checks.length,p=room.purpose,heat=p==="kitchen",type=heat?"heat":"photoelectric";
+  const factor=loadM2[p],occupants=Math.max(room.people,factor?Math.ceil(room.area_m2/factor):0,p==="bedroom"?2:0);
+  const devices=Math.ceil(room.area_m2/(heat?30:60));
+  check("DETECTOR_TYPE",room.detector===type,room.detector,"Provide "+type+" detection.",[heat?"heat":"smoke"],id);
+  check("DETECTOR_COVERAGE",room.detectors>=devices,room.detectors+" / "+devices,"Check detector count and spacing.",["alarms"],id);
+  check("INTERCONNECTION",room.interconnected,room.interconnected?"Linked":"Isolated","Verify interconnected alarms.",["linked"],id);
+  const w=room.window;
+  let clear=null;
+  if(p==="bedroom"){
+   check("BEDROOM_ESCAPE",Boolean(w),w?"Present":"Missing","Review an emergency escape window.",["window"],id);
+   if(w){
+    clear=w.clear_width_mm*w.clear_height_mm/1e6;
+    check("WINDOW_WIDTH",w.clear_width_mm>=450,mm(w.clear_width_mm),"Allow at least 450 mm clear width.",["clearW"],id);
+    check("WINDOW_HEIGHT",w.clear_height_mm>=450,mm(w.clear_height_mm),"Allow at least 450 mm clear height.",["clearH"],id);
+    check("WINDOW_AREA",minimum(clear,.33),signed(clear,"m²"),"Allow a 0.33 m² opening.",["clearW","clearH"],id);
+    check("WINDOW_SILL",w.sill_mm<=1100,mm(w.sill_mm),"Keep the sill within 1,100 mm.",["sill"],id);
+    check("WINDOW_ACCESS",w.operable&&w.safe_landing,w.safe_landing?"Verified":"Review","Verify operation and safe rescue access.",["safe"],id);
+   }
+  }
+  rooms.push({id,node:room.node,purpose:p,occupants,area_m2:room.area_m2,detector:room.detector,detectors:room.detectors,
+   required_detectors:devices,window_m2:clear,status:checks.slice(first).every(c=>c.ok)?"PASS":"HOLD"});
+ }
+ const people=sum(rooms.map(r=>r.occupants)),required=s.use==="landed"&&s.level<=2&&people<30?1:2;
+ const usable=[],ends=[],width=s.use==="landed"?850:900;
+ for(const [i,door] of s.exits.entries()){
+  const id="E"+pad(i+1),ready=door.available&&door.protected,swing=people<50||door.swing==="out";
+  ends.push(door.node);
+  check("EXIT_AVAILABLE",ready,ready?"Usable":"Unavailable","Provide an unobstructed protected approach.",["access"],id);
+  check("EXIT_WIDTH",door.clear_mm>=width,mm(door.clear_mm),"Check at least "+width+" mm usable width.",["width"],id);
+  check("EXIT_SWING",swing,door.swing,"Provide outward swing at 50 occupants.",["swing","extra"],id);
+  if(ready&&swing&&door.clear_mm>=width)usable.push(door);
+ }
+ const paths=usable.map(e=>routes(graph,e.node));
+ const pairs=[];
+ for(const [i,e] of usable.entries())for(let j=i+1;j<usable.length;j++){
+  const f=usable[j];
+  if(e.route_group!==f.route_group&&distance(points[e.node],points[f.node])-(e.clear_mm+f.clear_mm)/2>=5000)pairs.push([i,j]);
+ }
+ const independent=pairs.length?2:Math.min(1,usable.length),groups=new Map();
+ for(const door of usable)groups.set(door.route_group,Math.max(groups.get(door.route_group)??0,door.clear_mm));
+ const provided=sum(Array.from(groups.values()));
+ check("INDEPENDENT_EXITS",independent>=required,independent+" / "+required,"Separate escape routes and check the 5 m clear gap.",["separate","access","width"]);
+ check("AGGREGATE_WIDTH",provided>=Math.ceil(people/100)*550,mm(provided),"Verify aggregate discharge capacity.",["width","extra"]);
+ const closest=traces=>traces.length?points.map((_,i)=>Math.min(...traces.map(t=>t.d[i]))):[];
+ const nearest=closest(paths),[travel,travelPoint]=worst(links,nearest);
+ const common=points.map((_,i)=>{
+  if(!pairs.length)return nearest[i]??null;
+  const traces=paths.map(({d,parent})=>{
+   const hops=new Map();
+   for(let j=i;j!==null;j=parent[j])hops.set(j,d[i]-d[j]);
+   return hops;
+  });
+  return Math.min(...pairs.map(([a,b])=>Math.max(...Array.from(traces[a].keys()).filter(j=>traces[b].has(j)).map(j=>traces[a].get(j)))));
+ });
+ const dead=pairs.length?Math.max(...common):travel,limits=limitsM[s.use],maxTravel=limits[Number(s.sprinklered)]*1000,maxCommon=limits[2]*1000;
+ check("TRAVEL_DISTANCE",travel!==null&&travel<=maxTravel+1e-7,signed(travel,"mm"),"Check the longest walk to an available exit.",["half","leg","tail","access"]);
+ check("DEAD_END",dead!==null&&dead<=maxCommon+1e-7,signed(dead,"mm"),"Reduce one-way travel to a genuine split.",["leg","tail","access","separate"]);
+ const stations=new Set([...s.stairs,...ends]);
+ graph.forEach((list,i)=>{
+  if(list.length>2||list.length===2&&[0,1].every(k=>points[list[0][0]][k]!==points[list[1][0]][k]))stations.add(i);
+ });
+ const needed=Array.from(stations).sort((a,b)=>a-b);
+ for(const [code,nodes,msg,field] of [["KELUAR",s.keluar_signs,"Provide KELUAR signs at route changes and exits.","sign"],
+  ["EMERGENCY_LIGHT",s.emergency_lights,"Check emergency lighting at turns, exits and stairs.","lamp"]]){
+  const missing=needed.filter(i=>!nodes.includes(i));
+  check(code,!missing.length,missing.length?"Missing "+missing.join(", "):"Present",msg,[field]);
+ }
+ const abc=s.extinguishers.filter(o=>o.kind==="ABC"&&o.serviced).map(o=>o.node),covered=closest(abc.map(i=>routes(graph,i)));
+ const [reach,abcPoint]=worst(links,covered);
+ check("ABC_REACH",reach!==null&&reach<=15000+1e-7,signed(reach,"mm"),"Provide serviced ABC coverage within 15 m walked reach.",["abc","service","leg","tail","half"]);
+ for(const r of rooms){
+  r.travel_mm=nearest[r.node]??null;r.common_mm=common[r.node];r.abc_mm=covered[r.node]??null;
+  if(r.travel_mm===null||r.travel_mm>maxTravel+1e-7||r.common_mm>maxCommon+1e-7||r.abc_mm===null||r.abc_mm>15000+1e-7)r.status="HOLD";
+ }
+ Object.assign(m,{occupants:people,required_exits:required,independent_exits:independent,usable_exits:usable.length,
+  travel_mm:travel,travel_limit_mm:maxTravel,dead_end_mm:dead,dead_end_limit_mm:maxCommon,abc_reach_mm:reach,required_stations:needed.length});
+ return screened(a,{rooms,links,common_mm:common,travel_witness:travelPoint,abc_witness:abcPoint,needed_nodes:needed,abc_nodes:abc,usable_nodes:usable.map(e=>e.node)});
+}
+function schedule(r){
+ const metres=x=>x===null?"N/A":dec(x/1000);
+ return [csvFields,...r.rooms.map(row=>[row.id,row.purpose,dec(row.area_m2),row.occupants,metres(row.travel_mm),metres(row.common_mm),
+  metres(row.abc_mm),row.detector,row.detectors,row.required_detectors,dec(row.window_m2),row.status,r.status])];
+}
+
+function draw(d,v,s,r,has){
+ const {title,box,text,line,circle}=d,m=r.metrics,grey="#b8c8c5",blue="#225c7e",orange="#95560e";
+ const xy=[[65,103],[188,103],[410,103],[620,103],[775,103],[410,194],[613,194],[613,276],[188,244]];
+ const metres=mm=>mm===null?"No route":dec(mm/1000)+" m";
+ title(14,26,"01   ESCAPE NETWORK");
+ text(824,26,"LEVEL "+s.level+"   /   "+m.occupants+" PEOPLE   /   "+(s.sprinklered?"SPRINKLERED":"UNSPRINKLERED"),"end",muted,13);
+ text(410,58,"CORRIDOR   ·   "+metres(v.half*2),"middle",ink,14,true);
+ for(const [a,b] of r.links){
+  const c=r.common_mm[a]||r.common_mm[b]?orange:blue;
+  line(...xy[a],...xy[b],c,5);
+ }
+ for(const [i,[x,y]] of xy.entries()){
+  const door=s.exits.some(door=>door.node===i),ok=r.usable_nodes.includes(i);
+  const critical=r.needed_nodes.includes(i),lamp=s.emergency_lights.includes(i),sign=s.keluar_signs.includes(i);
+  const c=door&&!ok||critical&&(!lamp||!sign)?bad:door?good:ink;
+  circle(x,y,12,c,c);text(x,y+4,i,"middle",paper,12,true);
+  if(critical){
+   box(x-15,y-32,20,13,sign?good:bad,"none");text(x-5,y-22,sign?"K":"×","middle",paper,11,true);
+   circle(x+13,y-25,6,lamp?"#f7c64d":paper,lamp?orange:bad,1.5);
+   if(!lamp)line(x+9,y-29,x+17,y-21,bad,1.5);
+  }
+  if(door)text(x,y+34,ok?"EXIT":"HOLD","middle",c,15,true);
+  if(r.abc_nodes.includes(i))text(x+21,y-15,"ABC","start",bad,13,true);
+ }
+ text(188,272,s.rooms[2].purpose.toUpperCase(),"middle",ink,13,true);
+ text(198,181,"4.5 m","start",muted,13);
+ text(398,152,metres(v.leg),"end",muted,13);
+ text(511,186,"4 m","middle",muted,13);
+ text(628,240,metres(v.tail),"start",muted,13);
+ text(635,282,s.rooms[1].purpose.toUpperCase(),"start",ink,13,true);
+ if(v.use!=="office")text(392,201,"BEDROOM","end",ink,13,true);
+ text(15,310,"K  KELUAR       ●  Emergency light       ABC  Extinguisher","start",muted,13);
+ line(14,323,824,323,grey);
+ title(14,351,"02   WALKED DISTANCE");
+ const data=[["Travel",m.travel_mm,m.travel_limit_mm],["One way",m.dead_end_mm,m.dead_end_limit_mm],["ABC reach",m.abc_reach_mm,15000]];
+ for(const [i,[name,value,limit]] of data.entries()){
+  const y=389+i*48,cap=Math.max(value||0,limit),k=233/cap,c=value===null||value>limit?bad:good;
+  text(15,y,name,"start",muted,13);
+  box(104,y-12,233,13,light,"none");box(104,y-12,(value||0)*k,13,c,"none");
+  line(104+limit*k,y-18,104+limit*k,y+7,ink,2);
+  text(483,y,metres(value)+" / "+metres(limit),"end",c,13,true);
+ }
+ line(497,337,497,507,grey);title(516,351,"03   ROOM CHECKS");
+ let y=385;
+ for(const room of r.rooms){
+  const c=room.status==="PASS"?ink:bad;
+  text(516,y,room.id+" "+room.purpose,"start",c,13,true);
+  text(823,y,room.detectors+" × "+room.detector,"end",c,13);
+  y+=31;
+ }
+ safetyTable(r,"Remote room stations, routes and device counts. The gate also checks the space between stations.");
+ return {note:"Schematic route, lengths in metres. Ochre marks one-way legs. Black ticks mark travel limits. The register lists bedroom opening areas.",
+  readings:[["Occupants",m.occupants],["Independent",m.independent_exits+" / "+m.required_exits,"INDEPENDENT_EXITS"],
+   ["Longest walk",metres(m.travel_mm),"TRAVEL_DISTANCE"],["One way",metres(m.dead_end_mm),"DEAD_END"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G53", slug="fire_egress", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#933719",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(sourceSvg) {
+    const root=new DOMParser().parseFromString(sourceSvg,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=report.status??(passed?"PASS":"CLASH");
+  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  $("badge").classList.toggle("warn",state==="WARN");
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(state==="WARN"?count:passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.status??(item.ok?"PASS":"CLASH"),item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+  if(typeof syncEntries==="function")syncEntries(report);
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

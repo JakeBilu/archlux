@@ -21,6 +21,8 @@ from archlux import (
     demo_sanitary_plumbing_spec, audit_sanitary_plumbing,
     demo_sheet_nesting_spec, audit_hpl_sheet_nesting,
     demo_quantity_takeoff_spec, audit_quantity_reconciliation,
+    demo_roof_stormwater_pv_spec, audit_roof_stormwater_pv,
+    demo_fire_egress_spec, audit_fire_egress, demo_structural_screening_spec, audit_structural_reno,
     demo_wetworks_spec, demo_facade_stair_spec, demo_cctv_poe_spec, demo_entrance_gate_spec,
     demo_ceiling_cove_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
     render_shop_sheet_html, render_shop_sheet_svg,
@@ -46,6 +48,9 @@ LABS = [
     ("sanitary_plumbing", "G49", demo_sanitary_plumbing_spec, audit_sanitary_plumbing),
     ("sheet_nesting", "G50", demo_sheet_nesting_spec, audit_hpl_sheet_nesting),
     ("quantity_takeoff", "G51", demo_quantity_takeoff_spec, audit_quantity_reconciliation),
+    ("roof_stormwater_pv", "G52", demo_roof_stormwater_pv_spec, audit_roof_stormwater_pv),
+    ("fire_egress", "G53", demo_fire_egress_spec, audit_fire_egress),
+    ("structural_screening", "G54", demo_structural_screening_spec, audit_structural_reno),
 ]
 
 
@@ -119,7 +124,10 @@ for(let i=0;i<100;i++){
             assert case["metrics"][name] == pytest.approx(value, abs=1e-7), name
         if case["physical"] and (lab != "sheet_nesting" or result["passed"]):
             from archlux import render_cutlist_csv, render_quantity_csv, render_sanitary_csv
-            render = {"G49": render_sanitary_csv, "G50": render_cutlist_csv, "G51": render_quantity_csv}[gate]
+            from archlux import render_roof_stormwater_pv_csv, render_fire_egress_csv, render_structural_screening_csv
+            render = {"G49": render_sanitary_csv, "G50": render_cutlist_csv, "G51": render_quantity_csv,
+                      "G52": render_roof_stormwater_pv_csv, "G53": render_fire_egress_csv,
+                      "G54": render_structural_screening_csv}[gate]
             assert case["physical"] == render(case["s"])
         if case["nesting"]:
             from archlux import render_sheet_nesting_svg
@@ -222,7 +230,7 @@ def test_release_navigation_and_skill_mirror():
     guide = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert guide == (ROOT / "skills/archlux/SKILL.md").read_text(encoding="utf-8")
     for content in (site, readme, guide, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
-        assert __version__ in content and all(f"G{n}" in content for n in range(35, 52))
+        assert __version__ in content and all(f"G{n}" in content for n in range(35, 55))
     for page in [*(lab[0]+"_lab.html" for lab in LABS), "shop_sheet.html", "shop_sheet.svg", "studio_cockpit.html"]:
         assert f'href="{page}"' in site and page in readme
 
@@ -230,7 +238,8 @@ def test_release_navigation_and_skill_mirror():
 @pytest.mark.parametrize("lab,gate,demo,audit", LABS)
 def test_cli_success_failure_and_file_alias_guard(lab, gate, demo, audit, tmp_path, capsys):
     plain = ("wetworks", "cctv_poe", "acoustics", "tropical_hvac", "dxf_cad", "db_panel", "daylight_glare",
-             "sanitary_plumbing", "sheet_nesting", "quantity_takeoff")
+             "sanitary_plumbing", "sheet_nesting", "quantity_takeoff", "roof_stormwater_pv", "fire_egress",
+             "structural_screening")
     name = lab.replace("_", "-")+("" if lab in plain else "-qa")
     spec, out = tmp_path / "spec.json", tmp_path / "output" / "audit.json"
     assert main([name, "--demo", "--json", "--out-json", str(out)]) == 0

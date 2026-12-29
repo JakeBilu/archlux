@@ -1,0 +1,176 @@
+{
+  "use": "homestay",
+  "level": 2,
+  "sprinklered": false,
+  "nodes_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      3000,
+      0
+    ],
+    [
+      9000,
+      0
+    ],
+    [
+      15000,
+      0
+    ],
+    [
+      18000,
+      0
+    ],
+    [
+      9000,
+      4000
+    ],
+    [
+      13000,
+      4000
+    ],
+    [
+      13000,
+      7000
+    ],
+    [
+      3000,
+      4500
+    ]
+  ],
+  "links": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      1,
+      8
+    ]
+  ],
+  "exits": [
+    {
+      "node": 0,
+      "route_group": 1,
+      "clear_mm": 1000,
+      "swing": "out",
+      "available": true,
+      "protected": true
+    },
+    {
+      "node": 4,
+      "route_group": 2,
+      "clear_mm": 1000,
+      "swing": "out",
+      "available": true,
+      "protected": true
+    }
+  ],
+  "stairs": [
+    0,
+    4
+  ],
+  "keluar_signs": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6
+  ],
+  "emergency_lights": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6
+  ],
+  "extinguishers": [
+    {
+      "node": 2,
+      "kind": "ABC",
+      "serviced": true
+    }
+  ],
+  "rooms": [
+    {
+      "purpose": "hallway",
+      "area_m2": 32,
+      "people": 0,
+      "node": 2,
+      "detector": "photoelectric",
+      "interconnected": true,
+      "detectors": 1,
+      "window": null
+    },
+    {
+      "purpose": "bedroom",
+      "area_m2": 18,
+      "people": 2,
+      "node": 7,
+      "detector": "photoelectric",
+      "interconnected": true,
+      "detectors": 1,
+      "window": {
+        "clear_width_mm": 700,
+        "clear_height_mm": 900,
+        "sill_mm": 900,
+        "operable": true,
+        "safe_landing": true
+      }
+    },
+    {
+      "purpose": "kitchen",
+      "area_m2": 20,
+      "people": 2,
+      "node": 8,
+      "detector": "heat",
+      "interconnected": true,
+      "detectors": 1,
+      "window": null
+    },
+    {
+      "purpose": "bedroom",
+      "area_m2": 19,
+      "people": 2,
+      "node": 5,
+      "detector": "photoelectric",
+      "interconnected": true,
+      "detectors": 1,
+      "window": {
+        "clear_width_mm": 700,
+        "clear_height_mm": 900,
+        "sill_mm": 900,
+        "operable": true,
+        "safe_landing": true
+      }
+    }
+  ]
+}

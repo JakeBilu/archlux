@@ -1,12 +1,15 @@
-# ArchLux v1.4.0
+# ArchLux v1.5.0
 
-**51 checks for architectural design, fabrication and visualisation (`G1–G51`)**
+**54 checks for architectural design, fabrication and visualisation (`G1–G54`)**
 
 Measure a room, test the details and issue a dimensioned drawing. ArchLux reports where a check failed, the measured value and the target so a designer can review the discrepancy before construction or rendering.
 
-**Explore the Studio Cockpit, twenty-three browser labs and a print viewer** · Zero install · Zero CDN
+**Explore the Studio Cockpit, twenty-six browser labs and a print viewer** · Zero install · Zero CDN
 
-- [**Open the Studio Cockpit →**](https://jakebilu.github.io/archlux/studio_cockpit.html) Review 19 gates in three projects. Move a cassette or hood duct, test a board swap and trace each hold to its room. Download the manifest, JSON results and a printable HTML scorecard (`G45`).
+- [**Open the Studio Cockpit →**](https://jakebilu.github.io/archlux/studio_cockpit.html) Review 22 gates in three projects. Move a cassette or hood duct, test a board swap and trace each hold to its room. Download the manifest, JSON results and a printable HTML scorecard (`G45`).
+- [**Test a blocked roof drain →**](https://jakebilu.github.io/archlux/roof_stormwater_pv_lab.html) Compare runoff and overflow, then check the PV array against valleys, skylights and access strips. [View the roof plan](docs/examples/roof-stormwater-pv.svg) (`G52`).
+- [**Trace fire escape routes →**](https://jakebilu.github.io/archlux/fire_egress_lab.html) Follow a measured walk to independent exits. Check emergency lighting, KELUAR signs, alarm coverage, bedroom windows and [room distances](docs/examples/fire-egress.csv) (`G53`).
+- [**Review structural changes →**](https://jakebilu.github.io/archlux/structural_screening_lab.html) Check removal percentages, lintel bearing lengths and the [governing slab patch](docs/examples/structural-screening.svg) (`G54`).
 - [**Check sanitary plumbing →**](https://jakebilu.github.io/archlux/sanitary_plumbing_lab.html) Trace each branch to the stack, test the floor trap and check the interceptor, tank and booster. [View the riser](docs/examples/sanitary-plumbing.svg) (`G49`).
 - [**Nest HPL and plywood →**](https://jakebilu.github.io/archlux/sheet_nesting_lab.html) Lock visible grain and develop curved blanks. Download a [1:1 cutting layout](docs/examples/sheet-nesting.svg) and [OpenCutList CSV](docs/examples/sheet-nesting.csv) (`G50`).
 - [**Reconcile physical quantities →**](https://jakebilu.github.io/archlux/quantity_takeoff_lab.html) Compare wall finishes, waterproofing, skirting, ceilings and points against the [trade schedule](docs/examples/quantity-takeoff.csv) (`G51`).
@@ -36,10 +39,10 @@ Measure a room, test the details and issue a dimensioned drawing. ArchLux report
 [Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Studio benchmark (G21)](docs/studio-benchmark.md) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-1.4.0-black)
+![Version](https://img.shields.io/badge/version-1.5.0-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Gates](https://img.shields.io/badge/code--gates-G1--G51-black)
-![Tests](https://img.shields.io/badge/tests-1357%20passed-black)
+![Gates](https://img.shields.io/badge/code--gates-G1--G54-black)
+![Tests](https://img.shields.io/badge/tests-1553%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
@@ -47,9 +50,9 @@ Measure a room, test the details and issue a dimensioned drawing. ArchLux report
 
 ---
 
-## Why ArchLux v1.4.0 — Full-Stack Single-Source Engine
+## Why ArchLux v1.5.0 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v1.4.0 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v1.5.0 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
 | **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): **6 material physics profiles** (incl. fluted wood slats & glossy glazed ceramic tile), phone-flash glare suppression, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
@@ -59,7 +62,7 @@ Measure a room, test the details and issue a dimensioned drawing. ArchLux report
 | **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
 | **CAD & Quantities** | Uncalibrated raster PNG exports | Pure-Python **AutoCAD R2000 (`AC1015`) millimeter `.dxf`** (`01_SHELL`–`05_DIMENSIONS`), Swiss bilingual SVG dimension chains, automated Bill of Quantities — enforced by **`G17`** |
 | **AI & Editorial Prompting** | Generic uncalibrated text prompts | **Two-Stage Photography Prompt Compiler** (`1.35m` tilt-shift, `45°` oblique sun, `3000K` cove / `4000K` downlight, **6 luxury presets**, optional Stage-2 `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) |
-| **Verification** | Manual eyeballing | **51 Executable Hard Code Gates (`G1–G51`)** returning `exit 1` on any physics, camera optics/CMOS realism, multipass EXR, PBR energy, wainscoting trim, 48V track load, perpendicular MEP, geometry, scale, or optical violation |
+| **Verification** | Manual eyeballing | **54 Executable Hard Code Gates (`G1–G54`)** returning `exit 1` on any physics, camera optics/CMOS realism, multipass EXR, PBR energy, wainscoting trim, 48V track load, perpendicular MEP, geometry, scale, or optical violation |
 
 ---
 
@@ -90,6 +93,18 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 
 ## Architecture
 
+### Roof, fire and structural screening (v1.5.0)
+
+| Module | What it measures |
+| --- | --- |
+| [`archlux.roof_stormwater_pv_qa`](archlux/roof_stormwater_pv_qa.py) | Effective catchment, runoff, gutter capacity, loss of one outlet, emergency overflow, PV setbacks, mass and annual energy. |
+| [`archlux.fire_egress_ubbl_qa`](archlux/fire_egress_ubbl_qa.py) | Occupants, door capacity, walked travel including points between nodes, common paths, emergency openings, detection and equipment. |
+| [`archlux.structural_reno_screening`](archlux/structural_reno_screening.py) | Net demolition with and without party walls, remaining support at lintels, slab surcharge and municipal referral triggers. |
+
+**Early design screening only.** Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable. A pass grants no approval. The [measurement guide](docs/roof-fire-structure.md) explains the local references, assumptions and limitations. All three modules use the Python standard library.
+
+**G17 migration.** The CAD quantity schedule and VR drawer now use quantities in m², m and pcs. Read `quantity` and `unit` on each item. The CLI reports the item count as `bq_items`. Existing integrations should remove any optional lookup table and use the physical fields shown in the [changelog](CHANGELOG.md).
+
 ### Sanitary plumbing, sheet nesting and physical takeoff (v1.4.0)
 
 | Module | What it measures |
@@ -116,7 +131,7 @@ The [measurement guide](docs/cad-db-daylight.md) covers the accepted CAD dialect
 | --- | --- |
 | [`archlux.tropical_hvac_qa`](archlux/tropical_hvac_qa.py) | Selected-hour solar and transmission gains, outdoor moisture, occupancy, equipment, nominal HP, throw, charge and discharge. |
 | [`archlux.acoustics_rt60_qa`](archlux/acoustics_rt60_qa.py) | Sabine and Eyring decay from 125 Hz to 4 kHz, opposing faces, a constrained treatment mix and partition leakage. |
-| [`archlux.project_cockpit`](archlux/project_cockpit.py) | All applicable `G33–G44` and `G46–G51` checks plus `G45` coordination across declared rooms, including cassette, cove, fan and hood duct conflicts. |
+| [`archlux.project_cockpit`](archlux/project_cockpit.py) | All applicable `G33–G44` and `G46–G54` checks plus `G45` coordination across declared rooms, including cassette, cove, fan and hood duct conflicts. |
 
 Start with the [house](docs/examples/project-semi-d.json), [advisory floor](docs/examples/project-commercial.json) or [homestay](docs/examples/project-homestay.json) manifest. The browser combines precomputed room options with live coordination geometry. Python runs the underlying gates on your measurements. The [measurement guide](docs/building-physics.md) covers assumptions, score calculation and limits. Confirm equipment selection, discharge permissions and acoustic performance with the project team.
 
@@ -242,12 +257,15 @@ Use **at least one laser-measured anchor span**, check independent room dimensio
 | `archlux.lightmix_lab` | Zero-CDN single-file interactive browser LightMix & Studio Post-Stack Lab exporter (`archlux lightmix-lab` → [`docs/lightmix_lab.html`](docs/lightmix_lab.html), `146 KiB`, 0 fps idle sleep, live 5-channel LightMix + Kelvin + AO/Cryptomatte/Reflect/Trans/Depth + `G5/G6/G12` HUD + JSON export). |
 | `archlux.vfb` | OpenEXR 3.5 loader, ACES 2.0 darkroom, asymptotic highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear `.cube` 3D LUTs, radial CA, shadow-guarded vignette, 35mm grain. |
 | `archlux.evolver` | Unattended two-stage A/B perceptual optimiser with gate-aware coordinate repair. |
-| `archlux.lint_gate` | Fifty-one deterministic code gates (**`G1–G51`**) across drafting, distribution boards, daylight, project readiness, cooling, acoustics, camera paths, harmonic motion, two-stem audio, plans, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops & 48V magnetic tracks, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, pre-exposure optical/CMOS realism, lightmap atlases and export manifests; `exit 1` on any violation. |
+| `archlux.lint_gate` | Fifty-four deterministic code gates (**`G1–G54`**) across drafting, distribution boards, daylight, project readiness, cooling, acoustics, camera paths, harmonic motion, two-stem audio, plans, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops & 48V magnetic tracks, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, pre-exposure optical/CMOS realism, lightmap atlases and export manifests; `exit 1` on any violation. |
 
 ---
 
-## Code-Gate (`G1–G51`)
+## Code-Gate (`G1–G54`)
 
+- **`G54`** checks demolition intervals, lintel seat and headroom, and the most heavily loaded part of the slab.
+- **`G53`** checks the path to safety, exit separation, alarms, signs and emergency equipment.
+- **`G52`** screens tropical roof drainage, overflow with one outlet lost, and PV access and loading.
 - **`G51`** compares the schedule to measured geometry. Drift above 2% warns and above 5% holds by default.
 - **`G50`** checks grain, trim, kerf and cold bends before releasing sheet layouts and cutlists.
 - **`G49`** screens sanitary branches and the water service, including unauthorized slab chasing and gravity fallback.
@@ -307,6 +325,18 @@ pip install -e ".[dev]"
 pytest -W error
 ```
 
+### Test the roof, walk the escape route and review structural changes
+
+```sh
+archlux roof-stormwater-pv --input docs/examples/roof-stormwater-pv.json --out-svg out/roof.svg --out-csv out/roof.csv
+archlux fire-egress --preset office --out-svg out/escape.svg --out-json out/office.json
+archlux fire-egress --input docs/examples/fire-egress.json --out-csv out/rooms.csv
+archlux structural-screening --input docs/examples/structural-screening.json --out-csv out/loads.csv --out-json out/structure.json
+archlux benchmark-studio --with-safety-suite --out-md out/safety.md
+```
+
+The browser exports editable JSON measurements. CLI `--out-json` saves the audit. Review every `HOLD` and the full gate status in the last CSV column.
+
 ### Review sanitary services, issue a cutlist and compare the schedule
 
 ```sh
@@ -317,7 +347,7 @@ archlux benchmark-studio --with-physical-suite --out-md out/physical.md
 python -m scripts.benchmark_cockpit
 ```
 
-The last command runs twenty audits per checked-in project after warm-up and checks repeated reports for equality. The target is under 120 ms median per 19-gate project.
+The last command runs twenty audits per checked-in project after warm-up and checks repeated reports for equality. The target is under 120 ms median per 22-gate project.
 
 ### Issue a drawing, review a board and sample daylight
 
@@ -533,7 +563,7 @@ MIT. The public demonstrations use synthetic project data. Keep private measurem
 
 ## 中文简介
 
-ArchLux v1.4.0 新增 [`G49` 卫生排水与增压泵扬程检查](docs/sanitary_plumbing_lab.html)、[`G50` 木纹方向锁定排版与开料清单](docs/sheet_nesting_lab.html) 和 [`G51` 图纸与工程量清单核对](docs/quantity_takeoff_lab.html)。全库共 51 道检查与 23 个零 CDN 浏览器实验室。[项目审查台](docs/studio_cockpit.html) 汇总 19 项跨专业检查，可导出 JSON 与可打印的 HTML 报告。给排水设计须由持牌水管工及提交人核实。
+ArchLux v1.5.0 新增 [`G52` 屋面雨水与光伏布置检查](docs/roof_stormwater_pv_lab.html)、[`G53` 消防疏散与应急设备检查](docs/fire_egress_lab.html) 和 [`G54` 拆墙、过梁及楼板附加荷载筛查](docs/structural_screening_lab.html)。全库共 54 道检查与 26 个零 CDN 浏览器实验室。[项目审查台](docs/studio_cockpit.html) 汇总 22 项跨专业检查，可导出 JSON 与可打印的 HTML 报告。结果仅供设计初步筛查，须按适用要求由专业工程师（PE）、主要提交人（PSP）及消防部门（Bomba）核准。
 
 1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
 2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；

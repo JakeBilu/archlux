@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check demolition, lintel seats and local slab surcharge. Inspect dimensioned sections and export measurements for ArchLux G54 entirely offline.">
+<title>Structural changes · G54 | ArchLux v1.5.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#43548A; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.warn{color:#684306;background:#fff1ce}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+thead{position:sticky;inset-block-start:0;background:var(--paper);z-index:1}
+tbody th{overflow-wrap:anywhere;min-inline-size:8rem}
+dd{overflow-wrap:anywhere}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+.exact{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:auto}
+.exact input{cursor:text;inline-size:6rem;min-block-size:2rem;border:1px solid var(--line);border-radius:3px;background:white;font-size:1rem;text-align:end}
+.exact input[aria-invalid=true]{border-color:var(--stop);background:var(--warn)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:3rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.5.0</span><a href="roof_stormwater_pv_lab.html">Roof &amp; PV</a> <a href="fire_egress_lab.html">Fire escape</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G54 / Construction checks</p><h1 tabindex="-1" id="title">Structural changes</h1><p class="sub">Check demolition, lintel seats and local slab surcharge</p><p class="sub"><strong>Early screening only.</strong> Obtain PE, PSP and Bomba endorsement as applicable.</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G54</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Wall elevations and load footprints</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Wall elevations and load footprints" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G54 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "walls": [
+    {
+      "length_mm": 8000,
+      "party": false,
+      "load_bearing": false,
+      "pier_faces_mm": [
+        0,
+        8000
+      ],
+      "voids_mm": [],
+      "removals_mm": [],
+      "openings": [
+        {
+          "start_mm": 2300,
+          "span_mm": 1800,
+          "material": "rc",
+          "depth_mm": 200,
+          "bearing_left_mm": 200,
+          "bearing_right_mm": 200,
+          "top_mm": 2400
+        }
+      ]
+    },
+    {
+      "length_mm": 6000,
+      "party": false,
+      "load_bearing": false,
+      "pier_faces_mm": [
+        0,
+        6000
+      ],
+      "voids_mm": [
+        [
+          4300,
+          5200
+        ]
+      ],
+      "removals_mm": [
+        [
+          2100,
+          3000
+        ]
+      ],
+      "openings": []
+    },
+    {
+      "length_mm": 4000,
+      "party": true,
+      "load_bearing": false,
+      "pier_faces_mm": [
+        0,
+        4000
+      ],
+      "voids_mm": [],
+      "removals_mm": [],
+      "openings": []
+    }
+  ],
+  "major_pct": 25,
+  "slabs": [
+    {
+      "width_mm": 6000,
+      "length_mm": 4500,
+      "suspended": true,
+      "use": "residential",
+      "allowance_kn_m2": 1.5,
+      "loads": [
+        {
+          "kind": "stone_island",
+          "footprint_mm": [
+            500,
+            700,
+            2400,
+            1000
+          ],
+          "dry_kg": 300,
+          "water_l": 0,
+          "users_kg": 0,
+          "removed_kg": 40
+        },
+        {
+          "kind": "bathtub",
+          "footprint_mm": [
+            3400,
+            2200,
+            1900,
+            1000
+          ],
+          "dry_kg": 55,
+          "water_l": 150,
+          "users_kg": 75,
+          "removed_kg": 15
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const csvFields=["Item","Type","Length_mm","Removed_mm","Span_mm","Bearing_L_mm","Bearing_R_mm","Depth_mm","Soffit_mm","Area_m2","Delta_kN","Peak_kN_m2","Limit_kN_m2","Result","Gate"];
+const lintels={"rc":[200,12],"steel":[150,20]};
+const envelopes={"residential":1.5,"office":2.5,"roof":0.75};
+// All table cells come from fixed labels and numeric measurements.
+const pad=(n,size=2)=>String(n).padStart(size,"0");
+const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
+function exportSheet(spec){
+ if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
+ const drawing=svg.cloneNode(true),space=svg.namespaceURI;
+ const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
+ const caption=$("badge").textContent+" · "+$("summary").textContent;
+ title.textContent=drawing.getAttribute("aria-label")+" · "+caption;
+ description.textContent=$("diagramNote").textContent+" "+copy.limits;
+ drawing.removeAttribute("aria-describedby");
+ drawing.setAttribute("aria-label",title.textContent);
+ drawing.setAttribute("viewBox","0 0 840 567");drawing.setAttribute("height",567);
+ const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
+ for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
+ for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
+ footer.textContent=caption+" · "+(typeof screeningNote==="string"?"Early screen. Obtain PE, PSP and Bomba endorsement.":gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ drawing.prepend(title,description);drawing.append(background,footer);
+ return new XMLSerializer().serializeToString(drawing)+"\n";
+}
+function setup(){
+ for(const [id,control] of inputs){
+  const {input,unit,row,initial}=control;
+  if(input.type!=="range")continue;
+  const value=$(id+"Value"),field=element("input"),label=element("label"),hint=element("p");
+  const caption=value.parentElement;
+  caption.classList.add("entry");value.hidden=true;
+  // Sliders remain useful for broad changes. Exact entry shares the same
+  // native bounds and step so a typed number can never silently snap.
+  if(unit==="mm")input.step=gate==="G50"?".1":"1";
+  if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
+  Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
+   step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});
+  field.setAttribute("aria-label",row.querySelector("label").textContent+" in "+unit);
+  label.className="value exact";label.htmlFor=field.id;label.append(field,unit);caption.append(label);
+  hint.id=id+"Hint";hint.className="sub problem";hint.hidden=true;
+  hint.textContent="Enter "+field.min+" to "+field.max+" "+unit+" in steps of "+field.step+".";
+  row.append(hint);
+  field.addEventListener("input",()=>{
+   if(field.validity.valid)input.value=field.value;
+   else for(const key of ["export","saveCsv","saveDrawing"])$(key).disabled=true;
+  });
+  input.addEventListener("input",()=>field.value=input.value);
+  Object.assign(control,{field,hint});
+ }
+ const button=element("button");
+ button.type="button";button.id="saveCsv";button.textContent="Save CSV";
+ $("saveDrawing").after(button);
+ button.addEventListener("click",()=>{
+  refresh();
+  if(!button.disabled)save(csvRows(schedule(evaluate(read()))),slug+".csv","text/csv;charset=utf-8");
+ });
+ const section=element("details"),heading=element("summary"),scroll=element("div"),table=element("table");
+ section.className="summary";heading.id="tableTitle";heading.textContent=copy.register;
+ scroll.className="scroll";scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-labelledby",heading.id);
+ table.id="quantities";scroll.append(table);section.append(heading,scroll);
+ document.querySelector(".information").before(section);
+}
+function syncEntries(report){
+ let valid=true;
+ for(const {field,hint,input} of inputs.values()){
+  if(!field)continue;
+  if(field.validity.valid&&document.activeElement!==field)field.value=input.value;
+  const invalid=!field.validity.valid,problem=input.getAttribute("aria-invalid")==="true";
+  hint.hidden=!invalid;
+  field.setAttribute("aria-invalid",String(invalid||problem));
+  if(invalid||problem)field.setAttribute("aria-describedby",invalid?hint.id:"issues");
+  else field.removeAttribute("aria-describedby");
+  if(invalid)valid=false;
+ }
+ $("export").disabled=!valid;
+ $("saveCsv").disabled=$("saveDrawing").disabled=!valid||(gate==="G50"&&!report.passed);
+ if(!valid){
+  show("badge",gate+" INPUT");$("badge").className="badge fail";
+  show("summary","Correct the highlighted inputs. The drawing retains their last valid values.");
+  show("compact","Check inputs");$("compact").classList.add("problem");
+ }
+}
+function tableView(rows,description){
+ const caption=element("caption"),head=element("thead"),body=element("tbody");
+ caption.textContent=description;
+ rows.forEach((row,j)=>{
+  const tr=element("tr");
+  row.forEach((value,i)=>{
+   const cell=element(!j||!i?"th":"td");
+   if(!j||!i)cell.scope=j?"row":"col";
+   cell.textContent=value;
+   if(value==="CLASH"||value==="HOLD")cell.className="problem";
+   tr.append(cell);
+  });
+  (j?body:head).append(tr);
+ });
+ $("quantities").replaceChildren(caption,head,body);
+}
+const screeningNote="Early design screening only. Obtain endorsement from a Professional Engineer (PE), Principal Submitting Person (PSP) and Bomba as applicable. A pass grants no approval.";
+const dec=n=>n==null?"N/A":String(Math.sign(n)*Math.floor(Math.abs(n)*1000+.5)/1000);
+const sum=values=>values.reduce((a,b)=>a+b,0);
+const signed=(value,unit)=>value===null?"N/A":dec(value)+" "+unit;
+function screened(a,extra){
+ const r=a.finish(extra);
+ r.status=r.passed?"PASS":"HOLD";
+ for(const c of r.checks)c.status=c.ok?"PASS":"HOLD";
+ return r;
+}
+function safetyTable(report,note){
+ tableView(schedule(report),note);
+}
+function optionList(values,suffix=""){return values.map(v=>[v,v+suffix]);}
+const copy={
+ heading:"Trace the remaining load path",
+ info:"The first wall contains a new opening. The second has an existing void, shown white. Compare both wall ratios. The slab view combines positive surcharge where footprints overlap. Green identifies the governing patch when the screen passes.",
+ limits:screeningNote+" Review shoring, foundations, point reactions and actual structural capacity. A 25% change is an internal referral trigger. Smaller changes may still require PE and municipal PBT submission.",
+ register:"Walls, lintels and slab patches",
+ pass:"The measured changes remain within the selected screens. Establish the load path and obtain all required approvals before demolition."
+};
+const groups=[
+ ["Masonry changes",true,[
+  ["remove","Second wall cut",900,[0,3500,50]],
+  ["party","Alter shared party-wall nib",false],
+  ["bearing","First wall carries load",false],
+  ["major","Referral threshold",25,[10,25,1],"%"]
+ ]],
+ ["Opening and lintel",true,[
+  ["material","Member","rc",[["rc","Reinforced concrete"],["steel","Steel"]]],
+  ["start","Start from column face",2300,[50,4000,50]],
+  ["span","Clear span",1800,[500,4000,50]],
+  ["left","Left bearing",200,[50,400,10]],
+  ["right","Right bearing",200,[50,400,10]],
+  ["depth","Member depth",200,[80,550,10]],
+  ["top","Top above finished floor",2400,[2000,3100,25]]
+ ]],
+ ["Suspended slab",false,[
+  ["use","Loading study","residential",[["residential","Residential"],["office","Office"],["roof","Roof"]]],
+  ["allowance","Declared screening limit",1.5,[.5,3,.05],"kN/m²"],
+  ["suspended","Floor is suspended",true],
+  ["island","Stone island dry mass",300,[80,1200,10],"kg"],
+  ["kind","Second load","bathtub",[["bathtub","Bathtub"],["aquarium","Aquarium"],["jacuzzi","Jacuzzi"],
+   ["timber_platform","Timber platform"],["cement_platform","Cement platform"],["skylight_kerb","Skylight kerb"]]],
+  ["dry","Dry mass",55,[20,1000,5],"kg"],
+  ["water","Water contents",150,[0,1800,10],"L"],
+  ["users","Occupant mass",75,[0,480,5],"kg"],
+  ["removed","Removed mass",15,[0,150,5],"kg"],
+  ["overlap","Overlap both footprints",false]
+ ]]
+];
+const faults={party:true,remove:2000,start:180,span:2800,depth:120,right:100,top:2160,water:580,overlap:true};
+function measurements(base,v){
+ const s=structuredClone(base),[a,b,c]=s.walls,f=s.slabs[0];
+ s.major_pct=v.major;a.load_bearing=v.bearing;
+ b.removals_mm=v.remove?[[2100,2100+v.remove]]:[];
+ c.removals_mm=v.party?[[3500,3650]]:[];
+ Object.assign(a.openings[0],{start_mm:v.start,span_mm:v.span,material:v.material,depth_mm:v.depth,
+  bearing_left_mm:v.left,bearing_right_mm:v.right,top_mm:v.top});
+ Object.assign(f,{use:v.use,suspended:v.suspended,allowance_kn_m2:v.allowance});
+ f.loads[0].dry_kg=v.island;
+ Object.assign(f.loads[1],{kind:v.kind,footprint_mm:v.overlap?[2100,1000,1900,1000]:[3400,2200,1900,1000],
+  dry_kg:v.dry,water_l:v.water,users_kg:v.users,removed_kg:v.removed});
+ return s;
+}
+function merge(intervals){
+ const sorted=intervals.toSorted?intervals.toSorted((a,b)=>a[0]-b[0]):intervals.slice().sort((a,b)=>a[0]-b[0]);
+ const merged=[];
+ for(const [a,b] of sorted){
+  const prev=merged.at(-1);
+  if(prev&&prev[1]>=a)prev[1]=Math.max(prev[1],b);
+  else merged.push([a,b]);
+ }
+ return merged;
+}
+function retained(extent,gaps){
+ let x=0;
+ const spans=[];
+ for(const [a,b] of gaps){
+  if(a>x)spans.push([x,a]);x=b;
+ }
+ if(x<extent)spans.push([x,extent]);
+ return spans;
+}
+function evaluate(s){
+ const a=audit(),{check,checks,metrics:m}=a,walls=[],slabs=[];
+ for(const [i,raw] of s.walls.entries()){
+  const id="W"+pad(i+1),first=checks.length,extent=raw.length_mm;
+  const cuts=merge([...raw.removals_mm,...raw.openings.map(o=>[o.start_mm,o.start_mm+o.span_mm])]);
+  const masonry=retained(extent,merge(raw.voids_mm)),removed=[];
+  for(const [u,v] of masonry)for(const [l,r] of cuts)if(Math.max(u,l)<Math.min(v,r))removed.push([Math.max(u,l),Math.min(v,r)]);
+  const remains=retained(extent,merge([...raw.voids_mm,...cuts]));
+  const existing=sum(masonry.map(([l,r])=>r-l)),demolished=sum(removed.map(([l,r])=>r-l));
+  const distances=raw.pier_faces_mm.flatMap(x=>removed.map(([l,r])=>Math.max(l-x,x-r,0)));
+  const proximity=distances.length?Math.min(...distances):null;
+  check("PARTY_WALL",!(raw.party&&demolished),mm(raw.party?demolished:0),"Refer party-wall changes for PE and PBT submission.",["party"],id);
+  check("LOAD_PATH",!(raw.load_bearing&&demolished),mm(raw.load_bearing?demolished:0),"Hold removal of load-bearing masonry.",["bearing"],id);
+  check("PIER_CLEARANCE",proximity===null||proximity>=300-1e-8,signed(proximity,"mm"),"Keep 300 mm to the structural pier.",["start","span","remove"],id);
+  const members=[];
+  for(const [j,o] of raw.openings.entries()){
+   const pos=checks.length,tag=id+"-L"+pad(j+1),end=o.start_mm+o.span_mm;
+   let left=Math.max(0,...remains.filter(([,b])=>Math.abs(b-o.start_mm)<=1e-8).map(([a])=>o.start_mm-a));
+   let right=Math.max(0,...remains.filter(([a])=>Math.abs(a-end)<=1e-8).map(([,b])=>b-end));
+   for(const x of raw.pier_faces_mm){
+    if(x<=o.start_mm)left=Math.min(left,o.start_mm-x);
+    else if(x>=end)right=Math.min(right,x-end);
+    else left=right=0;
+   }
+   const [b,div]=lintels[o.material],need=Math.max(b,o.span_mm>2400?200:150);
+   const bearing=Math.min(o.bearing_left_mm,o.bearing_right_mm),support=Math.min(left-o.bearing_left_mm,right-o.bearing_right_mm);
+   const soffit=o.top_mm-o.depth_mm;
+   check("LINTEL_BEARING",minimum(bearing,need),mm(bearing),"Provide at least "+need+" mm bearing at each end.",["left","right","material"],tag);
+   check("BEARING_SUPPORT",minimum(support,0),mm(support),"Keep both seats on remaining masonry.",["left","right","start","span"],tag);
+   check("NIB_STABILITY",minimum(Math.min(left,right),300),mm(Math.min(left,right)),"Review the short return with a PE.",["start","span"],tag);
+   check("LINTEL_DEPTH",minimum(o.depth_mm,o.span_mm/div),mm(o.depth_mm),"Check preliminary depth of "+mm(o.span_mm/div)+".",["depth","material","span"],tag);
+   check("CLEAR_HEADROOM",minimum(soffit,2100),mm(soffit),"Review 2,100 mm clear headroom below the soffit.",["depth","top"],tag);
+   members.push({...o,id:tag,soffit_mm:soffit,retained_left_mm:left,retained_right_mm:right,required_depth_mm:o.span_mm/div,
+    status:checks.slice(pos).every(c=>c.ok)?"PASS":"HOLD"});
+  }
+  walls.push({id,length_mm:extent,party:raw.party,existing_mm:existing,demolished_mm:demolished,removed_mm:removed,
+   retained_mm:remains,lintels:members,status:checks.slice(first).every(c=>c.ok)?"PASS":"HOLD"});
+ }
+ const ratios=[walls,walls.filter(w=>!w.party)].map((scope,i)=>{
+  const existing=sum(scope.map(w=>w.existing_mm)),removed=sum(scope.map(w=>w.demolished_mm)),ratio=existing?100*removed/existing:null;
+  if(existing)check("MAJOR_REMOVAL",ratio<s.major_pct-1e-9,dec(ratio)+"%","Refer major removal for PE and municipal review.",["remove","span","major"],i?"Internal":"All masonry");
+  return {existing,removed,ratio};
+ });
+ const submit=checks.some(c=>!c.ok&&["PARTY_WALL","LOAD_PATH","PIER_CLEARANCE","MAJOR_REMOVAL"].includes(c.code));
+ check("PE_PBT_SUBMISSION",!submit,submit?"Required":"Review","Hold demolition for PE endorsement and municipal PBT submission.");
+ for(const [i,slab] of s.slabs.entries()){
+  const id="S"+pad(i+1),limit=Math.min(envelopes[slab.use],slab.allowance_kn_m2);
+  const xs=new Set(),ys=new Set();
+  const loads=slab.loads.map((p,j)=>{
+   const [x,y,w,h]=p.footprint_mm;
+   xs.add(x);xs.add(x+w);ys.add(y);ys.add(y+h);
+   const area=w*h/1e6,delta=(p.dry_kg+p.water_l+p.users_kg-p.removed_kg)*9.80665/1000;
+   return {id:id+"-Q"+pad(j+1),kind:p.kind,footprint_mm:p.footprint_mm,area_m2:area,delta_kn:delta,delta_kn_m2:delta/area};
+  });
+  const order=vals=>Array.from(vals).sort((a,b)=>a-b),xx=order(xs),yy=order(ys);
+  let peak=0,witness=null;
+  for(let i=0;i<xx.length-1;i++)for(let j=0;j<yy.length-1;j++){
+   const x=xx[i],y=yy[j];
+   const active=loads.filter(p=>{
+    const [a,b,w,h]=p.footprint_mm;
+    return a<=x&&x<a+w&&b<=y&&y<b+h&&p.delta_kn_m2>0;
+   });
+   const value=sum(active.map(p=>p.delta_kn_m2));
+   if(value>peak){
+    peak=value;
+    const cells=active.map(p=>p.footprint_mm);
+    const u=Math.max(...cells.map(p=>p[0])),v=Math.max(...cells.map(p=>p[1]));
+    witness=[u,v,Math.min(...cells.map(p=>p[0]+p[2]))-u,Math.min(...cells.map(p=>p[1]+p[3]))-v];
+   }
+  }
+  const ok=!slab.suspended||peak<=limit+1e-9;
+  check("SLAB_SURCHARGE",ok,signed(peak,"kN/m²"),"HOLD FOR PE VERIFICATION. Check local support, shear and bending.",
+   ["allowance","island","dry","users","water","overlap"],id);
+  slabs.push({id,area_m2:slab.width_mm*slab.length_mm/1e6,suspended:slab.suspended,loads,allowance_kn_m2:limit,delta_kn:sum(loads.map(p=>p.delta_kn)),
+   peak_kn_m2:peak,witness_mm:witness,status:ok?"PASS":"HOLD"});
+ }
+ Object.assign(m,{existing_mm:ratios[0].existing,demolished_mm:ratios[0].removed,removal_pct:ratios[0].ratio,
+  internal_existing_mm:ratios[1].existing,internal_demolished_mm:ratios[1].removed,internal_removal_pct:ratios[1].ratio,
+  lintel_count:sum(walls.map(w=>w.lintels.length)),delta_kn:sum(slabs.map(p=>p.delta_kn)),
+  peak_kn_m2:Math.max(...slabs.map(p=>p.peak_kn_m2)),pe_pbt_required:submit});
+ return screened(a,{walls,slabs});
+}
+function schedule(r){
+ const rows=[csvFields],blank=n=>Array(n).fill("");
+ for(const w of r.walls){
+  rows.push([w.id,w.party?"party":"internal",dec(w.existing_mm),dec(w.demolished_mm),...blank(9),w.status,r.status]);
+  for(const l of w.lintels)rows.push([l.id,l.material,"","",...[l.span_mm,l.bearing_left_mm,l.bearing_right_mm,l.depth_mm,l.soffit_mm].map(dec),
+   ...blank(4),l.status,r.status]);
+ }
+ for(const s of r.slabs){
+  const cap=s.suspended?dec(s.allowance_kn_m2):"";
+  for(const l of s.loads)rows.push([l.id,l.kind,...blank(7),dec(l.area_m2),dec(l.delta_kn),dec(l.delta_kn_m2),cap,s.status,r.status]);
+  rows.push([s.id,s.suspended?"suspended":"ground",...blank(7),dec(s.area_m2),dec(s.delta_kn),dec(s.peak_kn_m2),cap,s.status,r.status]);
+ }
+ return rows;
+}
+
+function draw(d,v,s,r,has){
+ const {title,line,text,box}=d,m=r.metrics,col="#536499",grey="#b7c7c4",member=r.walls[0].lintels[0],slab=r.slabs[0];
+ title(14,26,"01   MASONRY / mm");
+ text(823,26,m.pe_pbt_required?"PE + PBT SUBMISSION REQUIRED":"CHECK BOTH REMOVAL RATIOS","end",m.pe_pbt_required?bad:muted,13,true);
+ for(const [i,w] of r.walls.entries()){
+  const y=60+i*42,k=550/8000;
+  text(14,y+12,w.id+(w.party?" · PARTY":" · INTERNAL"),"start",muted,13);
+  box(155,y,w.length_mm*k,17,paper,ink);
+  for(const [a,b] of w.retained_mm)box(155+a*k,y,(b-a)*k,17,good,"none");
+  for(const [a,b] of w.removed_mm)box(155+a*k,y,(b-a)*k,17,bad,"none");
+  for(const x of s.walls[i].pier_faces_mm)line(155+x*k,y-5,155+x*k,y+22,ink,3);
+  text(822,y+13,dec(w.demolished_mm)+" mm","end",w.status==="PASS"?ink:bad,14,true);
+ }
+ line(15,189,823,189,grey);
+ title(14,219,"02   LINTEL / W01");title(449,219,"03   SLAB / S01");
+ line(426,205,426,514,grey);
+ const left=31,right=397,bottom=429,k=366/8000,sy=164/3100;
+ const x=left+v.start*k,u=x+v.span*k,top=bottom-v.top*sy,soffit=top+v.depth*sy;
+ const c=member.status==="HOLD"?bad:col;
+ box(left,top,x-left,bottom-top,"#d8e8e1",ink);
+ box(u,top,Math.max(0,right-u),bottom-top,"#d8e8e1",ink);
+ box(Math.max(left,x-v.left*k),top,Math.min(right,u+v.right*k)-Math.max(left,x-v.left*k),soffit-top,c,c);
+ line(15,bottom,411,bottom,ink,2);
+ line(x,soffit,u,soffit,c,2);
+ line(left,bottom-2100*sy,right,bottom-2100*sy,muted,1,"4 5");
+ text(15,247,v.material.toUpperCase()+" · "+v.span+" mm span","start",ink,14,true);
+ text(410,247,"Depth "+v.depth+" mm","end",c,14);
+ text(15,460,"Seats "+v.left+" / "+v.right+" mm","start",has("LINTEL_BEARING","BEARING_SUPPORT")?bad:ink,14,true);
+ text(410,460,"Soffit "+member.soffit_mm+" mm","end",has("CLEAR_HEADROOM")?bad:ink,14,true);
+ text(15,493,"Shortest nib "+dec(Math.min(member.retained_left_mm,member.retained_right_mm))+" mm","start",has("NIB_STABILITY")?bad:ink,14);
+ const baseX=449,baseY=251,scale=215/s.slabs[0].width_mm;
+ box(baseX,baseY,215,s.slabs[0].length_mm*scale,"#f3f5f6",ink);
+ for(const [i,item] of slab.loads.entries()){
+  const [x,y,w,h]=item.footprint_mm;
+  box(baseX+x*scale,baseY+y*scale,w*scale,h*scale,i?"#cdd4ed":"#bedbe7",col);
+ }
+ if(slab.witness_mm){
+  const [x,y,w,h]=slab.witness_mm;
+  box(baseX+x*scale,baseY+y*scale,w*scale,h*scale,"none",slab.status==="PASS"?good:bad,3);
+ }
+ for(const [i,item] of slab.loads.entries()){
+  text(818,268+i*68,"Q0"+(i+1)+" · "+item.kind.replace("_"," "),"end",muted,12);
+  text(818,291+i*68,item.delta_kn_m2.toFixed(2)+" kN/m²","end",ink,14,true);
+ }
+ text(449,451,v.suspended?"Limit "+dec(slab.allowance_kn_m2)+" kN/m²":"Ground supported","start",ink,14);
+ text(818,451,"Peak "+m.peak_kn_m2.toFixed(2)+" kN/m²","end",has("SLAB_SURCHARGE")?bad:good,14,true);
+ text(449,491,r.passed?"Verify actual support conditions":"HOLD FOR PE VERIFICATION","start",r.passed?muted:bad,14,true);
+ safetyTable(r,"Wall lengths exclude existing voids. Slab rows report the peak including overlapping footprints.");
+ return {note:"Red marks removal, green marks retained masonry and white marks an existing void. The dashed line marks 2,100 mm headroom. The outlined patch governs slab review.",
+  readings:[["All walls",fmt(m.removal_pct)+"%","PARTY_WALL"],["Internal",fmt(m.internal_removal_pct)+"%","MAJOR_REMOVAL"],
+   ["Net change",m.delta_kn.toFixed(2)+" kN"],["Local peak",m.peak_kn_m2.toFixed(2)+" kN/m²","SLAB_SURCHARGE"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G54", slug="structural_screening", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#43548A",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(sourceSvg) {
+    const root=new DOMParser().parseFromString(sourceSvg,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=report.status??(passed?"PASS":"CLASH");
+  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  $("badge").classList.toggle("warn",state==="WARN");
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(state==="WARN"?count:passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.status??(item.ok?"PASS":"CLASH"),item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+  if(typeof syncEntries==="function")syncEntries(report);
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

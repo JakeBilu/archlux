@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.4.0)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.5.0)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 51 code gates
-(``G1–G51``):
+interactive delivery through composable modules and 54 code gates
+(``G1–G54``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -70,12 +70,26 @@ interactive delivery through composable modules and 51 code gates
 42.  ``archlux.sanitary_plumbing_qa`` — Drainage, interceptor and pump review (G49).
 43.  ``archlux.hpl_sheet_nesting`` — Grain-locked sheet cutting layouts (G50).
 44.  ``archlux.quantity_reconciliation`` — Drawing and schedule quantities (G51).
+45.  ``archlux.roof_stormwater_pv_qa`` — Roof drainage, overflow and solar arrays (G52).
+46.  ``archlux.fire_egress_ubbl_qa`` — Occupants, escape paths and life safety (G53).
+47.  ``archlux.structural_reno_screening`` — Wall changes, lintels and slab loads (G54).
 """
 
 from __future__ import annotations
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
+from .roof_stormwater_pv_qa import (
+    audit_roof_stormwater_pv, compile_roof_stormwater_pv, demo_roof_stormwater_pv_spec,
+    gutter_capacity_l_s, render_roof_stormwater_pv_csv, render_roof_stormwater_pv_svg,
+)
+from .fire_egress_ubbl_qa import (
+    audit_fire_egress, compile_fire_egress, demo_fire_egress_spec, render_fire_egress_csv, render_fire_egress_svg,
+)
+from .structural_reno_screening import (
+    audit_structural_reno, compile_structural_screening, demo_structural_screening_spec,
+    render_structural_screening_csv, render_structural_screening_svg,
+)
 from .sanitary_plumbing_qa import (
     audit_sanitary_plumbing, compile_sanitary_plumbing, demo_sanitary_plumbing_spec,
     hazen_williams_head_m, render_sanitary_csv, render_sanitary_svg,
@@ -143,6 +157,12 @@ def __getattr__(name):
 
 __all__ = [
     "__version__",
+    "roof_stormwater_pv_qa", "audit_roof_stormwater_pv", "compile_roof_stormwater_pv", "demo_roof_stormwater_pv_spec",
+    "gutter_capacity_l_s", "render_roof_stormwater_pv_csv", "render_roof_stormwater_pv_svg", "lint_roof_stormwater_pv_qa",
+    "fire_egress_ubbl_qa", "audit_fire_egress", "compile_fire_egress", "demo_fire_egress_spec",
+    "render_fire_egress_csv", "render_fire_egress_svg", "lint_fire_egress_ubbl_qa",
+    "structural_reno_screening", "audit_structural_reno", "compile_structural_screening", "demo_structural_screening_spec",
+    "render_structural_screening_csv", "render_structural_screening_svg", "lint_structural_reno_screening",
     "sanitary_plumbing_qa", "audit_sanitary_plumbing", "compile_sanitary_plumbing", "demo_sanitary_plumbing_spec",
     "hazen_williams_head_m", "render_sanitary_csv", "render_sanitary_svg", "lint_sanitary_plumbing_qa",
     "hpl_sheet_nesting", "audit_hpl_sheet_nesting", "compile_sheet_nesting", "demo_sheet_nesting_spec",

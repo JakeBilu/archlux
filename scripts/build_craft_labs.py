@@ -18,8 +18,14 @@ from archlux import (
     render_architectural_dxf, render_db_csv, render_db_svg,
     demo_sanitary_plumbing_spec, demo_sheet_nesting_spec, demo_quantity_takeoff_spec,
     compile_sanitary_plumbing, compile_sheet_nesting, compile_quantity_reconciliation,
+    demo_roof_stormwater_pv_spec, demo_fire_egress_spec, demo_structural_screening_spec,
+    compile_roof_stormwater_pv, compile_fire_egress, compile_structural_screening,
 )
 
+from archlux._screening import NOTICE
+from archlux.roof_stormwater_pv_qa import CSV_FIELDS as ROOF_FIELDS, PITCH_DEG, GRAVITY
+from archlux.fire_egress_ubbl_qa import CSV_FIELDS as FIRE_FIELDS, LIMITS_M, LOAD_M2
+from archlux.structural_reno_screening import CSV_FIELDS as STRUCTURAL_FIELDS, LINTELS, ENVELOPES
 from archlux.acoustics_rt60_qa import ABSORPTION, BANDS_HZ, RATINGS, TARGETS, MODULATION_HZ
 from archlux.dxf_architectural import DXF_HEADER, DXF_TRAILER, H, LAYERS, TAGS, TOLERANCE_MM
 from archlux.electrical_db_schedule import (
@@ -64,6 +70,12 @@ LABS = {
                       "Cutting layout and stock balance", "#805126", demo_sheet_nesting_spec),
     "quantity_takeoff": ("51", "Takeoff", "Quantity takeoff", "Check eight trade quantities against a measured room",
                          "Floor plan and schedule differences", "#126456", demo_quantity_takeoff_spec),
+    "roof_stormwater_pv": ("52", "Roof &amp; PV", "Roof drainage &amp; PV", "Cloudburst runoff, blocked outlets and rooftop solar access",
+                           "Roof plan and drainage capacity", "#155C78", demo_roof_stormwater_pv_spec),
+    "fire_egress": ("53", "Fire escape", "Fire escape", "Measure travel to safety, single-direction paths and equipment reach",
+                    "Escape network and room checks", "#933719", demo_fire_egress_spec),
+    "structural_screening": ("54", "Structure", "Structural changes", "Check demolition, lintel seats and local slab surcharge",
+                             "Wall elevations and load footprints", "#43548A", demo_structural_screening_spec),
 }
 
 
@@ -81,6 +93,10 @@ def model(name):
         "sanitary_plumbing": dict(branchRules=BRANCH_RULES, barHead=BAR_HEAD_M),
         "sheet_nesting": dict(visibleKinds=VISIBLE, csvFields=CUTLIST_FIELDS),
         "quantity_takeoff": dict(trades=TRADES, csvFields=QUANTITY_FIELDS),
+        "roof_stormwater_pv": dict(csvFields=ROOF_FIELDS, pitches=PITCH_DEG, gravity=GRAVITY),
+        "fire_egress": dict(csvFields=FIRE_FIELDS, limitsM=LIMITS_M, loadM2=LOAD_M2,
+                            officeExample=demo_fire_egress_spec("office")),
+        "structural_screening": dict(csvFields=STRUCTURAL_FIELDS, lintels=LINTELS, envelopes=ENVELOPES),
     }
     data = "".join(f"const {key}={json.dumps(value, separators=(',', ':'))};\n"
                    for key, value in tables.get(name, {}).items())
@@ -88,6 +104,9 @@ def model(name):
         data += (SOURCE/"air_throw.js").read_text(encoding="utf-8")
     if int(LABS[name][0]) >= 49:
         data += (SOURCE/"physical.js").read_text(encoding="utf-8")
+    if int(LABS[name][0]) >= 52:
+        data += "const screeningNote="+json.dumps(NOTICE)+";\n"
+        data += (SOURCE/"screening.js").read_text(encoding="utf-8")
     return data+(SOURCE / f"{name}.js").read_text(encoding="utf-8")
 
 
@@ -102,6 +121,8 @@ def render(name):
     values = {
         "VERSION": __version__, "GATE": gate, "TITLE": title, "SUBTITLE": subtitle,
         "FIGURE": figure, "ACCENT": accent, "NAV": links, "NAME": name,
+        "SCREEN_NOTE": ('<p class="sub"><strong>Early screening only.</strong> Obtain PE, PSP and Bomba '
+                        'endorsement as applicable.</p>' if int(gate) >= 52 else ""),
         "DATA": json.dumps(demo(), indent=2, allow_nan=False).replace("<", "\\u003c"),
         "MODEL": model(name),
     }
@@ -123,7 +144,10 @@ def main():
     (examples/"db-panel.svg").write_text(render_db_svg(panel)+"\n", encoding="utf-8")
     for name, compile_example in (("sanitary_plumbing", compile_sanitary_plumbing),
                                   ("sheet_nesting", compile_sheet_nesting),
-                                  ("quantity_takeoff", compile_quantity_reconciliation)):
+                                  ("quantity_takeoff", compile_quantity_reconciliation),
+                                  ("roof_stormwater_pv", compile_roof_stormwater_pv),
+                                  ("fire_egress", compile_fire_egress),
+                                  ("structural_screening", compile_structural_screening)):
         stem = examples/name.replace("_", "-")
         report = compile_example(LABS[name][-1](), out_svg=stem.with_suffix(".svg"), out_csv=stem.with_suffix(".csv"))
         if not report["passed"]:

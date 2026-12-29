@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Grain-locked HPL and plywood blanks, saw cuts and reusable offcuts. Inspect dimensioned sections and export measurements for ArchLux G50 entirely offline.">
-<title>Sheet nesting · G50 | ArchLux v1.4.0</title>
+<title>Sheet nesting · G50 | ArchLux v1.5.0</title>
 <style>
 @layer paper, drawing, controls, compact;
 @layer paper{
@@ -143,7 +143,7 @@ input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
 <body>
 <header><div class="wrap row">
  <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
- <nav aria-label="Construction labs"><span class="mono sub">v1.4.0</span><a href="sanitary_plumbing_lab.html">Plumbing</a> <a href="quantity_takeoff_lab.html">Takeoff</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.5.0</span><a href="sanitary_plumbing_lab.html">Plumbing</a> <a href="quantity_takeoff_lab.html">Takeoff</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
 </div></header>
 <main class="wrap">
  <div class="row hero">
@@ -307,7 +307,7 @@ function exportSheet(spec){
  const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
  for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
  for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
- footer.textContent=caption+" · "+(gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ footer.textContent=caption+" · "+(typeof screeningNote==="string"?"Early screen. Obtain PE, PSP and Bomba endorsement.":gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
  drawing.prepend(title,description);drawing.append(background,footer);
  return new XMLSerializer().serializeToString(drawing)+"\n";
 }

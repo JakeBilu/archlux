@@ -14,7 +14,7 @@ function exportSheet(spec){
  const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
  for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
  for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
- footer.textContent=caption+" · "+(gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ footer.textContent=caption+" · "+(typeof screeningNote==="string"?"Early screen. Obtain PE, PSP and Bomba endorsement.":gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
  drawing.prepend(title,description);drawing.append(background,footer);
  return new XMLSerializer().serializeToString(drawing)+"\n";
 }
