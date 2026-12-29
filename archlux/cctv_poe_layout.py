@@ -319,6 +319,10 @@ class _Lens:
             self._directions(cuts, shape)
             for r in distances:
                 self._directions(cuts, _circle_cuts(self.origin, shape, r))
+            x0, y0, x1, y1 = _bounds(shape)
+            cx = (x0+x1)/2-self.origin[0]
+            cy = (y0+y1)/2-self.origin[1]
+            hx, hy = (x1-x0)/2, (y1-y0)/2
         # Probe every angular cell, including tiny targets between ordinary
         # display rays. Extra samples handle partial-height screening.
         cuts.update(self.half*(i/24-1) for i in range(49))
@@ -333,6 +337,11 @@ class _Lens:
                 side = math.sqrt(max(0., disc))
                 if along+side < EPS or along-side > self.limit+EPS:
                     continue
+            # A separating line through the lens rules out the entire
+            # target before clipping against the room and occluders.
+            # The margin covers _hits' endpoint tolerance even at 2 km.
+            elif abs(cx*d[1]-cy*d[0]) > hx*abs(d[1])+hy*abs(d[0])+.001:
+                continue
             limit = min(self.limit, min(_hits(self.origin, d, self.room), default=self.limit))
             if radius:
                 spans = [(max(0., along-side), min(limit, along+side))]
@@ -483,7 +492,9 @@ def _evaluate(spec, result: Audit):
             p = (left+(i+.5)*(right-left)/20, bottom+(j+.5)*(upper-bottom)/16)
             if not cameras[0].rectangle and not _inside(p, room):
                 continue
-            if any(lo <= face <= hi and _inside(p, poly) for poly, lo, hi in blocks):
+            if any(lo <= face <= hi and x0-EPS <= p[0] <= x1+EPS and y0-EPS <= p[1] <= y1+EPS
+                   and _inside(p, poly) for (poly, lo, hi), (x0, y0, x1, y1)
+                   in zip(blocks, cameras[0].block_extents)):
                 continue
             cells[min(2, sum(c.sees(p, face) for c in cameras))] += 1
     if not sum(cells):

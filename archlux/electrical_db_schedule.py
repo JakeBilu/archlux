@@ -101,16 +101,16 @@ def voltage_drop_pct(current_a, length_m, area_mm2, *, phases=1, power_factor=1.
 
 def _diversify(rows, ids, use):
     """Per-phase demand in amps, including every multiphase circuit on each pole."""
+    if use == "commercial":
+        # No household allowance. A designer can declare a justified
+        # utilisation factor for non-continuous loads.
+        return {i: rows[i]["ib_a"]*rows[i]["utilisation"] for i in ids}
     values = {}
     sizes = {}
     for i in ids:
         entry = rows[i]
         values[i] = entry["ib_a"]
         sizes.setdefault(entry["kind"], []).append(i)
-    if use == "commercial":
-        # No household allowance in a commercial installation. The designer
-        # may declare a justified utilisation factor for non-continuous loads.
-        return {i: values[i]*rows[i]["utilisation"] for i in ids}
     for kind, members in sizes.items():
         if kind == "lighting":
             for i in members:
@@ -152,34 +152,41 @@ def _balance(rows, phases, use, main, busbar, threshold):
         k = min(range(phases), key=lambda j: (*loads(tuple(sorted(groups[j]))), j))
         groups[k].append(i)
 
-    def score(trial):
-        md, full = zip(*(loads(tuple(sorted(g))) for g in trial))
+    def score(currents):
+        md, full = zip(*currents)
         high, low = max(md), min(md)
         imbalance = 100*(high-low)*phases/sum(md)
         key = (max(0., high-main)+max(0., max(full)-busbar), max(0., imbalance-threshold),
                high, imbalance, max(full)-min(full))
         return tuple(math.floor(v*1e6+.5) for v in key)
 
-    best = score(groups)
+    best = score([loads(tuple(sorted(g))) for g in groups])
     if phases > 1:
         for _ in range(min(len(free), 12)):
             replacement = None
             phase = {i: p for p, group in enumerate(groups) for i in group}
+            currents = [loads(tuple(sorted(g))) for g in groups]
             for j, i in enumerate(free):
                 a = phase[i]
+                without = groups[a].copy()
+                without.remove(i)
                 options = [(p, None) for p in range(phases)]+[(phase[k], k) for k in free[j+1:]]
                 for b, k in options:
                     if a == b:
                         continue
-                    trial = [g.copy() for g in groups]
-                    trial[a].remove(i)
-                    trial[b].append(i)
+                    # Only two phases change. Keep the original trial order,
+                    # including all exchanges and deterministic tie breaks.
+                    left = without if k is None else without+[k]
+                    right = groups[b]+[i]
                     if k is not None:
-                        trial[b].remove(k)
-                        trial[a].append(k)
+                        right.remove(k)
+                    trial = currents.copy()
+                    trial[a] = loads(tuple(sorted(left)))
+                    trial[b] = loads(tuple(sorted(right)))
                     rank = score(trial)
                     if rank < best:
-                        best, replacement = rank, trial
+                        best, replacement = rank, groups.copy()
+                        replacement[a], replacement[b] = left, right
             if replacement is None:
                 break
             groups = replacement

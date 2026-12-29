@@ -278,15 +278,18 @@ def _paint(values, polygon, xs, ys, lux):
 
     if not polygon or lux <= 0:
         return
-    edges = list(pairwise(polygon+polygon[:1]))
-    for j, y in enumerate(ys):
-        cuts = []
-        for (a, b), (c, d) in edges:
-            if min(b, d)-EPS <= y <= max(b, d)+EPS:
-                if abs(b-d) < EPS:
-                    cuts.extend((a, c))
-                else:
-                    cuts.append(a+(c-a)*(y-b)/(d-b))
+    # Project each edge only onto the rows it actually spans. Preserve the
+    # inclusive end points and the interpolation order of the full-grid test.
+    rows = [[] for _ in ys]
+    for (a, b), (c, d) in pairwise(polygon+polygon[:1]):
+        start = bisect_left(ys, min(b, d)-EPS)
+        stop = bisect_right(ys, max(b, d)+EPS)
+        for j in range(start, stop):
+            if abs(b-d) < EPS:
+                rows[j].extend((a, c))
+            else:
+                rows[j].append(a+(c-a)*(ys[j]-b)/(d-b))
+    for j, cuts in enumerate(rows):
         if cuts:
             left, right = bisect_left(xs, min(cuts)-EPS), bisect_right(xs, max(cuts)+EPS)
             for i in range(j*len(xs)+left, j*len(xs)+right):

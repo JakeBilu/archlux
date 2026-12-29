@@ -100,6 +100,10 @@ def _improve(triangles, u, v):
     # indicates a concave pair. Boundary edges, including holes, never move.
     edges, pending = {}, []
     heights = [altitude(*t) for t in triangles]
+    # Even the shortest facet already satisfies the flip cutoff, so no
+    # diagonal on this plane can enter the first improvement pass.
+    if min(heights) >= MIN_STRIP:
+        return
     for i, t in enumerate(triangles):
         for a, b, c in sides(*t):
             # Visit each initial interior diagonal once in reverse insertion
@@ -136,9 +140,8 @@ def triangulate(axes, rectangles, patch_edges):
         for i in range(3):
             lines[i, p[(i+1) % 3], p[(i+2) % 3]].add(p[i])
 
-    for _, corners in rectangles:
-        for p in corners:
-            record(p)
+    for corner in {p for _, corners in rectangles for p in corners}:
+        record(corner)
     for ix, iy, plane in patch_edges:
         for x in range(ix.start, ix.stop + 1):
             for y in (iy.start, iy.stop):
@@ -148,14 +151,19 @@ def triangulate(axes, rectangles, patch_edges):
                 record((x, y, plane))
 
     coords = [axis.tolist() for axis in axes]
+    # Shared grid lines are walked in both directions by adjacent faces.
+    ticks_by_line = {key: sorted(values) for key, values in lines.items()}
 
     def edge(a, b):
-        i = next(i for i in range(3) if a[i] != b[i])
-        lo, hi = sorted((a[i], b[i]))
-        ticks = lines[i, a[(i+1) % 3], a[(i+2) % 3]]
+        i = 0 if a[0] != b[0] else 1 if a[1] != b[1] else 2
+        lo, hi = a[i], b[i]
+        ticks = ticks_by_line[i, a[(i+1) % 3], a[(i+2) % 3]]
+        if lo > hi:
+            lo, hi = hi, lo
+            ticks = reversed(ticks)
         points = []
-        p = [c[t] for c, t in zip(coords, a)]
-        for k in sorted(ticks, reverse=a[i] > b[i]):
+        p = [coords[0][a[0]], coords[1][a[1]], coords[2][a[2]]]
+        for k in ticks:
             if lo <= k <= hi:
                 p[i] = coords[i][k]
                 points.append(tuple(p))
