@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{SUBTITLE}}. Inspect dimensioned sections and export measurements for ArchLux G{{GATE}} entirely offline.">
+<title>{{TITLE}} · G{{GATE}} | ArchLux v{{VERSION}}</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:{{ACCENT}}; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:2.8rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v{{VERSION}}</span>{{NAV}} <a href="shop_sheet.html">Shop sheet</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G{{GATE}} / Construction checks</p><h1 tabindex="-1" id="title">{{TITLE}}</h1><p class="sub">{{SUBTITLE}}</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G{{GATE}}</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>{{FIGURE}}</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="{{FIGURE}}" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G{{GATE}} measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{{DATA}}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,metrics,warnings,finish};
+}
+{{MODEL}}
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G{{GATE}}", slug="{{NAME}}", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="{{ACCENT}}",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=passed?"PASS":"CLASH";
+  const count=passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.ok?"PASS":"CLASH",item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh(); save(new XMLSerializer().serializeToString(svg),slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

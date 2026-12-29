@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v0.9.2)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.0.0)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 34 hard code gates
-(``G1–G34``):
+interactive delivery through composable modules and 38 hard code gates
+(``G1–G38``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -53,12 +53,26 @@ interactive delivery through composable modules and 34 hard code gates
 25.  ``archlux.walkthrough_director`` — Camera choreography, micro-motion and stem mastering (G30–G31).
 26.  ``archlux.maquette_stl`` — Keyed MSLA/FDM tiles and binary STL verification (G33).
 27.  ``archlux.kitchen_joinery_qa`` — Hardware, service and cutout checks (G34).
+28.  ``archlux.wet_area_qa`` — Screed gradients, water tests, seats and tile cuts (G35).
+29.  ``archlux.wardrobe_joinery_qa`` — HPL layout and continuous lift sweep (G36).
+30.  ``archlux.ceiling_cove_qa`` — Sightlines, plenum and recessed track fit (G37).
+31.  ``archlux.subcon_fourview_svg`` — Four-view shop drawings and annotation checks (G38).
 """
 
 from __future__ import annotations
 
 from .kitchen_joinery_qa import audit_kitchen_joinery, demo_kitchen_spec
-from .lint_gate import lint_kitchen_joinery_qa, lint_maquette_printability
+from .ceiling_cove_qa import audit_ceiling_cove, demo_ceiling_cove_spec
+from .wardrobe_joinery_qa import audit_wardrobe_joinery, demo_wardrobe_spec
+from .wet_area_qa import audit_wet_area, demo_wet_area_spec, optimize_tile_grid
+from .subcon_fourview_svg import (
+    audit_shop_sheet, compile_shop_sheet, demo_shop_sheet_spec,
+    render_shop_sheet_html, render_shop_sheet_svg,
+)
+from .lint_gate import (
+    lint_kitchen_joinery_qa, lint_maquette_printability, lint_wet_area_qa,
+    lint_wardrobe_joinery_qa, lint_ceiling_cove_qa, lint_shop_sheet,
+)
 from .maquette_stl import (
     PRINTER_PROFILES,
     PrinterProfile,
@@ -68,9 +82,29 @@ from .maquette_stl import (
     verify_watertight_stl,
 )
 
-__version__ = "0.9.2"
+__version__ = "1.0.0"
 __all__ = [
     "__version__",
+    "wet_area_qa",
+    "audit_wet_area",
+    "demo_wet_area_spec",
+    "optimize_tile_grid",
+    "lint_wet_area_qa",
+    "wardrobe_joinery_qa",
+    "audit_wardrobe_joinery",
+    "demo_wardrobe_spec",
+    "lint_wardrobe_joinery_qa",
+    "ceiling_cove_qa",
+    "audit_ceiling_cove",
+    "demo_ceiling_cove_spec",
+    "lint_ceiling_cove_qa",
+    "subcon_fourview_svg",
+    "audit_shop_sheet",
+    "compile_shop_sheet",
+    "demo_shop_sheet_spec",
+    "render_shop_sheet_svg",
+    "render_shop_sheet_html",
+    "lint_shop_sheet",
     "maquette_stl",
     "PRINTER_PROFILES",
     "PrinterProfile",

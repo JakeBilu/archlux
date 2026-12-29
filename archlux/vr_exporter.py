@@ -97,12 +97,12 @@ _VIEWER_HTML_TEMPLATE = r"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 __PRELOAD__<title>__TITLE__ — ArchLux v__VERSION__ Cycles Baked-GI VR</title>
 <style>
-:root{--bg:#101113;--glass:rgba(18,18,21,.84);--line:rgba(255,255,255,.15);--ink:#f5f5f7;--mute:#9aa0aa;--acc:#22c55e;--warn:#f59e0b;--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#101113;--glass:rgba(18,18,21,.94);--line:rgba(255,255,255,.15);--ink:#f5f5f7;--mute:#d2d8dd;--acc:#22c55e;--warn:#f59e0b;--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 13px/1.4 var(--sans);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 13px/1.4 var(--sans);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-variant-numeric:tabular-nums}
 #glcanvas{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #app{display:flex;width:100%;height:100%;position:relative}
 #pane2d{width:340px;min-width:260px;max-width:46vw;height:100%;background:#fbfbfa;color:#111;border-right:1px solid #d4d4d8;display:flex;flex-direction:column;transition:width .22s ease,min-width .22s ease;z-index:5}
@@ -120,7 +120,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .brand{display:flex;align-items:center;gap:8px;padding:0 6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px rgba(34,197,94,.7)}
 .dot.sleep{background:#64748b;box-shadow:none}
-.brand b{font-size:12.5px;letter-spacing:-.01em}
+.brand h1{font-size:12.5px;display:inline;margin:0;letter-spacing:-.01em}
 .brand span{font:500 9.5px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.07em;margin-left:6px}
 button,select{appearance:none;background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:5px 8px;font:500 11px var(--sans);cursor:pointer;transition:background .15s,border-color .15s}
 select{max-width:148px;text-overflow:ellipsis}
@@ -158,7 +158,14 @@ select option{background:#18181b;color:#f5f5f7}
 #joystick .joy-knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:none;transition:transform .04s linear}
 #touchLookHint{position:absolute;right:18px;bottom:84px;padding:6px 10px;border-radius:8px;background:rgba(20,20,24,.64);border:1px solid rgba(255,255,255,.16);font:500 10.5px var(--mono);color:rgba(255,255,255,.78);pointer-events:none;z-index:11;display:none;letter-spacing:.04em}
 @media(pointer:coarse),(any-pointer:coarse){#joystick{display:block}#touchLookHint{display:block}#desktopHelpBar{display:none}}
-@media(max-width:820px){#pane2d{position:absolute;top:0;left:0;bottom:0;width:280px;box-shadow:6px 0 24px rgba(0,0,0,.45)}#pane2d.collapsed{width:0}}
+@media(max-width:820px){#pane2d{position:absolute;top:0;left:0;bottom:0;width:100vw;max-width:100vw;z-index:50;box-shadow:6px 0 24px rgba(0,0,0,.45)}#pane2d.collapsed{width:0}}
+#pane2d{background:#FFFFFF}
+#c2d{min-height:0}
+:focus-visible{outline:3px solid #86dfff;outline-offset:2px}
+#glcanvas:focus-visible{outline-offset:-4px}
+#btnHide2d:focus-visible{outline-color:#075fa8}
+.chip.off{opacity:1;text-decoration:line-through;color:#c4cacd}
+@media(max-width:580px){#desktopHelpBar{display:none}.bar{padding:6px;gap:5px}.hud-top{inset-inline:6px}}
 </style>
 </head>
 <body>
@@ -168,23 +175,23 @@ select option{background:#18181b;color:#f5f5f7}
       <div><b id="planTitle">ArchLux Plan</b><small id="planSub">2D CAD · CLICK TO TELEPORT</small></div>
       <button id="btnHide2d" style="background:#111;color:#fff;border-color:#111;padding:4px 8px;font-size:11px">Hide</button>
     </div>
-    <canvas id="c2d"></canvas>
+    <canvas id="c2d" aria-label="Room plan. Use the room buttons to change location."></canvas>
     <div class="p2d-foot"><span id="areaTxt">0.0 m²</span><span>MM CHAIN · G16/G17 OK</span></div>
   </aside>
   <main id="stage">
-    <canvas id="glcanvas"></canvas>
+    <canvas id="glcanvas" tabindex="0" aria-label="3D viewer. Use WASD to move and arrow keys to look. Plus and minus change orbit distance. Space interacts with a door."></canvas>
     <div id="reticle"></div>
     <div id="promptPill">Click / Space to interact</div>
     <div id="loadOverlay">Loading Cycles Baked-GI High-Poly Scene…</div>
     <div class="hud-top">
       <div class="bar">
-        <div class="brand"><span class="dot" id="statusDot"></span><div><b>ArchLux v__VERSION__</b><span id="modeSub">CYCLES BAKED-GI</span></div></div>
-        <button id="btn2d" class="on">Split 2D</button>
+        <div class="brand"><span class="dot" id="statusDot"></span><div><h1>ArchLux v__VERSION__</h1><span id="modeSub">CYCLES BAKED-GI</span></div></div>
+        <button id="btn2d" class="on" aria-controls="pane2d" aria-expanded="true">Split 2D</button>
         <button id="btnWalk" class="on">Walk 1.3m</button>
         <button id="btnOrbit">Orbit 3D</button>
         <button id="btnNight" class="night">Day / Night 3000K</button>
         <button id="btnXray" class="xray">MEP X-Ray</button>
-        <select id="selStyle" title="Editorial grade / style palette"></select>
+        <select id="selStyle" aria-label="Editorial grade and palette" title="Editorial grade / style palette"></select>
         <button id="btnBQ">BQ</button>
       </div>
       <div class="bar">
@@ -208,7 +215,7 @@ select option{background:#18181b;color:#f5f5f7}
         </div>
       </div>
       <div class="bar" id="desktopHelpBar">
-        <span class="help-txt">DRAG: LOOK · WASD: WALK · SPACE/CLICK: DOOR · CLICK 2D: TELEPORT · IDLE 0FPS SLEEP</span>
+        <span class="help-txt">DRAG OR ARROWS TO LOOK · WASD TO WALK · SPACE TO USE DOOR · CLICK PLAN TO MOVE</span>
       </div>
     </div>
     <div id="joystick" aria-label="360 virtual walk joystick">
@@ -324,11 +331,22 @@ selStyle.addEventListener("change", () => {
 
 const pane2d = document.getElementById("pane2d");
 const btn2d = document.getElementById("btn2d");
+const narrowPlan = matchMedia("(max-width:820px)");
+function setPlanOpen(open, moveFocus){
+  pane2d.classList.toggle("collapsed", !open);
+  pane2d.inert = !open;
+  btn2d.setAttribute("aria-expanded", open);
+  btn2d.classList.toggle("on", open);
+  document.getElementById("stage").inert = open && narrowPlan.matches;
+  if(moveFocus) (open ? document.getElementById("btnHide2d") : btn2d).focus();
+}
 function toggle2d(){
-  pane2d.classList.toggle("collapsed");
-  btn2d.classList.toggle("on", !pane2d.classList.contains("collapsed"));
+  setPlanOpen(pane2d.inert, true);
   setTimeout(() => { resizeAll(); wake("2d"); }, 230);
 }
+setPlanOpen(!narrowPlan.matches, false);
+narrowPlan.addEventListener("change", () => setPlanOpen(!narrowPlan.matches, false));
+pane2d.addEventListener("keydown", e => { if(e.key==="Escape")toggle2d(); });
 btn2d.addEventListener("click", toggle2d);
 document.getElementById("btnHide2d").addEventListener("click", toggle2d);
 
@@ -355,12 +373,14 @@ Object.keys(SYSTEMS).forEach(sys => {
   const m = SYSTEMS[sys];
   const len = (MEP.length_by_system_m && MEP.length_by_system_m[sys]) || 0;
   totMep += len;
-  const el = document.createElement("span");
+  const el = document.createElement("button");
   el.className = "chip";
+  el.setAttribute("aria-pressed", "true");
   el.innerHTML = '<span class="sw" style="background:'+m.color_hex+'"></span>' + m.label_en + ' (' + len.toFixed(1) + 'm)';
   el.addEventListener("click", () => {
     activeMepSystems[sys] = !activeMepSystems[sys];
     el.classList.toggle("off", !activeMepSystems[sys]);
+    el.setAttribute("aria-pressed", activeMepSystems[sys]);
     wake("mepFilter");
   });
   mepChips.appendChild(el);
@@ -1304,14 +1324,33 @@ function render2D(){
 // ---- Interaction: Dual-Touch 360 Joystick + Look, WASD, Reticle Door, 2D Teleport ----
 const keys = {};
 window.addEventListener("keydown", e => {
-  if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest("input,textarea,select")) return;
+  if (e.target.closest("button,a") && (e.code === "Space" || e.code.startsWith("Arrow"))) return;
+  if (e.target === glCanvas && (e.code.startsWith("Arrow") || ["+","=","-"].includes(e.key))){
+    const dx = Number(e.code==="ArrowRight") - Number(e.code==="ArrowLeft");
+    const dy = Number(e.code==="ArrowDown") - Number(e.code==="ArrowUp");
+    if(navMode === "orbit"){
+      cam.orbitYaw -= dx * .08;
+      cam.orbitPitch = Math.max(.18,Math.min(1.42,cam.orbitPitch + dy * .06));
+      if(!dx && !dy) cam.orbitDist = Math.max(2.5, Math.min(28,cam.orbitDist*(e.key==="-"?1.1:.9)));
+    } else {
+      cam.yaw -= dx * .08;
+      cam.pitch = Math.max(-.85,Math.min(.85,cam.pitch - dy * .06));
+    }
+    e.preventDefault();wake("key");return;
+  }
   keys[e.code] = true;
   if(e.code === "Space" || e.code === "KeyE"){ e.preventDefault(); toggleNearestReticleDoor(); }
   wake("key");
 });
 window.addEventListener("keyup", e => { keys[e.code] = false; });
 const selStyleEl = document.getElementById("selStyle");
-if(selStyleEl){ selStyleEl.addEventListener("change", () => selStyleEl.blur()); }
+if(selStyleEl){
+  let pointerSelect = false;
+  selStyleEl.addEventListener("pointerdown", () => {pointerSelect = true;});
+  selStyleEl.addEventListener("keydown", () => {pointerSelect = false;});
+  selStyleEl.addEventListener("change", () => {if(pointerSelect) selStyleEl.blur();});
+}
 
 function findReticleDoor(){
   const dx=Math.cos(cam.yaw), dy=Math.sin(cam.yaw);

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "archlux"
-version = "0.9.2"
-description = "Architectural design and Blender visualization toolkit with MSLA/FDM scale models, kitchen joinery checks, camera choreography, tropical GI, swatch PBR, MEP, CAD and offline VR."
+version = "1.0.0"
+description = "Architectural design and Blender visualization toolkit with MSLA/FDM scale models, wet-area, joinery and cove checks, four-view shop drawings, camera choreography, MEP, CAD and offline VR."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -30,13 +30,15 @@ keywords = [
     "stl",
     "msla",
     "kitchen-joinery",
+    "shop-drawings",
+    "wet-area",
     "mep",
     "bill-of-quantities",
     "prompt-compiler",
     "agent-skill",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: End Users/Desktop",
     "Programming Language :: Python :: 3",

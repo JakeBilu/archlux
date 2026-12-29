@@ -1,0 +1,192 @@
+"""Keep the offline calculations, CLI, measurements and benchmark in sync."""
+
+import json
+import re
+import runpy
+import shutil
+import subprocess
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pytest
+
+from archlux import (
+    __version__, audit_ceiling_cove, audit_wardrobe_joinery, audit_wet_area,
+    demo_ceiling_cove_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
+    render_shop_sheet_html, render_shop_sheet_svg,
+)
+from archlux.cli import main
+from archlux.studio_benchmark import format_benchmark_markdown, run_craft_suite_benchmark, run_multi_scene_benchmark
+
+ROOT = Path(__file__).parents[1]
+DOCS = ROOT / "docs"
+LABS = [
+    ("wet_area", "G35", demo_wet_area_spec, audit_wet_area),
+    ("wardrobe", "G36", demo_wardrobe_spec, audit_wardrobe_joinery),
+    ("ceiling_cove", "G37", demo_ceiling_cove_spec, audit_ceiling_cove),
+]
+
+
+@pytest.mark.parametrize("lab,gate,demo,audit", LABS)
+def test_offline_labs_are_reproducible_with_matching_inputs(lab, gate, demo, audit):
+    page = (DOCS / (lab + "_lab.html")).read_text(encoding="utf-8")
+    build = runpy.run_path(str(ROOT / "scripts/build_craft_labs.py"))
+    assert build["render"](lab) == page
+    assert not re.search(r'https?://|<script[^>]+src=|@import|\bfetch\(|<link\b', page, re.I)
+    assert all(f'id="{key}"' in page for key in ("export", "saveDrawing", "stress", "reset", "controls", "drawing"))
+    assert gate in page and __version__ in page and "tabular-nums" in page
+    assert 'role="status"' in page and "aria-label=" in page and ":focus-visible" in page
+    base = json.loads(page.split('type="application/json">')[1].split("</script>")[0])
+    path = DOCS / "examples" / (lab.replace("_", "-") + ".json")
+    assert demo() == base == json.loads(path.read_text())
+    assert audit(base)["passed"]
+
+
+@pytest.mark.parametrize("lab,gate,demo,audit", LABS)
+def test_offline_lab_and_python_audit_agree_for_seeded_controls(lab, gate, demo, audit):
+    if not shutil.which("node"):
+        pytest.skip("Node.js is needed to execute inline browser calculations")
+    page = (DOCS / (lab + "_lab.html")).read_text(encoding="utf-8")
+    model, ui = re.findall(r'<script id="(?:model|ui)">(.*?)</script>', page, re.S)
+    subprocess.run(["node", "--check", "-"], input=ui, check=True, text=True, timeout=10)
+    exercise = model + "\nconst base=" + json.dumps(demo()) + ";\n" + """
+let seed=37;
+const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+const fields=groups.flatMap(group=>group[2]);
+const initial=Object.fromEntries(fields.map(([id,,value])=>[id,value]));
+function run(v){
+  const s=measurements(base,v), r=evaluate(s);
+  const checks=r.checks.map(c=>[c.code,c.ok]);
+  const extras=r.hits?.map(h=>[h.kind,h.part,h.angle]) ?? [];
+  console.log(JSON.stringify({s,metrics:r.metrics,checks,passed:r.passed,extras}));
+}
+run(initial);
+run({...initial,...faults});
+for(let i=0;i<100;i++){
+  const state={};
+  for(const [id,,value,options] of fields){
+    if(typeof value==="boolean")state[id]=rand()>.5;
+    else if(Array.isArray(options[0]))state[id]=options[Math.floor(rand()*options.length)][0];
+    else{
+      const [min,max,step]=options;
+      const n=Math.round((max-min)/step);
+      const index=i<2?i*n:Math.floor(rand()*(n+1));
+      state[id]=Number((min+index*step).toFixed(5));
+    }
+  }
+  run(state);
+}
+"""
+    out = subprocess.run(["node", "-"], input=exercise, capture_output=True, check=True, text=True, timeout=15)
+    cases = [json.loads(row) for row in out.stdout.splitlines()]
+    assert len(cases) == 102 and cases[0]["s"] == demo()
+    assert cases[0]["passed"] and not cases[1]["passed"]
+    for case in cases:
+        result = audit(case["s"])
+        assert result["gate"] == gate and result["status"] != "INVALID_SPEC", result.get("violations")
+        assert case["passed"] == result["passed"]
+        assert case["checks"] == [[c["code"], c["passed"]] for c in result["checks"]]
+        assert case["metrics"].keys() == result["metrics"].keys()
+        for name, value in result["metrics"].items():
+            assert case["metrics"][name] == pytest.approx(value, abs=1e-7), name
+        if lab == "wardrobe":
+            for (kind, part, angle), hit in zip(case["extras"], result["sweep"]["collisions"], strict=True):
+                assert [kind, part] == [hit["kind"], hit["part"]]
+                assert angle == pytest.approx(hit["angle_deg"], abs=1e-7)
+
+
+def test_sheet_assets_have_one_source():
+    s = demo_shop_sheet_spec()
+    assert json.loads((DOCS / "examples/shop-sheet.json").read_text()) == s
+    assert (DOCS / "shop_sheet.svg").read_text() == render_shop_sheet_svg(s) + "\n"
+    assert (DOCS / "shop_sheet.html").read_text() == render_shop_sheet_html(s) + "\n"
+
+
+class _Assets(HTMLParser):
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key in {"src", "srcset", "poster", "data-src"} or (tag == "link" and key == "href" and
+                                                              dict(attrs).get("rel") != "canonical"):
+                assert value and not re.search(r"(?:^|\s)(?:https?:)?//", value, re.I), value
+
+
+def test_public_html_assets_and_scripts_are_local():
+    for path in DOCS.rglob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        parser = _Assets()
+        parser.feed(html)
+        parser.close()
+        assert not re.search(r"""(?:url\s*\(|@import|fetch\s*\()\s*["']?(?:https?:)?//""", html, re.I)
+        assert '<meta name="viewport"' in html and "tabular-nums" in html, path.name
+        assert "<main" in html and "<h1" in html and ":focus-visible" in html, path.name
+        assert "user-scalable=no" not in html and "maximum-scale=1" not in html, path.name
+        # Canonical metadata and links are navigation. SVG namespaces are identifiers.
+        for js in re.findall(r"<script[^>]*>(.*?)</script>", html, re.S):
+            assert not re.search(r"https?://", js.replace("http://www.w3.org/2000/svg", "")), path.name
+
+
+def test_keyboard_alternatives_for_legacy_drawing_controls():
+    swatch = (DOCS / "swatch_lab.html").read_text(encoding="utf-8")
+    lightmix = (DOCS / "lightmix_lab.html").read_text(encoding="utf-8")
+    mep = (DOCS / "mep_lab.html").read_text(encoding="utf-8")
+    viewer = (DOCS / "viewer_demo.html").read_text(encoding="utf-8")
+    for lab in (swatch, lightmix, mep):
+        sliders = re.findall(r'<input (?=[^>]*type="range")(?=[^>]*id="([^"]+)")[^>]*>', lab)
+        assert sliders
+        for key in sliders:
+            assert f'for="{key}"' in lab or key == "splitSlider" and 'aria-label="Raw and graded' in lab
+    assert 'dz.addEventListener("keydown"' in swatch and 'canvas.addEventListener("keydown"' in swatch
+    assert swatch.count('class="dl" data-dl=') == swatch.count('<button type="button" class="dl"') > 0
+    assert 'id="glcanvas" tabindex="0"' in viewer and 'aria-controls="pane2d"' in viewer
+    assert 'id="splitSlider"' in lightmix and '$("splitSlider").addEventListener("input"' in lightmix
+
+
+def test_release_navigation_and_skill_mirror():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    site = (DOCS / "index.html").read_text(encoding="utf-8")
+    guide = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    assert guide == (ROOT / "skills/archlux/SKILL.md").read_text(encoding="utf-8")
+    for content in (site, readme, guide, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
+        assert __version__ in content and all(f"G{n}" in content for n in range(35, 39))
+    for page in [*(lab[0]+"_lab.html" for lab in LABS), "shop_sheet.html", "shop_sheet.svg"]:
+        assert f'href="{page}"' in site and page in readme
+
+
+@pytest.mark.parametrize("lab,gate,demo,audit", LABS)
+def test_cli_success_failure_and_file_alias_guard(lab, gate, demo, audit, tmp_path, capsys):
+    name = lab.replace("_", "-")+"-qa"
+    spec, out = tmp_path / "spec.json", tmp_path / "output" / "audit.json"
+    assert main([name, "--demo", "--json", "--out-json", str(out)]) == 0
+    saved = json.loads(out.read_text())
+    assert saved == json.loads(capsys.readouterr().out)
+    assert saved["gate"] == gate and saved["metrics"] == audit(demo())["metrics"]
+    spec.write_text("{}")
+    assert main([name, "--input", str(spec), "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "INVALID_SPEC"
+    assert main([name, "--input", str(spec), "--out-json", str(spec)]) == 1
+    assert spec.read_text() == "{}"
+    assert "distinct paths" in capsys.readouterr().err
+    spec.write_text("[]")
+    assert main([name, "--input", str(spec), "--json"]) == 1
+    assert not json.loads(capsys.readouterr().err)["passed"]
+
+
+def test_studio_benchmark_includes_all_four_gates_and_propagates_failures(tmp_path, capsys):
+    complete = run_craft_suite_benchmark()
+    assert complete["all_passed"] and complete["passed_count"] == 4
+    assert [c["checks_run"][0][:3] for c in complete["checks"].values()] == ["G35", "G36", "G37", "G38"]
+    s = demo_wardrobe_spec()
+    s["toe_radius_mm"] = 45
+    report = run_multi_scene_benchmark(width=160, height=90, include_ablation=False, craft_specs={"wardrobe": s})
+    assert report["aggregate"]["g35_g38_passed"] == "3/4"
+    assert report["with_craft_suite"] and not report["aggregate"]["all_passed"]
+    assert "G36_WARDROBE_JOINERY_QA | FAIL" in format_benchmark_markdown(report)
+    with pytest.raises(ValueError):
+        run_craft_suite_benchmark({"unrecognized": {}})
+    out = tmp_path / "summary.md"
+    args = ["benchmark-studio", "--width", "160", "--height", "90", "--no-ablation",
+            "--with-craft-suite", "--out-md", str(out)]
+    status = main(args)
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["g35_g38_passed"] == "4/4" and status == int(not summary["all_passed"])
+    assert "G38_FOURVIEW_SHOP_SHEET | PASS" in out.read_text()

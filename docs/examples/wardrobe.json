@@ -1,0 +1,60 @@
+{
+  "cabinet": {
+    "width_mm": 1000,
+    "height_mm": 2400,
+    "outer_depth_mm": 600,
+    "service_mm": 35,
+    "carcass_depth_mm": 565,
+    "end_panel_depth_mm": 600,
+    "retained_skirting": true,
+    "skirting_depth_mm": 12,
+    "skirting_height_mm": 90,
+    "notch_depth_mm": 15,
+    "notch_height_mm": 95
+  },
+  "panels": [
+    {
+      "width_mm": 1800,
+      "height_mm": 2400,
+      "seams_x_mm": [
+        900
+      ],
+      "seams_y_mm": [],
+      "joint": "reveal",
+      "gap_mm": 6
+    }
+  ],
+  "corner_radius_mm": 75,
+  "toe_radius_mm": 55,
+  "doors": {
+    "kind": "sliding",
+    "beam_supported": true,
+    "bottom_track_mm": 0,
+    "leaf_mm": 510,
+    "header_height_mm": 110,
+    "header_depth_mm": 80,
+    "clear_opening_mm": 950
+  },
+  "aisle_mm": 1360,
+  "min_aisle_mm": 900,
+  "lift": {
+    "center_x_mm": 500,
+    "width_mm": 900,
+    "pivot_y_mm": 300,
+    "pivot_z_mm": 1600,
+    "arm_mm": 550,
+    "travel_deg": 105,
+    "garment_mm": 1100,
+    "garment_depth_mm": 100
+  },
+  "drawers": {
+    "x_mm": 50,
+    "width_mm": 900,
+    "front_mm": 520,
+    "bottom_mm": 80,
+    "top_mm": 650,
+    "handle_width_mm": 200,
+    "handle_projection_mm": 28
+  },
+  "obstacles": []
+}

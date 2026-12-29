@@ -1,0 +1,51 @@
+{
+  "room": {
+    "width_mm": 2000,
+    "length_mm": 3200,
+    "height_mm": 2900,
+    "shower_length_mm": 1200
+  },
+  "dry": {
+    "drain": "point",
+    "x_mm": 1000,
+    "y_mm": 1000,
+    "fall_mm": 12.5
+  },
+  "shower": {
+    "drain": "linear",
+    "channel_width_mm": 2000,
+    "drop_mm": 20,
+    "fall_mm": 14
+  },
+  "threshold_mm": 25,
+  "ponding": {
+    "hours": 24,
+    "level_mm": 12
+  },
+  "membrane": {
+    "general_mm": 350,
+    "splash_mm": 1900,
+    "niche_width_mm": 600,
+    "niche_covered_mm": 600,
+    "threshold_width_mm": 850,
+    "threshold_covered_mm": 850
+  },
+  "seat": {
+    "height_mm": 455,
+    "folded_mm": 80,
+    "projection_mm": 440,
+    "screen_distance_mm": 1120,
+    "substrate": "masonry",
+    "backing_plate": false,
+    "rated_kg": 160
+  },
+  "tile": {
+    "width_mm": 600,
+    "height_mm": 600,
+    "grout_mm": 2,
+    "layout": "center",
+    "wall_openings_m2": 1.785,
+    "waste_pct": 10,
+    "pieces_per_box": 4
+  }
+}

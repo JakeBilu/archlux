@@ -1,0 +1,17 @@
+{
+  "kind": "cabinet",
+  "width_mm": 2400,
+  "depth_mm": 620,
+  "height_mm": 940,
+  "bays_mm": [
+    450,
+    750,
+    750,
+    450
+  ],
+  "panel_mm": 18,
+  "top_mm": 32,
+  "toe_height_mm": 90,
+  "toe_setback_mm": 50,
+  "service_mm": 35
+}

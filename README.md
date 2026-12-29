@@ -1,10 +1,15 @@
-# ArchLux v0.9.2
+# ArchLux v1.0.0
 
-**Why ArchLux · Code-Gates (`G1–G34`) > Prompt Prose**
+**38 checks for architectural design, fabrication and visualisation (`G1–G38`)**
 
-Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightmap. ArchLux flags the object and exits 1 so the build stops before delivery.
+Measure a room, test the details and issue a dimensioned drawing. ArchLux reports where a check failed, the measured value and the target so a designer can review the discrepancy before construction or rendering.
 
-**Try eight live browser labs** · Zero install · Zero CDN · <3 s startup target on a fast connection
+**Explore eleven browser labs and a print viewer** · Zero install · Zero CDN
+
+- [**Check a wet area →**](https://jakebilu.github.io/archlux/wet_area_lab.html) Move a trap, inspect gradients and tile cuts, then export the water-test record (`G35`).
+- [**Lower a garment lift →**](https://jakebilu.github.io/archlux/wardrobe_lab.html) Track the rail, arms and hem past an internal chest. Check sheet seams, cold bends and dressing clearance (`G36`).
+- [**Trace ceiling sightlines →**](https://jakebilu.github.io/archlux/ceiling_cove_lab.html) Drag the viewer under a tunnel arch, adjust the lip, and check the cassette, drain and track recess (`G37`).
+- [**Inspect a four-view shop sheet →**](https://jakebilu.github.io/archlux/shop_sheet.html) Print the A3 plan, isometric, elevation and section together. [Download the checked SVG](https://jakebilu.github.io/archlux/shop_sheet.svg) (`G38`).
 
 - [**Build a stackable maquette →**](https://jakebilu.github.io/archlux/maquette_lab.html) Orbit two storeys, inspect resin vents and keyed seams, then download a checked binary STL kit for an MSLA or FDM plate (`G33`).
 - [**Check a kitchen before cutting →**](https://jakebilu.github.io/archlux/kitchen_qa_lab.html) Change hardware modules and stone details in a live elevation, plan and section. Export the measurements to repeat the `G34` audit.
@@ -18,10 +23,10 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 [Star ArchLux on GitHub](https://github.com/JakeBilu/archlux) · [Watch 40s Flagship Film](https://jakebilu.github.io/archlux/#showcase) · [1440p60 Master MP4](https://github.com/JakeBilu/archlux/releases/download/v0.6.1/ArchLux_v0.6.1_Flagship_Promo_1440p60.mp4) · [Before and after](https://jakebilu.github.io/archlux/) · [Studio benchmark (G21)](docs/studio-benchmark.md) · [Export checks](docs/export-guards.md) · [Agent skill](SKILL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.9.2-black)
+![Version](https://img.shields.io/badge/version-1.0.0-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
-![Gates](https://img.shields.io/badge/code--gates-G1--G34-black)
-![Tests](https://img.shields.io/badge/tests-450%20passed-black)
+![Gates](https://img.shields.io/badge/code--gates-G1--G38-black)
+![Tests](https://img.shields.io/badge/tests-622%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 
@@ -29,9 +34,9 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 
 ---
 
-## Why ArchLux v0.9.2 — Full-Stack Single-Source Engine
+## Why ArchLux v1.0.0 — Full-Stack Single-Source Engine
 
-| Capability | Typical Browser Floorplan Tools | **ArchLux v0.9.2 (MIT Clean-Room)** |
+| Capability | Typical Browser Floorplan Tools | **ArchLux v1.0.0 (MIT Clean-Room)** |
 | :--- | :--- | :--- |
 | **3D Visual Fidelity** | Flat-shaded untextured browser cubes | **Dual-Tier**: Corona-grade Blender 5.2+ Cycles Multi-Layer Studio Raytracing (**96.5 / 100**, Cloth Wind, ACES 2.0) **+** Offline Baked-GI WebGL2 VR |
 | **Single-Swatch PBR** | Naive `Luma -> Sobel` carving dark veins/knots into craters | **Physics-Banded 6-Map CPU Synthesizer** (`archlux.swatch_pbr` + [`docs/swatch_lab.html`](docs/swatch_lab.html)): **6 material physics profiles** (incl. fluted wood slats & glossy glazed ceramic tile), phone-flash glare suppression, vein-depth suppression (`>=92%` flatness), seamless quilting, Blender 5.2 Principled BSDF recipe — enforced by **`G18`** |
@@ -41,7 +46,7 @@ Blender ArchViz agents can lose a window’s dimensions or bind the wrong lightm
 | **MEP & Site Engineering** | Basic visual placeholders or none | **5-Layer 3D Orthogonal MEP Router** (`lighting`, `power`, `data_elv`, `water_supply`, `drainage`), door latch-side `1,300mm` switches, wet-zone `IP44+` splash guard, `>=1%` gravity slope, EMI corridor — enforced by **`G16`** |
 | **CAD & Quantities** | Uncalibrated raster PNG exports | Pure-Python **AutoCAD R2000 (`AC1015`) millimeter `.dxf`** (`01_SHELL`–`05_DIMENSIONS`), Swiss bilingual SVG dimension chains, automated indicative USD Bill of Quantities — enforced by **`G17`** |
 | **AI & Editorial Prompting** | Generic uncalibrated text prompts | **Two-Stage Photography Prompt Compiler** (`1.35m` tilt-shift, `45°` oblique sun, `3000K` cove / `4000K` downlight, **6 luxury presets**, optional Stage-2 `1/15s` slow-shutter `Motion-Blurred Occupants` + VLM QA rubric) |
-| **Verification** | Manual eyeballing | **34 Executable Hard Code Gates (`G1–G34`)** returning `exit 1` on any physics, camera optics/CMOS realism, multipass EXR, PBR energy, wainscoting trim, 48V track load, perpendicular MEP, geometry, scale, or optical violation |
+| **Verification** | Manual eyeballing | **38 Executable Hard Code Gates (`G1–G38`)** returning `exit 1` on any physics, camera optics/CMOS realism, multipass EXR, PBR energy, wainscoting trim, 48V track load, perpendicular MEP, geometry, scale, or optical violation |
 
 ---
 
@@ -71,6 +76,17 @@ Two original clean-room interiors built with 100% real high-poly sculpted royalt
 ---
 
 ## Architecture
+
+### Interior construction and shop drawings (v1.0.0)
+
+| Module | What it measures |
+| --- | --- |
+| [`archlux.wet_area_qa`](archlux/wet_area_qa.py) | Local screed faces and valleys, ponding litres, upturns, seat anchorage and full-height tile quantities. |
+| [`archlux.wardrobe_joinery_qa`](archlux/wardrobe_joinery_qa.py) | HPL stock fit, R65 and R55 bends, continuous lift contacts and door, service and aisle clearances. |
+| [`archlux.ceiling_cove_qa`](archlux/ceiling_cove_qa.py) | Standing and seated rays against both cove edges, upper wash, gravity drainage, hatch, plaster-in track and pelmet. |
+| [`archlux.subcon_fourview_svg`](archlux/subcon_fourview_svg.py) | Closed bay chains, four SVG views, annotation bounds and intersections between labels and leaders. |
+
+The [measurement guide](docs/craft-suite.md) explains the synthetic fixtures, coordinate systems and screening assumptions. Confirm site dimensions, mounting capacity and product-specific installation requirements before issuing drawings.
 
 ### Model fabrication and kitchen joinery (v0.9.2)
 
@@ -172,12 +188,16 @@ Use **at least one laser-measured anchor span**, check independent room dimensio
 | `archlux.lightmix_lab` | Zero-CDN single-file interactive browser LightMix & Studio Post-Stack Lab exporter (`archlux lightmix-lab` → [`docs/lightmix_lab.html`](docs/lightmix_lab.html), `146 KiB`, 0 fps idle sleep, live 5-channel LightMix + Kelvin + AO/Cryptomatte/Reflect/Trans/Depth + `G5/G6/G12` HUD + JSON export). |
 | `archlux.vfb` | OpenEXR 3.5 loader, ACES 2.0 darkroom, asymptotic highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear `.cube` 3D LUTs, radial CA, shadow-guarded vignette, 35mm grain. |
 | `archlux.evolver` | Unattended two-stage A/B perceptual optimiser with gate-aware coordinate repair. |
-| `archlux.lint_gate` | Thirty-four deterministic code gates (**`G1–G34`**) across camera paths, harmonic motion, two-stem audio, plans, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops & 48V magnetic tracks, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, pre-exposure optical/CMOS realism, lightmap atlases and export manifests; `exit 1` on any violation. |
+| `archlux.lint_gate` | Thirty-eight deterministic code gates (**`G1–G38`**) across camera paths, harmonic motion, two-stem audio, plans, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops & 48V magnetic tracks, single-swatch PBR maps, pre-render `.blend` scenes, multi-layer Studio EXRs, post-render images, pre-exposure optical/CMOS realism, lightmap atlases and export manifests; `exit 1` on any violation. |
 
 ---
 
-## Code-Gate (`G1–G34`)
+## Code-Gate (`G1–G38`)
 
+- **`G38`** reads back the shop SVG and blocks missing views, overlaps and out-of-bounds annotations.
+- **`G37`** checks bare-emitter sightlines, wash clearance, plenum, track and pelmet fit.
+- **`G36`** checks sheet subdivision, bend radii and lift collisions throughout the pull-down arc.
+- **`G35`** checks wet-room falls, water containment, membranes, seat support and tile edge cuts.
 - **`G34`** holds a kitchen for missing model-specific cutout data and reports hardware, stone, drawer and service clashes.
 - **`G33`** checks the safe build volume, connected two-manifold geometry, wall thickness and MSLA pressure relief on every tile.
 - **`G32`** checks temporal LightMix and cross-shot colour coherence.
@@ -217,8 +237,21 @@ Use **at least one laser-measured anchor span**, check independent room dimensio
 
 ```bash
 pip install -e ".[dev]"
-pytest
+pytest -W error
 ```
+
+### Reproduce the construction checks
+
+```sh
+archlux wet-area-qa --input docs/examples/wet-area.json --out-checklist out/ponding.json
+archlux wardrobe-qa --input docs/examples/wardrobe.json --out-json out/lift.json
+archlux ceiling-cove-qa --input docs/examples/ceiling-cove.json --out-json out/cove.json
+archlux shop-sheet --input docs/examples/shop-sheet.json --out-svg out/sheet.svg --out-html out/sheet.html
+archlux shop-sheet --check out/sheet.svg --json
+archlux benchmark-studio --with-craft-suite --out-md out/benchmark.md
+```
+
+The three labs export compatible measurement JSON and stand-alone SVGs. Run any of the three QA commands with `--demo` for a built-in passing example. The sheet compiler also accepts `--preset cabinet`, `reception`, `stage` or `joinery`.
 
 ### Run both fabrication examples
 
@@ -387,7 +420,7 @@ MIT. 100% clean-room implementation; zero third-party trademarks, zero client da
 
 ## 中文简介
 
-ArchLux v0.9.2 新增两项制作前检查。[`G33` 建筑模型实验室](docs/maquette_lab.html) 支持 MSLA 树脂与 FDM 打印机，可自动分块、生成榫接与排液孔并下载 STL 压缩包。[`G34` 厨房制作检查](docs/kitchen_qa_lab.html) 可联动立面、平面与剖面，检查五金模数、石材开孔、抽屉及设备间隙。未锁定准确机型和圆角半径时暂停开孔。全库共 34 道代码门禁与 8 个零 CDN 浏览器实验室。
+ArchLux v1.0.0 新增 [`G35` 湿区排水与排砖检查](docs/wet_area_lab.html)、[`G36` 衣柜升降轨迹与防火板检查](docs/wardrobe_lab.html)、[`G37` 灯槽视线与吊顶净空检查](docs/ceiling_cove_lab.html) 和 [`G38` 单页四视图施工图](docs/shop_sheet.html)。配合 [`G33` 建筑模型分块打印](docs/maquette_lab.html) 和 [`G34` 厨房制作检查](docs/kitchen_qa_lab.html)，全库共 38 道检查、11 个零 CDN 浏览器实验室与一个 A3 图纸查看器。
 
 1. **物理分频单图转 PBR 与 `G18` 门禁（`swatch_pbr` + `docs/swatch_lab.html`）**：纯 Python + NumPy + Pillow CPU 毫秒级（512px `<0.2s`）将单张材质小样照片合成为 6 张能量守恒 PBR 贴图与 Blender 5.2 `Principled BSDF` 脚本（四大物理预设：哑光木皮、柔光岩板/大理石、编织布艺、拉丝阳极金属），消除传统灰度转法线导致的深色石材纹理/木结凹坑（平坦度 `>=92%`），配套零 CDN WebGL2 实时暗室检测器 `https://jakebilu.github.io/archlux/swatch_lab.html`；
 2. **三阶段实拍视频转毫米级 CAD 平面（`video_to_layout`）**：Stage A 拉普拉斯清晰度 + 视差抽帧（24–40 帧适配单张 24GB L4 GPU）+ `facebook/VGGT-1B-Commercial` 深度反投影 + 双架构提取（`SpatialLM1.1-Qwen-0.5B` 或零权重纯 NumPy 曼哈顿 RANSAC）；Stage B `LaserScaleSolver` 激光实测闭式全局/分轴比例标定并直出毫米级 AutoCAD R2000 `.dxf`；Stage C `ReprojectionAlignmentVerifier` 同相机 3D 线框 X-Ray 重投影校验与门窗沿墙一维位姿微调；

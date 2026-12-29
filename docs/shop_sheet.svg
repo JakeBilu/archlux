@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1587.4 1122.52" role="img" aria-labelledby="sheet-title" font-family="monospace" stroke-width="0.5pt" style="font-variant-numeric:tabular-nums">
+<title id="sheet-title">Four-view fabrication drawing with dimensions in millimetres</title>
+<defs><pattern id="cut" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#65807B" stroke-width="0.5pt"/></pattern></defs>
+<rect x="0" y="0" width="1587.4" height="1122.52" fill="#FFFFFF" stroke="none"/>
+<text id="label-1" x="36" y="48" font-size="31" text-anchor="start" dominant-baseline="central" fill="#1E302E" textLength="134.54" lengthAdjust="spacingAndGlyphs">ARCHLUX</text>
+<text id="label-2" x="36" y="87" font-size="16" text-anchor="start" dominant-baseline="central" fill="#B7391B" textLength="208.32" lengthAdjust="spacingAndGlyphs">G38   /   FABRICATION</text>
+<text id="label-3" x="794" y="49" font-size="23" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="484.84" lengthAdjust="spacingAndGlyphs">CABINET   /   FOUR-VIEW SHOP SHEET</text>
+<text id="label-4" x="794" y="86" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#49625D" textLength="267.84" lengthAdjust="spacingAndGlyphs">W 2400    D 620    H 940</text>
+<text id="label-5" x="1550" y="48" font-size="20" text-anchor="end" dominant-baseline="central" fill="#1E302E" textLength="136.4" lengthAdjust="spacingAndGlyphs">A3   /   01</text>
+<text id="label-6" x="1550" y="86" font-size="16" text-anchor="end" dominant-baseline="central" fill="#49625D" textLength="119.04" lengthAdjust="spacingAndGlyphs">MM   /   NTS</text>
+<g id="top" data-view="top">
+<rect x="36" y="124" width="748" height="430" fill="none" stroke="#A8B9B4"/>
+<text id="label-7" x="58" y="149" font-size="17" text-anchor="start" dominant-baseline="central" fill="#B7391B" textLength="21.08" lengthAdjust="spacingAndGlyphs">01</text>
+<text id="label-8" x="108" y="149" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1E302E" textLength="94.24" lengthAdjust="spacingAndGlyphs">TOP PLAN</text>
+<path d="M56,167 764,167" stroke="#C8D4D1" fill="none"/>
+<path d="M190.468,255.404 190.468,197 190.468,206 721.532,206 721.532,197 721.532,255.404" stroke="#49625D" fill="none"/>
+<path d="M186.468,210 194.468,202" stroke="#1E302E" fill="none"/>
+<path d="M717.532,210 725.532,202" stroke="#1E302E" fill="none"/>
+<line data-leader="1" x1="456" y1="206" x2="456" y2="200" stroke="#49625D"/>
+<text id="label-9" x="456" y="185" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="44.64" lengthAdjust="spacingAndGlyphs">2400</text>
+<path d="M186.468,260.404 158.468,260.404 166.468,260.404 166.468,397.596 158.468,397.596 186.468,397.596" stroke="#49625D" fill="none"/>
+<path d="M162.468,264.404 170.468,256.404" stroke="#1E302E" fill="none"/>
+<path d="M162.468,401.596 170.468,393.596" stroke="#1E302E" fill="none"/>
+<line data-leader="2" x1="166.468" y1="329" x2="153.468" y2="329" stroke="#49625D"/>
+<text id="label-10" x="147.468" y="329" font-size="17" text-anchor="end" dominant-baseline="central" fill="#1E302E" textLength="31.62" lengthAdjust="spacingAndGlyphs">620</text>
+<rect x="190.468" y="260.404" width="531.064" height="137.191" fill="#FAFBFA" stroke="#1E302E"/>
+<path d="M190.468,268.149 721.532,268.149" stroke="#1E302E" fill="none" stroke-dasharray="7 4"/>
+<path d="M190.468,393.613 721.532,393.613" stroke="#1E302E" fill="none" stroke-dasharray="7 4"/>
+<path d="M290.043,268.149 290.043,397.596" stroke="#1E302E" fill="none" stroke-dasharray="7 4"/>
+<path d="M456,268.149 456,397.596" stroke="#1E302E" fill="none" stroke-dasharray="7 4"/>
+<path d="M621.957,268.149 621.957,397.596" stroke="#1E302E" fill="none" stroke-dasharray="7 4"/>
+<line data-leader="3" x1="456" y1="402.596" x2="456" y2="486" stroke="#49625D"/>
+<line data-leader="3" x1="456" y1="486" x2="410" y2="486" stroke="#49625D"/>
+<line data-leader="3" x1="410" y1="486" x2="410" y2="510" stroke="#49625D"/>
+<text id="label-11" x="410" y="528" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="274.04" lengthAdjust="spacingAndGlyphs">FRONT EDGE   /   4 MODULES</text>
+</g>
+<g id="iso" data-view="iso">
+<rect x="802" y="124" width="748" height="430" fill="none" stroke="#A8B9B4"/>
+<text id="label-12" x="824" y="149" font-size="17" text-anchor="start" dominant-baseline="central" fill="#B7391B" textLength="21.08" lengthAdjust="spacingAndGlyphs">02</text>
+<text id="label-13" x="874" y="149" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1E302E" textLength="176.7" lengthAdjust="spacingAndGlyphs">AXONOMETRIC ISO</text>
+<path d="M822,167 1530,167" stroke="#C8D4D1" fill="none"/>
+<path d="M1090.115,296.243 1321.715,429.957 1261.885,464.5" stroke="#49625D" fill="none" stroke-dasharray="7 4"/>
+<path d="M1030.285,330.786 1090.115,296.243 1090.115,191.5" stroke="#49625D" fill="none" stroke-dasharray="7 4"/>
+<path d="M1318.337,431.907 1266.71,461.714 1266.71,451.686 1261.885,454.471 1261.885,363.323 1318.337,330.73Z" stroke="#1E302E" fill="#B7CAC6"/>
+<path d="M1035.11,328 1266.71,461.714 1266.71,451.686 1035.11,317.971Z" stroke="#1E302E" fill="#A2B4AF"/>
+<path d="M1030.285,320.757 1073.71,345.829 1073.71,254.68 1030.285,229.609Z" stroke="#1E302E" fill="#EDEEE6"/>
+<path d="M1073.71,345.829 1146.085,387.614 1146.085,296.466 1073.71,254.68Z" stroke="#1E302E" fill="#F7F6F0"/>
+<path d="M1146.085,387.614 1218.46,429.4 1218.46,338.251 1146.085,296.466Z" stroke="#1E302E" fill="#EDEEE6"/>
+<path d="M1218.46,429.4 1261.885,454.471 1261.885,363.323 1218.46,338.251Z" stroke="#1E302E" fill="#F7F6F0"/>
+<path d="M1030.285,229.609 1261.885,363.323 1261.885,359.757 1030.285,226.043Z" stroke="#1E302E" fill="#D4D9D4"/>
+<path d="M1321.715,328.78 1261.885,363.323 1261.885,359.757 1321.715,325.214Z" stroke="#1E302E" fill="#BCC8C5"/>
+<path d="M1090.115,191.5 1321.715,325.214 1261.885,359.757 1030.285,226.043Z" stroke="#1E302E" fill="#FFFFFF"/>
+<line data-leader="4" x1="1261.885" y1="469.5" x2="1261.885" y2="490" stroke="#49625D"/>
+<line data-leader="4" x1="1261.885" y1="490" x2="1176" y2="490" stroke="#49625D"/>
+<line data-leader="4" x1="1176" y1="490" x2="1176" y2="510" stroke="#49625D"/>
+<text id="label-14" x="1176" y="528" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="274.04" lengthAdjust="spacingAndGlyphs">PLINTH 90   /   SETBACK 50</text>
+</g>
+<g id="front" data-view="front">
+<rect x="36" y="572" width="748" height="430" fill="none" stroke="#A8B9B4"/>
+<text id="label-15" x="58" y="597" font-size="17" text-anchor="start" dominant-baseline="central" fill="#B7391B" textLength="21.08" lengthAdjust="spacingAndGlyphs">03</text>
+<text id="label-16" x="108" y="597" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1E302E" textLength="176.7" lengthAdjust="spacingAndGlyphs">FRONT ELEVATION</text>
+<path d="M56,615 764,615" stroke="#C8D4D1" fill="none"/>
+<path d="M190.468,668 190.468,645 190.468,654 721.532,654 721.532,645 721.532,668" stroke="#49625D" fill="none"/>
+<path d="M186.468,658 194.468,650" stroke="#1E302E" fill="none"/>
+<path d="M717.532,658 725.532,650" stroke="#1E302E" fill="none"/>
+<line data-leader="5" x1="456" y1="654" x2="456" y2="648" stroke="#49625D"/>
+<text id="label-17" x="456" y="633" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="44.64" lengthAdjust="spacingAndGlyphs">2400</text>
+<path d="M186.468,673 158.468,673 166.468,673 166.468,881 158.468,881 186.468,881" stroke="#49625D" fill="none"/>
+<path d="M162.468,677 170.468,669" stroke="#1E302E" fill="none"/>
+<path d="M162.468,885 170.468,877" stroke="#1E302E" fill="none"/>
+<line data-leader="6" x1="166.468" y1="777" x2="153.468" y2="777" stroke="#49625D"/>
+<text id="label-18" x="147.468" y="777" font-size="17" text-anchor="end" dominant-baseline="central" fill="#1E302E" textLength="31.62" lengthAdjust="spacingAndGlyphs">940</text>
+<rect x="190.468" y="673" width="531.064" height="208" fill="#FAFBFA" stroke="#1E302E"/>
+<rect x="190.468" y="673" width="531.064" height="7.081" fill="#E8EFEC" stroke="#1E302E"/>
+<rect x="190.468" y="861.085" width="531.064" height="19.915" fill="#D0DCD7" stroke="#1E302E"/>
+<path d="M290.043,680.081 290.043,861.085" stroke="#1E302E" fill="none"/>
+<path d="M456,680.081 456,861.085" stroke="#1E302E" fill="none"/>
+<path d="M621.957,680.081 621.957,861.085" stroke="#1E302E" fill="none"/>
+<path d="M194.451,680.081 194.451,861.085" stroke="#1E302E" fill="none" stroke-dasharray="7 4"/>
+<path d="M717.549,680.081 717.549,861.085" stroke="#1E302E" fill="none" stroke-dasharray="7 4"/>
+<path d="M190.468,885 190.468,904" stroke="#49625D" fill="none"/>
+<path d="M187.468,901 193.468,895" stroke="#1E302E" fill="none"/>
+<path d="M290.043,885 290.043,904" stroke="#49625D" fill="none"/>
+<path d="M287.043,901 293.043,895" stroke="#1E302E" fill="none"/>
+<path d="M456,885 456,904" stroke="#49625D" fill="none"/>
+<path d="M453,901 459,895" stroke="#1E302E" fill="none"/>
+<path d="M621.957,885 621.957,904" stroke="#49625D" fill="none"/>
+<path d="M618.957,901 624.957,895" stroke="#1E302E" fill="none"/>
+<path d="M721.532,885 721.532,904" stroke="#49625D" fill="none"/>
+<path d="M718.532,901 724.532,895" stroke="#1E302E" fill="none"/>
+<path d="M190.468,898 721.532,898" stroke="#49625D" fill="none"/>
+<line data-leader="7" x1="240.255" y1="898" x2="240.255" y2="909" stroke="#49625D"/>
+<line data-leader="7" x1="240.255" y1="909" x2="148.25" y2="909" stroke="#49625D"/>
+<line data-leader="7" x1="148.25" y1="909" x2="148.25" y2="958" stroke="#49625D"/>
+<text id="label-19" x="148.25" y="976" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="31.62" lengthAdjust="spacingAndGlyphs">450</text>
+<line data-leader="8" x1="373.021" y1="898" x2="373.021" y2="922" stroke="#49625D"/>
+<line data-leader="8" x1="373.021" y1="922" x2="322.75" y2="922" stroke="#49625D"/>
+<line data-leader="8" x1="322.75" y1="922" x2="322.75" y2="958" stroke="#49625D"/>
+<text id="label-20" x="322.75" y="976" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="31.62" lengthAdjust="spacingAndGlyphs">750</text>
+<line data-leader="9" x1="538.979" y1="898" x2="538.979" y2="935" stroke="#49625D"/>
+<line data-leader="9" x1="538.979" y1="935" x2="497.25" y2="935" stroke="#49625D"/>
+<line data-leader="9" x1="497.25" y1="935" x2="497.25" y2="958" stroke="#49625D"/>
+<text id="label-21" x="497.25" y="976" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="31.62" lengthAdjust="spacingAndGlyphs">750</text>
+<line data-leader="10" x1="671.745" y1="898" x2="671.745" y2="909" stroke="#49625D"/>
+<line data-leader="10" x1="671.745" y1="909" x2="671.75" y2="909" stroke="#49625D"/>
+<line data-leader="10" x1="671.75" y1="909" x2="671.75" y2="958" stroke="#49625D"/>
+<text id="label-22" x="671.75" y="976" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="31.62" lengthAdjust="spacingAndGlyphs">450</text>
+</g>
+<g id="side" data-view="side">
+<rect x="802" y="572" width="748" height="430" fill="none" stroke="#A8B9B4"/>
+<text id="label-23" x="824" y="597" font-size="17" text-anchor="start" dominant-baseline="central" fill="#B7391B" textLength="21.08" lengthAdjust="spacingAndGlyphs">04</text>
+<text id="label-24" x="874" y="597" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1E302E" textLength="141.36" lengthAdjust="spacingAndGlyphs">SIDE SECTION</text>
+<path d="M822,615 1530,615" stroke="#C8D4D1" fill="none"/>
+<path d="M1153.404,668 1153.404,645 1153.404,654 1290.596,654 1290.596,645 1290.596,668" stroke="#49625D" fill="none"/>
+<path d="M1149.404,658 1157.404,650" stroke="#1E302E" fill="none"/>
+<path d="M1286.596,658 1294.596,650" stroke="#1E302E" fill="none"/>
+<line data-leader="11" x1="1222" y1="654" x2="1222" y2="648" stroke="#49625D"/>
+<text id="label-25" x="1222" y="633" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="33.48" lengthAdjust="spacingAndGlyphs">620</text>
+<path d="M1149.404,673 1121.404,673 1129.404,673 1129.404,881 1121.404,881 1149.404,881" stroke="#49625D" fill="none"/>
+<path d="M1125.404,677 1133.404,669" stroke="#1E302E" fill="none"/>
+<path d="M1125.404,885 1133.404,877" stroke="#1E302E" fill="none"/>
+<line data-leader="12" x1="1129.404" y1="777" x2="1116.404" y2="777" stroke="#49625D"/>
+<text id="label-26" x="1110.404" y="777" font-size="17" text-anchor="end" dominant-baseline="central" fill="#1E302E" textLength="31.62" lengthAdjust="spacingAndGlyphs">940</text>
+<rect x="1153.404" y="673" width="137.191" height="7.081" fill="url(#cut)" stroke="#1E302E"/>
+<rect x="1153.404" y="680.081" width="3.983" height="181.004" fill="url(#cut)" stroke="#1E302E"/>
+<rect x="1278.868" y="680.081" width="3.983" height="181.004" fill="url(#cut)" stroke="#1E302E"/>
+<rect x="1157.387" y="857.102" width="121.481" height="3.983" fill="#E8EFEC" stroke="#1E302E"/>
+<rect x="1164.468" y="861.085" width="118.383" height="19.915" fill="#E8EFEC" stroke="#1E302E"/>
+<path d="M1290.596,680.081 1290.596,881" stroke="#49625D" fill="none" stroke-dasharray="7 4"/>
+<path d="M1153.404,885 1153.404,904" stroke="#49625D" fill="none"/>
+<path d="M1150.404,901 1156.404,895" stroke="#1E302E" fill="none"/>
+<path d="M1282.851,885 1282.851,904" stroke="#49625D" fill="none"/>
+<path d="M1279.851,901 1285.851,895" stroke="#1E302E" fill="none"/>
+<path d="M1290.596,885 1290.596,904" stroke="#49625D" fill="none"/>
+<path d="M1287.596,901 1293.596,895" stroke="#1E302E" fill="none"/>
+<path d="M1153.404,898 1290.596,898" stroke="#49625D" fill="none"/>
+<line data-leader="13" x1="1218.128" y1="898" x2="1218.128" y2="909" stroke="#49625D"/>
+<line data-leader="13" x1="1218.128" y1="909" x2="1001.5" y2="909" stroke="#49625D"/>
+<line data-leader="13" x1="1001.5" y1="909" x2="1001.5" y2="958" stroke="#49625D"/>
+<text id="label-27" x="1001.5" y="976" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="31.62" lengthAdjust="spacingAndGlyphs">585</text>
+<line data-leader="14" x1="1286.723" y1="898" x2="1286.723" y2="909" stroke="#49625D"/>
+<line data-leader="14" x1="1286.723" y1="909" x2="1350.5" y2="909" stroke="#49625D"/>
+<line data-leader="14" x1="1350.5" y1="909" x2="1350.5" y2="958" stroke="#49625D"/>
+<text id="label-28" x="1350.5" y="976" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="21.08" lengthAdjust="spacingAndGlyphs">35</text>
+</g>
+<path d="M36,1033 1550,1033" stroke="#1E302E" fill="none"/>
+<text id="label-29" x="36" y="1070" font-size="16" text-anchor="start" dominant-baseline="central" fill="#49625D" textLength="347.2" lengthAdjust="spacingAndGlyphs">VERIFY OPENINGS AND FIXINGS ON SITE</text>
+<text id="label-30" x="800" y="1070" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="376.96" lengthAdjust="spacingAndGlyphs">TOP 32   /   PANEL 18   /   SERVICE 35</text>
+<text id="label-31" x="1550" y="1070" font-size="16" text-anchor="end" dominant-baseline="central" fill="#B7391B" textLength="188.48" lengthAdjust="spacingAndGlyphs">ARCHLUX   /   1.0.0</text>
+</svg>

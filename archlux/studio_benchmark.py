@@ -33,6 +33,7 @@ from typing import Any, Sequence
 import numpy as np
 from PIL import Image, ImageDraw
 
+from archlux import __version__
 from archlux.evolver import evaluate_srgb_array
 from archlux.lint_gate import (
     lint_black_crush_vs_albedo,
@@ -528,6 +529,30 @@ def evaluate_studio_scene(
     }
 
 
+def run_craft_suite_benchmark(specs: dict | None = None) -> dict[str, Any]:
+    """Audit four construction fixtures, independently of EXR scene selection."""
+    from archlux import (
+        demo_ceiling_cove_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
+        lint_ceiling_cove_qa, lint_shop_sheet, lint_wardrobe_joinery_qa, lint_wet_area_qa,
+    )
+
+    fixtures = {
+        "wet_area": (demo_wet_area_spec, lint_wet_area_qa),
+        "wardrobe": (demo_wardrobe_spec, lint_wardrobe_joinery_qa),
+        "ceiling_cove": (demo_ceiling_cove_spec, lint_ceiling_cove_qa),
+        "shop_sheet": (demo_shop_sheet_spec, lint_shop_sheet),
+    }
+    if specs is not None and (not isinstance(specs, dict) or specs.keys() - fixtures.keys()):
+        raise ValueError("Unknown construction benchmark fixtures")
+    checks = {}
+    for name, (demo, gate) in fixtures.items():
+        source = specs[name] if specs is not None and name in specs else demo()
+        report = gate(source, strict=False).to_dict()
+        checks[name] = report
+    count = sum(r["passed"] for r in checks.values())
+    return {"all_passed": count == len(checks), "passed_count": count, "checks": checks}
+
+
 def run_multi_scene_benchmark(
     *,
     exr_dir: str | Path | None = None,
@@ -538,6 +563,8 @@ def run_multi_scene_benchmark(
     include_ablation: bool = True,
     with_optics: bool = False,
     with_sequence_coherence: bool = False,
+    with_craft_suite: bool = False,
+    craft_specs: dict | None = None,
     optics_preset: str = "architectural_fullframe",
     out_dir: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -632,14 +659,17 @@ def run_multi_scene_benchmark(
             "gate_g32": g32_rep.to_dict(),
         }
 
+    craft = run_craft_suite_benchmark(craft_specs) if with_craft_suite or craft_specs is not None else None
     all_ok = (
         g21_pass_count == n
         and after_pass_count == n
         and (not with_optics or g22_pass_count == n)
         and (not with_sequence_coherence or g32_passed)
+        and (craft is None or craft["all_passed"])
     )
     return {
-        "benchmark_version": "0.9.2",
+        "benchmark_version": __version__,
+        "with_craft_suite": craft is not None,
         "source_mode": source_mode,
         "scene_count": n,
         "with_optics": bool(with_optics),
@@ -652,6 +682,7 @@ def run_multi_scene_benchmark(
             "g21_multipass_passed": f"{g21_pass_count}/{n}",
             "g22_optics_passed": f"{g22_pass_count}/{n}" if with_optics else None,
             "g32_coherence_passed": bool(g32_passed) if with_sequence_coherence else None,
+            "g35_g38_passed": f"{craft['passed_count']}/4" if craft else None,
             "gates_passed_before": f"{before_pass_count}/{n}",
             "gates_passed_after": f"{after_pass_count}/{n}",
             "violations_before": total_before_violations,
@@ -659,6 +690,7 @@ def run_multi_scene_benchmark(
             "all_passed": all_ok,
         },
         "sequence_coherence": coherence_payload,
+        "craft_suite": craft,
         "scenes": results,
     }
 
@@ -696,5 +728,10 @@ def format_benchmark_markdown(report: dict[str, Any]) -> str:
             f"**{s['after']['total_score']:.2f}** | `{sign}{delta:.2f}` | "
             f"`{b_v} fail` -> **`{a_v} fail`** | `{g_str}` | `{wood_lift:.2f}x` |"
         )
+    if report.get("craft_suite"):
+        lines.extend(["", "## Construction checks", "", "| Gate | Result | Findings |", "| --- | --- | --- |"])
+        for item in report["craft_suite"]["checks"].values():
+            status = "PASS" if item["passed"] else "FAIL"
+            lines.append(f"| {item['checks_run'][0]} | {status} | {item['violation_count']} |")
     lines.append("")
     return "\n".join(lines)

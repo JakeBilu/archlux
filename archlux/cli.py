@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v0.9.2."""
+"""Command-line interface for ArchLux v1.0.0."""
 
 from __future__ import annotations
 
@@ -8,7 +8,12 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from archlux import PRINTER_PROFILES, __version__, compile_maquette_stl, demo_kitchen_spec
+from archlux import (
+    PRINTER_PROFILES, __version__, audit_shop_sheet, compile_maquette_stl, compile_shop_sheet, demo_ceiling_cove_spec,
+    demo_kitchen_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
+    lint_ceiling_cove_qa, lint_wardrobe_joinery_qa, lint_wet_area_qa,
+)
+from archlux.subcon_fourview_svg import KINDS
 from archlux.cad_bq import (
     compute_bill_of_quantities,
     export_bq_html,
@@ -123,6 +128,35 @@ def build_parser() -> argparse.ArgumentParser:
     source.add_argument("--demo", action="store_true", help="Use a synthetic wet kitchen")
     kitchen.add_argument("--out-json", type=Path, help="Write the complete G34 audit")
     kitchen.add_argument("--json", action="store_true", help="Print measurements and all checks")
+
+    for name, title, evaluate, demo in (
+        ("wet-area-qa", "Check screed falls, ponding, membranes, seats and tile cuts (G35)",
+         lint_wet_area_qa, demo_wet_area_spec),
+        ("wardrobe-qa", "Check HPL, lift trajectory, drawers and dressing aisle (G36)",
+         lint_wardrobe_joinery_qa, demo_wardrobe_spec),
+        ("ceiling-cove-qa", "Trace cove sightlines and check plenum and track depth (G37)",
+         lint_ceiling_cove_qa, demo_ceiling_cove_spec),
+    ):
+        command = sub.add_parser(name, help=title)
+        command.set_defaults(craft_gate=evaluate, demo_spec=demo)
+        source = command.add_mutually_exclusive_group(required=True)
+        source.add_argument("--input", type=Path, help="Measurement JSON")
+        source.add_argument("--demo", action="store_true", help="Run a synthetic example")
+        command.add_argument("--json", action="store_true", help="Print all measurements and findings")
+        command.add_argument("--out-json", type=Path, help="Write the full report")
+        if name == "wet-area-qa":
+            command.add_argument("--out-checklist", type=Path, help="Save a blank ponding-test record as JSON")
+
+    sheet = sub.add_parser("shop-sheet", help="Compile a four-view A3 SVG or check an existing sheet (G38)")
+    source = sheet.add_mutually_exclusive_group(required=True)
+    source.add_argument("--input", type=Path, help="Parametric joinery measurements")
+    source.add_argument("--preset", choices=KINDS, help="Built-in measured assembly")
+    source.add_argument("--demo", action="store_true", help="Use the cabinet preset")
+    source.add_argument("--check", type=Path, help="Read back a previously generated SVG")
+    sheet.add_argument("--out-svg", "--out", type=Path, help="Output SVG sheet")
+    sheet.add_argument("--out-html", type=Path, help="Also save a self-contained print viewer")
+    sheet.add_argument("--out-json", type=Path, help="Save the annotation audit")
+    sheet.add_argument("--json", action="store_true", help="Print the annotation audit")
 
     p_gi = sub.add_parser("lint-gi", help="Audit a measured interior transport JSON receipt (G23)")
     p_gi.add_argument("spec", type=Path, help="GI or Blender scene receipt JSON")
@@ -244,6 +278,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--height", type=int, default=144, help="Synthetic benchmark height in pixels (default 144)")
     p_bench.add_argument("--no-ablation", action="store_true", help="Skip per-stage 6-pass ablation telemetry for faster runs")
     p_bench.add_argument("--with-optics", action="store_true", help="Also run pre-exposure camera optics (archlux.optics) & Gate G22 per scene")
+    p_bench.add_argument("--with-craft-suite", action="store_true", help="Include G35–G38 construction checks")
     p_bench.add_argument("--with-sequence-coherence", action="store_true", help="Also run temporal LightMix timeline & cross-room CIE u'v' sequence coherence (Gate G32)")
     p_bench.add_argument("--out-json", default=None, help="Optional output JSON benchmark report path")
     p_bench.add_argument("--out-md", default=None, help="Optional output Markdown benchmark summary path")
@@ -403,9 +438,68 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _craft_command(args) -> int:
+    def encode(value):
+        return json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False)
+
+    def save(path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(encode(value) + "\n", encoding="utf-8")
+
+    try:
+        paths = [getattr(args, name, None) for name in (
+            "input", "check", "out_svg", "out_html", "out_json", "out_checklist")]
+        files = [path.resolve() for path in paths if path is not None]
+        if len(set(files)) != len(files):
+            raise ValueError("Use distinct paths for the measurements and each output")
+        spec = None
+        if args.input:
+            spec = json.loads(args.input.read_text(encoding="utf-8"))
+            if not isinstance(spec, dict):
+                raise ValueError("Expected a JSON measurement object")
+        if args.command == "shop-sheet":
+            from archlux.lint_gate import G38_FOURVIEW_SHOP_SHEET
+
+            if args.check:
+                if args.out_svg or args.out_html:
+                    raise ValueError("Use --check by itself to audit an existing sheet")
+                payload = audit_shop_sheet(args.check.read_text(encoding="utf-8"))
+            else:
+                if not args.out_svg:
+                    raise ValueError("Set --out-svg for a new shop sheet")
+                if spec is None:
+                    spec = demo_shop_sheet_spec(args.preset or "cabinet")
+                payload = compile_shop_sheet(spec, args.out_svg, out_html=args.out_html)
+            payload["checks_run"] = [G38_FOURVIEW_SHOP_SHEET]
+        else:
+            report = args.craft_gate(args.demo_spec() if spec is None else spec, strict=False)
+            payload = {**report.summary, "checks_run": report.checks_run}
+            if getattr(args, "out_checklist", None) and "checklist" in payload:
+                save(args.out_checklist, {**payload["checklist"], "status": payload["status"],
+                                          "blocking_checks": [v["code"] for v in payload["violations"]]})
+        if args.out_json:
+            save(args.out_json, payload)
+        if args.json:
+            print(encode(payload))
+        else:
+            print(f"{payload['gate']} {payload['status']} · {payload['violation_count']} findings")
+            for item in payload["violations"]:
+                print(f"{item['code']} · {item['target']} · {item['message']}")
+            for message in payload["warnings"]:
+                print(f"Review · {message}")
+        return 0 if payload["passed"] else 1
+    except (ValueError, OSError) as exc:
+        error = encode({"passed": False, "errors": [str(exc)]}) if args.json else str(exc)
+        print(error, file=sys.stderr)
+        return 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if hasattr(args, "craft_gate") or args.command == "shop-sheet":
+        return _craft_command(args)
 
     if args.command == "maquette":
         try:
@@ -746,6 +840,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             include_ablation=not bool(args.no_ablation),
             with_optics=bool(args.with_optics),
             with_sequence_coherence=bool(args.with_sequence_coherence),
+            with_craft_suite=args.with_craft_suite,
             out_dir=args.out_dir,
         )
         if args.out_json:

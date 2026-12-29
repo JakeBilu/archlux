@@ -168,55 +168,59 @@ _HTML_TEMPLATE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ArchLux __VERSION__ LightMix &amp; Studio Post-Stack Lab — Zero-CDN Interactive HDR Darkroom</title>
 <style>
-:root{--bg:#0e1013;--panel:#15181d;--line:#262b33;--ink:#f2f3f5;--mute:#949ca8;--sig:#d93a1c;--ok:#22c55e;--warn:#f59e0b;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif}
+:root{--bg:#FFFFFF;--panel:#f4f6f6;--line:#c3ceca;--ink:#182b29;--mute:#4d605b;--sig:#ba361c;--ok:#22c55e;--warn:#f59e0b;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.45 var(--sans);min-height:100vh;display:flex;flex-direction:column}
-header{border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#111318}
-.brand{font:700 16px var(--sans);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.45 var(--sans);min-height:100vh;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--bg)}
+.brand{margin:0;font:700 16px var(--sans);letter-spacing:-.02em;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .brand i{font-style:normal;color:var(--sig)}
 .brand span{font:500 11px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 .top-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .top-links a,.btn{appearance:none;background:none;border:1px solid var(--line);color:var(--ink);padding:6px 11px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;cursor:pointer}
 .top-links a:hover,.btn:hover{border-color:var(--sig);color:#fff;background:var(--sig)}
 .btn.pri{background:var(--sig);border-color:var(--sig);color:#fff}
-.btn.active{border-color:#fff;background:#fff;color:#111}
+.btn.active{border-color:var(--ink);background:var(--ink);color:white}
 .layout{flex:1;display:grid;grid-template-columns:1fr 340px;min-height:0}
 .stage-col{display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0}
-.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#12151a}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
 .bar .label{font:500 10px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
 .canvas-wrap{flex:1;display:grid;place-items:center;padding:18px;background:#090b0d;position:relative;overflow:hidden;min-height:360px}
 .viewport{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border:1px solid var(--line);user-select:none;touch-action:none}
 .viewport canvas{width:100%;height:100%;display:block;image-rendering:auto}
+#splitSlider{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}
+.viewport:focus-within{outline:3px solid #70d3ff;outline-offset:3px}
 .split-line{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;pointer-events:none;display:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
-.split-tag{position:absolute;bottom:10px;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:rgba(14,16,19,.86);color:#fff;padding:5px 8px;border:1px solid rgba(255,255,255,.2);pointer-events:none;display:none}
+.split-tag{pointer-events:none;max-width:44%;position:absolute;bottom:10px;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:rgba(14,16,19,.86);color:#fff;padding:5px 8px;border:1px solid rgba(255,255,255,.2);pointer-events:none;display:none}
 .split-tag.l{left:10px}.split-tag.r{right:10px}
-.idle-pill{position:absolute;top:10px;right:10px;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;background:rgba(14,16,19,.85);border:1px solid var(--line);color:var(--ok)}
-.hud{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:#12151a}
-.hud-cell{padding:10px 12px;border-right:1px solid var(--line)}
+.idle-pill{pointer-events:none;position:absolute;top:10px;right:10px;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;background:rgba(14,16,19,.85);border:1px solid var(--line);color:var(--ok)}
+.hud{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--bg)}
+.hud-cell{min-inline-size:0;overflow-wrap:anywhere;padding:10px 12px;border-right:1px solid var(--line)}
 .hud-cell:last-child{border-right:0}
 .hud-cell small{display:block;font:500 10px/1.2 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
 .hud-cell b{font:600 14px/1.1 var(--mono);display:block}
 .pill{display:inline-block;padding:2px 6px;font:600 10px/1.2 var(--mono);border-radius:2px;margin-right:4px}
-.pill.pass{background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(34,197,94,.4)}
-.pill.fail{background:rgba(217,58,28,.2);color:#ff7b61;border:1px solid rgba(217,58,28,.5)}
+.pill.pass{background:rgba(34,197,94,.16);color:#14552c;border:1px solid rgba(34,197,94,.4)}
+.pill.fail{background:rgba(217,58,28,.2);color:#7e200a;border:1px solid rgba(217,58,28,.5)}
 .ctrl-col{background:var(--panel);overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
-.grp{border:1px solid var(--line);padding:11px 12px;background:#12151a}
-.grp h3{margin:0 0 10px;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.grp{border:1px solid var(--line);padding:11px 12px;background:var(--bg)}
+.grp h2{margin:0 0 10px;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
 .row{margin-bottom:9px}
 .row:last-child{margin-bottom:0}
 .row-head{display:flex;justify-content:space-between;font:500 11px/1.2 var(--mono);margin-bottom:4px}
-.row-head span.val{color:#fff}
-.row input[type=range]{width:100%;accent-color:var(--sig);cursor:pointer;margin:0}
+.row-head span.val{color:var(--ink)}
+.row input[type=range]{width:100%;min-height:24px;accent-color:var(--sig);cursor:pointer;margin:0}
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .chk{display:flex;align-items:center;gap:7px;font:500 11px var(--mono);color:var(--ink);cursor:pointer;margin-top:6px}
 .chk input{accent-color:var(--sig)}
 .meta-note{font:400 11px/1.45 var(--mono);color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
-@media(max-width:960px){.layout{grid-template-columns:1fr}.stage-col{border-right:0;border-bottom:1px solid var(--line)}.hud{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.stage-col{border-right:0;border-bottom:1px solid var(--line)}.hud{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:385px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:focus-visible{outline:3px solid #0765aa;outline-offset:2px}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">Arch<i>Lux</i> __VERSION__ <span>LightMix &amp; Studio Post-Stack Lab · Zero-CDN</span></div>
+  <h1 class="brand">Arch<i>Lux</i> __VERSION__ <span>LightMix &amp; Studio Post-Stack Lab · Zero-CDN</span></h1>
   <div class="top-links">
     <a href="index.html">Overview</a>
     <a href="viewer_demo.html">Baked-GI VR</a>
@@ -225,13 +229,14 @@ header{border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justif
   </div>
 </header>
 
-<div class="layout">
+<main class="layout">
   <div class="stage-col">
     <div class="bar" id="sceneBar"><span class="label">Room</span></div>
     <div class="bar" id="viewBar"><span class="label">Inspect</span></div>
     <div class="canvas-wrap">
       <div class="viewport" id="viewport">
-        <canvas id="canvas"></canvas>
+        <canvas id="canvas" aria-label="Lighting preview"></canvas>
+        <input type="range" min="5" max="95" value="50" id="splitSlider" aria-label="Raw and graded split position" hidden>
         <div class="split-line" id="splitLine"></div>
         <div class="split-tag l" id="splitL">Baseline Raw Beauty</div>
         <div class="split-tag r" id="splitR">ArchLux Studio Stack</div>
@@ -250,7 +255,7 @@ header{border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justif
 
   <aside class="ctrl-col">
     <div class="grp">
-      <h3>Quick Presets <span id="g21Badge"></span></h3>
+      <h2>Quick Presets <span id="g21Badge"></span></h2>
       <div class="presets">
         <button class="btn active" id="preAuto" type="button">Auto-Solve</button>
         <button class="btn" id="preRaw" type="button">Raw Baseline</button>
@@ -260,67 +265,67 @@ header{border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justif
     </div>
 
     <div class="grp">
-      <h3>1. Linear LightMix Channels</h3>
+      <h2>1. Linear LightMix Channels</h2>
       <div id="lgSliders"></div>
       <div class="row">
-        <div class="row-head"><span>CoveLED Kelvin Tint</span><span class="val" id="valCoveK">3000 K</span></div>
+        <div class="row-head"><label for="slCoveK">CoveLED Kelvin Tint</label><span class="val" id="valCoveK">3000 K</span></div>
         <input id="slCoveK" type="range" min="2600" max="3600" step="50" value="3000">
       </div>
       <label class="chk"><input id="chkSunCap" type="checkbox" checked> Sun-Patch Hot-Spot Soft Cap (1.65)</label>
     </div>
 
     <div class="grp">
-      <h3>2. Studio Linear Post-Stack</h3>
+      <h2>2. Studio Linear Post-Stack</h2>
       <div class="row">
-        <div class="row-head"><span>200mm AO Crevice Multiply</span><span class="val" id="valAO">10%</span></div>
+        <div class="row-head"><label for="slAO">200mm AO Crevice Multiply</label><span class="val" id="valAO">10%</span></div>
         <input id="slAO" type="range" min="0" max="0.30" step="0.01" value="0.10">
       </div>
       <div class="row">
-        <div class="row-head"><span>Cryptomatte Wood Recovery</span><span class="val" id="valWood">+0.55 EV</span></div>
+        <div class="row-head"><label for="slWood">Cryptomatte Wood Recovery</label><span class="val" id="valWood">+0.55 EV</span></div>
         <input id="slWood" type="range" min="0" max="1.20" step="0.05" value="0.55">
       </div>
       <div class="row">
-        <div class="row-head"><span>Reflect Grazing Pop</span><span class="val" id="valRefl">16%</span></div>
+        <div class="row-head"><label for="slRefl">Reflect Grazing Pop</label><span class="val" id="valRefl">16%</span></div>
         <input id="slRefl" type="range" min="0" max="0.40" step="0.01" value="0.16">
       </div>
       <div class="row">
-        <div class="row-head"><span>Trans Backlit Glow</span><span class="val" id="valTrans">18%</span></div>
+        <div class="row-head"><label for="slTrans">Trans Backlit Glow</label><span class="val" id="valTrans">18%</span></div>
         <input id="slTrans" type="range" min="0" max="0.40" step="0.01" value="0.18">
       </div>
       <div class="row">
-        <div class="row-head"><span>Depth Aerial Veil (&gt;5.5m)</span><span class="val" id="valDepth">2.0%</span></div>
+        <div class="row-head"><label for="slDepth">Depth Aerial Veil (&gt;5.5m)</label><span class="val" id="valDepth">2.0%</span></div>
         <input id="slDepth" type="range" min="0" max="0.10" step="0.005" value="0.02">
       </div>
     </div>
 
     <div class="grp">
-      <h3>3. ACES 2.0 Optical Darkroom</h3>
+      <h2>3. ACES 2.0 Optical Darkroom</h2>
       <div class="row">
-        <div class="row-head"><span>Exposure Offset</span><span class="val" id="valEv">0.00 EV</span></div>
+        <div class="row-head"><label for="slEv">Exposure Offset</label><span class="val" id="valEv">0.00 EV</span></div>
         <input id="slEv" type="range" min="-1.5" max="1.5" step="0.05" value="0.0">
       </div>
       <div class="row">
-        <div class="row-head"><span>Shadow Detail Lift</span><span class="val" id="valShad">2.00</span></div>
+        <div class="row-head"><label for="slShad">Shadow Detail Lift</label><span class="val" id="valShad">2.00</span></div>
         <input id="slShad" type="range" min="0" max="3.0" step="0.1" value="2.0">
       </div>
       <div class="row">
-        <div class="row-head"><span>Saturation</span><span class="val" id="valSat">0.86</span></div>
+        <div class="row-head"><label for="slSat">Saturation</label><span class="val" id="valSat">0.86</span></div>
         <input id="slSat" type="range" min="0.60" max="1.20" step="0.02" value="0.86">
       </div>
       <label class="chk"><input id="chkAutoEv" type="checkbox" checked> Auto-Normalize Midtone Exposure</label>
     </div>
 
     <div class="grp">
-      <h3>4. Temporal LightMix Curve (G32)</h3>
+      <h2>4. Temporal LightMix Curve (G32)</h2>
       <div class="row">
-        <div class="row-head"><span>Day &rarr; Evening Scrubber (C2)</span><span class="val" id="valTimeOfDay">10:00 Morning</span></div>
+        <div class="row-head"><label for="slTimeOfDay">Day &rarr; Evening Scrubber (C2)</label><span class="val" id="valTimeOfDay">10:00 Morning</span></div>
         <input id="slTimeOfDay" type="range" min="0" max="100" step="1" value="0">
       </div>
     </div>
 
     <div class="meta-note" id="sceneNote">Zero external CDN · Event-driven 0 fps idle sleep · Runs 100% locally in browser.</div>
   </aside>
-</div>
+</main>
 
 <script>
 window.__ARCHLUX_LIGHTMIX_DATA__ = __PAYLOAD_JSON__;
@@ -339,7 +344,7 @@ window.__ARCHLUX_LIGHTMIX_DATA__ = __PAYLOAD_JSON__;
     ["trans","Trans"],
     ["depth","Depth Z"]
   ];
-  let curIdx = 0, viewMode = "final", splitPos = 0.5, draggingSplit = false;
+  let curIdx = 0, viewMode = "final", splitPos = 0.5;
   const cache = new Map();
   const state = {
     gains: {}, coveK: 3000, sunCap: true,
@@ -600,6 +605,7 @@ window.__ARCHLUX_LIGHTMIX_DATA__ = __PAYLOAD_JSON__;
     $("splitLine").style.display = isSplit ? "block" : "none";
     $("splitL").style.display = isSplit ? "block" : "none";
     $("splitR").style.display = isSplit ? "block" : "none";
+    $("splitSlider").hidden = !isSplit;
     if (isSplit) $("splitLine").style.left = (splitPos * 100) + "%";
 
     if (viewMode === "final" || viewMode === "raw" || viewMode === "split"){
@@ -649,6 +655,7 @@ window.__ARCHLUX_LIGHTMIX_DATA__ = __PAYLOAD_JSON__;
       row.className = "row";
       row.innerHTML = '<div class="row-head"><span>'+k+'</span><span class="val" id="v_'+k+'">'+val.toFixed(2)+'x</span></div>' +
         '<input type="range" min="0" max="3.0" step="0.02" value="'+val+'" data-lg="'+k+'">';
+      row.querySelector("input").setAttribute("aria-label", k);
       row.querySelector("input").addEventListener("input", e => {
         const nv = parseFloat(e.target.value);
         state.gains[k] = nv;
@@ -779,16 +786,11 @@ window.__ARCHLUX_LIGHTMIX_DATA__ = __PAYLOAD_JSON__;
 
   ["preAuto","preRaw","preCozy","preCrisp"].forEach(id => $(id).onclick = () => applyPreset(id));
 
-  // Split drag support
-  const vp = $("viewport");
-  const setSplitFromEvent = e => {
-    const r = vp.getBoundingClientRect();
-    splitPos = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
+  // Native range supports keyboard, touch and mouse comparison.
+  $("splitSlider").addEventListener("input", e => {
+    splitPos = e.target.valueAsNumber / 100;
     render();
-  };
-  vp.addEventListener("pointerdown", e => { if (viewMode === "split"){ draggingSplit = true; setSplitFromEvent(e); } });
-  window.addEventListener("pointermove", e => { if (draggingSplit) setSplitFromEvent(e); });
-  window.addEventListener("pointerup", () => { draggingSplit = false; });
+  });
 
   $("btnExportJson").onclick = () => {
     const s = DATA.scenes[curIdx];

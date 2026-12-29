@@ -42,3 +42,7 @@ archlux benchmark-studio --exr-dir /path/to/studio_exrs --out-md out/real_bench.
 | `S04_Travertine_Living_Loft` | `daylit_window_hero` | `69.39` | **`88.46`** | `+19.07` | `1 fail` → **`0 fail`** | `Sky:1.00, Sun:1.00, CoveLED:1.00, Pendant:1.00, Downlight:1.00` | `1.14×` |
 
 - **Aggregate**: Mean perceptual score **`65.66 → 87.16 (+21.50 pts)`**, **`G21` `4/4 PASS`**, **`G5–G12` `0/4 (8 violations) → 4/4 (0 violations)`**, and **`DiffCol` Albedo-aware `G12` `4/4 PASS`**.
+
+## Construction benchmark (`G35–G38`)
+
+Add `--with-craft-suite` to `archlux benchmark-studio` to run the [four construction fixtures](craft-suite.md) once alongside all scenes. The Markdown summary includes each gate, its result and its finding count. The JSON `craft_suite.checks` object keeps each full measurement report. A failing fixture changes `aggregate.all_passed` and the command exit status. To exercise a measured fixture in Python, pass `craft_specs={"wardrobe": measurements}` to `run_multi_scene_benchmark` or call `run_craft_suite_benchmark` directly.

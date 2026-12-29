@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 — Interior construction checks and shop drawings · 2026-12-30
+
+- G35 and `archlux wet-area-qa` check local falls to point or linear drains, integrate ponding volume, screen seat and membrane details and calculate tile cuts and orders. The [wet-area lab](docs/wet_area_lab.html) exports a blank test record.
+- G36 and `archlux wardrobe-qa` check flat sheet divisions, R65 and R55 corners, door and service clearances and the full lift trajectory. The [wardrobe lab](docs/wardrobe_lab.html) shows the moving rail and garment hem.
+- G37 and `archlux ceiling-cove-qa` trace seated and standing sightlines and check cassette, drain, track and pelmet fit. Move the observer in the [ceiling lab](docs/ceiling_cove_lab.html).
+- G38 and `archlux shop-sheet` compile one A3 [SVG](docs/shop_sheet.svg) and [print viewer](docs/shop_sheet.html). The readback gate checks all four views and flags text and leader collisions or out-of-bounds annotations.
+- Added `archlux benchmark-studio --with-craft-suite`, [measurement examples and limits](docs/craft-suite.md), and offline browser-to-CLI regression tests. No additional runtime dependencies.
+
 ## 0.9.2 — Scale models and kitchen fabrication checks · 2026-12-30
 
 - Added `archlux maquette --printer … --auto-tile` and G33 for compact and mid-size MSLA printers and 256 mm FDM. The planner preserves rectilinear footprints, keys shared seams and keeps vertical registration. Each STL passes a binary topology and envelope check before export.

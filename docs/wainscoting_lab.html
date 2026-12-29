@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArchLux v0.9.2 Wainscoting Trim (G28) &amp; 48V Lighting Loop Lab (G29) — Zero-CDN</title>
+<title>ArchLux v1.0.0 Wainscoting Trim (G28) &amp; 48V Lighting Loop Lab (G29) — Zero-CDN</title>
 <style>
 :root{
   --paper:#ffffff;--ink:#111111;--mute:#64748b;--rule:#e5e7eb;--hair:#111111;
-  --sig:#d93a1c;--ok:#15803d;--warn:#b45309;--cat6:#0284c7;--heavy:#4f46e5;
+  --sig:#ba361c;--ok:#15803d;--warn:#b45309;--cat6:#08618c;--heavy:#4f46e5;
   --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
   --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 13px/1.45 var(--sans);min-height:100vh;display:flex;flex-direction:column;accent-color:var(--sig)}
 header{border-bottom:1px solid var(--hair);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff}
-.brand{font:700 16px var(--sans);letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{margin:0;font:700 16px var(--sans);letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .brand i{font-style:normal;color:var(--sig)}
 .brand span{font:500 11px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 .nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -50,7 +50,7 @@ header{border-bottom:1px solid var(--hair);padding:12px 20px;display:flex;justif
 
 aside{padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;background:#fafafa}
 .card{border:1px solid var(--rule);background:#fff;padding:12px}
-.card h3{margin:0 0 10px;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.card h2{margin:0 0 10px;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
 .row{margin-bottom:10px}
 .row:last-child{margin-bottom:0}
 .row-h{display:flex;justify-content:space-between;align-items:baseline;font:500 11px var(--mono);margin-bottom:4px;font-variant-numeric:tabular-nums}
@@ -85,11 +85,12 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
   .stage{border-right:0;border-bottom:1px solid var(--hair)}
   .hud{grid-template-columns:repeat(2,1fr)}
 }
+:focus-visible{outline:3px solid #0765aa;outline-offset:2px}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">Arch<i>Lux</i> v0.9.2 <span>Wainscoting Trim (G28) &amp; 48V Lighting Loop Lab (G29) · Zero-CDN</span></div>
+  <h1 class="brand">Arch<i>Lux</i> v1.0.0 <span>Wainscoting Trim (G28) &amp; 48V Lighting Loop Lab (G29) · Zero-CDN</span></h1>
   <div class="nav">
     <a href="index.html">Overview</a>
     <a href="viewer_demo.html">3D VR</a>
@@ -104,7 +105,8 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
   </div>
 </header>
 
-<div class="tabs-bar" role="tablist" focusgroup="tablist nomemory" aria-label="ArchLux v0.9.2 Architectural Detail Labs">
+<main style="flex:1;display:flex;flex-direction:column;min-height:0">
+<div class="tabs-bar" role="tablist" focusgroup="tablist nomemory" aria-label="ArchLux v1.0.0 Architectural Detail Labs">
   <button type="button" role="tab" id="tab-g28" aria-selected="true" focusgroupstart>G28 · European Wainscoting &amp; Pier Culling</button>
   <button type="button" role="tab" id="tab-g29" aria-selected="false">G29 · 2-Way Switch Loops &amp; 48V Track Load</button>
 </div>
@@ -135,7 +137,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
 
       <aside>
         <div class="card">
-          <h3>G28 Stress &amp; Auto-Repair</h3>
+          <h2>G28 Stress &amp; Auto-Repair</h2>
           <div class="actions">
             <button class="btn sig" id="btnWFaults" type="button">Inject 3 Faults</button>
             <button class="btn pri" id="btnWFix" type="button">Auto-Fix G28</button>
@@ -143,7 +145,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
         </div>
 
         <div class="card">
-          <h3>Elevation Proportions</h3>
+          <h2>Elevation Proportions</h2>
           <div class="row">
             <div class="row-h"><label for="slWallH">Wall Height</label><output id="outWallH">3000 mm</output></div>
             <input id="slWallH" type="range" min="2600" max="3600" step="50" value="3000">
@@ -171,7 +173,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
         </div>
 
         <div class="card">
-          <h3>Pier Inspector <span id="selPierBadge">-</span></h3>
+          <h2>Pier Inspector <span id="selPierBadge">-</span></h2>
           <div class="row">
             <div class="row-h"><label for="selPier">Wall Pier</label><span id="selPierEdges">-</span></div>
             <select id="selPier"></select>
@@ -183,7 +185,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
         </div>
 
         <div class="card">
-          <h3>G28 Audit Findings <span id="wVCount">0</span></h3>
+          <h2>G28 Audit Findings <span id="wVCount">0</span></h2>
           <ul class="vlist" id="wVList"></ul>
         </div>
       </aside>
@@ -214,7 +216,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
 
       <aside>
         <div class="card">
-          <h3>G29 Stress &amp; Auto-Repair</h3>
+          <h2>G29 Stress &amp; Auto-Repair</h2>
           <div class="actions">
             <button class="btn sig" id="btnLFaults" type="button">Inject 3 Faults</button>
             <button class="btn pri" id="btnLFix" type="button">Auto-Fix G29</button>
@@ -222,7 +224,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
         </div>
 
         <div class="card">
-          <h3>48V Magnetic Track Circuit</h3>
+          <h2>48V Magnetic Track Circuit</h2>
           <div class="row">
             <div class="row-h"><label for="selTrack">Track Run</label><span id="selTrackInfo">-</span></div>
             <select id="selTrack"></select>
@@ -265,13 +267,14 @@ input[type="range"]:focus-visible{outline:2px solid var(--sig);outline-offset:3p
         </div>
 
         <div class="card">
-          <h3>G29 Audit Findings <span id="lVCount">0</span></h3>
+          <h2>G29 Audit Findings <span id="lVCount">0</span></h2>
           <ul class="vlist" id="lVList"></ul>
         </div>
       </aside>
     </div>
   </div>
 </div>
+</main>
 
 <script>
 "use strict";

@@ -3,31 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArchLux v0.9.2 · Printable maquettes, kitchen QA, architectural film, VR, PBR, CAD &amp; MEP</title>
-<meta name="description" content="Build keyed MSLA or FDM maquettes and check kitchen joinery before cutting. ArchLux v0.9.2 includes 34 code gates and eight offline browser labs.">
+<title>ArchLux v1.0.0 · Construction checks, four-view shop sheets and architectural visualisation</title>
+<meta name="description" content="Check drainage, wardrobe clearances and cove sightlines, then print a dimensioned A3 shop sheet. ArchLux v1.0.0 includes 38 code gates and eleven browser labs.">
 <link rel="canonical" href="https://jakebilu.github.io/archlux/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ArchLux">
 <meta property="og:url" content="https://jakebilu.github.io/archlux/">
-<meta property="og:title" content="ArchLux v0.9.2 — Architecture that grades itself (34 Code Gates, MIT)">
-<meta property="og:description" content="Explore printable maquettes, kitchen QA, film, VR, PBR, temporal LightMix, MEP and trim in eight zero-CDN labs.">
+<meta property="og:title" content="ArchLux v1.0.0 — Architecture that grades itself (38 Code Gates, MIT)">
+<meta property="og:description" content="Check tile cuts, garment lift travel and bare LED sightlines. Explore eleven interactive labs and an A3 drawing viewer with no external dependencies.">
 <meta property="og:image" content="https://jakebilu.github.io/archlux/media/og_card_v06.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ArchLux v0.6.1 comparison card: Vanilla Cycles 69.8 vs ArchLux 93.7, 7.82 MiB WebGL2 Baked-GI VR with 5-layer MEP X-Ray, and G18 Single-Swatch CPU PBR Darkroom.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ArchLux v0.9.2 — Architecture that grades itself (34 Code Gates, MIT)">
+<meta name="twitter:title" content="ArchLux v1.0.0 — Architecture that grades itself (38 Code Gates, MIT)">
 <meta name="twitter:description" content="Blender 5.2 Cycles gates (69.8 → 93.7), 7.82 MiB zero-CDN WebGL2 Baked-GI VR + 5-layer MEP X-Ray, CPU single-swatch PBR darkroom (G18), and video-to-layout DXF. MIT.">
 <meta name="twitter:image" content="https://jakebilu.github.io/archlux/media/og_card_v06.jpg">
 <meta name="twitter:image:alt" content="ArchLux v0.6.1 comparison card: Vanilla Cycles 69.8 vs ArchLux 93.7, WebGL2 MEP X-Ray, and G18 Swatch PBR Darkroom.">
 <style>
-:root{--ink:#111;--paper:#fff;--mute:#6b6b6b;--rule:#d9d9d9;--hair:#111;--sig:#d93a1c;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter","Helvetica Neue",Helvetica,Arial,"Noto Sans","PingFang SC","Microsoft YaHei",sans-serif}
+:root{--ink:#111;--paper:#FFFFFF;--mute:#6b6b6b;--rule:#d9d9d9;--hair:#111;--sig:#ba361c;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter","Helvetica Neue",Helvetica,Arial,"Noto Sans","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);font-feature-settings:"tnum" 1,"ss01" 1}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"ss01" 1}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--sig)}
+:focus-visible{outline:3px solid #086ab7;outline-offset:4px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
 header.top{border-bottom:1px solid var(--hair)}
 header.top .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-top:20px;padding-bottom:16px}
@@ -36,11 +37,43 @@ header.top .wrap{display:flex;justify-content:space-between;align-items:baseline
 nav{display:flex;flex-wrap:wrap;gap:12px 15px}
 nav a{font-size:12px;text-transform:uppercase;letter-spacing:.08em;text-decoration:none}
 .hero{padding:36px 0 48px}
+.craft-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 0;border-block-start:1px solid var(--hair);padding-block:14px}
+.craft-header h2{font-size:14px;margin:0;text-transform:uppercase;letter-spacing:.08em}
+.craft-header a{font-size:14px}
+.craft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.craft a{min-width:0;display:grid;grid-template-rows:auto auto 1fr;gap:9px;color:var(--ink);text-decoration:none;border-block-end:1px solid var(--rule);padding-block-end:14px}
+.craft a:hover{border-color:var(--sig)}
+.craft a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.craft strong{font-size:18px;line-height:1.2;letter-spacing:-.025em}
+.craft small{font:600 12px var(--mono);color:var(--sig);margin-right:6px}
+.craft span{font-size:14px;line-height:1.45;color:#374b48}
+.craft svg{background:#eef3f1;display:block;inline-size:100%;block-size:9rem;stroke:#243f3b;stroke-width:1.2;stroke-linejoin:round;fill:none}
+.craft svg text{font:500 11px var(--mono);fill:#263e3b;stroke:none}
+.craft a:nth-child(2) svg{background:#f4f1eb}
+.craft a:nth-child(3) svg{background:#f0f0f7}
+.craft a:nth-child(4) svg{background:#f2f4f3}
+.table-wrap{overflow:auto}
+.table-wrap table{min-width:36rem}
+@media(max-width:1000px){.craft{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ .craft{grid-template-columns:minmax(0,1fr)}
+ .craft a{grid-template-columns:35% 1fr;grid-template-rows:auto auto;gap:6px 13px;align-items:center}
+ .craft svg{grid-row:1/3;block-size:100%;min-height:90px}
+ .craft strong{font-size:16px}
+ .craft-header h2{letter-spacing:.04em;font-size:13px}
+ .craft span{font-size:13px}
+ .hook-card,.hook-grid,.hook-card>div{min-width:0;overflow-wrap:anywhere}
+ .btn,.pill-link,.vr-bar,.links{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .meta div,.tab{min-width:0;overflow-wrap:anywhere}
+ .meta b{font-size:20px}
+ .cmp .tag{padding:4px;max-width:43%;font-size:9px}
+ .cmp .tag.l{left:4px}.cmp .tag.r{right:4px}
+}
 .eyebrow{font:500 12px/1.35 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--mute)}
 h1{font-weight:700;font-size:clamp(32px,5vw,64px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 24px;max-width:24ch;text-wrap:balance}
 .lede{font-size:clamp(16px,1.9vw,19px);line-height:1.52;max-width:72ch;color:#222;margin:0}
 .lede b{font-weight:600}
-.cta{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+.cta{margin-top:0;display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-block;padding:11px 17px;border:1px solid var(--hair);font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .btn.pri{background:var(--ink);color:#fff}
 .btn.sig{background:var(--sig);border-color:var(--sig);color:#fff}
@@ -92,7 +125,7 @@ section>.wrap>h2 span{color:var(--mute);font-family:var(--mono);font-weight:500}
 .pill-link{display:inline-block;padding:6px 10px;border:1px solid var(--rule);font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;text-decoration:none}
 .pill-link:hover{border-color:var(--sig);color:var(--sig)}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px}
-.mod{padding:18px 0;border-top:1px solid var(--rule)}
+.mod{min-inline-size:0;overflow-wrap:anywhere;padding:18px 0;border-top:1px solid var(--rule)}
 .mod h3{margin:0 0 4px;font:600 15px var(--mono);letter-spacing:-.01em}
 .mod h3 .new{display:inline-block;margin-left:8px;padding:2px 6px;font:600 10px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--sig);color:#fff;vertical-align:middle}
 .mod p{margin:0;font-size:15px;color:#333;max-width:56ch}
@@ -108,27 +141,89 @@ pre .c{color:var(--mute)}
 footer{border-top:1px solid var(--hair);padding:28px 0 56px;font-size:13px;color:var(--mute)}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 @media(max-width:860px){.hook-grid{grid-template-columns:1fr}}
-@media(max-width:760px){.grid2{grid-template-columns:1fr}.meta{grid-template-columns:repeat(2,1fr)}.hero{padding:24px 0 32px}.wrap{padding-inline:18px}.cta{display:grid;margin-top:18px}.cta .btn{white-space:normal;text-align:center;padding:10px 6px;font-size:12px}.hook-card .hk-top{flex-wrap:wrap}.vr-stage iframe{height:480px}}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.meta{grid-template-columns:repeat(2,1fr)}.hero{padding:24px 0 32px}.wrap{padding-inline:18px}.cta{display:grid;margin-top:18px}.cta .btn{white-space:normal;text-align:center;padding:10px 6px;font-size:12px}.hook-card .hk-top{flex-wrap:wrap}.vr-stage iframe{height:480px}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:background .15s,color .15s,border-color .15s}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v0.9.2</span></div>
+  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v1.0.0</span></div>
   <nav aria-label="Main">
-    <a href="maquette_lab.html">Maquette</a><a href="kitchen_qa_lab.html">Kitchen QA</a>
-    <a href="#showcase">Film</a><a href="#proof">Proof</a><a href="#vr">3D VR</a><a href="#swatch">Swatch</a>
-    <a href="lightmix_lab.html">LightMix</a><a href="mep_lab.html">MEP</a><a href="wainscoting_lab.html">Trim &amp; 48V</a>
-    <a href="walkthrough_lab.html">Walkthrough Lab</a><a href="#modules">Modules</a><a href="#gate">34 Gates</a>
+    <a href="#construction">Labs</a><a href="shop_sheet.html">Shop sheet</a>
+    <a href="#showcase">Film</a><a href="#proof">Renders</a><a href="#vr">3D VR</a>
+    <a href="#modules">Modules</a><a href="#gate">38 Gates</a>
     <a href="#start">Start</a><a href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </div></header>
 
 <main>
 <div class="wrap hero">
-  <div class="eyebrow">Why ArchLux · Blender ArchViz agents · MIT</div>
-  <h1>Code-Gates <span style="color:var(--sig)">(G1–G34)</span> &gt; Prompt Prose</h1>
-  <p class="lede">Catch an oversized print, a drawer that hits the hob, a swapped lightmap or an overloaded 48V track before delivery. Each failed check identifies the item and stops the build.</p>
+  <div class="eyebrow">ArchLux 1.0 · Construction and visualisation · MIT</div>
+  <h1>Check the details <span style="color:var(--sig)">before fabrication.</span></h1>
+  <p class="lede">Find a flat patch in a shower, a handle in the path of a garment lift or a visible LED in a ceiling cove. Change the dimensions in your browser and export the measurements to repeat the check in Python.</p>
+
+  <div class="craft-header" id="construction">
+    <h2>Construction checks · G35–G38</h2>
+    <a href="shop_sheet.svg" download>Download sample A3 sheet (SVG) ↓</a>
+  </div>
+  <div class="craft">
+    <a href="wet_area_lab.html">
+      <svg viewBox="0 0 246 144" aria-hidden="true">
+        <path fill="#fdfefd" d="M33 24H213V116H33Z"/>
+        <path fill="#cce4e9" d="M145 24H213V116H145Z"/>
+        <path stroke="#94a7a5" stroke-width=".7" d="M61 24V116M89 24V116M117 24V116M179 24V116M33 55H213M33 85H213"/>
+        <path stroke="#10627a" stroke-dasharray="4 3" d="M33 24L145 116M145 24L33 116M45 34H133V106H45ZM63 48H115V92H63Z"/>
+        <path stroke-width="4" d="M207 29V111"/>
+        <path fill="#fff" d="M82 63H96V77H82Z"/><circle cx="89" cy="70" r="3" fill="#10627a"/>
+        <path stroke="#10627a" d="M154 42H197L191 38M197 42L191 46M154 98H197L191 94M197 98L191 102"/>
+        <text x="69" y="133">1:80</text><text x="152" y="133">−20 mm</text>
+      </svg>
+      <strong><small>G35</small> Wet areas ↗</strong>
+      <span>Move a floor trap, centre tile cuts and download a ponding checklist.</span>
+    </a>
+    <a href="wardrobe_lab.html">
+      <svg viewBox="0 0 246 144" aria-hidden="true">
+        <path fill="#fff" d="M37 16H104V126H37Z"/><path fill="#d8c7aa" d="M37 16H104V23H37ZM37 95H104V126H37Z"/>
+        <path d="M37 105H104M37 116H104M38 35H103M124 126V16H160V126M115 126H216"/>
+        <path fill="#ecede5" d="M51 35L42 44V55H46V87H77V55H81V44L70 35Z"/>
+        <path fill="#cee0da" d="M71 35L62 44V55H66V87H92V55H96V44L86 35Z"/>
+        <path fill="#dbcdb5" d="M124 95H156V126H124Z"/><path stroke="#845329" stroke-dasharray="4 3" d="M139 24A44 44 0 0 1 181 81M139 71A44 44 0 0 1 181 128"/>
+        <path stroke="#845329" stroke-width="2.4" d="M139 68L180 52"/>
+        <circle cx="139" cy="68" r="3" fill="#fff"/><path fill="#cfdfd9" d="M176 52H184V99H176Z"/>
+        <text x="189" y="55">R65</text>
+      </svg>
+      <strong><small>G36</small> Wardrobes ↗</strong>
+      <span>Sweep the hanging rail past drawers and check sheet seams and bend radii.</span>
+    </a>
+    <a href="ceiling_cove_lab.html">
+      <svg viewBox="0 0 246 144" aria-hidden="true">
+        <path fill="#fff" d="M20 122V69Q123 -29 226 69V122Z"/>
+        <path fill="#ffedb7" stroke="none" d="M21 68L60 41L30 82ZM225 68L186 41L216 82Z"/>
+        <path d="M20 86H41V74M226 86H205V74" stroke-width="3"/>
+        <circle cx="30" cy="82" r="3" fill="#fec04a"/><circle cx="216" cy="82" r="3" fill="#fec04a"/>
+        <path stroke="#50538a" d="M41 81L99 65L205 81M99 65V122"/>
+        <path stroke="#007e69" stroke-dasharray="4 3" d="M41 83L99 91L205 83"/>
+        <circle cx="99" cy="65" r="4" fill="#50538a"/><circle cx="99" cy="91" r="4" fill="#007e69"/>
+        <text x="116" y="60">1650</text><text x="116" y="104">1150</text>
+      </svg>
+      <strong><small>G37</small> Ceiling coves ↗</strong>
+      <span>Drag an observer under the arch. Inspect glare paths, drainage and track clearance.</span>
+    </a>
+    <a href="shop_sheet.html">
+      <svg viewBox="0 0 246 144" aria-hidden="true">
+        <path fill="#fff" d="M32 9H214V135H32Z"/>
+        <path stroke="#a1b1ab" d="M32 24H214M123 24V135M32 79H214"/>
+        <path d="M47 40H108V61H47ZM47 96H108V118H47ZM47 99H108M67 99V118M88 99V118M157 96H179V118H157Z"/>
+        <path stroke-dasharray="3 2" d="M67 40V61M88 40V61M175 96V118"/>
+        <path fill="#e0e8e3" d="M136 43L151 35L201 52V69L186 76L136 59Z"/>
+        <path fill="#fff" d="M136 43L151 35L201 52L186 60Z"/><path d="M186 60V76M153 49V65M169 54V70"/>
+        <path stroke="#b5361b" d="M46 123H109M47 120V126M108 120V126"/><text x="40" y="21">A3  /  01</text>
+      </svg>
+      <strong><small>G38</small> Shop sheet ↗</strong>
+      <span>Inspect the plan, isometric, elevation and section, then print all four on one A3 page.</span>
+    </a>
+  </div>
+  <div class="craft-header"><h2>More browser labs</h2><a href="#gate">All 38 checks ↓</a></div>
   <div class="cta">
     <a class="btn sig" href="maquette_lab.html">Build a maquette · G33 &rarr;</a>
     <a class="btn sig" href="kitchen_qa_lab.html">Check kitchen joinery · G34 &rarr;</a>
@@ -141,13 +236,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     <a class="btn" href="#showcase">Watch 40s Flagship Film &darr;</a>
     <a class="btn" href="https://github.com/JakeBilu/archlux">☆ Star on GitHub</a>
   </div>
-  <p class="cap">Eight zero-CDN browser labs. Start with the new fabrication tools below or explore VR, swatches, lighting, MEP, trim and film.</p>
-  <p class="cap" lang="zh">免安装零 CDN 八大浏览器实验室 · 建筑模型分块打印 · 厨房制作检查 · 烘焙光照漫游 · 单图转 PBR · 交互式 LightMix · 机电符号 · 欧式护墙板与 48V 磁吸轨道 · 建筑运镜与微动态 · 34 道代码门禁</p>
+  <p class="cap">Eleven browser labs and a print viewer. All scripts, fonts and assets load locally.</p>
+  <p class="cap" lang="zh">免安装零 CDN 十一个浏览器实验室 · 湿区排水与排砖 · 衣柜五金 · 灯槽视线 · 四视图施工图 · 建筑模型分块打印 · 厨房制作检查 · 烘焙光照漫游 · 单图转 PBR · 交互式 LightMix · 机电符号 · 欧式护墙板与 48V 磁吸轨道 · 建筑运镜与微动态 · 38 道代码门禁</p>
 
-  <div class="hook-grid" aria-label="Live zero-CDN interactive browser demos">
+  <div class="hook-grid" role="group" aria-label="Live zero-CDN interactive browser demos">
     <div class="hook-card">
       <div>
-        <div class="hk-top"><span>New · G33</span><span>MSLA / FDM</span></div>
+        <div class="hk-top"><span>G33</span><span>MSLA / FDM</span></div>
         <svg class="fab-preview" role="img" aria-label="Two exploded storeys with keyed seams" viewBox="0 0 420 144">
           <defs>
             <g id="storey" stroke="#44534f" stroke-linejoin="round" stroke-width="1">
@@ -175,7 +270,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     </div>
     <div class="hook-card">
       <div>
-        <div class="hk-top"><span>New · G34</span><span>Stone / hardware</span></div>
+        <div class="hk-top"><span>G34</span><span>Stone / hardware</span></div>
         <svg class="fab-preview" role="img" aria-label="Kitchen elevation and enlarged mitred stone section" viewBox="0 0 420 144">
           <g fill="#fafbf9" stroke="#44534f" stroke-width="1.1">
             <path d="M24 25H250V54H24ZM70 25V54M119 25V54M171 25V54M214 25V54"/>
@@ -246,8 +341,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 
 <section id="proof"><div class="wrap">
   <h2><span>01</span> Raytracing before / after — drag</h2>
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <div class="cmp" id="cmp" aria-label="Before and after comparison slider">
+  <div class="tabs" role="tablist" aria-label="Rendered scenes" id="tabs"></div>
+  <div class="cmp" id="cmp" role="tabpanel" aria-label="Before and after comparison slider">
     <img id="imgB" alt="Before">
     <img id="imgA" class="after" alt="After">
     <div class="rule"></div>
@@ -306,6 +401,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     </g>
   </svg>
   <div class="grid2">
+    <div class="mod"><h3>archlux.wet_area_qa <span class="new">v1.0.0</span></h3><p>Check the slope of each screed face and valley, flood volume, membrane upturns, seats and tile cuts. <a href="wet_area_lab.html">Explore the wet area</a>.</p></div>
+    <div class="mod"><h3>archlux.wardrobe_joinery_qa <span class="new">v1.0.0</span></h3><p>Check flat HPL pieces and bends, then trace the arms, rail and garments through their full travel. <a href="wardrobe_lab.html">Test the lift</a>.</p></div>
+    <div class="mod"><h3>archlux.ceiling_cove_qa <span class="new">v1.0.0</span></h3><p>Check direct views of the LED and the upper wash along with plenum depth, hatch, tracks and pelmet. <a href="ceiling_cove_lab.html">Trace sightlines</a>.</p></div>
+    <div class="mod"><h3>archlux.subcon_fourview_svg <span class="new">v1.0.0</span></h3><p>Compile a four-view, dimensioned shop drawing and read back all labels and leaders. <a href="shop_sheet.html">View the A3 sheet</a>.</p></div>
     <div class="mod"><h3>archlux.maquette_stl <span class="new">v0.9.2</span></h3><p>Generate stackable, keyed MSLA and FDM model tiles with a binary manifold check. <a href="maquette_lab.html">Test a build plate</a>.</p></div>
     <div class="mod"><h3>archlux.kitchen_joinery_qa <span class="new">v0.9.2</span></h3><p>Audit module widths, cutouts, stone webs, drawer gaps and services. <a href="kitchen_qa_lab.html">Try the kitchen drawings</a>.</p></div>
     <div class="mod"><h3>archlux.walkthrough_director <span class="new">v0.9.0</span></h3><p>Block a 16-shot tropical villa film. <a href="walkthrough_lab.html">Try the walkthrough lab</a> to inspect lens shift, rack focus, parallax, pinned motion and two-stem loudness targets (G30–G31).</p></div>
@@ -338,12 +437,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     <div class="mod"><h3>archlux.lightmix_lab <span class="new">v0.9.1</span></h3><p>Zero-CDN single-file interactive browser LightMix &amp; Post-Stack Lab exporter (<code>archlux lightmix-lab</code> &rarr; <a href="lightmix_lab.html">lightmix_lab.html</a>, 0&nbsp;fps idle sleep, 5 linear LightGroups + C2 Day&rarr;Evening temporal scrubber + Kelvin tint + AO/Cryptomatte/Reflect/Trans/Depth + live <code>G5/G6/G12</code> HUD + JSON recipe export).</p></div>
     <div class="mod"><h3>archlux.vfb</h3><p>ACES 2.0 darkroom: soft highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear .cube LUTs, tilt-shift 0.4&nbsp;px radial CA, shadow-guarded vignette and 35mm optical grain.</p></div>
     <div class="mod"><h3>archlux.evolver</h3><p>Four-axis, resolution-normalised perceptual judge and gate-aware closed-loop optimiser (<code>evolve_studio_multilayer_exr</code>): accepts an improvement only when every gate stays green.</p></div>
-    <div class="mod"><h3>archlux.lint_gate</h3><p>Thirty-four deterministic code gates (<code>G1–G34</code>) covering temporal LightMix coherence, camera paths, micro-motion, loudness, floorplan geometry, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops &amp; 48V tracks, single-swatch PBR, pre-render Blender scenes, multi-layer Studio EXRs, post-render optical outputs, pre-exposure CMOS realism, UV2 lightmaps and object exports. Any violation exits 1.</p></div>
+    <div class="mod"><h3>archlux.lint_gate</h3><p>Thirty-eight deterministic code gates (<code>G1–G38</code>) covering shop drawings, interior construction, model printing, temporal LightMix coherence, camera paths, micro-motion, loudness, floorplan geometry, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops &amp; 48V tracks, single-swatch PBR, pre-render Blender scenes, multi-layer Studio EXRs, post-render optical outputs, pre-exposure CMOS realism, UV2 lightmaps and object exports. Any violation exits 1.</p></div>
   </div>
 </div></section>
 
 <section id="gate"><div class="wrap">
-  <h2><span>05</span> Code-Gate &gt; prose (G1–G34)</h2>
+  <h2><span>05</span> Code-Gate &gt; prose (G1–G38)</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Gate reference">
   <table>
     <thead><tr><th>Gate</th><th>Rule</th><th>Phase</th></tr></thead>
     <tbody>
@@ -381,15 +481,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
       <tr><td>G32</td><td>Temporal LightMix &amp; cross-shot coherence: smooth C2 Day&rarr;Evening exposure (&le;0.35&nbsp;EV/frame) &amp; CIE <code>u'v'</code> white-balance ramps, safe per-material <code>CryptomatteGroupGrade</code> bounds, matched cross-room exposure (&le;0.35&nbsp;EV) &amp; zero per-frame <code>G5–G12</code> regressions.</td><td class="ph">lightmix / seq</td></tr>
       <tr><td>G33</td><td>Verify safe printer envelopes, manifold STL tiles, wall and mullion thickness, keyed seams and MSLA pressure relief.</td><td class="ph">maquette</td></tr>
       <tr><td>G34</td><td>Check kitchen hardware, stone and appliance templates, grips, drawers, ventilation, service cavities and socket distances.</td><td class="ph">kitchen QA</td></tr>
+      <tr><td>G35</td><td>Check local screed gradients, trapped water, upturns, seat backing and tile cuts.</td><td class="ph">wet area</td></tr>
+      <tr><td>G36</td><td>Fit each HPL piece, check radii, lift travel, handles, drawer tops and dressing clearance.</td><td class="ph">wardrobe</td></tr>
+      <tr><td>G37</td><td>Trace bare LED and wash rays. Check mechanical and electrical clearances above the ceiling.</td><td class="ph">ceiling</td></tr>
+      <tr><td>G38</td><td>Require four shop views on one A3 sheet, with no overlapping labels or crossing leaders.</td><td class="ph">shop sheet</td></tr>
     </tbody>
-  </table>
-  <p class="cap"><a href="https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md">Fabrication guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/studio-benchmark.md">Multi-scene studio benchmark &amp; G21 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md">Export manifest and UV2 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/vggt-monocular-drift.md">VGGT-1B field note on 20% median unanchored drift</a></p>
+  </table></div>
+  <p class="cap"><a href="https://github.com/JakeBilu/archlux/blob/main/docs/craft-suite.md">Construction measurements and scope</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md">Fabrication guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/studio-benchmark.md">Multi-scene studio benchmark &amp; G21 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md">Export manifest and UV2 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/vggt-monocular-drift.md">VGGT-1B field note on 20% median unanchored drift</a></p>
 </div></section>
 
 <section id="start"><div class="wrap">
   <h2><span>06</span> Quick start</h2>
-<pre><span class="c"># install + run full unit &amp; G1–G34 gate suite</span>
-pip install -e ".[dev]" &amp;&amp; pytest
+<pre tabindex="0" role="region" aria-label="Quick start commands"><span class="c"># install + run full unit &amp; G1–G38 gate suite</span>
+pip install -e ".[dev]" &amp;&amp; pytest -W error
+
+<span class="c"># v1.0.0 construction checks and a single-page sheet (G35–G38)</span>
+archlux wet-area-qa --input docs/examples/wet-area.json --out-checklist out/ponding.json
+archlux wardrobe-qa --input docs/examples/wardrobe.json --json
+archlux ceiling-cove-qa --input docs/examples/ceiling-cove.json --json
+archlux shop-sheet --input docs/examples/shop-sheet.json --out-svg out/sheet.svg --out-html out/sheet.html
+archlux shop-sheet --check out/sheet.svg
+archlux benchmark-studio --with-craft-suite
 
 <span class="c"># v0.9.2 print-scale tiles and kitchen checks (G33–G34)</span>
 archlux maquette --input docs/examples/maquette.json --out-dir out/model --printer msla_compact_6in --auto-tile --json
@@ -443,7 +555,7 @@ archlux studio-evolve --exr scene_layers.exr --out-png champion.png --report stu
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>MIT License · 100&nbsp;% clean-room · no trademarks, no client data, no private studio pricing in the repository.</span><span>ArchLux v0.9.2</span></div></footer>
+<footer><div class="wrap"><span>MIT License · 100&nbsp;% clean-room · no trademarks, no client data, no private studio pricing in the repository.</span><span>ArchLux v1.0.0</span></div></footer>
 
 <script>
 const SCENES=[{"title": "Milanese master suite", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.6.1 · Studio Stack", "stats": [["Score", "69.8 → 93.7", "of 100, four-axis judge"], ["Gates G1–G20", "PASS", "before: fail G5 G9 G12"], ["Texture pore", "75.4 → 77.5", "1 px weave & open-pore wood"], ["Black crush", "2.61% → 0.56%", "albedo-aware G12: 0.47%"]], "caption": "Cracked-open floor-to-ceiling terrace door with Cloth-Physics breeze-billowing sheer voile & puddled Belgian linen drape, 513k-vert sculpted upholstered bed, sunlit cashmere bench throw (Sheen 0.86), 122k-vert cognac leather lounge chair, Italian tapered travertine-terracotta urn planter with dark soil & river pebbles, and micro-chamfered walnut/micro-cement walls. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}, {"title": "Roman travertine living loft", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.6.1 · Studio Stack", "stats": [["Score", "82.6 → 96.5", "of 100, four-axis judge"], ["Gates G1–G20", "PASS", "before: fail G5 G7 G9 G12"], ["Texture pore", "75.4 → 87.6", "1 px weave & open-pore wood"], ["Black crush", "1.89% → 0.85%", "albedo-aware G12: 0.75%"]], "caption": "Large-format micro-chamfered Roman travertine slabs with 8mm shadow reveals, recessed walnut float-framed wabi-sabi lime-plaster bas-relief, cracked-open East terrace door with Cloth-Physics billowing sheer voile, 178k-vert modular velvet sofa, sunlit cashmere throw on 122k-vert cognac chair, Italian tapered travertine-terracotta urn planter with river pebbles, and hotel-folded Belgian linen napkins with brushed-brass rings. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}];
@@ -459,10 +571,16 @@ const IMGS=[{"b": "img/demo01_before.webp", "a": "img/demo01_after.webp"}, {"b":
     $('tagB').textContent=s.before_label;$('tagA').textContent=s.after_label;
     $('meta').innerHTML=s.stats.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b><em>'+x[2]+'</em></div>').join('');
     $('cap').textContent=s.caption;
-    [...tabs.children].forEach((t,j)=>t.setAttribute('aria-selected',j===i));
+    [...tabs.children].forEach((t,j)=>{t.setAttribute('aria-selected',j===i);t.tabIndex=j===i?0:-1;});
     set(50);
   }
-  SCENES.forEach((s,i)=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.textContent=s.title;b.onclick=()=>show(i);tabs.appendChild(b)});
+  SCENES.forEach((s,i)=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.setAttribute('aria-controls','cmp');b.textContent=s.title;b.onclick=()=>show(i);tabs.appendChild(b)});
+  tabs.addEventListener('keydown',event=>{
+    const i=[...tabs.children].indexOf(event.target), n=tabs.children.length;
+    const next={Home:0,End:n-1,ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();show(next);tabs.children[next].focus();
+  });
   rng.addEventListener('input',e=>set(e.target.value));
   let drag=false;
   const pos=e=>{const r=cmp.getBoundingClientRect();return Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))};

@@ -3597,3 +3597,67 @@ def lint_kitchen_joinery_qa(spec_or_path: Any, *, strict: bool = True) -> GateRe
         summary = {"passed": False, "status": "INVALID_SPEC"}
         violations = [GateViolation(code, "ERROR", "kitchen", str(exc))]
     return _export_report("kitchen_joinery_qa", code, violations, summary, strict)
+
+
+G35_WET_AREA_QA = "G35_WET_AREA_QA"
+G36_WARDROBE_JOINERY_QA = "G36_WARDROBE_JOINERY_QA"
+G37_CEILING_COVE_QA = "G37_CEILING_COVE_QA"
+G38_FOURVIEW_SHOP_SHEET = "G38_FOURVIEW_SHOP_SHEET"
+
+
+def _craft_report(source, evaluate, code, kind, strict, *, read=_read_spec):
+    try:
+        summary = evaluate(read(source))
+        violations = [
+            GateViolation(code, "ERROR", f"{c['code']}:{c['target']}", c["message"],
+                          c["observed"], c["threshold"]) for c in summary["violations"]
+        ]
+    except (OSError, ValueError, TypeError) as exc:
+        summary = {"passed": False, "status": "INVALID_SPEC", "metrics": {}}
+        violations = [GateViolation(code, "ERROR", kind, str(exc))]
+    return _export_report(kind, code, violations, summary, strict)
+
+
+def lint_wet_area_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G35. Audit all wet-room screed faces, upturns, anchorage and tile cuts."""
+    from .wet_area_qa import audit_wet_area
+
+    return _craft_report(spec_or_path, audit_wet_area, G35_WET_AREA_QA, "wet_area_qa", strict)
+
+
+def lint_wardrobe_joinery_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G36. Audit sheet subdivision, lift travel and the available route."""
+    from .wardrobe_joinery_qa import audit_wardrobe_joinery
+
+    return _craft_report(spec_or_path, audit_wardrobe_joinery, G36_WARDROBE_JOINERY_QA,
+                         "wardrobe_joinery_qa", strict)
+
+
+def lint_ceiling_cove_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G37. Trace light paths and audit plenum, service and track clearances."""
+    from .ceiling_cove_qa import audit_ceiling_cove
+
+    return _craft_report(spec_or_path, audit_ceiling_cove, G37_CEILING_COVE_QA, "ceiling_cove_qa", strict)
+
+
+def lint_shop_sheet(spec_or_svg: Any, *, strict: bool = True) -> GateReport:
+    """G38. Validate a dimensional specification, or read the actual SVG back."""
+    from .subcon_fourview_svg import audit_shop_sheet, render_shop_sheet_svg
+
+    def evaluate(source):
+        if isinstance(source, dict):
+            source = render_shop_sheet_svg(source)
+        return audit_shop_sheet(source)
+
+    def read(value):
+        if isinstance(value, str) and value.lstrip().startswith("<"):
+            return value
+        if isinstance(value, (str, Path)):
+            path = Path(value)
+            payload = path.read_text(encoding="utf-8")
+            if path.suffix.lower() == ".svg" or payload.lstrip().startswith("<"):
+                return payload
+            return json.loads(payload)
+        return value
+
+    return _craft_report(spec_or_svg, evaluate, G38_FOURVIEW_SHOP_SHEET, "shop_sheet", strict, read=read)
