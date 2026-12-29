@@ -1,4 +1,9 @@
 const rad=Math.PI/180;
+// Keep half-way percentages consistent with Python's round-to-even score.
+function scoreText(value){
+ const n=value*10,lo=Math.floor(n);
+ return ((n-lo===.5&&lo%2===0?lo:Math.round(n))/10).toFixed(1);
+}
 function initialConfig(scenario){
  const values=Object.fromEntries(scenario.controls.map(c=>[c.id,c.initial]));
  values.cassette=scenario.manifest.rooms[4].gates.G43.unit.x_mm;
@@ -86,7 +91,7 @@ function reportHTML(data,report){
 <body><main>
 <p class="kicker">ARCHLUX / PRE-CONSTRUCTION READINESS / V${data.version}</p>
 <h1>${esc(report.project)}</h1>
-<div class="summary">${badge(report.status)} <b>${m.score_pct.toFixed(1)}%</b>
+<div class="summary">${badge(report.status)} <b>${scoreText(m.score_pct)}%</b>
 <span>${m.room_count} spaces</span><span>${m.gates_run} active gates</span>
 <span>Findings · ${report.violation_count}</span><span>Warnings · ${report.warnings.length}</span></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Readiness results">

@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v1.2.0."""
+"""Command-line interface for ArchLux v1.3.0."""
 
 from __future__ import annotations
 
@@ -17,6 +17,9 @@ from archlux import (
     audit_wetworks_svg, compile_wetworks_takeoff, render_wetworks_html,
     PROJECT_PRESETS, demo_acoustics_spec, demo_tropical_hvac_spec, demo_project_manifest,
     lint_acoustics_rt60_qa, lint_tropical_hvac_qa, lint_project_readiness, render_readiness_html,
+    compile_architectural_dxf, demo_dxf_spec, lint_architectural_dxf,
+    demo_electrical_db_spec, lint_electrical_db, render_db_csv, render_db_svg,
+    demo_daylight_spec, lint_equatorial_daylight,
 )
 from archlux.subcon_fourview_svg import KINDS
 from archlux.cad_bq import (
@@ -153,17 +156,31 @@ def build_parser() -> argparse.ArgumentParser:
          lint_tropical_hvac_qa, demo_tropical_hvac_spec),
         ("acoustics", "Calculate room decay, treatment areas and speech privacy (G44)",
          lint_acoustics_rt60_qa, demo_acoustics_spec),
-        ("audit-project", "Issue a multi-room pre-construction readiness scorecard (G33–G45)",
+        ("audit-project", "Issue a multi-room pre-construction readiness scorecard (G33–G48)",
          lint_project_readiness, demo_project_manifest),
+        ("dxf-cad", "Compile or audit a 1:1 mm architectural DXF (G46)",
+         lint_architectural_dxf, demo_dxf_spec),
+        ("db-panel", "Balance branch circuits and check distribution board capacity (G47)",
+         lint_electrical_db, demo_electrical_db_spec),
+        ("daylight-glare", "Project solar patches and measure the workplane grid (G48)",
+         lint_equatorial_daylight, demo_daylight_spec),
     ):
-        aliases = {"tropical-hvac": ["hvac-qa", "tropical-hvac-qa"], "acoustics": ["acoustics-qa"]}
+        aliases = {"tropical-hvac": ["hvac-qa", "tropical-hvac-qa"], "acoustics": ["acoustics-qa"],
+                   "dxf-cad": ["dxf-architectural"], "db-panel": ["electrical-db"],
+                   "daylight-glare": ["daylight"]}
         command = sub.add_parser(name, help=title, aliases=aliases.get(name, []))
-        command.set_defaults(craft_gate=evaluate, demo_spec=demo)
+        command.set_defaults(craft_gate=evaluate, demo_spec=demo, craft_name=name)
         source = command.add_mutually_exclusive_group(required=True)
         source.add_argument("--input", type=Path, help="Measurement JSON")
         source.add_argument("--demo", action="store_true", help="Run a synthetic example")
         command.add_argument("--json", action="store_true", help="Print all measurements and findings")
         command.add_argument("--out-json", type=Path, help="Write the full report")
+        if name == "dxf-cad":
+            source.add_argument("--check", type=Path, help="Read back an issued G46 DXF")
+            command.add_argument("--out-dxf", "--out", type=Path, help="Write a verified AC1027 DXF")
+        if name == "db-panel":
+            command.add_argument("--out-svg", type=Path, help="Save the enclosure and circuit schedule")
+            command.add_argument("--out-csv", type=Path, help="Save the branch schedule as UTF-8 CSV")
         if name == "audit-project":
             source.add_argument("--preset", choices=PROJECT_PRESETS, help="Synthetic whole-project manifest")
             command.add_argument("--out-html", type=Path, help="Print-ready standalone readiness report")
@@ -307,6 +324,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--no-ablation", action="store_true", help="Skip per-stage 6-pass ablation telemetry for faster runs")
     p_bench.add_argument("--with-optics", action="store_true", help="Also run pre-exposure camera optics (archlux.optics) & Gate G22 per scene")
     p_bench.add_argument("--with-landed-suite", action="store_true", help="Include G39–G42 site checks")
+    p_bench.add_argument("--with-design-suite", action="store_true", help="Include G46–G48 drafting, DB and daylight checks")
     p_bench.add_argument("--with-craft-suite", action="store_true", help="Include G35–G38 construction checks")
     p_bench.add_argument("--with-sequence-coherence", action="store_true", help="Also run temporal LightMix timeline & cross-room CIE u'v' sequence coherence (Gate G32)")
     p_bench.add_argument("--out-json", default=None, help="Optional output JSON benchmark report path")
@@ -477,7 +495,8 @@ def _craft_command(args) -> int:
 
     try:
         paths = [getattr(args, name, None) for name in (
-            "input", "check", "out_svg", "out_html", "out_json", "out_checklist", "out_manifest")]
+            "input", "check", "out_svg", "out_html", "out_json", "out_checklist", "out_manifest",
+            "out_dxf", "out_csv")]
         files = [path.resolve() for path in paths if path is not None]
         if len(set(files)) != len(files):
             raise ValueError("Use distinct paths for the measurements and each output")
@@ -515,10 +534,23 @@ def _craft_command(args) -> int:
                     spec = demo_project_manifest(args.preset or "semi-d")
                     if args.out_manifest:
                         save(args.out_manifest, spec)
+            elif args.craft_name == "dxf-cad" and args.check:
+                if args.out_dxf or args.check.suffix.lower() != ".dxf":
+                    raise ValueError("Use --check on an existing .dxf without --out-dxf")
+                spec = args.check
             elif spec is None:
                 spec = args.demo_spec()
             report = args.craft_gate(spec, strict=False)
             payload = {**report.summary, "checks_run": report.checks_run}
+            if args.craft_name == "dxf-cad" and args.out_dxf and report.passed:
+                if args.out_dxf.suffix.lower() != ".dxf":
+                    raise ValueError("Select a .dxf output file")
+                compile_architectural_dxf(spec, args.out_dxf)
+            if args.craft_name == "db-panel" and payload.get("circuits"):
+                for path, render in ((args.out_csv, render_db_csv), (args.out_svg, render_db_svg)):
+                    if path:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(render(spec).encode("utf-8"))
             if args.command == "audit-project" and args.out_html and payload["matrix"]:
                 html = render_readiness_html(payload)
                 args.out_html.parent.mkdir(parents=True, exist_ok=True)
@@ -902,6 +934,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             with_sequence_coherence=bool(args.with_sequence_coherence),
             with_craft_suite=args.with_craft_suite,
             with_landed_suite=args.with_landed_suite,
+            with_design_suite=args.with_design_suite,
             out_dir=args.out_dir,
         )
         if args.out_json:

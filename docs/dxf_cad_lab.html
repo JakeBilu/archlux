@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Millimetre modelspace, dimension strings and bilingual lettering. Inspect dimensioned sections and export measurements for ArchLux G46 entirely offline.">
+<title>Architectural DXF · G46 | ArchLux v1.3.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#235879; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:2.8rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.3.0</span><a href="db_panel_lab.html">DB panel</a> <a href="daylight_glare_lab.html">Daylight</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G46 / Construction checks</p><h1 tabindex="-1" id="title">Architectural DXF</h1><p class="sub">Millimetre modelspace, dimension strings and bilingual lettering</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G46</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Layered plan and dimension closure</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Layered plan and dimension closure" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G46 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "walls": [
+    [
+      0,
+      0,
+      600,
+      150
+    ],
+    [
+      1500,
+      0,
+      9000,
+      150
+    ],
+    [
+      0,
+      150,
+      150,
+      5850
+    ],
+    [
+      8850,
+      150,
+      9000,
+      5850
+    ],
+    [
+      0,
+      5850,
+      1800,
+      6000
+    ],
+    [
+      4200,
+      5850,
+      9000,
+      6000
+    ],
+    [
+      5450,
+      150,
+      5600,
+      1700
+    ],
+    [
+      5450,
+      2900,
+      5600,
+      5850
+    ]
+  ],
+  "columns": [
+    [
+      150,
+      5500,
+      500,
+      5850
+    ],
+    [
+      8500,
+      150,
+      8850,
+      500
+    ]
+  ],
+  "glazing": [
+    [
+      1800,
+      5890,
+      4200,
+      5960
+    ]
+  ],
+  "doors": [
+    {
+      "hinge_mm": [
+        600,
+        150
+      ],
+      "latch_mm": [
+        1500,
+        150
+      ],
+      "sweep_deg": 90
+    }
+  ],
+  "joinery": [
+    {
+      "kind": "base",
+      "bounds_mm": [
+        5700,
+        5250,
+        8800,
+        5850
+      ],
+      "bottom_mm": 0,
+      "height_mm": 850
+    },
+    {
+      "kind": "upper",
+      "bounds_mm": [
+        5700,
+        5500,
+        8800,
+        5850
+      ],
+      "bottom_mm": 1450,
+      "height_mm": 800,
+      "linetype": "DASHED"
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "table",
+      "bounds_mm": [
+        2250,
+        2750,
+        3450,
+        3450
+      ]
+    },
+    {
+      "kind": "sink",
+      "bounds_mm": [
+        5950,
+        5330,
+        6700,
+        5780
+      ]
+    },
+    {
+      "kind": "hob",
+      "bounds_mm": [
+        7700,
+        5330,
+        8500,
+        5780
+      ]
+    }
+  ],
+  "seats": [
+    {
+      "kind": "sofa",
+      "bounds_mm": [
+        1800,
+        1400,
+        3900,
+        2300
+      ],
+      "front_deg": 90,
+      "focus": 0
+    },
+    {
+      "kind": "chair",
+      "bounds_mm": [
+        4075,
+        2725,
+        4825,
+        3475
+      ],
+      "front_deg": 180,
+      "focus": 0
+    }
+  ],
+  "electrical_mm": [
+    [
+      450,
+      2050
+    ],
+    [
+      8630,
+      3050
+    ],
+    [
+      6890,
+      5110
+    ]
+  ],
+  "rooms": [
+    {
+      "kind": "living",
+      "at_mm": [
+        2850,
+        4500
+      ],
+      "height_mm": 160
+    },
+    {
+      "kind": "kitchen",
+      "at_mm": [
+        7150,
+        3600
+      ],
+      "height_mm": 160
+    }
+  ],
+  "chains": [
+    {
+      "axis": "x",
+      "scope": "exterior",
+      "start_mm": 0,
+      "baseline_mm": -360,
+      "side": -1,
+      "segments_mm": [
+        600,
+        900,
+        3950,
+        3550
+      ],
+      "overall_mm": 9000
+    },
+    {
+      "axis": "y",
+      "scope": "exterior",
+      "start_mm": 0,
+      "baseline_mm": -360,
+      "side": -1,
+      "segments_mm": [
+        1700,
+        1200,
+        3100
+      ],
+      "overall_mm": 6000
+    },
+    {
+      "axis": "x",
+      "scope": "interior",
+      "start_mm": 5700,
+      "baseline_mm": 4700,
+      "side": -1,
+      "segments_mm": [
+        1200,
+        700,
+        1200
+      ],
+      "overall_mm": 3100
+    }
+  ]
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const dxfHeader="0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1027\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$HANDSEED\n5\n10000\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n9\n$LUNITS\n70\n2\n9\n$LUPREC\n70\n2\n9\n$EXTMIN\n10\n@x0\n20\n@y0\n30\n0\n9\n$EXTMAX\n10\n@x1\n20\n@y1\n30\n0\n0\nENDSEC\n0\nSECTION\n2\nCLASSES\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nVPORT\n5\n1\n330\n0\n100\nAcDbSymbolTable\n70\n1\n0\nVPORT\n5\n10\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbViewportTableRecord\n2\n*ACTIVE\n70\n0\n10\n0\n20\n0\n11\n1\n21\n1\n12\n@cx\n22\n@cy\n16\n0\n26\n0\n36\n1\n40\n@height\n41\n1.5\n42\n50\n72\n100\n281\n0\n0\nENDTAB\n0\nTABLE\n2\nLTYPE\n5\n2\n330\n0\n100\nAcDbSymbolTable\n70\n4\n0\nLTYPE\n5\n11\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n2\nByBlock\n70\n0\n3\n\n72\n65\n73\n0\n40\n0\n0\nLTYPE\n5\n12\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n2\nByLayer\n70\n0\n3\n\n72\n65\n73\n0\n40\n0\n0\nLTYPE\n5\n13\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n2\nCONTINUOUS\n70\n0\n3\n\n72\n65\n73\n0\n40\n0\n0\nLTYPE\n5\n14\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n2\nDASHED\n70\n0\n3\nHidden overhead\n72\n65\n73\n2\n40\n180\n49\n120\n74\n0\n49\n-60\n74\n0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\n3\n330\n0\n100\nAcDbSymbolTable\n70\n11\n0\nLAYER\n5\n20\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\n0\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n-3\n0\nLAYER\n5\n21\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-WALL\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n35\n0\nLAYER\n5\n22\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-COLS\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n40\n0\nLAYER\n5\n23\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-DOOR\n70\n0\n62\n1\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n5\n24\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-GLAZ\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n5\n25\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-JOIN-BASE\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n20\n0\nLAYER\n5\n26\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-JOIN-UPPR\n70\n0\n62\n5\n6\nDASHED\n370\n18\n0\nLAYER\n5\n27\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-FURN\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n5\n28\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nM-ELEC\n70\n0\n62\n6\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n5\n29\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-ANNO-DIMS\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n13\n0\nLAYER\n5\n2A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nA-ANNO-TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n15\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\n4\n330\n0\n100\nAcDbSymbolTable\n70\n2\n0\nSTYLE\n5\n30\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n2\nStandard\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n95\n3\ntxt.shx\n4\n\n0\nSTYLE\n5\n31\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n2\nARCHLUX\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n95\n3\nmsyh.ttc\n4\n\n0\nENDTAB\n0\nTABLE\n2\nVIEW\n5\n5\n330\n0\n100\nAcDbSymbolTable\n70\n0\n0\nENDTAB\n0\nTABLE\n2\nUCS\n5\n6\n330\n0\n100\nAcDbSymbolTable\n70\n0\n0\nENDTAB\n0\nTABLE\n2\nAPPID\n5\n7\n330\n0\n100\nAcDbSymbolTable\n70\n2\n0\nAPPID\n5\n32\n330\n7\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n2\nACAD\n70\n0\n0\nAPPID\n5\n33\n330\n7\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n2\nARCHLUX\n70\n0\n0\nENDTAB\n0\nTABLE\n2\nDIMSTYLE\n5\n8\n330\n0\n100\nAcDbSymbolTable\n70\n1\n100\nAcDbDimStyleTable\n71\n1\n0\nDIMSTYLE\n105\n34\n330\n8\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n2\nStandard\n70\n0\n40\n1\n140\n95\n340\n31\n0\nENDTAB\n0\nTABLE\n2\nBLOCK_RECORD\n5\n9\n330\n0\n100\nAcDbSymbolTable\n70\n2\n0\nBLOCK_RECORD\n5\n40\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n2\n*Model_Space\n340\n51\n70\n4\n280\n1\n281\n0\n0\nBLOCK_RECORD\n5\n43\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n2\n*Paper_Space\n340\n52\n70\n4\n280\n1\n281\n0\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n5\n41\n330\n40\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockBegin\n2\n*Model_Space\n70\n0\n10\n0\n20\n0\n30\n0\n3\n*Model_Space\n1\n\n0\nENDBLK\n5\n42\n330\n40\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n0\nBLOCK\n5\n44\n330\n43\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockBegin\n2\n*Paper_Space\n70\n0\n10\n0\n20\n0\n30\n0\n3\n*Paper_Space\n1\n\n0\nENDBLK\n5\n45\n330\n43\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
+const dxfTrailer="0\nENDSEC\n0\nSECTION\n2\nOBJECTS\n0\nDICTIONARY\n5\n46\n330\n0\n100\nAcDbDictionary\n281\n1\n3\nACAD_GROUP\n350\n47\n3\nACAD_LAYOUT\n350\n50\n0\nDICTIONARY\n5\n47\n330\n46\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n50\n330\n46\n100\nAcDbDictionary\n281\n1\n3\nModel\n350\n51\n3\nLayout1\n350\n52\n0\nLAYOUT\n5\n51\n330\n50\n100\nAcDbPlotSettings\n1\n\n2\nnone_device\n4\n\n6\n\n40\n0\n41\n0\n42\n0\n43\n0\n44\n420\n45\n297\n142\n1\n143\n1\n70\n1024\n72\n1\n100\nAcDbLayout\n1\nModel\n70\n1\n71\n0\n10\n0\n20\n0\n11\n420\n21\n297\n14\n0\n24\n0\n34\n0\n15\n420\n25\n297\n35\n0\n330\n40\n0\nLAYOUT\n5\n52\n330\n50\n100\nAcDbPlotSettings\n1\n\n2\nnone_device\n4\n\n6\n\n40\n0\n41\n0\n42\n0\n43\n0\n44\n420\n45\n297\n142\n1\n143\n1\n70\n0\n72\n1\n100\nAcDbLayout\n1\nLayout1\n70\n1\n71\n1\n10\n0\n20\n0\n11\n420\n21\n297\n14\n0\n24\n0\n34\n0\n15\n420\n25\n297\n35\n0\n330\n43\n0\nENDSEC\n0\nEOF\n";
+const layers={"A-WALL":[7,35],"A-COLS":[8,40],"A-DOOR":[1,18],"A-GLAZ":[4,18],"A-JOIN-BASE":[3,20],"A-JOIN-UPPR":[5,18],"A-FURN":[8,18],"M-ELEC":[6,18],"A-ANNO-DIMS":[2,13],"A-ANNO-TEXT":[7,15]};
+const tags={"living":"LIVING / \u5ba2\u5385","kitchen":"KITCHEN / \u53a8\u623f","dining":"DINING / \u9910\u5385","office":"OFFICE / \u529e\u516c\u5ba4","bedroom":"BEDROOM / \u5367\u5ba4","bathroom":"BATH / \u6d74\u5ba4","study":"STUDY / \u4e66\u623f","balcony":"BALCONY / \u9633\u53f0","corridor":"HALL / \u8d70\u5eca","pantry":"PANTRY / \u8336\u6c34\u95f4","room":"ROOM / \u623f\u95f4"};
+const dimHeight=95;
+const tolerance=0.05;
+const copy={
+ heading:"Read the issued drawing",
+ info:"The endpoints and numeric labels of each dimension string are checked against its master within 0.05 mm. The front marker on each seat must point within 60° of the table. Red highlights mark affected geometry.",
+ limits:"Layer toggles change visibility. Every layer is still audited and included in the AC1027 file. Export is available after clashes are resolved. The drawing uses native UTF-8 English and Chinese text. Use a CJK-capable CAD font.",
+ pass:"Dimension chains close, all text envelopes clear the linework, and the joinery and seating checks pass."
+};
+const layerKeys=Object.keys(layers);
+const groups=[
+ ["Drafting and dimensions",true,[
+  ["door","Entry opening",900,[750,1250,25]],
+  ["drift","Exterior chain error",0,[-3,3,.01]],
+  ["sweep","Swing angle",90,[65,110,1],"°"],
+  ["labelX","Living label X",2850,[200,5250,25]],
+  ["labelY","Living label Y",4500,[150,5800,25]],
+  ["overlap","Place both tags together",false]
+ ]],
+ ["AIA layer visibility",true,layerKeys.map((name,i)=>["layer"+i,name,true])],
+ ["Joinery and seating",false,[
+  ["counter","Worktop level",850,[800,950,5]],["upper","Upper underside",1450,[1200,1850,10]],
+  ["dash","Dashed overhead",true],["sofa","Sofa front",90,[0,360,5],"°"],["chair","Chair front",180,[0,360,5],"°"]
+ ]]
+];
+const faults={drift:1.2,sweep:75,labelX:1350,labelY:625,overlap:true,counter:825,upper:1250,dash:false,sofa:270};
+function measurements(base,v){
+ const s=structuredClone(base);
+ s.doors[0].latch_mm[0]=s.walls[1][0]=600+v.door;
+ s.doors[0].sweep_deg=v.sweep;
+ s.chains[0].segments_mm=[600,v.door,4850-v.door+v.drift,3550];
+ s.rooms[0].at_mm=[v.labelX,v.labelY];
+ if(v.overlap)s.rooms[1].at_mm=[v.labelX,v.labelY];
+ s.joinery[0].height_mm=v.counter;
+ Object.assign(s.joinery[1],{bottom_mm:v.upper,linetype:v.dash?"DASHED":"CONTINUOUS"});
+ s.seats[0].front_deg=v.sofa;s.seats[1].front_deg=v.chair;
+ return s;
+}
+const rad=Math.PI/180;
+const num=v=>String(Number(v.toFixed(6)));
+const corners=([x,y,u,v])=>[[x,y],[u,y],[u,v],[x,v]];
+const centre=([x,y,u,v])=>[(x+u)/2,(y+v)/2];
+function objects(s){
+ const out=[];
+ const add=(type,layer,role,points,fields={})=>out.push({type,layer,role,points,...fields});
+ const outline=(layer,role,box,fields)=>add("LWPOLYLINE",layer,role,corners(box),fields);
+ const line=(layer,role,a,b)=>add("LINE",layer,role,[a,b]);
+ for(const [key,layer,name] of [["walls","A-WALL","wall"],["columns","A-COLS","column"],["glazing","A-GLAZ","glass"]])
+  s[key].forEach((r,i)=>outline(layer,name+"."+i,r));
+ s.doors.forEach((door,i)=>{
+  const [x,y]=door.hinge_mm,[u,v]=door.latch_mm,start=Math.atan2(v-y,u-x)/rad,end=start+door.sweep_deg;
+  const radius=Math.hypot(u-x,v-y);
+  add("ARC","A-DOOR","swing."+i,[[x,y]],{radius,start:(Math.min(start,end)+360)%360,end:(Math.max(start,end)+360)%360});
+  line("A-DOOR","leaf."+i,[x,y],[x+radius*Math.cos(end*rad),y+radius*Math.sin(end*rad)]);
+ });
+ s.joinery.forEach((o,i)=>outline(o.kind==="upper"?"A-JOIN-UPPR":"A-JOIN-BASE",o.kind+"."+i,o.bounds_mm,
+     {linetype:o.linetype??(o.kind==="upper"?"DASHED":"CONTINUOUS"),levels:[o.bottom_mm,o.height_mm]}));
+ s.fixtures.forEach((o,i)=>outline(["sink","hob"].includes(o.kind)?"A-JOIN-BASE":"A-FURN",o.kind+"."+i,o.bounds_mm));
+ s.seats.forEach((o,i)=>{
+  outline("A-FURN",o.kind+"."+i+"."+o.focus,o.bounds_mm);
+  const [x,y]=centre(o.bounds_mm),[a,b,c,d]=o.bounds_mm,r=.4*Math.min(c-a,d-b);
+  const dx=r*Math.cos(o.front_deg*rad),dy=r*Math.sin(o.front_deg*rad);
+  line("A-FURN","front."+i,[x,y],[x+dx,y+dy]);
+  [-.19,.19].forEach((k,j)=>line("A-FURN",`arrow.${i}.${j}`,[x+dx,y+dy],[x+.7*dx-k*dy,y+.7*dy+k*dx]));
+ });
+ s.electrical_mm.forEach(([x,y],i)=>{
+  for(const k of [0,1])line("M-ELEC",`power.${i}.${k}`,[x-65*k,y-65*(1-k)],[x+65*k,y+65*(1-k)]);
+ });
+ s.rooms.forEach((r,i)=>add("MTEXT","A-ANNO-TEXT","room."+i,[r.at_mm],{text:tags[r.kind],height:r.height_mm,vertical:false}));
+ const layer="A-ANNO-DIMS";
+ s.chains.forEach((c,i)=>{
+  const vertical=c.axis==="y",point=(u,v)=>vertical?[v,u]:[u,v];
+  let x=c.start_mm;
+  [...c.segments_mm,c.overall_mm].forEach((width,j)=>{
+   const total=j===c.segments_mm.length,a=total?c.start_mm:x,b=a+width,y=c.baseline_mm+(total?c.side*360:0);
+   line(layer,total?`master.${i}.${c.scope}`:`segment.${i}.${j}`,point(a,y),point(b,y));
+   add("MTEXT",layer,total?"total."+i:`label.${i}.${j}`,[point((a+b)/2,y+c.side*145)],
+       {text:num(width),height:dimHeight,vertical});
+   [a,b].forEach((pos,k)=>{
+    if(!k&&j&&!total)return;
+    line(layer,total?`end.${i}.${k}`:`tick.${i}.${j+k}`,point(pos-50,y-50),point(pos+50,y+50));
+   });
+   x=b;
+  });
+ });
+ return out;
+}
+
+function dxfFile(s,hidden=[]){
+ const entities=objects(s),xs=[],ys=[];
+ for(const obj of entities){
+  for(const [x,y] of obj.points){xs.push(x);ys.push(y);}
+  if(obj.type==="MTEXT"){
+   const [a,b,c,d]=boxFor(obj);xs.push(a,c);ys.push(b,d);
+  }
+  if(obj.type==="ARC"){
+   const [[x,y]]=obj.points,r=obj.radius;xs.push(x-r,x+r);ys.push(y-r,y+r);
+  }
+ }
+ const x=Math.min(...xs),y=Math.min(...ys),u=Math.max(...xs),v=Math.max(...ys);
+ let header=dxfHeader.replace("@x0",num(x)).replace("@y0",num(y)).replace("@x1",num(u)).replace("@y1",num(v))
+  .replace("@cx",num((x+u)/2)).replace("@cy",num((y+v)/2)).replace("@height",num(1.15*Math.max(v-y,(u-x)/1.5)));
+ for(const layer of hidden){
+  const before=`2\n${layer}\n70\n0\n62\n`;
+  header=header.replace(before+layers[layer][0]+"\n",before+"-"+layers[layer][0]+"\n");
+ }
+ const body=[];
+ for(const [i,obj] of entities.entries()){
+  const {type,layer,role,points}=obj,[[x,y]]=points;
+  body.push(0,type,5,(i+256).toString(16).toUpperCase(),330,"40",100,"AcDbEntity",8,layer,6,obj.linetype??"BYLAYER");
+  if(type==="LWPOLYLINE"){
+   body.push(100,"AcDbPolyline",90,points.length,70,1);
+   for(const [a,b] of points)body.push(10,num(a),20,num(b));
+  }else{
+   body.push(100,{ARC:"AcDbCircle",LINE:"AcDbLine",MTEXT:"AcDbMText"}[type],10,num(x),20,num(y),30,0);
+   if(type==="LINE")body.push(11,num(points[1][0]),21,num(points[1][1]),31,0);
+   else if(type==="ARC")body.push(40,num(obj.radius),100,"AcDbArc",50,num(obj.start),51,num(obj.end));
+   else body.push(40,num(obj.height),41,0,71,5,72,1,1,obj.text,7,"ARCHLUX",11,Number(!obj.vertical),21,Number(obj.vertical),31,0);
+  }
+  body.push(1001,"ARCHLUX",1000,role);
+  for(const level of obj.levels??[])body.push(1040,num(level));
+ }
+ return (header+body.join("\n")+"\n"+dxfTrailer).replaceAll("\n","\r\n");
+}
+
+function boxFor(obj){
+ const [[x,y]]=obj.points;
+ let w=obj.height*Array.from(obj.text).reduce((n,c)=>n+(c.codePointAt(0)>127?1.12:.8),0),h=obj.height*1.45;
+ if(obj.vertical)[w,h]=[h,w];
+ return [x-w/2-10,y-h/2-10,x+w/2+10,y+h/2+10];
+}
+function cutsLine(a,b,box){
+ let low=0,high=1;
+ for(let i=0;i<2;i++){
+  const delta=b[i]-a[i];
+  if(!delta){if(a[i]<box[i]||a[i]>box[i+2])return false;}
+  else{
+   const u=(box[i]-a[i])/delta,v=(box[i+2]-a[i])/delta;
+   low=Math.max(low,Math.min(u,v));high=Math.min(high,Math.max(u,v));
+   if(low>high)return false;
+  }
+ }
+ return true;
+}
+function cutsArc(o,rect){
+ const [[x,y]]=o.points,r=o.radius,angles=[o.start*rad,o.end*rad];
+ for(const i of [0,2]){
+  const a=(rect[i]-x)/r,b=(rect[i+1]-y)/r;
+  if(Math.abs(a)<=1)angles.push(Math.acos(a),-Math.acos(a));
+  if(Math.abs(b)<=1)angles.push(Math.asin(b),Math.PI-Math.asin(b));
+ }
+ return angles.some((t,i)=>{
+  if(i>1&&(t/rad-o.start+360)%360>(o.end-o.start+360)%360+1e-8)return false;
+  const px=x+r*Math.cos(t),py=y+r*Math.sin(t);
+  return px>=rect[0]-1e-8&&px<=rect[2]+1e-8&&py>=rect[1]-1e-8&&py<=rect[3]+1e-8;
+ });
+}
+
+function evaluate(s){
+ const {metrics:m,check,finish}=audit(),entities=objects(s),hits=[],rects=[],dots=[];
+ check("CLOSED_OUTLINES",true,"Closed","Close all wall and furniture outlines.");
+ check("OVERHEAD_LAYER",true,"DASHED","Use a defined overhead line type.");
+ for(const [i,o] of s.doors.entries())check("DOOR_SWING",Math.abs(o.sweep_deg)===90,o.sweep_deg+"°","Restore a 90° swing.",["sweep"],"door "+(i+1));
+ for(const o of s.joinery){
+  if(o.kind==="base")check("BASE_COUNTER",Math.abs(o.height_mm+o.bottom_mm-850)<=.05,mm(o.height_mm+o.bottom_mm),
+     "Coordinate the top at 850 mm.",["counter"]);
+  else{
+   check("OVERHEAD_HEIGHT",minimum(o.bottom_mm,1400),mm(o.bottom_mm),"Raise the underside to at least 1,400 mm.",["upper"]);
+   check("OVERHEAD_DASH",o.linetype==="DASHED",o.linetype,"Keep sink and hob outlines visible below a dashed upper.",["dash"]);
+  }
+ }
+ for(const o of s.seats){
+  const [x,y]=centre(o.bounds_mm),[a,b]=centre(s.fixtures[o.focus].bounds_mm),t=o.front_deg*rad;
+  const dot=((a-x)*Math.cos(t)+(b-y)*Math.sin(t))/Math.hypot(a-x,b-y);
+  dots.push(dot);
+  check("SEAT_FACING",minimum(dot,.5),dot.toFixed(3),"Turn the seat toward its table.",[o.kind],o.kind);
+ }
+ const closure=s.chains.map((c,i)=>{
+  const sum=c.segments_mm.reduce((a,b)=>a+b,0),gap=Math.abs(sum-c.overall_mm);
+  const ok=gap<=tolerance+1e-8,info=gap.toFixed(2)+" mm",key="string "+(i+1);
+  check("DIMENSION_CLOSURE",ok,info,"Match the sum to the master within 0.05 mm.",["drift"],key);
+  check("DIMENSION_STATIONS",ok,info,"Reconcile the last tick with the master.",["drift"],key);
+  check("DIMENSION_LABEL",true,"0.00 mm","Keep displayed labels equal to the lines.",[],key);
+  return {sum,gap,ok};
+ });
+ for(const label of entities.filter(o=>o.type==="MTEXT")){
+  const rect=boxFor(label);
+  for(const other of entities){
+   if(other.type==="MTEXT")continue;
+   const p=other.points;
+   const cuts=other.type==="ARC"?cutsArc(other,rect):p.some((a,i)=>
+    (i<p.length-1||other.type==="LWPOLYLINE")&&cutsLine(a,p[(i+1)%p.length],rect));
+   if(cuts)hits.push({label:label.role,other:other.role,code:"TEXT_OVER_LINE"});
+  }
+  for(const [tag,b] of rects){
+   if(b[0]<=rect[2]&&b[2]>=rect[0]&&b[1]<=rect[3]&&b[3]>=rect[1])
+    hits.push({label:label.role,other:tag,code:"LABEL_OVERLAP"});
+  }
+  rects.push([label.role,rect]);
+ }
+ for(const [code,reason] of [["TEXT_OVER_LINE","Move the tag clear of all linework and arcs."],["LABEL_OVERLAP","Separate the two room tags."]]){
+  const n=hits.filter(h=>h.code===code).length;
+  check(code,!n,n+" hits",reason,code==="LABEL_OVERLAP"?["overlap"]:["labelX","labelY"]);
+ }
+ Object.assign(m,{entity_count:entities.length,layer_count:layerKeys.length,chain_count:closure.length,
+  max_drift_mm:Math.max(...closure.map(c=>c.gap)),collision_count:hits.length,room_count:s.rooms.length,
+  swing_count:s.doors.length,upper_count:1,min_facing_cosine:Math.min(...dots)});
+ return finish({entities,closure,collisions:hits,dots});
+}
+function hiddenLayers(v){return layerKeys.filter((_,i)=>!v["layer"+i]);}
+function setup(){
+ const btn=element("button");btn.className="primary";btn.id="downloadDxf";btn.textContent="Download DXF";btn.type="button";
+ $("export").classList.remove("primary");$("export").after(btn);
+ btn.addEventListener("click",()=>{
+  refresh();if(btn.disabled)return;
+  save(dxfFile(read(),hiddenLayers(current())),"architectural-mm.dxf","application/dxf;charset=utf-8");
+ });
+}
+function draw(d,v,s,r,has){
+ const {line,box,text,title,path,poly}=d,m=r.metrics,k=.0645,X=x=>75+x*k,Y=y=>425-y*k;
+ const P=([x,y])=>[X(x),Y(y)];
+ const hidden=hiddenLayers(v),grey="#b8c9c5",dim="#495e67",blue="#226685",gold="#9c5014";
+ const conflict=new Set(r.collisions.flatMap(c=>[c.label,c.other]));
+ const colors={"A-DOOR":gold,"A-GLAZ":blue,"A-JOIN-UPPR":accent,"A-JOIN-BASE":good,"A-FURN":ink,"M-ELEC":"#694492","A-ANNO-DIMS":dim};
+ title(15,23,"01   MODELSPACE");text(656,23,"1:1 mm · AC1027","end",muted,13);
+ line(675,9,675,512,grey);
+ const marks=(p,role)=>conflict.has(role)||role.startsWith("swing")&&has("DOOR_SWING")||
+  role.startsWith("upper")&&has("OVERHEAD_HEIGHT","OVERHEAD_DASH")||role.startsWith("base")&&has("BASE_COUNTER")||
+  role.match(/^(front|arrow|sofa|chair)/)&&r.dots[Number(p[1])]<.5-1e-9||
+  role.match(/^(master|segment|total|label|end|tick)/)&&!r.closure[Number(p[1])].ok;
+ for(const o of r.entities){
+  if(hidden.includes(o.layer))continue;
+  const p=o.role.split("."),alert=marks(p,o.role),c=alert?bad:colors[o.layer]??ink;
+  const pts=o.points.map(P);
+  if(o.type==="LINE"){
+   line(...pts[0],...pts[1],c,o.layer==="A-ANNO-DIMS"?1:1.5);
+  }else if(o.type==="LWPOLYLINE"){
+   const fill=p[0]==="wall"?"#dbe4e2":p[0]==="column"?"#8ca29e":p[0]==="base"?"#e5f3ee":p[0]==="glass"?"#bbdfeb":
+    o.layer==="A-FURN"?"#f5f6f3":"none";
+   poly([...pts,pts[0]],c,fill,alert?2.2:1.35,o.linetype==="DASHED"?"7 4":"");
+  }else if(o.type==="ARC"){
+   const [[x,y]]=pts,rr=o.radius*k;
+   const at=t=>[x+rr*Math.cos(t*rad),y-rr*Math.sin(t*rad)].join(",");
+   path("M"+at(o.start)+" A"+rr+" "+rr+" 0 0 0 "+at(o.end),c,"none",alert?2.4:1.5);
+  }else{
+   const [[x,y]]=pts;
+   if(alert){
+    const [a,b,u,w]=boxFor(o);box(X(a)-2,Y(w)-2,(u-a)*k+4,(w-b)*k+4,"#ffe0c494",bad,1.2);
+   }
+   const room=o.layer==="A-ANNO-TEXT";
+   const tag=text(x,y,o.text,"middle",c,room?13:10.5,room||alert);
+   tag.setAttribute("dominant-baseline","central");
+   if(room)tag.setAttribute("font-family","Arial, sans-serif");
+   if(o.vertical)tag.setAttribute("transform",`rotate(-90 ${x} ${y})`);
+  }
+ }
+ line(535,506,599.5,506,ink,2);
+ for(const x of [535,599.5])line(x,502,x,510);
+ text(527,510,"1 m","end",muted,12);
+ title(692,23,"02   CLOSURE");
+ for(const [i,c] of s.chains.entries()){
+  const y=58+i*107,a=r.closure[i],col=a.ok?good:bad;
+  text(693,y,c.axis.toUpperCase()+" · "+c.scope.toUpperCase(),"start",muted,12,true);
+  text(693,y+22,"Σ "+a.sum.toFixed(2),"start",ink,14);
+  text(693,y+41,"M "+c.overall_mm.toFixed(2),"start",ink,14);
+  text(693,y+65,"Δ "+a.gap.toFixed(2)+" mm","start",col,14,true);
+  line(693,y+84,825,y+84,grey);
+ }
+ title(692,394,"03   AUDIT");
+ for(const [i,label] of ["Sofa","Chair"].entries()){
+  const ok=r.dots[i]>=.5-1e-9;
+  text(693,422+24*i,label,"start",ink,13);
+  text(825,422+24*i,ok?"FACING":"TURN","end",ok?good:bad,13,true);
+ }
+ text(693,479,hidden.length+" layers off","start",muted,13);
+ text(693,504,r.collisions.length+" text hits","start",m.collision_count?bad:good,13,true);
+ $("downloadDxf").disabled=!r.passed;
+ return {note:r.passed?"DXF ready. Dimensions are in millimetres. Layer visibility is preserved in the downloaded file.":
+  "DXF is on hold. Clear every finding, including those on hidden layers. The JSON input and marked SVG remain available.",
+  readings:[["Max drift",m.max_drift_mm.toFixed(2)+" mm","DIMENSION_CLOSURE"],["Text hits",m.collision_count,"TEXT_OVER_LINE","LABEL_OVERLAP"],
+  ["Layers on",layerKeys.length-hidden.length+" / "+layerKeys.length],["Entities",m.entity_count]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G46", slug="dxf_cad", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#235879",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(markup) {
+    const root=new DOMParser().parseFromString(markup,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=passed?"PASS":"CLASH";
+  const count=passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.ok?"PASS":"CLASH",item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

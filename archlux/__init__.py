@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.2.0)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.3.0)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 45 hard code gates
-(``G1–G45``):
+interactive delivery through composable modules and 48 hard code gates
+(``G1–G48``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -64,17 +64,28 @@ interactive delivery through composable modules and 45 hard code gates
 36.  ``archlux.tropical_hvac_qa`` — Tropical load, throw and condensate design (G43).
 37.  ``archlux.acoustics_rt60_qa`` — Six-band room decay and speech privacy (G44).
 38.  ``archlux.project_cockpit`` — Multi-room pre-construction readiness (G45).
+39.  ``archlux.dxf_architectural`` — Millimetre CAD and drawing readback (G46).
+40.  ``archlux.electrical_db_schedule`` — Phase balance and circuit protection (G47).
+41.  ``archlux.equatorial_daylight`` — Solar patches and workplane illuminance (G48).
 """
 
 from __future__ import annotations
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
+from .dxf_architectural import (
+    audit_architectural_dxf, compile_architectural_dxf, demo_dxf_spec,
+    parse_architectural_dxf, plan_to_dxf_spec, render_architectural_dxf,
+)
+from .electrical_db_schedule import (
+    audit_electrical_db, compile_db_schedule, demo_electrical_db_spec, render_db_csv, render_db_svg,
+    voltage_drop_pct,
+)
+from .equatorial_daylight import (
+    audit_equatorial_daylight, demo_daylight_spec, lightwell_efficiency, solar_position,
+)
 from .tropical_hvac_qa import audit_tropical_hvac, demo_tropical_hvac_spec
 from .acoustics_rt60_qa import audit_acoustics, demo_acoustics_spec, composite_partition
-from .project_cockpit import (
-    PROJECT_PRESETS, audit_project, compile_project_audit, demo_project_manifest, render_readiness_html,
-)
 from .wetworks_takeoff_svg import (
     audit_wetworks_svg, audit_wetworks_takeoff, compile_wetworks_takeoff,
     demo_wetworks_spec, render_wetworks_html, render_wetworks_svg,
@@ -90,23 +101,39 @@ from .subcon_fourview_svg import (
     audit_shop_sheet, compile_shop_sheet, demo_shop_sheet_spec,
     render_shop_sheet_html, render_shop_sheet_svg,
 )
-from .lint_gate import (
-    lint_tropical_hvac_qa, lint_acoustics_rt60_qa, lint_project_readiness,
-    lint_kitchen_joinery_qa, lint_maquette_printability, lint_wet_area_qa,
-    lint_wardrobe_joinery_qa, lint_ceiling_cove_qa, lint_shop_sheet,
-    lint_wetworks_takeoff, lint_facade_stair_ubbl_qa, lint_cctv_poe_layout, lint_entrance_gate_qa,
-)
-from .maquette_stl import (
-    PRINTER_PROFILES,
-    PrinterProfile,
-    tile_storey_maquette,
-    check_maquette_printability,
-    compile_maquette_stl,
-    verify_watertight_stl,
-)
+
+# Keep stdlib-only drafting usable without importing the numerical render or
+# mesh stack. Public convenience names still resolve to their original objects.
+def __getattr__(name):
+    from importlib import import_module
+
+    if name not in __all__:
+        raise AttributeError(name)
+    if name.startswith("lint_") and name != "lint_gate":
+        module = "lint_gate"
+    elif name in {"PRINTER_PROFILES", "PrinterProfile", "tile_storey_maquette", "check_maquette_printability",
+                  "compile_maquette_stl", "verify_watertight_stl"}:
+        module = "maquette_stl"
+    elif name in {"PROJECT_PRESETS", "audit_project", "compile_project_audit", "demo_project_manifest",
+                  "render_readiness_html"}:
+        module = "project_cockpit"
+    elif name in {"project_cockpit", "lint_gate", "maquette_stl"}:
+        return import_module("."+name, __name__)
+    else:
+        raise AttributeError(name)
+    value = getattr(import_module("."+module, __name__), name)
+    globals()[name] = value
+    return value
+
 
 __all__ = [
     "__version__",
+    "dxf_architectural", "audit_architectural_dxf", "compile_architectural_dxf", "demo_dxf_spec",
+    "parse_architectural_dxf", "plan_to_dxf_spec", "render_architectural_dxf", "lint_architectural_dxf",
+    "electrical_db_schedule", "audit_electrical_db", "compile_db_schedule", "demo_electrical_db_spec",
+    "render_db_csv", "render_db_svg", "lint_electrical_db", "voltage_drop_pct",
+    "equatorial_daylight", "audit_equatorial_daylight", "demo_daylight_spec", "lightwell_efficiency",
+    "solar_position", "lint_equatorial_daylight",
     "tropical_hvac_qa",
     "audit_tropical_hvac",
     "demo_tropical_hvac_spec",

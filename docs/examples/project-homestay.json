@@ -257,6 +257,546 @@
               "sill_mm": 900
             }
           ]
+        },
+        "G46": {
+          "walls": [
+            [
+              0,
+              0,
+              600,
+              150
+            ],
+            [
+              1500,
+              0,
+              9000,
+              150
+            ],
+            [
+              0,
+              150,
+              150,
+              5850
+            ],
+            [
+              8850,
+              150,
+              9000,
+              5850
+            ],
+            [
+              0,
+              5850,
+              1800,
+              6000
+            ],
+            [
+              4200,
+              5850,
+              9000,
+              6000
+            ],
+            [
+              5450,
+              150,
+              5600,
+              1700
+            ],
+            [
+              5450,
+              2900,
+              5600,
+              5850
+            ]
+          ],
+          "columns": [
+            [
+              150,
+              5500,
+              500,
+              5850
+            ],
+            [
+              8500,
+              150,
+              8850,
+              500
+            ]
+          ],
+          "glazing": [
+            [
+              1800,
+              5890,
+              4200,
+              5960
+            ]
+          ],
+          "doors": [
+            {
+              "hinge_mm": [
+                600,
+                150
+              ],
+              "latch_mm": [
+                1500,
+                150
+              ],
+              "sweep_deg": 90
+            }
+          ],
+          "joinery": [
+            {
+              "kind": "base",
+              "bounds_mm": [
+                5700,
+                5250,
+                8800,
+                5850
+              ],
+              "bottom_mm": 0,
+              "height_mm": 850
+            },
+            {
+              "kind": "upper",
+              "bounds_mm": [
+                5700,
+                5500,
+                8800,
+                5850
+              ],
+              "bottom_mm": 1450,
+              "height_mm": 800,
+              "linetype": "DASHED"
+            }
+          ],
+          "fixtures": [
+            {
+              "kind": "table",
+              "bounds_mm": [
+                2250,
+                2750,
+                3450,
+                3450
+              ]
+            },
+            {
+              "kind": "sink",
+              "bounds_mm": [
+                5950,
+                5330,
+                6700,
+                5780
+              ]
+            },
+            {
+              "kind": "hob",
+              "bounds_mm": [
+                7700,
+                5330,
+                8500,
+                5780
+              ]
+            }
+          ],
+          "seats": [
+            {
+              "kind": "sofa",
+              "bounds_mm": [
+                1800,
+                1400,
+                3900,
+                2300
+              ],
+              "front_deg": 90,
+              "focus": 0
+            },
+            {
+              "kind": "chair",
+              "bounds_mm": [
+                4075,
+                2725,
+                4825,
+                3475
+              ],
+              "front_deg": 180,
+              "focus": 0
+            }
+          ],
+          "electrical_mm": [
+            [
+              450,
+              2050
+            ],
+            [
+              8630,
+              3050
+            ],
+            [
+              6890,
+              5110
+            ]
+          ],
+          "rooms": [
+            {
+              "kind": "living",
+              "at_mm": [
+                2850,
+                4500
+              ],
+              "height_mm": 160
+            },
+            {
+              "kind": "kitchen",
+              "at_mm": [
+                7150,
+                3600
+              ],
+              "height_mm": 160
+            }
+          ],
+          "chains": [
+            {
+              "axis": "x",
+              "scope": "exterior",
+              "start_mm": 0,
+              "baseline_mm": -360,
+              "side": -1,
+              "segments_mm": [
+                600,
+                900,
+                3950,
+                3550
+              ],
+              "overall_mm": 9000
+            },
+            {
+              "axis": "y",
+              "scope": "exterior",
+              "start_mm": 0,
+              "baseline_mm": -360,
+              "side": -1,
+              "segments_mm": [
+                1700,
+                1200,
+                3100
+              ],
+              "overall_mm": 6000
+            },
+            {
+              "axis": "x",
+              "scope": "interior",
+              "start_mm": 5700,
+              "baseline_mm": 4700,
+              "side": -1,
+              "segments_mm": [
+                1200,
+                700,
+                1200
+              ],
+              "overall_mm": 3100
+            }
+          ]
+        },
+        "G47": {
+          "supply": "tpn_100",
+          "use": "residential",
+          "ambient_c": 35,
+          "enclosure_ways": 72,
+          "isolator_a": 100,
+          "isolator_poles": 4,
+          "busbar_a": 125,
+          "spd_type": 2,
+          "spd_poles": 4,
+          "max_imbalance_pct": 12,
+          "upstream_drop_pct": 0.5,
+          "rccbs": [],
+          "circuits": [
+            {
+              "kind": "lighting",
+              "watts": 460,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 6,
+              "area_mm2": 1.5,
+              "length_m": 23,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "lighting",
+              "watts": 690,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 10,
+              "area_mm2": 1.5,
+              "length_m": 25,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "sockets",
+              "watts": 1380,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 2.5,
+              "length_m": 22,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "sockets",
+              "watts": 1150,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 2.5,
+              "length_m": 16,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "sockets",
+              "watts": 1840,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 2.5,
+              "length_m": 24,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "splash_socket",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "power",
+              "watts": 1610,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 2.5,
+              "length_m": 17,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "cooling",
+              "watts": 1610,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 2.5,
+              "length_m": 18,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "cooling",
+              "watts": 1840,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 2.5,
+              "length_m": 20,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "cooling",
+              "watts": 1380,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 2.5,
+              "length_m": 19,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "pump",
+              "watts": 690,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 10,
+              "area_mm2": 2.5,
+              "length_m": 22,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "wet",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 10,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "cooking",
+              "watts": 3450,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 20,
+              "area_mm2": 4,
+              "length_m": 16,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "instant_heater",
+              "watts": 3450,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 20,
+              "area_mm2": 4,
+              "length_m": 18,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "bath",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 10,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "storage_heater",
+              "watts": 2300,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 2.5,
+              "length_m": 11,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "bath",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 10,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "lighting",
+              "watts": 460,
+              "phases": 1,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 6,
+              "area_mm2": 1.5,
+              "length_m": 27,
+              "insulation": "pvc",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 0
+            },
+            {
+              "kind": "ev_11",
+              "watts": 11000,
+              "phases": 3,
+              "phase": 0,
+              "power_factor": 1,
+              "breaker_a": 16,
+              "area_mm2": 6,
+              "length_m": 31,
+              "insulation": "xlpe",
+              "installation": "conduit",
+              "group_factor": 1,
+              "zone": "general",
+              "rccb": null,
+              "rcd_type": "A",
+              "rcd_ma": 30,
+              "dedicated": true,
+              "dc_detection_ma": 6
+            }
+          ]
         }
       }
     },
@@ -1211,6 +1751,76 @@
             "handle_projection_mm": 28
           },
           "obstacles": []
+        },
+        "G48": {
+          "room": {
+            "width_mm": 5400,
+            "length_mm": 4600,
+            "height_mm": 3000,
+            "workplane_mm": 750,
+            "target_lux": 200,
+            "wall_reflectance": 0.6,
+            "floor_reflectance": 0.32
+          },
+          "location": {
+            "latitude_deg": 1.5,
+            "longitude_deg": 103.75,
+            "utc_offset_h": 8,
+            "year": 2026,
+            "month": 4,
+            "day": 21,
+            "hour": 15.5,
+            "time_basis": "solar"
+          },
+          "sky": {
+            "diffuse_horizontal_lux": 14500,
+            "direct_normal_lux": 78000
+          },
+          "windows": [
+            {
+              "face": "W",
+              "offset_mm": 650,
+              "width_mm": 2700,
+              "sill_mm": 800,
+              "head_mm": 2500,
+              "overhang_mm": 1600,
+              "gap_mm": 150,
+              "glass": "low_e",
+              "sheer": false
+            }
+          ],
+          "skylights": [
+            {
+              "bounds_mm": [
+                2700,
+                1900,
+                4400,
+                3400
+              ],
+              "depth_mm": 600,
+              "well_reflectance": 0.68,
+              "glass": "low_e"
+            }
+          ],
+          "targets": [
+            {
+              "kind": "monitor",
+              "position_mm": [
+                1600,
+                1650,
+                1100
+              ],
+              "azimuth_deg": 270
+            },
+            {
+              "kind": "pillow",
+              "position_mm": [
+                4300,
+                3800,
+                650
+              ]
+            }
+          ]
         }
       }
     },

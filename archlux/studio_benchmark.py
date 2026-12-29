@@ -23,10 +23,9 @@ EXR renders (``--exr-dir``).
 from __future__ import annotations
 
 import hashlib
-import json
 import struct
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -561,6 +560,20 @@ def run_landed_site_benchmark(specs: dict | None = None) -> dict[str, Any]:
     return _fixture_benchmark(fixtures, specs)
 
 
+def run_design_suite_benchmark(specs: dict | None = None) -> dict[str, Any]:
+    """Run the G46–G48 CAD readback, board schedule and daylight fixtures."""
+    from archlux import (
+        demo_dxf_spec, demo_electrical_db_spec, demo_daylight_spec,
+        lint_architectural_dxf, lint_electrical_db, lint_equatorial_daylight,
+    )
+
+    return _fixture_benchmark({
+        "dxf_cad": (demo_dxf_spec, lint_architectural_dxf),
+        "db_panel": (demo_electrical_db_spec, lint_electrical_db),
+        "daylight_glare": (demo_daylight_spec, lint_equatorial_daylight),
+    }, specs)
+
+
 def _fixture_benchmark(fixtures, specs) -> dict[str, Any]:
     if specs is not None and (not isinstance(specs, dict) or specs.keys() - fixtures.keys()):
         raise ValueError("Unknown construction benchmark fixtures")
@@ -587,6 +600,8 @@ def run_multi_scene_benchmark(
     craft_specs: dict | None = None,
     with_landed_suite: bool = False,
     landed_specs: dict | None = None,
+    with_design_suite: bool = False,
+    design_specs: dict | None = None,
     optics_preset: str = "architectural_fullframe",
     out_dir: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -682,6 +697,7 @@ def run_multi_scene_benchmark(
         }
 
     landed = run_landed_site_benchmark(landed_specs) if with_landed_suite or landed_specs is not None else None
+    design = run_design_suite_benchmark(design_specs) if with_design_suite or design_specs is not None else None
     craft = run_craft_suite_benchmark(craft_specs) if with_craft_suite or craft_specs is not None else None
     all_ok = (
         g21_pass_count == n
@@ -690,11 +706,13 @@ def run_multi_scene_benchmark(
         and (not with_sequence_coherence or g32_passed)
         and (craft is None or craft["all_passed"])
         and (landed is None or landed["all_passed"])
+        and (design is None or design["all_passed"])
     )
     return {
         "benchmark_version": __version__,
         "with_craft_suite": craft is not None,
         "with_landed_suite": landed is not None,
+        "with_design_suite": design is not None,
         "source_mode": source_mode,
         "scene_count": n,
         "with_optics": bool(with_optics),
@@ -709,6 +727,7 @@ def run_multi_scene_benchmark(
             "g32_coherence_passed": bool(g32_passed) if with_sequence_coherence else None,
             "g35_g38_passed": f"{craft['passed_count']}/4" if craft else None,
             "g39_g42_passed": f"{landed['passed_count']}/4" if landed else None,
+            "g46_g48_passed": f"{design['passed_count']}/3" if design else None,
             "gates_passed_before": f"{before_pass_count}/{n}",
             "gates_passed_after": f"{after_pass_count}/{n}",
             "violations_before": total_before_violations,
@@ -718,6 +737,7 @@ def run_multi_scene_benchmark(
         "sequence_coherence": coherence_payload,
         "craft_suite": craft,
         "landed_suite": landed,
+        "design_suite": design,
         "scenes": results,
     }
 
@@ -755,7 +775,8 @@ def format_benchmark_markdown(report: dict[str, Any]) -> str:
             f"**{s['after']['total_score']:.2f}** | `{sign}{delta:.2f}` | "
             f"`{b_v} fail` -> **`{a_v} fail`** | `{g_str}` | `{wood_lift:.2f}x` |"
         )
-    for key, title in (("craft_suite", "Construction checks"), ("landed_suite", "Landed site checks")):
+    for key, title in (("craft_suite", "Construction checks"), ("landed_suite", "Landed site checks"),
+                       ("design_suite", "Drafting, electrical and daylight checks")):
         if not report.get(key):
             continue
         lines.extend(["", "## "+title, "", "| Gate | Result | Findings |", "| --- | --- | --- |"])

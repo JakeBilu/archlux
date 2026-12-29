@@ -37,9 +37,9 @@ def row(report, code):
 
 
 @pytest.mark.parametrize("preset,status,spaces,passes,warns,holds,checks", [
-    ("semi-d", "PASS", 6, 13, 0, 0, 218),
-    ("commercial", "WARN", 6, 12, 1, 0, 219),
-    ("homestay", "HOLD", 10, 10, 0, 3, 293),
+    ("semi-d", "PASS", 6, 16, 0, 0, 328),
+    ("commercial", "WARN", 6, 15, 1, 0, 329),
+    ("homestay", "HOLD", 10, 13, 0, 3, 403),
 ])
 def test_whole_project_score_uses_worst_room_per_gate(preset, status, spaces, passes, warns, holds, checks):
     s = demo_project_manifest(preset)
@@ -48,10 +48,10 @@ def test_whole_project_score_uses_worst_room_per_gate(preset, status, spaces, pa
     assert r == audit_project(s) and s == before
     assert r["project"] == PROJECT_PRESETS[preset] and r["version"] == __version__
     assert r["status"] == status and r["passed"] == (status != "HOLD")
-    assert r["metrics"] == dict(room_count=spaces, gates_run=13, check_count=checks,
-                                score_pct=100*(passes+warns/2)/13,
+    assert r["metrics"] == dict(room_count=spaces, gates_run=16, check_count=checks,
+                                score_pct=100*(passes+warns/2)/16,
                                 counts={"PASS": passes, "WARN": warns, "HOLD": holds, "NA": 0})
-    assert [c["gate"] for c in r["matrix"]] == [f"G{i}" for i in range(33, 46)]
+    assert [c["gate"] for c in r["matrix"]] == [f"G{i}" for i in range(33, 49)]
     assert len(r["checks"]) == sum(len(c["results"]) for c in r["matrix"])
     assert row(r, "G33")["results"][0]["evidence"] == ("2 tiles" if preset == "commercial" else "4 tiles")
     assert row(r, "G38")["results"][0]["evidence"] == "0 collisions"
@@ -73,9 +73,9 @@ def test_scope_excludes_omitted_disciplines_and_warn_counts_half():
     r = audit_room(room)
     assert r["project"] == "Measured project"
     assert r["status"] == "WARN" and r["passed"]
-    assert r["metrics"]["score_pct"] == 50 and r["metrics"]["counts"]["NA"] == 12
+    assert r["metrics"]["score_pct"] == 50 and r["metrics"]["counts"]["NA"] == 15
     assert row(r, "G45")["status"] == "NA"
-    assert render_readiness_html(r).count("Outside the declared scope") == 12
+    assert render_readiness_html(r).count("Outside the declared scope") == 15
     room["gates"]["G35"]["threshold_mm"] = 15
     r = audit_room(room)
     assert not r["passed"] and r["metrics"]["score_pct"] == 0
@@ -223,7 +223,7 @@ def test_portable_reports_escape_content_and_reject_path_aliases(tmp_path):
     assert not r["passed"] and json.loads(out.read_text()) == r
     html = page.read_text()
     assert html == render_readiness_html(r)+"\n"
-    assert html.count('<th scope="row">') == 13 and "76.9%" in html
+    assert html.count('<th scope="row">') == 16 and "81.2%" in html
     assert all(code in html for code in codes(r))
     assert "@page{size:A4" in html and "tabular-nums" in html and "NA means" in html
     assert not re.search(r"<script|https?://|@import|<link", html, re.I)
@@ -389,3 +389,28 @@ async function run(states,artifact="37"){
 })().catch(e=>{console.error(e);process.exitCode=1;});
 """
     subprocess.run(["node", "-"], input=exercise, text=True, check=True, timeout=10)
+
+
+def test_drafting_board_and_sunlight_issues_roll_up_independently():
+    s = demo_project_manifest()
+    site = s["rooms"][0]["gates"]
+    site["G46"]["chains"][0]["overall_mm"] = 8999.9
+    site["G47"]["enclosure_ways"] = 36
+    s["rooms"][5]["gates"]["G48"]["windows"][0]["overhang_mm"] = 0
+    r = audit_project(s)
+    assert {"DIMENSION_CLOSURE", "SPARE_WAYS", "GLARE_HOTSPOT"} <= codes(r)
+    assert all(row(r, key)["status"] == "HOLD" for key in ("G46", "G47", "G48"))
+    assert row(r, "G45")["status"] == "PASS"
+    assert r["status"] == "HOLD" and r["metrics"]["score_pct"] == 81.25
+    assert all(name in render_readiness_html(r) for name in ("CAD drafting", "Electrical board", "Daylight and glare"))
+
+
+def test_daylight_registered_against_the_shared_acoustic_or_thermal_envelope():
+    room = demo_project_manifest()["rooms"][5]
+    room["gates"]["G48"]["room"]["length_mm"] += 1
+    for ref in ("G43", "G44"):
+        r = audit_room(room)
+        assert codes(r) == {"DAYLIGHT_ENVELOPE"}
+        assert ref+" / G48" in r["violations"][0]["target"]
+        room["gates"].pop(ref)
+    assert row(audit_room(room), "G45")["status"] == "NA"

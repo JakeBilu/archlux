@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Phase balance, protective devices and voltage drop. Inspect dimensioned sections and export measurements for ArchLux G47 entirely offline.">
+<title>Distribution board · G47 | ArchLux v1.3.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#126456; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:2.8rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.3.0</span><a href="dxf_cad_lab.html">CAD</a> <a href="daylight_glare_lab.html">Daylight</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G47 / Construction checks</p><h1 tabindex="-1" id="title">Distribution board</h1><p class="sub">Phase balance, protective devices and voltage drop</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G47</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Maximum demand and DIN rails</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Maximum demand and DIN rails" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G47 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "supply": "tpn_60",
+  "use": "residential",
+  "ambient_c": 35,
+  "enclosure_ways": 54,
+  "isolator_a": 100,
+  "isolator_poles": 4,
+  "busbar_a": 125,
+  "spd_type": 2,
+  "spd_poles": 4,
+  "max_imbalance_pct": 12,
+  "upstream_drop_pct": 0.5,
+  "rccbs": [],
+  "circuits": [
+    {
+      "kind": "lighting",
+      "watts": 460,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 6,
+      "area_mm2": 1.5,
+      "length_m": 23,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "lighting",
+      "watts": 690,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 10,
+      "area_mm2": 1.5,
+      "length_m": 25,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "sockets",
+      "watts": 1380,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 2.5,
+      "length_m": 22,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "sockets",
+      "watts": 1150,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 2.5,
+      "length_m": 16,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "sockets",
+      "watts": 1840,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 2.5,
+      "length_m": 24,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "splash_socket",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "power",
+      "watts": 1610,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 2.5,
+      "length_m": 17,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "cooling",
+      "watts": 1610,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 2.5,
+      "length_m": 18,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "cooling",
+      "watts": 1840,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 2.5,
+      "length_m": 20,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "cooling",
+      "watts": 1380,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 2.5,
+      "length_m": 19,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "pump",
+      "watts": 690,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 10,
+      "area_mm2": 2.5,
+      "length_m": 22,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "wet",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 10,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "cooking",
+      "watts": 3450,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 20,
+      "area_mm2": 4,
+      "length_m": 16,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "instant_heater",
+      "watts": 3450,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 20,
+      "area_mm2": 4,
+      "length_m": 18,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "bath",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 10,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "storage_heater",
+      "watts": 2300,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 2.5,
+      "length_m": 11,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "bath",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 10,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "lighting",
+      "watts": 460,
+      "phases": 1,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 6,
+      "area_mm2": 1.5,
+      "length_m": 27,
+      "insulation": "pvc",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 0
+    },
+    {
+      "kind": "ev_11",
+      "watts": 11000,
+      "phases": 3,
+      "phase": 0,
+      "power_factor": 1,
+      "breaker_a": 16,
+      "area_mm2": 6,
+      "length_m": 31,
+      "insulation": "xlpe",
+      "installation": "conduit",
+      "group_factor": 1,
+      "zone": "general",
+      "rccb": null,
+      "rcd_type": "A",
+      "rcd_ma": 30,
+      "dedicated": true,
+      "dc_detection_ma": 6
+    }
+  ]
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const supplies={"single_63":[1,63],"single_100":[1,100],"tpn_60":[3,60],"tpn_100":[3,100]};
+const enclosures=[18,24,36,54,72];
+const areas=[1.5,2.5,4,6,10,16,25];
+const ampacity={"pvc":{"1":[16.5,23,30,38,52,69,90],"3":[15,20,27,34,46,62,80]},"xlpe":{"1":[22,30,40,51,69,91,119],"3":[19.5,26,35,44,60,80,105]}};
+const temperatures=[25,30,35,40,45,50,55,60];
+const correction={"pvc":[1.06,1.0,0.94,0.87,0.79,0.71,0.61,0.5],"xlpe":[1.04,1.0,0.96,0.91,0.87,0.82,0.76,0.71]};
+const ev={"ev_7":[1,7000,32],"ev_11":[3,11000,16],"ev_22":[3,22000,32]};
+const csvFields=["Circuit","Service","Phase","W","Ib_A","MD_A","Breaker_A","Iz_A","Copper_mm2","Insulation","Run_m","Drop_pct","Limit_pct","RCD","Trip_mA","Protection","Ways","Result","Rail","First_way","Last_way","EV_DC_mA","EV_dedicated","Min_Cu_mm2","Board_result"];
+const copy={
+ heading:"Read the phase and rail schedule",
+ info:"The pale bar represents connected current. The solid bar is diversified demand. Each phase includes all its three-phase poles. Circuits sort by current, then exchange positions to reduce overload and phase spread. Open the circuit register for individual cable checks.",
+ limits:"A coordination study only. Confirm the incoming supply, actual cable routing and grouping, earthing, fault levels and manufacturer data with a competent electrical designer. The commercial example assumes simultaneous operation.",
+ pass:"The board has the required spare modules. Demand, balance, circuit protection and voltage drops meet the selected checks."
+};
+const options=(arr,unit="")=>arr.map(v=>[v,String(v)+unit]);
+const groups=[
+ ["Incomer and enclosure",true,[
+  ["supply","Supply","tpn_60",[["tpn_60","3 phase · 60 A"],["tpn_100","3 phase · 100 A"],["single_63","1 phase · 63 A"],["single_100","1 phase · 100 A"]]],
+  ["ways","Enclosure",54,options(enclosures," ways")],
+  ["size","Schedule","house",[["compact","Compact · 4 circuits"],["house","House · 15 circuits"],["extended","Extended · 21 circuits"]]],
+  ["use","Diversity basis","residential",[["residential","Household"],["commercial","Commercial · full load"]]],
+  ["balance","Maximum phase spread",12,[10,15,1],"%"],
+  ["pinned","Pin 1P circuits to L1",false],
+  ["scheme","Protection","rcbo",[["rcbo","Individual RCBOs"],["split","RCCB bus + dedicated RCBOs"]]]
+ ]],
+ ["EV charging point",true,[
+  ["charger","Charger","ev_11",[["ev_7","7 kW · 32 A · 1P"],["ev_11","11 kW · 16 A · 3P"],["ev_22","22 kW · 32 A · 3P"]]],
+  ["trip","EV RCD","A",[["A","Type A"],["B","Type B"],["AC","Type AC"],["none","Absent"]]],
+  ["dc","Built-in 6 mA RDC-DD",true],
+  ["ma","EV sensitivity",30,options([10,30,100]," mA")],
+  ["separate","Dedicated EV circuit",true],
+  ["breaker","Breaker",16,options([10,16,20,25,32,40,50,63]," A")],
+  ["cable","Copper section",6,options(areas," mm²")],
+  ["run","One-way EV run",31,[3,125,1],"m"],
+  ["ins","Insulation","xlpe",[["pvc","PVC"],["xlpe","XLPE"]]],
+  ["method","B2 routing","conduit",[["conduit","Conduit"],["trunking","Trunking"]]]
+ ]],
+ ["Protection and installation",false,[
+  ["ambient","Ambient temperature",35,[25,60,5],"°C"],
+  ["grouping","EV grouping factor",1,[.5,1,.05],""],
+  ["feeder","Upstream drop",.5,[0,4,.1],"%"],
+  ["isolator","Main isolator",100,options([40,63,100,125]," A")],
+  ["busbar","Busbar rating",125,options([60,80,100,125,160]," A")],
+  ["spd","Type 2 surge device",true],
+  ["bath","Wet-zone sensitivity",10,options([10,30,100]," mA")],
+  ["lights","First lighting run",23,[5,180,1],"m"]
+ ]]
+];
+const faults={ways:36,pinned:true,charger:"ev_22",trip:"A",dc:false,breaker:32,cable:4,run:95,ins:"pvc",bath:30,ambient:40};
+function measurements(base,v){
+ const s=structuredClone(base),[n]=supplies[v.supply];
+ Object.assign(s,{supply:v.supply,use:v.use,enclosure_ways:v.ways,max_imbalance_pct:v.balance,ambient_c:v.ambient,
+  upstream_drop_pct:v.feeder,isolator_a:v.isolator,isolator_poles:n+1,busbar_a:v.busbar,spd_poles:v.spd?n+1:0,spd_type:v.spd?2:0});
+ const charge=s.circuits.pop(),[p,watts]=ev[v.charger];
+ if(v.size==="compact")s.circuits=s.circuits.slice(0,3);
+ if(v.size==="extended")s.circuits.push(...s.circuits.slice(0,6).map(c=>structuredClone(c)));
+ s.circuits[0].length_m=v.lights;
+ if(v.scheme==="split")s.rccbs=[{poles:n+1,rcd_type:"A",rcd_ma:30,rated_a:100}];
+ for(const c of s.circuits){
+  if(["wet","bath","pool"].includes(c.zone))c.rcd_ma=v.bath;
+  else if(v.scheme==="split")c.rccb=0;
+  if(v.pinned)c.phase=1;
+ }
+ Object.assign(charge,{kind:v.charger,phases:p,watts,area_mm2:v.cable,length_m:v.run,insulation:v.ins,
+  installation:v.method,breaker_a:v.breaker,group_factor:v.grouping,rcd_type:v.trip,rcd_ma:v.ma,
+  dedicated:v.separate,dc_detection_ma:v.dc?6:0});
+ s.circuits.push(charge);
+ return s;
+}
+const sum=values=>values.reduce((a,b)=>a+b,0);
+const pad=i=>String(i+1).padStart(2,"0");
+function demand(rows,ids,use){
+ const grouped={},values={};
+ for(const i of ids){
+  const r=rows[i];values[i]=r.ib_a;
+  (grouped[r.kind]??=[]).push(i);
+ }
+ if(use==="commercial"){
+  for(const i of ids)values[i]*=rows[i].utilisation;
+  return values;
+ }
+ for(const [kind,members] of Object.entries(grouped)){
+  if(kind==="lighting"){for(const i of members)values[i]*=.66;}
+  else if(kind==="power"||kind==="cooking"){
+   const total=sum(members.map(i=>values[i]-5*rows[i].control_socket));
+   const md=Math.min(total,10)+Math.max(0,total-10)*(kind==="power"?.5:.3);
+   for(const i of members){
+    const socket=5*rows[i].control_socket;
+    values[i]=(values[i]-socket)*md/total+socket;
+   }
+  }else if(kind==="sockets"||kind==="instant_heater"){
+   const ordered=members.slice().sort((a,b)=>values[b]-values[a]||a-b);
+   for(const i of ordered.slice(kind==="sockets"?1:2))values[i]*=kind==="sockets"?.4:.25;
+  }
+ }
+ return values;
+}
+function better(a,b){
+ for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]<b[i];
+ return false;
+}
+function assign(rows,phases,use,main,busbar,limit){
+ let sets=Array.from({length:phases},()=>[]);const free=[],cache=new Map();
+ for(const [i,r] of rows.entries()){
+  if(r.phases===3)sets.forEach(g=>g.push(i));
+  else if(r.lock)sets[r.lock-1].push(i);
+  else free.push(i);
+ }
+ const loads=g=>{
+  const ids=g.slice().sort((a,b)=>a-b),key=ids.join(",");
+  if(!cache.has(key))cache.set(key,[sum(Object.values(demand(rows,ids,use))),sum(ids.map(i=>rows[i].ib_a))]);
+  return cache.get(key);
+ };
+ for(const i of free.slice().sort((a,b)=>rows[b].ib_a-rows[a].ib_a||a-b)){
+  let smallest=0;
+  sets.forEach((g,p)=>{if(better(loads(g),loads(sets[smallest])))smallest=p;});
+  sets[smallest].push(i);
+ }
+ function score(list){
+  const pairs=list.map(loads),md=pairs.map(p=>p[0]),full=pairs.map(p=>p[1]),high=Math.max(...md);
+  const spread=100*(high-Math.min(...md))*phases/sum(md);
+  return [Math.max(0,high-main)+Math.max(0,Math.max(...full)-busbar),Math.max(0,spread-limit),
+    high,spread,Math.max(...full)-Math.min(...full)].map(n=>Math.floor(n*1e6+.5));
+ }
+ let best=score(sets);
+ for(let pass=0;phases>1&&pass<Math.min(free.length,12);pass++){
+  let replacement=null;
+  const phase={};sets.forEach((g,p)=>g.forEach(i=>phase[i]=p));
+  for(const [j,i] of free.entries()){
+   const a=phase[i],dest=sets.map((_,p)=>[p,null]).concat(free.slice(j+1).map(k=>[phase[k],k]));
+   for(const [b,k] of dest){
+    if(a===b)continue;
+    const trial=sets.map(g=>g.slice());
+    trial[a].splice(trial[a].indexOf(i),1);trial[b].push(i);
+    if(k!==null){trial[b].splice(trial[b].indexOf(k),1);trial[a].push(k);}
+    const rank=score(trial);
+    if(better(rank,best)){replacement=trial;best=rank;}
+   }
+  }
+  if(!replacement)break;
+  sets=replacement;
+ }
+ return sets.map(g=>g.sort((a,b)=>a-b));
+}
+function pack(items,ways){
+ const columns=ways===24?12:18,devices=[];
+ let cursor=0;
+ for(const [device,poles] of items){
+  const left=columns-cursor%columns;
+  if(left<poles)cursor+=left;
+  devices.push({device,poles,rail:Math.floor(cursor/columns)+1,first:cursor+1,last:cursor+poles});
+  cursor+=poles;
+ }
+ return {devices,end:cursor,columns};
+}
+
+function evaluate(s){
+ const {metrics:m,check,finish,checks}=audit(),[n,main]=supplies[s.supply],items=[];
+ const amps=x=>x.toFixed(2)+" A";
+ check("MAIN_SWITCH",s.isolator_a>=main,amps(s.isolator_a),"Review the main isolator rating.",["isolator"]);
+ check("ISOLATOR_POLES",s.isolator_poles===n+1,s.isolator_poles+" poles","Isolate all required poles.",["supply"]);
+ check("SURGE_PROTECTION",s.spd_type===2&&s.spd_poles===n+1,"Type "+s.spd_type,"Provide Type 2 surge protection.",["spd"]);
+ if(s.isolator_poles)items.push(["MAIN",s.isolator_poles]);
+ if(s.spd_poles)items.push(["SPD",s.spd_poles]);
+ for(const [j,bus] of s.rccbs.entries()){
+  const valid=s.circuits.some(c=>c.rccb===j)&&bus.poles===n+1&&bus.rcd_type!=="none"&&bus.rcd_ma>0&&bus.rated_a>=main;
+  check("RCCB_BUS",valid,bus.poles+"P · "+amps(bus.rated_a),"Size the split bus to the incomer.",["scheme"],"R"+pad(j));
+ }
+ const rows=s.circuits.map((c,i)=>{
+  const id="C"+pad(i),p=c.phases,pf=c.power_factor,isEV=c.kind in ev;
+  const protect=c.rccb===null?c:s.rccbs[c.rccb];
+  const ma=protect.rcd_ma,trip=protect.rcd_type,limit=["bath","pool","wet"].includes(c.zone)?10:30;
+  const service=ev[c.kind],breaker=c.breaker_a;
+  const ib=Math.max(c.watts/(p===1?230:Math.sqrt(3)*400)/pf,c.rated_a??0,isEV?service[2]:0)+(c.control_socket?5:0);
+  check("SUPPLY_PHASES",p<=n,p+"P","Choose a three-phase supply for three-phase loads.",["supply","charger"],id);
+  check("RESIDUAL_CURRENT",trip!=="none"&&ma>0&&ma<=limit,ma+" mA","Confirm the residual protection for this location.",isEV?["ma","trip"]:["bath"],id);
+  if(isEV){
+   check("EV_RATING",p===service[0]&&c.watts===service[1],c.watts+" W","Coordinate the EV profile.",["charger"],id);
+   check("EV_DC_PROTECTION",trip==="B"||trip==="A"&&c.dc_detection_ma>0&&c.dc_detection_ma<=6,trip+" · "+c.dc_detection_ma+" mA DC",
+     "Use Type B or Type A with verified built-in 6 mA DC detection.",["dc","trip"],id);
+   check("EV_DEDICATED",c.dedicated&&(c.rccb===null||s.circuits.filter(a=>a.rccb===c.rccb).length===1),
+     c.dedicated?"Dedicated":"Shared","Give the charging point an individual protected circuit.",["separate"],id);
+  }
+  const factor=correction[c.insulation][temperatures.findIndex(t=>t>=s.ambient_c)];
+  const iz=a=>ampacity[c.insulation][p][areas.indexOf(a)]*factor*c.group_factor;
+  const drop=a=>100*(p===1?2:Math.sqrt(3))*ib*c.length_m*(23.7*pf/a+.08*Math.sqrt(1-pf*pf))/1000/(p===1?230:400)+s.upstream_drop_pct;
+  const maxDrop=c.kind==="lighting"?3:5,capacity=iz(c.area_mm2),loss=drop(c.area_mm2);
+  const size=minimum(breaker,ib)?areas.find(a=>minimum(iz(a),breaker)&&drop(a)<=maxDrop+1e-9)??null:null;
+  check("BREAKER_LOAD",minimum(breaker,ib),amps(ib)+" / "+breaker+" A","Review Ib against the protective rating.",isEV?["breaker","charger"]:[],id);
+  check("CABLE_CAPACITY",minimum(capacity,breaker),amps(capacity),"Check the derated conductor capacity.",
+    isEV?["breaker","cable","ins","grouping","ambient"]:["ambient"],id);
+  check("VOLTAGE_DROP",loss<=maxDrop+1e-9,loss.toFixed(2)+"% / "+maxDrop+"%","Review the run, feeder and copper area.",
+    isEV?["feeder","run","cable"]:i===0?["feeder","lights"]:["feeder"],id);
+  return {id,kind:c.kind,watts:c.watts,phases:p,lock:c.phase,power_factor:pf,ib_a:ib,breaker_a:breaker,rccb:c.rccb,
+   rcd_type:trip,rcd_ma:ma,control_socket:Boolean(c.control_socket),utilisation:c.utilisation??1,
+   dc_detection_ma:isEV?c.dc_detection_ma:null,dedicated:isEV?c.dedicated:null,
+   length_m:c.length_m,area_mm2:c.area_mm2,insulation:c.insulation,installation:c.installation,
+   temperature_factor:factor,group_factor:c.group_factor,iz_a:capacity,drop_pct:loss,limit_pct:maxDrop,min_area_mm2:size,modules:p+Number(c.rccb===null)};
+ });
+ for(const group of [...s.rccbs.keys(),null]){
+  if(group!==null)items.push(["R"+pad(group),s.rccbs[group].poles]);
+  for(const r of rows)if(r.rccb===group)items.push([r.id,r.modules]);
+ }
+ const sets=assign(rows,n,s.use,main,s.busbar_a,s.max_imbalance_pct),currents=[],connected=[];
+ sets.forEach((ids,p)=>{
+  const values=demand(rows,ids,s.use);
+  currents.push(sum(Object.values(values)));connected.push(sum(ids.map(i=>rows[i].ib_a)));
+  for(const i of ids){rows[i].phase=rows[i].phases===3?"3P":"L"+(p+1);rows[i].md_a=values[i];}
+ });
+ const high=Math.max(...currents),spread=100*(high-Math.min(...currents))*n/sum(currents);
+ const kva=key=>sum(rows.map(r=>r[key]*(r.phases===1?230:Math.sqrt(3)*400)))/1000;
+ const apparent=kva("md_a");
+ check("MAIN_DEMAND",high<=main+1e-9,amps(high),"Review the largest phase and incoming rating.",["supply","size","pinned"]);
+ check("BUSBAR_RATING",minimum(s.busbar_a,Math.max(main,...connected)),amps(s.busbar_a),"Check the full connected load on each phase.",["busbar","pinned"]);
+ check("PHASE_IMBALANCE",spread<=s.max_imbalance_pct+1e-9,spread.toFixed(2)+"%","Release phase locks or review the load mix.",["pinned","balance","charger"]);
+ if(n===1)check("SINGLE_PHASE_MD",apparent<=12+1e-9,apparent.toFixed(2)+" kVA","Review the 12 kVA supply threshold with the utility.",["size","supply"]);
+ const ways=s.enclosure_ways,{devices,end,columns}=pack(items,ways),used=sum(items.map(item=>item[1])),spare=ways-used;
+ const recommended=enclosures.find(v=>used<=.8*v&&pack(items,v).end<=v)??null;
+ check("RAIL_FIT",end<=ways,end+" / "+ways,"Keep multipole devices on one rail.",["ways","scheme"]);
+ check("SPARE_WAYS",spare>=Math.ceil(.2*ways),spare+" / "+Math.ceil(.2*ways),"Allow at least 20% spare modules.",["ways","size"]);
+ for(const r of rows){
+  r.status=checks.some(c=>!c.ok&&c.target===r.id)?"CLASH":"PASS";
+  const slot=devices.find(d=>d.device===r.id);
+  Object.assign(r,{first_way:slot.first,last_way:slot.last,rail:slot.rail});
+ }
+ Object.assign(m,{phases:n,incoming_a:main,circuit_count:rows.length,connected_kw:sum(rows.map(r=>r.watts))/1000,
+  connected_kva:kva("ib_a"),md_kw:sum(rows.map(r=>r.watts*r.md_a/r.ib_a))/1000,md_kva:apparent,
+  max_phase_a:high,main_margin_a:main-high,imbalance_pct:spread,ways,used_ways:used,spare_ways:spare,
+  spare_pct:100*spare/ways,recommended_ways:recommended,rail_end:end,max_drop_pct:Math.max(...rows.map(r=>r.drop_pct))});
+ return finish({phase_currents_a:currents,phase_connected_a:connected,circuits:rows,devices,columns});
+}
+function csvRow(r,board){
+ return [r.id,r.kind,r.phase,r.watts,r.ib_a.toFixed(3),r.md_a.toFixed(3),r.breaker_a,r.iz_a.toFixed(3),r.area_mm2,r.insulation,r.length_m,
+  r.drop_pct.toFixed(3),r.limit_pct,r.rcd_type,r.rcd_ma,r.rccb===null?"RCBO":"R"+pad(r.rccb),r.modules,r.status,
+  r.rail,r.first_way,r.last_way,r.dc_detection_ma??"",r.dedicated===null?"":Number(r.dedicated),r.min_area_mm2??"",board];
+}
+function panelCSV(report){
+ const rows=report.circuits.map(row=>csvRow(row,report.passed?"PASS":"CLASH"));
+ return [csvFields,...rows].map(row=>row.join(",")+"\r\n").join("");
+}
+function setup(){
+ $("export").textContent="Input JSON";
+ for(const [id,label] of [["scheduleJSON","Schedule JSON"],["exportCsv","Save CSV"]]){
+  const btn=element("button");btn.id=id;btn.type="button";btn.textContent=label;
+  btn.addEventListener("click",()=>{
+   const r=evaluate(read());
+   if(id==="exportCsv")save(panelCSV(r),"circuits.csv","text/csv;charset=utf-8");
+   else save(JSON.stringify({gate:"G47",status:r.passed?"PASS":"CLASH",...r},null,2)+"\n","board-report.json","application/json");
+  });
+  $("export").parentElement.append(btn);
+ }
+ const area=element("details"),caption=element("summary"),wrap=element("div"),table=element("table");
+ area.className="summary";area.open=true;caption.textContent="Circuit register · A, mm² and %";caption.id="branchTitle";
+ wrap.className="scroll";wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-labelledby",caption.id);
+ const header=table.createTHead().insertRow();
+ for(const name of ["ID","Service","Phase","Ib","MD","In","Iz","Cu","Drop","Result"]){
+  const th=element("th");th.scope="col";th.textContent=name;header.append(th);
+ }
+ table.createTBody().id="circuitList";wrap.append(table);area.append(caption,wrap);$("findings").after(area);
+}
+function brief(r){return [r.id,r.kind.replaceAll("_"," "),r.phase,r.ib_a.toFixed(2),r.md_a.toFixed(2),r.breaker_a,
+ r.iz_a.toFixed(2),r.area_mm2,r.drop_pct.toFixed(2)+"%",r.status];}
+function exportSheet(s){
+ const report=evaluate(s),copy=svg.cloneNode(true),space=copy.namespaceURI;
+ const height=620+report.circuits.length*24;
+ copy.setAttribute("viewBox","0 0 840 "+height);copy.setAttribute("height",height);copy.removeAttribute("aria-describedby");
+ const page=document.createElementNS(space,"rect");
+ for(const [k,v] of Object.entries({x:0,y:525,width:840,height:height-525,fill:paper}))page.setAttribute(k,v);
+ copy.append(page);
+ const x=[14,73,242,314,388,458,509,566,642,750];
+ const data=[["ID","SERVICE","PHASE","Ib A","MD A","In A","Iz A","mm²","DROP","CIRCUIT"],...report.circuits.map(brief)];
+ for(const [j,row] of data.entries())for(const [i,value] of row.entries()){
+  const text=document.createElementNS(space,"text");text.textContent=value;
+  text.setAttribute("font-family","monospace");text.setAttribute("font-size",14);
+  text.setAttribute("x",x[i]);text.setAttribute("y",556+j*24);text.setAttribute("fill",row.at(-1)==="CLASH"?bad:ink);copy.append(text);
+ }
+ const footer=document.createElementNS(space,"text");
+ footer.textContent="G47 "+(report.passed?"PASS":"CLASH")+" · Design screening only. Confirm installation and protection before issue.";
+ footer.setAttribute("x",14);footer.setAttribute("y",height-12);footer.setAttribute("fill",ink);footer.setAttribute("font-size",14);copy.append(footer);
+ return new XMLSerializer().serializeToString(copy);
+}
+
+function draw(d,v,s,r,has){
+ const {title,box,text,line}=d,m=r.metrics,grey="#b5c6c1",palette=["#1d6556","#785028","#365c90"];
+ const phaseColor=name=>palette[Number(name[1])-1]??ink;
+ const colors=Object.fromEntries(r.circuits.map(row=>[row.id,row.status==="CLASH"?bad:phaseColor(row.phase)]));
+ title(14,25,"01   PHASE DEMAND");
+ text(824,25,m.connected_kw.toFixed(2)+" kW connected · "+m.md_kva.toFixed(2)+" kVA MD","end",muted,14);
+ const maximum=1.05*Math.max(m.incoming_a,...r.phase_connected_a),scale=515/maximum;
+ const cap=66+m.incoming_a*scale;
+ for(let i=0;i<3;i++){
+  const y=63+i*36,n=r.phase_currents_a[i],load=r.phase_connected_a[i];
+  text(16,y+5,"L"+(i+1),"start",n===undefined?muted:ink,14,true);
+  box(66,y-11,515,22,"#f1f5f4");
+  if(n===undefined){
+   text(640,y+5,"Inactive","start",muted,14);continue;
+  }
+  const col=n>m.incoming_a?bad:palette[i];
+  box(66,y-11,load*scale,22,"#cddad6");
+  box(66,y-8,n*scale,16,col);
+  line(cap,y-15,cap,y+15,ink,1.5);
+  text(819,y+5,n.toFixed(2)+" / "+load.toFixed(2)+" A","end",col,15,true);
+ }
+ text(66,172,"MD / connected · limit "+m.incoming_a+" A","start",muted,13);
+ text(824,172,"Spread "+m.imbalance_pct.toFixed(2)+"% · max "+v.balance+"%","end",has("PHASE_IMBALANCE")?bad:ink,14,true);
+ line(14,187,824,187,grey);
+ title(14,213,"02   DIN RAILS");
+ const spare=m.spare_ways<0?(-m.spare_ways)+" over capacity":m.spare_ways+" spare";
+ text(824,213,m.used_ways+" used · "+spare+" · "+m.ways+" ways","end",has("RAIL_FIT","SPARE_WAYS")?bad:ink,14,true);
+ const cols=r.columns,rails=Math.ceil(Math.max(m.ways,m.rail_end)/cols);
+ const pitch=810/cols,step=Math.min(40,156/rails);
+ for(let i=0;i<m.ways;i++){
+  const x=15+(i%cols)*pitch,y=230+Math.floor(i/cols)*step;
+  box(x,y,pitch-2,step-4,"#edf4f1",grey,.75);
+  text(x+(pitch-2)/2,y+step/2+2,i+1,"middle",muted,12);
+ }
+ for(const o of r.devices){
+  const x=15+(o.first-1)%cols*pitch,y=230+(o.rail-1)*step,width=o.poles*pitch-2;
+  const col=o.last>m.ways?bad:colors[o.device]??ink;
+  box(x,y,width,step-4,col);
+  for(let i=1;i<o.poles;i++)line(x+i*pitch-1,y+2,x+i*pitch-1,y+step-7,"#ffffff55");
+  text(x+width/2,y+step/2+2,o.device,"middle",paper,13,true);
+ }
+ text(15,407,"Minimum enclosure · "+(m.recommended_ways?m.recommended_ways+" ways":"Split board"),"start",ink,14,true);
+ text(824,407,(m.spare_ways<0?"Overflow":m.spare_pct.toFixed(1)+"% spare")+" · 20% required","end",has("SPARE_WAYS")?bad:good,14,true);
+ line(14,420,824,420,grey);
+ const charger=r.circuits.at(-1),failure=charger.status==="CLASH";
+ title(14,445,"03   EV CIRCUIT");
+ text(824,445,charger.watts/1000+" kW · "+charger.phase+" · "+charger.area_mm2+" mm² "+charger.insulation.toUpperCase()+
+   " · "+charger.length_m+" m","end",ink,14);
+ text(15,471,"Ib / In / Iz","start",muted,13);
+ text(15,501,[charger.ib_a,charger.breaker_a,charger.iz_a].map(a=>a.toFixed(2)).join(" / ")+" A","start",
+   charger.ib_a>charger.breaker_a||charger.breaker_a>charger.iz_a?bad:ink,15,true);
+ text(307,471,"Run + feeder","start",muted,13);
+ text(307,501,charger.drop_pct.toFixed(2)+"% / 5%","start",charger.drop_pct>5+1e-9?bad:ink,15,true);
+ text(510,471,"Trip / DC detection","start",muted,13);
+ text(510,501,v.trip+" "+v.ma+" mA · "+(v.dc?"6 mA":"—"),"start",has("EV_DC_PROTECTION")?bad:ink,14,true);
+ text(824,501,charger.status,"end",failure?bad:good,15,true);
+ $("circuitList").replaceChildren(...r.circuits.map(row=>{
+  const tr=element("tr");
+  brief(row).forEach((value,i)=>{
+   const cell=element(i?"td":"th");if(!i)cell.scope="row";cell.textContent=value;
+   if(row.status==="CLASH")cell.className="problem";tr.append(cell);
+  });return tr;
+ }));
+ const cable=charger.min_area_mm2===null?"Review protection and route.":"Smallest EV section under these assumptions · "+charger.min_area_mm2+" mm².";
+ return {note:cable+" Ib = design current, In = breaker and Iz = corrected capacity. Connected load is shown behind the demand bars.",
+  readings:[["Max phase",m.max_phase_a.toFixed(1)+" A","MAIN_DEMAND","BUSBAR_RATING"],["Spread",m.imbalance_pct.toFixed(1)+"%","PHASE_IMBALANCE"],
+  ["Spare modules",m.spare_ways,"SPARE_WAYS","RAIL_FIT"],["Max drop",m.max_drop_pct.toFixed(2)+"%","VOLTAGE_DROP"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G47", slug="db_panel", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#126456",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(markup) {
+    const root=new DOMParser().parseFromString(markup,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=passed?"PASS":"CLASH";
+  const count=passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.ok?"PASS":"CLASH",item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

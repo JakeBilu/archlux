@@ -74,9 +74,11 @@ The 45-rated example wall, 900 mm door and 15 mm gap produce about 26.0 dB with 
 
 | Synthetic input | Spaces | Initial status | Readiness | Review |
 | --- | ---: | --- | ---: | --- |
-| [2-Storey Tropical Semi-D](examples/project-semi-d.json) | 6 | PASS | 100.0% | All 13 gates pass |
-| [Commercial Advisory Floor](examples/project-commercial.json) | 6 | WARN | 96.2% | Check the handrail against the applicable rules |
-| [5-Bed Boutique Homestay](examples/project-homestay.json) | 10 | HOLD | 76.9% | Unverified hob template, open door gap, duct crossing a beam and cassette crossing the cove |
+| [2-Storey Tropical Semi-D](examples/project-semi-d.json) | 6 | PASS | 100.0% | All 16 gates pass |
+| [Commercial Advisory Floor](examples/project-commercial.json) | 6 | WARN | 96.9% | Check the handrail against the applicable rules |
+| [5-Bed Boutique Homestay](examples/project-homestay.json) | 10 | HOLD | 81.2% | Unverified hob template, open door gap, duct crossing a beam and cassette crossing the cove |
+
+The [CAD, electrical and daylight guide](cad-db-daylight.md) covers G46–G48. These gates extend the project matrix to 16 rows. G45 is the derived coordination row.
 
 A manifest contains `rooms` and an optional synthetic `preset` key. Remove `preset` for a measured project. Supply 1–100 rooms. Each room uses `kind`, `gates` and optional `coordination`. The engine numbers rooms and rejects additional project and room metadata. Omit a discipline that is outside the measured scope. A supplied but malformed gate blocks release.
 
@@ -88,6 +90,7 @@ Supported kinds are `site`, `entrance`, `kitchen`, `bathroom`, `bedroom`, `livin
 | `G35` wet area, `G36` wardrobe, `G37` cove, `G38` shop sheet | [Interior construction](craft-suite.md) |
 | `G39` quantities, `G40` stair and façade, `G41` cameras, `G42` entrance | [Site coordination](landed-site.md) |
 | `G43` cooling and `G44` acoustics | [Cooling example](examples/tropical-hvac.json) and [acoustics example](examples/acoustics.json) |
+| `G46` drawing, `G47` board and `G48` daylight | [CAD](examples/dxf-cad.json), [electrical](examples/db-panel.json) and [daylight](examples/daylight-glare.json) |
 
 To combine two measured inputs programmatically, put them in the same room using one local coordinate system.
 
@@ -112,7 +115,7 @@ Use the same XYZ origin in millimetres for the gates in each room. G45 derives t
 
 - G37 and G43 compare cassette width against both cove strips and reconcile the ceiling level, body depth, room span and spare plenum.
 - G41 and G43 reconcile the plan bounds and ceiling, then test the cassette rectangle and active throw against each fan disc. A camera sightline across a blade sweep remains an open issue.
-- G43 and G44 compare all three room dimensions with a 0.1 mm tolerance.
+- G43, G44 and G48 compare all three room dimensions with a 0.1 mm tolerance. A daylight grid checked against a different thermal or acoustic room is held for review.
 - A G34 room may provide `coordination.hood_ducts_mm` and `coordination.beams_mm`. Each list contains axis-aligned solids in `[xmin, ymin, zmin, xmax, ymax, zmax]` order. Positive overlap on all three axes is a clash. Face contact passes this geometric test. Include insulation, installation and maintenance space in the surveyed envelopes.
 
 The project matrix includes a measurement summary per active room. G45 also records each shared test under `measurements` with the observed value, threshold and result. The cockpit’s duct graphic shows how far the duct must move vertically to clear the underside of the beam. The JSON overlap test reports the smallest common thickness along any axis. These quantities differ for a duct fully inside the beam depth.
@@ -137,7 +140,7 @@ for preset in PROJECT_PRESETS:
         start = perf_counter()
         result = audit_project(spec)
         durations.append((perf_counter() - start) * 1000)
-        assert result["metrics"]["gates_run"] == 13
+        assert result["metrics"]["gates_run"] == 16
     print(preset, result["status"], "median ms", median(durations), "max ms", max(durations))
 ```
 

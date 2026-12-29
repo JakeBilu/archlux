@@ -47,6 +47,12 @@ def _options(manifest):
             ("Design · "+str(main_hp)+" HP", main_hp), ("1 HP", 1), ("5 HP", 5)]),
         ("seal", "G44", 7 if guest else 5, "Door drop seal", ["partition", "door", "drop_seal"], [
             ("Engaged", True), ("Open", False)]),
+        ("dimension", "G46", 0, "Plan master dimension", ["chains", 0, "overall_mm"], [
+            ("9,000 mm", 9000), ("8,999.9 mm", 8999.9)]),
+        ("enclosure", "G47", 0, "Board capacity", ["enclosure_ways"], [
+            ("54 ways", 54), ("72 ways", 72), ("36 ways", 36)]),
+        ("overhang", "G48", 5, "West window shade", ["windows", 0, "overhang_mm"], [
+            ("1,600 mm", 1600), ("No projection", 0)]),
     ]
 
 

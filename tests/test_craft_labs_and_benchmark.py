@@ -1,5 +1,7 @@
 """Keep the offline calculations, CLI, measurements and benchmark in sync."""
 
+import csv
+import io
 import json
 import re
 import runpy
@@ -14,6 +16,8 @@ from archlux import (
     __version__, audit_ceiling_cove, audit_wardrobe_joinery, audit_wet_area,
     audit_wetworks_takeoff, audit_facade_stair, audit_cctv_poe, audit_entrance_gate,
     demo_tropical_hvac_spec, demo_acoustics_spec, audit_tropical_hvac, audit_acoustics,
+    demo_dxf_spec, audit_architectural_dxf, render_architectural_dxf, demo_electrical_db_spec, audit_electrical_db,
+    demo_daylight_spec, audit_equatorial_daylight,
     demo_wetworks_spec, demo_facade_stair_spec, demo_cctv_poe_spec, demo_entrance_gate_spec,
     demo_ceiling_cove_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
     render_shop_sheet_html, render_shop_sheet_svg,
@@ -33,6 +37,9 @@ LABS = [
     ("entrance_gate", "G42", demo_entrance_gate_spec, audit_entrance_gate),
     ("tropical_hvac", "G43", demo_tropical_hvac_spec, audit_tropical_hvac),
     ("acoustics", "G44", demo_acoustics_spec, audit_acoustics),
+    ("dxf_cad", "G46", demo_dxf_spec, audit_architectural_dxf),
+    ("db_panel", "G47", demo_electrical_db_spec, audit_electrical_db),
+    ("daylight_glare", "G48", demo_daylight_spec, audit_equatorial_daylight),
 ]
 
 
@@ -68,7 +75,10 @@ function run(v){
   const checks=r.checks.map(c=>[c.code,c.ok]);
   const extras=r.hits?.map(h=>[h.kind,h.part,h.angle]) ?? [];
   const drawing=typeof sheetFor==="function"&&r.passed?sheetFor(s,"http://www.w3.org/2000/svg").markup:null;
-  console.log(JSON.stringify({s,metrics:r.metrics,checks,passed:r.passed,extras,drawing}));
+  const cad=typeof dxfFile==="function"?dxfFile(s):null;
+  const board=typeof panelCSV==="function"?[r.circuits,r.devices,r.phase_currents_a,panelCSV(r)]:null;
+  const daylight=typeof solarTerms==="function"?[r.grid.cells,r.patches]:null;
+  console.log(JSON.stringify({s,metrics:r.metrics,checks,passed:r.passed,extras,drawing,cad,board,daylight}));
 }
 run(initial);
 run({...initial,...faults});
@@ -103,6 +113,30 @@ for(let i=0;i<100;i++){
             from archlux import audit_wetworks_svg, render_wetworks_svg
             assert audit_wetworks_svg(case["drawing"])["passed"]
             assert case["drawing"] == render_wetworks_svg(case["s"])
+        if case["cad"]:
+            assert audit_architectural_dxf(case["cad"]) == result
+            if result["passed"]:
+                assert case["cad"].replace("\r\n", "\n") == render_architectural_dxf(case["s"])
+        if case["board"]:
+            circuits, devices, currents, data = case["board"]
+            assert devices == result["devices"]
+            assert currents == pytest.approx(result["phase_currents_a"])
+            exported = list(csv.DictReader(io.StringIO(data)))
+            for actual, expected, record in zip(circuits, result["circuits"], exported, strict=True):
+                assert actual.keys() == expected.keys()
+                for field, value in expected.items():
+                    assert actual[field] == (pytest.approx(value) if isinstance(value, float) else value)
+                assert record["Circuit"] == expected["id"] and record["Phase"] == expected["phase"]
+                assert record["Board_result"] == result["status"]
+                assert float(record["Drop_pct"]) == pytest.approx(expected["drop_pct"], abs=.0005001)
+        if case["daylight"]:
+            cells, patches = case["daylight"]
+            for actual, expected in zip(cells, result["grid"]["cells"], strict=True):
+                assert actual == pytest.approx(expected, abs=1e-6)
+            for actual, expected in zip(patches, result["patches"], strict=True):
+                for prop in ("floor_mm", "workplane_mm"):
+                    for p, q in zip(actual[prop], expected[prop], strict=True):
+                        assert p == pytest.approx(q, abs=1e-6)
         if lab == "wardrobe":
             for (kind, part, angle), hit in zip(case["extras"], result["sweep"]["collisions"], strict=True):
                 assert [kind, part] == [hit["kind"], hit["part"]]
@@ -116,6 +150,13 @@ def test_sheet_assets_have_one_source():
     assert (DOCS / "wetworks.svg").read_text() == render_wetworks_svg(demo_wetworks_spec()) + "\n"
     assert (DOCS / "shop_sheet.svg").read_text() == render_shop_sheet_svg(s) + "\n"
     assert (DOCS / "shop_sheet.html").read_text() == render_shop_sheet_html(s) + "\n"
+    from archlux import render_db_csv, render_db_svg
+    examples = DOCS / "examples"
+    assert (examples/"dxf-cad.dxf").read_text() == render_architectural_dxf(demo_dxf_spec())
+    assert audit_architectural_dxf(examples/"dxf-cad.dxf")["passed"]
+    spec = demo_electrical_db_spec()
+    assert (examples/"db-panel.csv").read_text() == render_db_csv(spec).replace("\r\n", "\n")
+    assert (examples/"db-panel.svg").read_text() == render_db_svg(spec)+"\n"
 
 
 class _Assets(HTMLParser):
@@ -163,14 +204,15 @@ def test_release_navigation_and_skill_mirror():
     guide = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert guide == (ROOT / "skills/archlux/SKILL.md").read_text(encoding="utf-8")
     for content in (site, readme, guide, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
-        assert __version__ in content and all(f"G{n}" in content for n in range(35, 46))
+        assert __version__ in content and all(f"G{n}" in content for n in range(35, 49))
     for page in [*(lab[0]+"_lab.html" for lab in LABS), "shop_sheet.html", "shop_sheet.svg", "studio_cockpit.html"]:
         assert f'href="{page}"' in site and page in readme
 
 
 @pytest.mark.parametrize("lab,gate,demo,audit", LABS)
 def test_cli_success_failure_and_file_alias_guard(lab, gate, demo, audit, tmp_path, capsys):
-    name = lab.replace("_", "-")+("" if lab in ("wetworks", "cctv_poe", "acoustics", "tropical_hvac") else "-qa")
+    plain = ("wetworks", "cctv_poe", "acoustics", "tropical_hvac", "dxf_cad", "db_panel", "daylight_glare")
+    name = lab.replace("_", "-")+("" if lab in plain else "-qa")
     spec, out = tmp_path / "spec.json", tmp_path / "output" / "audit.json"
     assert main([name, "--demo", "--json", "--out-json", str(out)]) == 0
     saved = json.loads(out.read_text())
@@ -232,3 +274,26 @@ def test_landed_benchmark_propagates_failures_and_combines_with_earlier_checks(t
     summary = json.loads(capsys.readouterr().out)
     assert status == 0 and summary["g35_g38_passed"] == summary["g39_g42_passed"] == "4/4"
     assert all(name in out.read_text() for name in ("G39_WETWORKS_TAKEOFF", "G41_CCTV_POE_LAYOUT"))
+
+
+def test_design_benchmark_covers_drafting_scheduling_and_daylight(tmp_path, capsys):
+    from archlux.studio_benchmark import run_design_suite_benchmark
+
+    clean = run_design_suite_benchmark()
+    assert clean["passed_count"] == 3 and clean["all_passed"]
+    assert [v["checks_run"][0][:3] for v in clean["checks"].values()] == ["G46", "G47", "G48"]
+    spec = demo_electrical_db_spec()
+    spec["enclosure_ways"] = 36
+    changed = run_multi_scene_benchmark(width=160, height=90, include_ablation=False,
+                                        design_specs={"db_panel": spec})
+    assert changed["with_design_suite"] and not changed["aggregate"]["all_passed"]
+    assert changed["aggregate"]["g46_g48_passed"] == "2/3"
+    assert "G47_ELECTRICAL_DB_SCHEDULE | FAIL" in format_benchmark_markdown(changed)
+    with pytest.raises(ValueError):
+        run_design_suite_benchmark({"unknown": {}})
+    out = tmp_path / "design.md"
+    rc = main(["benchmark-studio", "--width", "160", "--height", "90", "--no-ablation",
+               "--with-design-suite", "--out-md", str(out)])
+    summary = json.loads(capsys.readouterr().out)
+    assert rc == int(not summary["all_passed"]) and summary["g46_g48_passed"] == "3/3"
+    assert "G46_DXF_ARCHITECTURAL | PASS" in out.read_text()

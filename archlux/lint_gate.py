@@ -3725,3 +3725,40 @@ def lint_project_readiness(spec_or_path: Any, *, strict: bool = True) -> GateRep
     from .project_cockpit import audit_project
 
     return _craft_report(spec_or_path, audit_project, G45_PROJECT_READINESS, "project", strict)
+
+
+G46_DXF_ARCHITECTURAL = "G46_DXF_ARCHITECTURAL"
+G47_ELECTRICAL_DB_SCHEDULE = "G47_ELECTRICAL_DB_SCHEDULE"
+G48_EQUATORIAL_DAYLIGHT = "G48_EQUATORIAL_DAYLIGHT"
+
+
+def lint_architectural_dxf(spec_or_drawing: Any, *, strict: bool = True) -> GateReport:
+    """G46. Reconcile dimension strings, lettering and geometry on the emitted drawing."""
+    from .dxf_architectural import audit_architectural_dxf
+    from .plan_schema import ArchitecturalPlan
+
+    def read(source):
+        if isinstance(source, (bytes, ArchitecturalPlan)):
+            return source
+        if isinstance(source, str) and "\n" in source:
+            return source
+        if isinstance(source, (str, Path)) and Path(source).suffix.lower() == ".dxf":
+            return Path(source)
+        return _read_spec(source)
+
+    return _craft_report(spec_or_drawing, audit_architectural_dxf, G46_DXF_ARCHITECTURAL,
+                         "dxf_cad", strict, read=read)
+
+
+def lint_electrical_db(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G47. Check an assigned board, protective ratings and every cable run."""
+    from .electrical_db_schedule import audit_electrical_db
+
+    return _craft_report(spec_or_path, audit_electrical_db, G47_ELECTRICAL_DB_SCHEDULE, "db_panel", strict)
+
+
+def lint_equatorial_daylight(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G48. Check workplane illuminance and direct glare on sensitive targets."""
+    from .equatorial_daylight import audit_equatorial_daylight
+
+    return _craft_report(spec_or_path, audit_equatorial_daylight, G48_EQUATORIAL_DAYLIGHT, "daylight_glare", strict)

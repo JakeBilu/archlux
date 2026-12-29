@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Test cooling, joinery, acoustics and site coordination across three whole-building examples. Export an ArchLux readiness report offline.">
-<title>Studio cockpit · G33–G45 | ArchLux v{{VERSION}}</title>
+<meta name="description" content="Test CAD, distribution boards, daylight, cooling and site coordination across three whole-building examples. Export an ArchLux readiness report offline.">
+<title>Studio cockpit · G33–G48 | ArchLux v{{VERSION}}</title>
 <style>
 :root{
  --paper:#FFFFFF;--ink:#162827;--muted:#526461;--rule:#c8d3cf;--line:#748781;--brand:#b2381c;
@@ -336,7 +336,7 @@ function drawCoordination({manifest,report,gap,distance,active,strobe,duct,beam,
 function refresh(){
  current=readiness(data,preset,config);
  const {report}=current,m=report.metrics;
- $("score").textContent=m.score_pct.toFixed(1)+"%";badge($("verdict"),report.status);
+ $("score").textContent=scoreText(m.score_pct)+"%";badge($("verdict"),report.status);
  $("counts").replaceChildren();
  for(const s of ["PASS","WARN","HOLD"]){
   const box=node("div");box.append(node("dt",s),node("dd",m.counts[s]));$("counts").append(box);

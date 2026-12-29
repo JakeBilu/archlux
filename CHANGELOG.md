@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — Architectural DXF, distribution boards and equatorial daylight · 2026-12-30
+
+- G46 and `archlux dxf-cad` compile and read back a metric AC1027 drawing. The [CAD lab](docs/dxf_cad_lab.html) toggles ten AIA layers, highlights text collisions and checks dimension closure, door arcs, overhead cabinetry and seating directions. The [sample DXF](docs/examples/dxf-cad.dxf) uses native UTF-8 room labels.
+- G47 and `archlux db-panel` balance 1P circuits across the available phases, retain phase locks and check maximum demand, protective devices, EV charging, corrected cable capacity, voltage drop and spare ways. The [distribution board lab](docs/db_panel_lab.html) exports JSON, CSV and SVG schedules.
+- G48 and `archlux daylight-glare` project direct sunlight, estimate diffuse daylight and measure glare at selected targets. Change location, month, glazing, overhang or lightwell depth in the [daylight lab](docs/daylight_glare_lab.html).
+- The [Studio Cockpit](docs/studio_cockpit.html) now combines G33–G48 across all three projects. Added `benchmark-studio --with-design-suite` and a [measurement guide](docs/cad-db-daylight.md). No new runtime dependencies.
+
 ## 1.2.0 — Building physics and project readiness · 2026-12-30
 
 - G43 and `archlux tropical-hvac` calculate design-hour cooling in kW and BTU/h. The [cooling lab](docs/tropical_hvac_lab.html) shows how glazing, overhangs, humidity and occupancy affect unit selection. The gate also checks air throw, charge length and condensate fall.

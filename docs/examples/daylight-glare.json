@@ -1,0 +1,70 @@
+{
+  "room": {
+    "width_mm": 5400,
+    "length_mm": 4600,
+    "height_mm": 3000,
+    "workplane_mm": 750,
+    "target_lux": 200,
+    "wall_reflectance": 0.6,
+    "floor_reflectance": 0.32
+  },
+  "location": {
+    "latitude_deg": 1.5,
+    "longitude_deg": 103.75,
+    "utc_offset_h": 8,
+    "year": 2026,
+    "month": 4,
+    "day": 21,
+    "hour": 15.5,
+    "time_basis": "solar"
+  },
+  "sky": {
+    "diffuse_horizontal_lux": 14500,
+    "direct_normal_lux": 78000
+  },
+  "windows": [
+    {
+      "face": "W",
+      "offset_mm": 650,
+      "width_mm": 2700,
+      "sill_mm": 800,
+      "head_mm": 2500,
+      "overhang_mm": 1600,
+      "gap_mm": 150,
+      "glass": "low_e",
+      "sheer": false
+    }
+  ],
+  "skylights": [
+    {
+      "bounds_mm": [
+        2700,
+        1900,
+        4400,
+        3400
+      ],
+      "depth_mm": 600,
+      "well_reflectance": 0.68,
+      "glass": "low_e"
+    }
+  ],
+  "targets": [
+    {
+      "kind": "monitor",
+      "position_mm": [
+        1600,
+        1650,
+        1100
+      ],
+      "azimuth_deg": 270
+    },
+    {
+      "kind": "pillow",
+      "position_mm": [
+        4300,
+        3800,
+        650
+      ]
+    }
+  ]
+}

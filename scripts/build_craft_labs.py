@@ -14,9 +14,16 @@ from archlux import (
     demo_wardrobe_spec, demo_wet_area_spec, demo_wetworks_spec, demo_cctv_poe_spec,
     demo_facade_stair_spec, demo_entrance_gate_spec, compile_wetworks_takeoff,
     demo_tropical_hvac_spec, demo_acoustics_spec,
+    demo_dxf_spec, demo_electrical_db_spec, demo_daylight_spec,
+    render_architectural_dxf, render_db_csv, render_db_svg,
 )
 
 from archlux.acoustics_rt60_qa import ABSORPTION, BANDS_HZ, RATINGS, TARGETS, MODULATION_HZ
+from archlux.dxf_architectural import DXF_HEADER, DXF_TRAILER, H, LAYERS, TAGS, TOLERANCE_MM
+from archlux.electrical_db_schedule import (
+    SUPPLIES, ENCLOSURES, AREAS, AMPACITY, TEMPERATURES, CORRECTION, EV, CSV_FIELDS,
+)
+from archlux.equatorial_daylight import CELL_MM, FACES, GLASS_VT
 from archlux.tropical_hvac_qa import CAPACITY_BTU_H, GLAZING, ORIENTATIONS, PEOPLE_W, BTU_H_PER_W
 
 SOURCE = Path(__file__).parent / "craft"
@@ -40,6 +47,12 @@ LABS = {
                       "Cooling load and pipe section", "#126179", demo_tropical_hvac_spec),
     "acoustics": ("44", "Acoustics", "Room acoustics", "Octave-band decay, flutter echo and door leakage",
                   "Decay curve and partition section", "#59508A", demo_acoustics_spec),
+    "dxf_cad": ("46", "CAD", "Architectural DXF", "Millimetre modelspace, dimension strings and bilingual lettering",
+                "Layered plan and dimension closure", "#235879", demo_dxf_spec),
+    "db_panel": ("47", "DB panel", "Distribution board", "Phase balance, protective devices and voltage drop",
+                 "Maximum demand and DIN rails", "#126456", demo_electrical_db_spec),
+    "daylight_glare": ("48", "Daylight", "Equatorial daylight", "Seasonal sun, lightwells and glare at screens and pillows",
+                       "Workplane illuminance and sun path", "#8C4D11", demo_daylight_spec),
 }
 
 
@@ -49,6 +62,11 @@ def model(name):
                               people=PEOPLE_W, conversion=BTU_H_PER_W),
         "acoustics": dict(alpha=ABSORPTION, bands=BANDS_HZ, ratings=RATINGS,
                           limits=TARGETS, modulation=MODULATION_HZ),
+        "dxf_cad": dict(dxfHeader=DXF_HEADER, dxfTrailer=DXF_TRAILER, layers=LAYERS, tags=TAGS,
+                        dimHeight=H, tolerance=TOLERANCE_MM),
+        "db_panel": dict(supplies=SUPPLIES, enclosures=ENCLOSURES, areas=AREAS, ampacity=AMPACITY,
+                         temperatures=TEMPERATURES, correction=CORRECTION, ev=EV, csvFields=CSV_FIELDS),
+        "daylight_glare": dict(cellSize=CELL_MM, faces=FACES, glazing=GLASS_VT),
     }
     data = "".join(f"const {key}={json.dumps(value, separators=(',', ':'))};\n"
                    for key, value in tables.get(name, {}).items())
@@ -61,7 +79,8 @@ def render(name):
     gate, _, title, subtitle, figure, accent, demo = LABS[name]
     links = " ".join(
         f'<a href="{key}_lab.html">{row[1]}</a>' for key, row in LABS.items()
-        if key != name and (int(row[0])-35)//4 == (int(gate)-35)//4
+        if key != name and (int(row[0]) >= 46 and int(gate) >= 46
+                            or int(row[0]) < 46 and int(gate) < 46 and (int(row[0])-35)//4 == (int(gate)-35)//4)
     )
     html = (SOURCE / "workbench.html").read_text(encoding="utf-8")
     values = {
@@ -81,6 +100,11 @@ def main():
         path = DOCS / "examples" / (name.replace("_", "-") + ".json")
         path.write_text(json.dumps(row[-1](), indent=2) + "\n", encoding="utf-8")
     compile_wetworks_takeoff(demo_wetworks_spec(), DOCS / "wetworks.svg")
+    examples = DOCS / "examples"
+    (examples/"dxf-cad.dxf").write_bytes(render_architectural_dxf(demo_dxf_spec()).encode("utf-8"))
+    panel = demo_electrical_db_spec()
+    (examples/"db-panel.csv").write_bytes(render_db_csv(panel).replace("\r\n", "\n").encode("utf-8"))
+    (examples/"db-panel.svg").write_text(render_db_svg(panel)+"\n", encoding="utf-8")
     spec = demo_shop_sheet_spec()
     (DOCS / "examples/shop-sheet.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
     compile_shop_sheet(spec, DOCS / "shop_sheet.svg", out_html=DOCS / "shop_sheet.html")

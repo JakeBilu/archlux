@@ -17,6 +17,9 @@ from ._craft import Audit, choice, items, number
 from .acoustics_rt60_qa import audit_acoustics, demo_acoustics_spec
 from .cctv_poe_layout import audit_cctv_poe, demo_cctv_poe_spec
 from .ceiling_cove_qa import audit_ceiling_cove, demo_ceiling_cove_spec
+from .dxf_architectural import audit_architectural_dxf, demo_dxf_spec
+from .electrical_db_schedule import audit_electrical_db, demo_electrical_db_spec
+from .equatorial_daylight import audit_equatorial_daylight, demo_daylight_spec
 from .entrance_gate_qa import audit_entrance_gate, demo_entrance_gate_spec
 from .facade_stair_ubbl_qa import audit_facade_stair, demo_facade_stair_spec
 from .kitchen_joinery_qa import audit_kitchen_joinery, demo_kitchen_spec
@@ -45,6 +48,9 @@ GATES = {
     "G43": ("Cooling and drains", "tropical_hvac_lab.html"),
     "G44": ("Acoustic privacy", "acoustics_lab.html"),
     "G45": ("Coordination", "studio_cockpit.html#coordination"),
+    "G46": ("CAD drafting", "dxf_cad_lab.html"),
+    "G47": ("Electrical board", "db_panel_lab.html"),
+    "G48": ("Daylight and glare", "daylight_glare_lab.html"),
 }
 
 
@@ -60,7 +66,8 @@ def _sheet(spec):
 
 ENGINES = dict(G33=_model, G34=audit_kitchen_joinery, G35=audit_wet_area, G36=audit_wardrobe_joinery,
                G37=audit_ceiling_cove, G38=_sheet, G39=audit_wetworks_takeoff, G40=audit_facade_stair,
-               G41=audit_cctv_poe, G42=audit_entrance_gate, G43=audit_tropical_hvac, G44=audit_acoustics)
+               G41=audit_cctv_poe, G42=audit_entrance_gate, G43=audit_tropical_hvac, G44=audit_acoustics,
+               G46=audit_architectural_dxf, G47=audit_electrical_db, G48=audit_equatorial_daylight)
 
 
 def _shared_room(commercial):
@@ -109,13 +116,18 @@ def demo_project_manifest(preset="semi-d") -> dict:
         raise ValueError("Select semi-d, commercial or homestay")
     commercial, guest = preset == "commercial", preset == "homestay"
     model = _massing_model(commercial, guest)
+    panel = demo_electrical_db_spec("tpn_100" if commercial or guest else "tpn_60")
+    if commercial:
+        panel["use"] = "commercial"
+    if guest:
+        panel["enclosure_ways"] = 72
     stairs, kitchen = demo_facade_stair_spec(), demo_kitchen_spec()
     stairs["stair"]["handrail_mm"] = 950 if commercial else 900
     kitchen["hob"]["template"]["locked"] = not guest
     hood_level = 2630 if guest else 2300
     rooms = [
         {"kind": "site", "gates": {"G33": model, "G38": demo_shop_sheet_spec("reception" if commercial else "cabinet"),
-                                   "G39": demo_wetworks_spec()}},
+                                   "G39": demo_wetworks_spec(), "G46": demo_dxf_spec(), "G47": panel}},
         {"kind": "entrance", "gates": {"G40": stairs, "G42": demo_entrance_gate_spec()}},
         {"kind": "pantry" if commercial else "kitchen", "gates": {"G34": kitchen},
          "coordination": {"hood_ducts_mm": [[2150, 200, hood_level, 4450, 450, hood_level+180]],
@@ -138,6 +150,9 @@ def demo_project_manifest(preset="semi-d") -> dict:
         gates = {"G43": hvac, "G44": sound}
         if not i:
             gates["G36"] = demo_wardrobe_spec()
+            gates["G48"] = demo_daylight_spec()
+            if commercial:
+                gates["G48"]["room"]["target_lux"] = 300
         rooms.append({"kind": "boardroom" if commercial else "bedroom", "gates": gates})
     if guest:
         ac = rooms[4]["gates"]["G43"]
@@ -176,6 +191,12 @@ def _coordinate(gates, receipts, context):
         gap = max(abs(ac["room"][k]-sound["room"][k]) for k in dims)
         checks.check("ROOM_ENVELOPE", "G43 / G44", gap <= .1+1e-9, gap, "<= 0.1 mm",
                      "Align the room dimensions used for cooling and acoustics.")
+    if "G48" in gates and (ac or sound):
+        dims = ("width_mm", "length_mm", "height_mm")
+        owner = "G43" if ac else "G44"
+        gap = max(abs(gates[owner]["room"][k]-gates["G48"]["room"][k]) for k in dims)
+        checks.check("DAYLIGHT_ENVELOPE", owner+" / G48", gap <= .1+1e-9, gap, "<= 0.1 mm",
+                     "Check the daylight grid against the shared room envelope.")
     if ac:
         u = ac["unit"]
         x, y, z = (u[k] for k in ("x_mm", "y_mm", "z_mm"))
@@ -269,6 +290,12 @@ def _brief(key, receipt):
     if key == "G44":
         decay = f'{m["rt60_max_s"]:.2f} s peak' if m["rt60_max_s"] is not None else "Unbounded decay"
         return decay + (f' · {m["composite_stc"]:.1f} dB estimate' if "composite_stc" in m else "")
+    if key == "G46":
+        return f'{m["max_drift_mm"]:.2f} mm drift · {m["collision_count"]} collisions'
+    if key == "G47":
+        return f'{m["used_ways"]}/{m["ways"]} ways · {m["imbalance_pct"]:.1f}% spread'
+    if key == "G48":
+        return f'{m["median_lux"]:.0f} lx median · {m["glare_count"]} hotspots'
     checks = receipt["checks"]
     if len(checks) == 1 and checks[0]["code"] == "HOOD_BEAM":
         overlap = checks[0]["observed"]
@@ -337,7 +364,7 @@ def _project(manifest):
         kind = choice(room, "kind", ROOMS)
         gates = room["gates"]
         if not isinstance(gates, dict) or not gates or gates.keys()-ENGINES.keys():
-            raise ValueError("Supply G33 to G44 measurements for each room")
+            raise ValueError("Supply discipline measurements from G33–G48, excluding derived G45")
         counters[kind] = counters.get(kind, 0)+1
         label = kind.title()+" "+str(counters[kind])
         room_id = f"R{i:02d}"
@@ -403,7 +430,8 @@ small{display:block;color:#435c57}li{margin-bottom:.4rem}footer{font-size:.8rem;
 }
 """
 REPORT_NOTE = ("Design screening only. Verify local rules, survey, equipment, privacy and life safety before issue. "
-               "Cooling loads refer to the selected hour. Acoustic ratings are estimates.")
+               "Cooling and glare refer to the selected hour. Acoustic ratings and annual daylight metrics are "
+               "estimates. Confirm board and cable selections with a competent electrical designer.")
 
 
 def render_readiness_html(report: dict) -> str:
