@@ -33,7 +33,7 @@ Measure a room, test the details and issue a dimensioned drawing. ArchLux report
 ![Version](https://img.shields.io/badge/version-1.2.0-black)
 ![Python](https://img.shields.io/badge/python-3.11%2B-black)
 ![Gates](https://img.shields.io/badge/code--gates-G1--G45-black)
-![Tests](https://img.shields.io/badge/tests-922%20passed-black)
+![Tests](https://img.shields.io/badge/tests-923%20passed-black)
 
 [![Watch the ArchLux v0.6.1 flagship film in 40 seconds · Single-swatch PBR, 5-layer MEP X-Ray and Cycles renders](docs/media/og_card_v06.jpg)](https://jakebilu.github.io/archlux/#showcase)
 

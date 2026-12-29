@@ -142,3 +142,7 @@ for preset in PROJECT_PRESETS:
 ```
 
 Regenerate the standalone pages from source with `python -m scripts.build_craft_labs` followed by `python -m scripts.build_studio_cockpit`. The regression suite compares browser exports to fresh Python audits.
+
+### Publishing the static site
+
+The [Pages workflow](https://github.com/JakeBilu/archlux/blob/main/.github/workflows/pages.yml) checks the static resources, uploads `docs/` once and passes that exact artifact ID to a separate deployment job. It uses the [GitHub Pages deployment API](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-deployment) with the commit SHA and the job’s short-lived identity. The deployment job has only Pages and identity-token write permissions. It checks completion and cancels a timed-out deployment. The browser pages require no GitHub credentials.

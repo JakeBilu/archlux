@@ -6,6 +6,7 @@ import re
 import runpy
 import shutil
 import subprocess
+import textwrap
 from copy import deepcopy
 from pathlib import Path
 
@@ -328,11 +329,63 @@ for(const [key,source] of Object.entries(data.presets)){
 def test_pages_workflow_uses_pinned_actions_and_minimal_deployment_permissions():
     yaml = (ROOT / ".github/workflows/pages.yml").read_text()
     refs = re.findall(r"uses: actions/([a-z-]+)@([0-9a-f]{40}) # v([0-9]+)\.", yaml)
-    assert {name for name, _, _ in refs} == {"checkout", "upload-pages-artifact", "deploy-pages"}
-    minimum = {"checkout": 6, "upload-pages-artifact": 5, "deploy-pages": 5}
+    assert {name for name, _, _ in refs} == {"checkout", "upload-pages-artifact", "github-script"}
+    minimum = {"checkout": 7, "upload-pages-artifact": 5, "github-script": 9}
     assert all(int(version) >= minimum[name] for name, _, version in refs)
     build, deploy = yaml.split("  deploy:")
     assert "path: docs" in build and "contents: read" in build and ": write" not in build
     assert "persist-credentials: false" in build and "branches: [main]" in build
     assert "pages: write" in deploy and "id-token: write" in deploy and "needs: build" in deploy
+    assert "steps.site.outputs.artifact_id" in build and "needs.build.outputs.artifact_id" in deploy
+    assert "NODE_NO_WARNINGS" not in yaml and "NODE_OPTIONS" not in yaml
     assert "contents: write" not in yaml and "pull_request_target" not in yaml
+
+
+def test_pages_api_deploys_the_checked_artifact_and_propagates_errors():
+    if not shutil.which("node"):
+        pytest.skip("Node.js is needed to exercise the Pages workflow")
+    yaml = (ROOT / ".github/workflows/pages.yml").read_text()
+    script = textwrap.dedent(yaml.split("script: |\n")[1])
+    exercise = "const deploy=async ({github,core,context,process,Date,setTimeout})=>{\n"+script+"\n};\n"+"""
+const assert=require("node:assert/strict");
+async function run(states,artifact="37"){
+  let time=0,requests=[],outputs={},cancelled=false;
+  const core={info(){},getIDToken:async()=>"fixture",setOutput:(key,value)=>outputs[key]=value};
+  const context={repo:{owner:"example",repo:"site"},sha:"revision"};
+  const github={request:async(route,body)=>{
+    requests.push(route);
+    if(route.endsWith("/cancel")){cancelled=true;return;}
+    if(route.startsWith("POST")){
+      assert.equal(body.artifact_id,37);
+      assert.equal(body.oidc_token,"fixture");
+      assert.equal(body.pages_build_version,context.sha);
+      return {data:{id:"review",page_url:"site"}};
+    }
+    assert.equal(body.deployment_id,"review");
+    const status=states.shift()??"pending";
+    if(typeof status==="number")throw Object.assign(Error("Request error"),{status});
+    return {data:{status}};
+  }};
+  try{
+    await deploy({github,core,context,process:{env:{ARTIFACT_ID:artifact}},
+      Date:{now:()=>time},setTimeout:(done,delay)=>{time+=delay;done();}});
+    return {requests,outputs,cancelled};
+  }catch(e){return {requests,outputs,cancelled,error:e.message};}
+}
+(async()=>{
+ const ok=await run([404,503,"pending","succeed"]);
+ assert.deepEqual(ok.outputs,{page_url:"site"});
+ assert.equal(ok.requests.length,5);
+ assert.equal(ok.requests.filter(x=>x.startsWith("POST")).length,1);
+ for(const failure of ["deployment_content_failed","deployment_cancelled","deployment_lost","deployment_failed",403]){
+   const bad=await run([failure]);
+   assert(bad.error&&!bad.outputs.page_url&&!bad.cancelled);
+   assert.equal(bad.requests.length,2);
+ }
+ const expired=await run([]);
+ assert(expired.cancelled&&expired.error.includes("timed out")&&!expired.outputs.page_url);
+ const missing=await run([],"");
+ assert(missing.error&&missing.requests.length===0);
+})().catch(e=>{console.error(e);process.exitCode=1;});
+"""
+    subprocess.run(["node", "-"], input=exercise, text=True, check=True, timeout=10)
