@@ -13,7 +13,11 @@ from archlux import (
     __version__, compile_shop_sheet, demo_ceiling_cove_spec, demo_shop_sheet_spec,
     demo_wardrobe_spec, demo_wet_area_spec, demo_wetworks_spec, demo_cctv_poe_spec,
     demo_facade_stair_spec, demo_entrance_gate_spec, compile_wetworks_takeoff,
+    demo_tropical_hvac_spec, demo_acoustics_spec,
 )
+
+from archlux.acoustics_rt60_qa import ABSORPTION, BANDS_HZ, RATINGS, TARGETS, MODULATION_HZ
+from archlux.tropical_hvac_qa import CAPACITY_BTU_H, GLAZING, ORIENTATIONS, PEOPLE_W, BTU_H_PER_W
 
 SOURCE = Path(__file__).parent / "craft"
 DOCS = SOURCE.parents[1] / "docs"
@@ -32,21 +36,39 @@ LABS = {
                  "Visibility and privacy plan", "#066853", demo_cctv_poe_spec),
     "entrance_gate": ("42", "Entrances", "Gate and driveway", "Pier finishes, car clearance and security door supports",
                       "Gate plan, driveway and door", "#8A4524", demo_entrance_gate_spec),
+    "tropical_hvac": ("43", "Cooling", "Tropical cooling", "Solar gain, humidity, supply throw and drain fall",
+                      "Cooling load and pipe section", "#126179", demo_tropical_hvac_spec),
+    "acoustics": ("44", "Acoustics", "Room acoustics", "Octave-band decay, flutter echo and door leakage",
+                  "Decay curve and partition section", "#59508A", demo_acoustics_spec),
 }
+
+
+def model(name):
+    tables = {
+        "tropical_hvac": dict(capacity=CAPACITY_BTU_H, glassData=GLAZING, orientations=ORIENTATIONS,
+                              people=PEOPLE_W, conversion=BTU_H_PER_W),
+        "acoustics": dict(alpha=ABSORPTION, bands=BANDS_HZ, ratings=RATINGS,
+                          limits=TARGETS, modulation=MODULATION_HZ),
+    }
+    data = "".join(f"const {key}={json.dumps(value, separators=(',', ':'))};\n"
+                   for key, value in tables.get(name, {}).items())
+    if name == "tropical_hvac":
+        data += (SOURCE/"air_throw.js").read_text(encoding="utf-8")
+    return data+(SOURCE / f"{name}.js").read_text(encoding="utf-8")
 
 
 def render(name):
     gate, _, title, subtitle, figure, accent, demo = LABS[name]
     links = " ".join(
         f'<a href="{key}_lab.html">{row[1]}</a>' for key, row in LABS.items()
-        if key != name and (int(row[0]) >= 39) == (int(gate) >= 39)
+        if key != name and (int(row[0])-35)//4 == (int(gate)-35)//4
     )
     html = (SOURCE / "workbench.html").read_text(encoding="utf-8")
     values = {
         "VERSION": __version__, "GATE": gate, "TITLE": title, "SUBTITLE": subtitle,
         "FIGURE": figure, "ACCENT": accent, "NAV": links, "NAME": name,
         "DATA": json.dumps(demo(), indent=2, allow_nan=False).replace("<", "\\u003c"),
-        "MODEL": (SOURCE / f"{name}.js").read_text(encoding="utf-8"),
+        "MODEL": model(name),
     }
     for key, value in values.items():
         html = html.replace("{{" + key + "}}", value)

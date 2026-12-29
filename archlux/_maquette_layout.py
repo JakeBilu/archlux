@@ -157,18 +157,19 @@ def _axis_options(axis, bounds, limit, obstacles, keepouts, hints):
     # otherwise less attractive grid use fewer actual parts.
     paths = [[(0., [lo])]]
     ideal = length / n
+    minimum_width = max(REACH + 2 * WEB, 2 * MIN_STRIP)
+    penalties = {"doorway": 0., "partition": 0.04, "outline": 0.08}
     for j, end in enumerate(nodes[1:], 1):
         options = []
         cap = limit if end == hi else capacity
+        seam_cost = 0. if end == hi else penalties.get(hints.get(end), 0.6)
         for k in range(j - 1, -1, -1):
             width = end - nodes[k]
             if width > cap + 1e-9:
                 break
-            if width < max(REACH + 2 * WEB, 2 * MIN_STRIP):
+            if width < minimum_width:
                 continue
-            penalty = ((width - ideal) / ideal) ** 2
-            if end != hi:
-                penalty += {"doorway": 0., "partition": 0.04, "outline": 0.08}.get(hints.get(end), 0.6)
+            penalty = ((width - ideal) / ideal) ** 2 + seam_cost
             options.extend((cost + penalty, path + [end]) for cost, path in paths[k])
         paths.append(sorted(options, key=lambda p: (len(p[1]), *p))[:6])
     return paths[-1]
@@ -288,18 +289,30 @@ def partition(slabs: list[Rect], boxes: list[Box], keepouts: list[Rect], hints: 
     """Minimize nonempty tiles, then seam cost and imbalance in both orientations."""
     obstacles = slabs + [plan_rect(b) for b in boxes]
     bounds = extent(obstacles)
+    full_rectangle = len(slabs) == 1 and slabs[0] == bounds
     best = None
     for rotated in (False, True) if bed[0] != bed[1] else (False,):
+        # Only a full rectangle is guaranteed to occupy every grid cell.
+        # Ignoring key projection here gives a lower bound on tile count.
+        if full_rectangle and best:
+            least = math.prod(math.ceil(round(bounds[k+2]-bounds[k], 8)/bed[1-k if rotated else k])
+                              for k in (0, 1))
+            if least > len(best.cells):
+                continue
         xs, ys = [list(_directions(k, bounds, bed[1-k if rotated else k], obstacles, keepouts, hints[k]))
                   for k in (0, 1)]
         for xc, xx, rx in xs:
             for yc, yy, ry in ys:
-                if (len(xx) - 1) * (len(yy) - 1) > 1024:
+                count = (len(xx)-1)*(len(yy)-1)
+                if count > 1024:
                     raise ValueError("Plan grid exceeds 1024 tiles")
+                rank = (round(xc + yc, 9), rotated, rx, ry)
+                if full_rectangle and best and (count, *rank) >= best.score:
+                    continue
                 cells = _clip_grid(slabs, boxes, xx, yy)
                 if not cells:
                     continue
-                score = (len(cells), round(xc + yc, 9), rotated, rx, ry)
+                score = (len(cells), *rank)
                 if best and score >= best.score:
                     continue
                 if not _join(cells, gap, keepouts, (rx, ry)):

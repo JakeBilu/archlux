@@ -13,6 +13,7 @@ import pytest
 from archlux import (
     __version__, audit_ceiling_cove, audit_wardrobe_joinery, audit_wet_area,
     audit_wetworks_takeoff, audit_facade_stair, audit_cctv_poe, audit_entrance_gate,
+    demo_tropical_hvac_spec, demo_acoustics_spec, audit_tropical_hvac, audit_acoustics,
     demo_wetworks_spec, demo_facade_stair_spec, demo_cctv_poe_spec, demo_entrance_gate_spec,
     demo_ceiling_cove_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
     render_shop_sheet_html, render_shop_sheet_svg,
@@ -30,6 +31,8 @@ LABS = [
     ("facade_stair", "G40", demo_facade_stair_spec, audit_facade_stair),
     ("cctv_poe", "G41", demo_cctv_poe_spec, audit_cctv_poe),
     ("entrance_gate", "G42", demo_entrance_gate_spec, audit_entrance_gate),
+    ("tropical_hvac", "G43", demo_tropical_hvac_spec, audit_tropical_hvac),
+    ("acoustics", "G44", demo_acoustics_spec, audit_acoustics),
 ]
 
 
@@ -160,14 +163,14 @@ def test_release_navigation_and_skill_mirror():
     guide = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert guide == (ROOT / "skills/archlux/SKILL.md").read_text(encoding="utf-8")
     for content in (site, readme, guide, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
-        assert __version__ in content and all(f"G{n}" in content for n in range(35, 43))
-    for page in [*(lab[0]+"_lab.html" for lab in LABS), "shop_sheet.html", "shop_sheet.svg"]:
+        assert __version__ in content and all(f"G{n}" in content for n in range(35, 46))
+    for page in [*(lab[0]+"_lab.html" for lab in LABS), "shop_sheet.html", "shop_sheet.svg", "studio_cockpit.html"]:
         assert f'href="{page}"' in site and page in readme
 
 
 @pytest.mark.parametrize("lab,gate,demo,audit", LABS)
 def test_cli_success_failure_and_file_alias_guard(lab, gate, demo, audit, tmp_path, capsys):
-    name = lab.replace("_", "-")+("" if lab in ("wetworks", "cctv_poe") else "-qa")
+    name = lab.replace("_", "-")+("" if lab in ("wetworks", "cctv_poe", "acoustics", "tropical_hvac") else "-qa")
     spec, out = tmp_path / "spec.json", tmp_path / "output" / "audit.json"
     assert main([name, "--demo", "--json", "--out-json", str(out)]) == 0
     saved = json.loads(out.read_text())

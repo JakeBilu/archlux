@@ -1,0 +1,144 @@
+{
+  "room": {
+    "use": "bedroom",
+    "width_mm": 5400,
+    "length_mm": 4600,
+    "height_mm": 3000,
+    "top_floor": true,
+    "roof_u": 1.4,
+    "roof_extra_k": 12,
+    "wall_u": 1.8
+  },
+  "design": {
+    "latitude_deg": 3,
+    "day_of_year": 105,
+    "solar_hour": 15.5,
+    "direct_normal_w_m2": 740,
+    "diffuse_vertical_w_m2": 100,
+    "outdoor_c": 34,
+    "indoor_c": 24,
+    "outdoor_rh_pct": 70,
+    "indoor_rh_pct": 55,
+    "fresh_air_l_s": 10,
+    "infiltration_ach": 0.45,
+    "allowance_pct": 5
+  },
+  "facades": [
+    {
+      "orientation": "W",
+      "wall_width_mm": 4600,
+      "windows": [
+        {
+          "width_mm": 3200,
+          "height_mm": 2100,
+          "glass": "solar_laminated",
+          "overhang_mm": 900,
+          "gap_mm": 150
+        }
+      ]
+    },
+    {
+      "orientation": "N",
+      "wall_width_mm": 5400,
+      "windows": [
+        {
+          "width_mm": 1800,
+          "height_mm": 1500,
+          "glass": "tinted",
+          "overhang_mm": 600,
+          "gap_mm": 100
+        }
+      ]
+    }
+  ],
+  "heat_gains": {
+    "occupants": 2,
+    "lighting_w": 130,
+    "equipment_w": 230,
+    "cooking_w": 0,
+    "moisture_kg_h": 0
+  },
+  "unit": {
+    "style": "wall_split",
+    "hp": 2,
+    "inverter": true,
+    "dehumidification": false,
+    "x_mm": 200,
+    "y_mm": 1700,
+    "z_mm": 2550,
+    "yaw_deg": 0,
+    "down_deg": 16,
+    "spread_deg": 32,
+    "vertical_deg": 24,
+    "throw_mm": 4700,
+    "width_mm": 900,
+    "depth_mm": 300,
+    "body_mm": 260
+  },
+  "targets": [
+    {
+      "kind": "pillow",
+      "x_mm": 4200,
+      "y_mm": 3650,
+      "z_mm": 700,
+      "radius_mm": 380
+    },
+    {
+      "kind": "fan",
+      "x_mm": 2700,
+      "y_mm": 2400,
+      "z_mm": 2750,
+      "radius_mm": 720
+    }
+  ],
+  "refrigerant": {
+    "run_m": 12,
+    "precharge_m": 15,
+    "additional_charge_confirmed": false
+  },
+  "drain": {
+    "route_mm": [
+      [
+        200,
+        1700,
+        2500
+      ],
+      [
+        2200,
+        1700,
+        2470
+      ],
+      [
+        2200,
+        4100,
+        2440
+      ],
+      [
+        2200,
+        4100,
+        50
+      ]
+    ],
+    "outlets": [
+      {
+        "kind": "bathroom_trap",
+        "point_mm": [
+          2200,
+          4100,
+          50
+        ]
+      },
+      {
+        "kind": "rainwater_downpipe",
+        "point_mm": [
+          5200,
+          4300,
+          140
+        ]
+      }
+    ],
+    "destination": 0,
+    "concealed": true,
+    "insulated": true
+  }
+}

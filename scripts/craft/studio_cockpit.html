@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Test cooling, joinery, acoustics and site coordination across three whole-building examples. Export an ArchLux readiness report offline.">
+<title>Studio cockpit · G33–G45 | ArchLux v{{VERSION}}</title>
+<style>
+:root{
+ --paper:#FFFFFF;--ink:#162827;--muted:#526461;--rule:#c8d3cf;--line:#748781;--brand:#b2381c;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --green:#08604c;--amber:#744700;--red:#9b2e16;--gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;
+ background:var(--paper);color:var(--ink);accent-color:var(--brand)
+}
+body,p,h1,h2,h3,figure,fieldset,dl,dd,ol{margin:0}
+:where(button,input,select){font:inherit;cursor:pointer;color:inherit;box-sizing:border-box}
+:where(button,select){background:var(--paper);padding:.45rem .75rem;border:1px solid var(--line);border-radius:3px;min-block-size:2.6rem;font-size:.875rem}
+button{font-weight:600}
+a{color:inherit;text-underline-offset:.22em}
+a:hover,button:hover{color:var(--brand)}
+:focus-visible,#presets input:focus-visible+span{outline:3px solid #0965b3;outline-offset:2px}
+h1,h2,h3{text-wrap:balance}
+h1{font-size:clamp(2.25rem,1.5rem + 2.4vi,3.65rem);line-height:1.05;letter-spacing:-.06em}
+h2{font-size:1.2rem;letter-spacing:-.035em}
+h3{font-size:1rem;letter-spacing:-.02em}
+.eyebrow,.mono,dt,.status,.cell{font:600 .75rem/1.45 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.eyebrow{color:var(--brand);margin-block-end:.4rem}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.875rem}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row,.actions,nav{display:flex;align-items:center;flex-wrap:wrap}
+.row{justify-content:space-between;gap:.55rem 1rem}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+.actions{gap:.45rem}
+.sr:not(:focus),#presets input{position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+header{border-block-end:1px solid var(--rule)}
+header .wrap{min-block-size:3.65rem;padding-block:.3rem}
+header a{text-decoration:none;display:inline-flex;align-items:center;min-block-size:2.6rem}
+.brand{font-size:1.4rem;letter-spacing:-.06em;font-weight:bold}
+.brand b{color:var(--brand)}
+.hero{padding-block:clamp(1.35rem,2.4vi,2.15rem)}
+.primary{background:var(--ink);border-color:var(--ink);color:white}
+.primary:hover{background:var(--brand);border-color:var(--brand);color:white}
+fieldset{padding:0;border:0;min-inline-size:0}
+#presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block-end:1px solid var(--ink)}
+#presets span{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;cursor:pointer;font-size:.95rem;font-weight:600;border-block-start:1px solid var(--rule)}
+#presets b{font:600 .8rem var(--mono);color:var(--muted)}
+#presets label:hover span{color:var(--brand)}
+#presets input:checked+span{color:white;background:var(--ink);border-color:var(--ink)}
+#presets input:checked+span b{color:#ffc7ae}
+#summary{padding-block:1rem;border-block-end:1px solid var(--ink);display:grid;grid-template-columns:1fr 1.4fr 1.3fr;align-items:center;gap:1rem 2rem}
+#score{font-size:clamp(2rem,1.7rem + 1.2vi,2.8rem);letter-spacing:-.05em;line-height:1.2}
+#result{display:flex;gap:1rem;align-items:center}
+.status{display:inline-block;padding:.32rem .5rem;border-radius:2px}
+.PASS{color:var(--green);background:#e2f3ed}.WARN{color:var(--amber);background:#fff0ca}.HOLD{color:var(--red);background:#ffe8df}
+#counts{display:flex;gap:.5rem;justify-content:space-between}
+dd{font-size:1.4rem;font-weight:bold;line-height:1.2;margin-block-start:.25rem}
+#meter{display:flex;gap:3px;margin-block-start:.65rem}
+#meter span{block-size:.45rem;flex:1;background:currentColor}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(20rem,28%,25rem);gap:clamp(1.2rem,2.8vi,3rem);align-items:start}
+#matrix,#coordination{min-inline-size:0}
+.head{padding-block:1rem .65rem}
+.head .mono{color:var(--muted)}
+#inspector{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;font-size:.86rem;min-block-size:2.9rem;border-block-start:1px solid var(--rule)}
+#inspector a{font-weight:bold}
+.scroll{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--rule);max-block-size:43rem}
+table{border-collapse:separate;border-spacing:0;inline-size:100%;text-align:center;font-size:.86rem}
+td,th{padding:.28rem .2rem;border-block-end:1px solid #dce3e0;vertical-align:middle}
+tr:last-child :is(td,th){border-block-end:0}
+thead th{position:sticky;inset-block-start:0;z-index:2;min-inline-size:4.05rem;background:#f4f7f6;font-weight:normal;font-size:.76rem;padding-block:.55rem;border-block-end:1px solid var(--rule)}
+th b{font:600 .76rem/1.45 var(--mono);color:var(--muted)}
+thead b{display:block}
+tr th:first-child{position:sticky;inset-inline-start:0;z-index:1;min-inline-size:11.3rem;text-align:left;padding-inline:.45rem;border-inline-end:1px solid var(--rule)}
+thead tr th:first-child{z-index:3}
+tbody th{background:var(--paper);font-weight:600}
+tbody th a{display:inline-flex;align-items:center;gap:.65rem;min-block-size:2rem;text-decoration:none}
+tbody th a:hover{text-decoration:underline}
+tbody th b{flex:none}
+tbody tr:hover{background:#f8fafa}
+td.empty{color:#71827e}
+.cell{inline-size:100%;padding:.26rem .2rem;min-block-size:2rem;border:1px solid transparent;letter-spacing:.025em}
+.cell:hover,.cell[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.cell:focus-visible{outline-offset:-2px}
+.legend{margin-block:.7rem 1.2rem}
+#coordination .sub{margin-block-end:.65rem}
+figure{padding-block:.8rem;border-block-start:1px solid var(--rule)}
+figcaption{font-size:.875rem;font-weight:600}
+svg{display:block;inline-size:100%;max-block-size:14rem;margin:.5rem auto;overflow:visible}
+svg text{font:600 12px var(--mono);fill:var(--ink)}
+svg path,svg rect,svg line,svg circle{vector-effect:non-scaling-stroke}
+input[type=range]{display:block;inline-size:100%;min-block-size:2rem;margin:0}
+.measure{font-size:.92rem;margin-block-start:.35rem}
+.measure output{font:600 .9rem var(--mono)}
+#distances{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;padding-block:.5rem}
+#distances dd{font-size:1.05rem}
+.bad{color:var(--red)}
+#schedule,#review,footer{border-block-start:1px solid var(--ink);padding-block:1.25rem}
+#schedule .sub{margin-block:.6rem 1rem}
+#options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem 1.25rem}
+#options label{display:grid;gap:.3rem;font-size:.88rem;font-weight:600}
+select{inline-size:100%}
+#findings{padding-inline-start:0;list-style:none;margin-block-start:.75rem}
+#findings li{border-block-start:1px solid var(--rule);padding-block:.7rem;font-size:.9rem;display:grid;grid-template-columns:minmax(14rem,31%) 1fr;gap:.2rem .75rem;overflow-wrap:anywhere}
+#findings li b{font:600 .8rem/1.5 var(--mono)}
+footer{border-color:var(--rule)}
+@media(max-width:68rem){
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ #coordination{border-block-start:1px solid var(--ink)}
+ .drawings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}
+ #summary{grid-template-columns:1fr 1.6fr}
+ #coverage{grid-column:1/-1}
+ #meter{margin-block-start:.3rem}
+}
+@media(max-width:48rem){
+ nav{gap:.12rem 1rem}
+ #presets,.drawings,#summary,#findings li{grid-template-columns:minmax(0,1fr)}
+ #presets span{padding:.65rem .75rem;font-size:.9rem}
+ #result{justify-content:space-between}
+ #counts{justify-content:flex-start;gap:clamp(1rem,7vi,3rem)}
+ .drawings{gap:0}
+ .workspace{gap:.2rem}
+ .scroll{max-block-size:65dvh}
+ tr th:first-child{min-inline-size:7.35rem;max-inline-size:7.35rem;overflow-wrap:anywhere}
+ tbody th a{gap:.35rem;font-size:.78rem}
+ #inspector{padding-block:.5rem}
+ #coordination svg{max-block-size:13rem}
+}
+@media(max-width:28rem){
+ nav{display:grid;grid-template-columns:1fr 1fr;inline-size:100%;gap:0 .6rem}
+ .hero .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));inline-size:100%}
+ .hero .primary{grid-column:1/-1}
+ .actions button{flex-grow:1}
+}
+@media(forced-colors:active){#presets input:checked+span,.cell[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px}}
+</style>
+</head>
+<body>
+<a href="#main" class="sr">Skip to projects</a>
+<header><div class="wrap row">
+ <a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Project navigation"><a href="#matrix">Gate matrix</a><a href="#coordination">Coordination</a><a href="#schedule">Room options</a><a href="#review">Findings</a></nav>
+</div></header>
+<main id="main" class="wrap">
+ <div class="hero row">
+  <div><p class="eyebrow">G45 / Pre-construction readiness</p><h1>Studio cockpit</h1></div>
+  <div class="actions">
+   <button id="exportManifest">Input manifest</button><button id="exportJson">JSON report</button><button id="exportHtml" class="primary">Printable HTML ↓</button>
+  </div>
+ </div>
+ <fieldset><legend class="sr">Select a synthetic project</legend><div id="presets"></div></fieldset>
+ <section id="summary" aria-label="Project readiness">
+  <div><p class="mono">Readiness score</p><div id="result" role="status"><strong id="score"></strong><span class="status" id="verdict"></span></div></div>
+  <dl id="counts"></dl>
+  <div id="coverage"><p class="sub" id="scope"></p><div id="meter" aria-hidden="true"></div></div>
+ </section>
+ <div class="workspace">
+  <section id="matrix" aria-labelledby="gateTitle">
+   <div class="head row"><h2 id="gateTitle">Discipline × space</h2><a class="sub" id="issues" href="#review"></a></div>
+   <div id="inspector"><p id="evidence" role="status"></p><a id="openLab" href="#coordination">Open lab ↗</a></div>
+   <div class="scroll" tabindex="0" role="region" aria-label="Room results by gate">
+    <table aria-describedby="legend"><thead id="columns"></thead><tbody id="rows"></tbody></table>
+   </div>
+   <p class="legend sub" id="legend">Select a result for its measurement. Discipline names open the labs. A dash means the check is outside that space’s scope. Scroll across to see more rooms.</p>
+  </section>
+  <section id="coordination" aria-labelledby="coordTitle">
+   <div class="head row"><h2 id="coordTitle">Coordination</h2><span class="mono">G45 / mm</span></div>
+   <p class="sub">Slide the cassette and hood duct to test the clearances. Negative values indicate a clash.</p>
+   <div class="drawings">
+    <figure>
+     <figcaption class="row"><span>01 / Reflected ceiling</span><span id="ceilingBadge" class="status"></span></figcaption>
+     <svg id="plan" viewBox="0 0 350 205" role="img" aria-label="Room plan showing side coves, camera, fan sweep and cassette"></svg>
+     <label class="row measure" for="cassette">Cassette centre from left <output for="cassette" id="xVal"></output></label>
+     <input type="range" id="cassette" min="420" max="6780" step="10">
+     <dl id="distances"><div><dt>To cove</dt><dd id="gap"></dd></div><div><dt>To fan sweep</dt><dd id="distance"></dd></div></dl>
+     <p id="sweep" class="sub"></p>
+    </figure>
+    <figure>
+     <figcaption class="row"><span>02 / Hood duct section</span><span id="ductBadge" class="status"></span></figcaption>
+     <svg id="section" viewBox="0 0 350 106" role="img" aria-label="Section through the hood exhaust duct and structural beam"></svg>
+     <label class="row measure" for="hood">Duct underside above floor <output for="hood" id="zVal"></output></label>
+     <input type="range" id="hood" min="2150" max="2820" step="10">
+     <p id="ductGap" class="measure"></p>
+    </figure>
+   </div>
+  </section>
+ </div>
+ <section id="schedule" aria-labelledby="optionTitle">
+  <div class="row"><h2 id="optionTitle">Room options</h2>
+   <div class="actions"><button id="reset">Reset preset</button><button id="resolve" class="primary">Try coordinated option</button></div>
+  </div>
+  <p class="sub">Each choice uses the room result calculated by its Python gate. The two installation dimensions and project score recalculate here. Export the input manifest to rerun the full audit with <code>archlux audit-project</code>.</p>
+  <div id="options"></div>
+ </section>
+ <section id="review" aria-labelledby="reviewTitle">
+  <div class="row"><h2 id="reviewTitle">Review before issue</h2><a class="sub" href="#matrix">Back to matrix ↑</a></div>
+  <ol id="findings"></ol>
+ </section>
+ <footer class="sub"><p>Each applicable gate receives one point for PASS, half for WARN and zero for HOLD. The most severe room result sets each gate’s rating. Any hold blocks release regardless of the score.</p>
+ <p>ArchLux v{{VERSION}} · Synthetic examples · <span id="note"></span></p></footer>
+</main>
+<noscript>This offline cockpit requires JavaScript. The ArchLux command line can also audit a project.</noscript>
+<script type="application/json" id="example">{{DATA}}</script>
+<script id="model">
+"use strict";
+{{MODEL}}
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id),data=JSON.parse($("example").textContent);
+let preset="semi-d",config,current,selected;
+const node=(tag,text,cls)=>{
+ const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;
+};
+const mm=n=>Number(n.toFixed(1)).toLocaleString("en-US")+" mm";
+const badge=(el,status)=>{el.className="status "+status;el.textContent=status;};
+function loadPreset(name,coordinated=false){
+ preset=name;
+ const source=data.presets[preset];
+ config=initialConfig(source);
+ if(coordinated){
+  for(const c of source.controls)config[c.id]=0;
+  config.cassette=2050;config.hood=2300;
+ }
+ selected=null;
+ $("options").replaceChildren();
+ for(const c of source.controls){
+  const label=node("label"),select=node("select");
+  label.append(node("span",c.gate+" · "+source.rooms[c.index].id+" · "+c.title));
+  select.id=c.id;
+  c.options.forEach((o,i)=>select.add(new Option(o.text,i)));
+  select.value=config[c.id];
+  select.addEventListener("change",()=>{
+   config[c.id]=Number(select.value);
+   selected=[c.gate,source.rooms[c.index].id];refresh();
+  });
+  label.append(select);$("options").append(label);
+ }
+ for(const id of ["cassette","hood"])$(id).value=config[id];
+ refresh();
+}
+function revealColumn(button){
+ const scroll=button.closest(".scroll"),bounds=scroll.getBoundingClientRect();
+ const left=scroll.querySelector("th").getBoundingClientRect().right,cell=button.getBoundingClientRect();
+ if(cell.left<left)scroll.scrollLeft+=cell.left-left-4;
+ else if(cell.right>bounds.right)scroll.scrollLeft+=cell.right-bounds.right+4;
+}
+function inspect(){
+ const {matrix}=current.report;
+ const row=matrix.find(row=>row.gate===selected[0]),r=row.results.find(e=>e.room_id===selected[1]);
+ $("evidence").textContent=`${row.gate} · ${r.room_id} ${r.room} / ${r.evidence} · ${r.checks} ${r.checks===1?"check":"checks"}`;
+ $("openLab").href=row.gate==="G45"?"#coordination":row.lab;
+ $("openLab").textContent=row.gate==="G45"?"View clearances ↓":"Open "+row.gate+" ↗";
+ for(const el of $("rows").querySelectorAll("button"))el.setAttribute("aria-pressed",el.id===selected.join("-"));
+ revealColumn($(selected.join("-")));
+}
+function matrixView(report){
+ const header=node("tr"),head=node("th","Gate / discipline");
+ head.scope="col";header.append(head);
+ for(const room of report.rooms){
+  const th=node("th");th.scope="col";th.append(node("b",room.id),room.label);header.append(th);
+ }
+ $("columns").replaceChildren(header);
+ $("rows").replaceChildren();$("findings").replaceChildren();
+ const note=(row,r,text,code)=>{
+  const li=node("li");li.append(node("b",row.gate+" / "+r.room_id+" · "+code),node("span",text));
+  $("findings").append(li);
+ };
+ for(const row of report.matrix){
+  const tr=node("tr"),th=node("th"),link=node("a");
+  th.scope="row";link.href=row.gate==="G45"?"#coordination":row.lab;
+  link.append(node("b",row.gate),row.title);
+  th.append(link);tr.append(th);
+  for(const room of report.rooms){
+   const r=row.results.find(e=>e.room_id===room.id),td=node("td");
+   if(!r){td.className="empty";td.textContent="–";}
+   else{
+    const btn=node("button",r.status,"cell "+r.status);
+    btn.id=row.gate+"-"+room.id;
+    btn.setAttribute("aria-label",`${r.status} · ${row.gate} · ${room.label} · ${r.evidence}`);
+    btn.addEventListener("focus",()=>revealColumn(btn));
+    btn.addEventListener("click",()=>{selected=[row.gate,room.id];inspect();});
+    td.append(btn);
+    for(const i of r.issues)note(row,r,i.message,i.code);
+    for(const w of r.warnings)note(row,r,w,"WARN");
+    if(!selected&&r.status===report.status)selected=[row.gate,room.id];
+   }
+   tr.append(td);
+  }
+  $("rows").append(tr);
+ }
+ if(!$("findings").childElementCount)$("findings").append(node("li","No open findings in this example."));
+ inspect();
+}
+function drawCoordination({manifest,report,gap,distance,active,strobe,duct,beam,overlap}){
+ const shared=manifest.rooms[4].gates,u=shared.G43.unit,fan=shared.G41.fans[0],cam=shared.G41.cameras[0];
+ const k=230/shared.G37.span_mm,shelf=shared.G37.cove.shelf_mm*k;
+ const X=x=>60+x*k,Y=y=>192-y*k;
+ const fx=X(fan.x_mm),fy=Y(fan.y_mm),r=fan.radius_mm*k,x=X(u.x_mm),y=Y(u.y_mm);
+ const red="#a83116",teal="#08604c",ink="#344a46",shade="#e6efec",clash=gap<0||distance<0;
+ const state=report.matrix.find(row=>row.gate==="G45").results.find(r=>r.room_id==="R05").status;
+ badge($("ceilingBadge"),state);badge($("ductBadge"),overlap>0?"HOLD":"PASS");
+ $("plan").innerHTML=`
+  <rect x="60" y="${Y(shared.G43.room.length_mm)}" width="230" height="${shared.G43.room.length_mm*k}" fill="#fafcfb" stroke="${ink}"/>
+  <path d="M${60+shelf/2} 14V192 M${290-shelf/2} 14V192" stroke="${gap<0?red:"#93a6a0"}" stroke-width="${shelf}"/>
+  <path d="M60 36H14" stroke="${ink}"/><text x="14" y="30">COVE</text>
+  <path d="M${X(cam.x_mm)} ${Y(cam.y_mm)}L${fx} ${fy}" stroke="${strobe?red:teal}" stroke-dasharray="5 3" stroke-width="1.5"/>
+  <circle cx="${X(cam.x_mm)}" cy="${Y(cam.y_mm)}" r="4" fill="${strobe?red:teal}"/>
+  <path d="M12 183H67" stroke="${ink}"/><text x="12" y="177">CAM A</text>
+  <circle cx="${fx}" cy="${fy}" r="${r}" fill="${active.length||strobe||distance<0?"#ffdfcf":shade}" stroke="${ink}" stroke-dasharray="4 2"/>
+  <path d="M${fx-r+3} ${fy}h${2*r-6}M${fx} ${fy-r+3}v${2*r-6}" stroke="${ink}" stroke-width="3"/>
+  <circle cx="${fx}" cy="${fy}" r="4" fill="${ink}"/>
+  <path d="M${fx+15} ${fy-17}L218 53H338" fill="none" stroke="${ink}"/><text x="338" y="47" text-anchor="end">FAN</text>
+  <g transform="translate(${x} ${y})" stroke="${clash?red:teal}">
+   <rect x="${-u.width_mm*k/2}" y="${-u.depth_mm*k/2}" width="${u.width_mm*k}" height="${u.depth_mm*k}" fill="${clash?"#ffd6c8":"#c1ebdc"}" fill-opacity=".8" stroke-width="2"/>
+   <rect x="-7" y="-7" width="14" height="14" fill="none"/>
+   <path d="M-5 -3H5M-5 0H5M-5 3H5" stroke-width="1.5"/>
+  </g>
+  <path d="M${x} ${y+14}V155H338" stroke="${clash?red:teal}" fill="none"/><text x="338" y="149" text-anchor="end">AC</text>`;
+ const sx=n=>32+(n-duct[0])*.109,sz=n=>102-(n-2100)*.09;
+ $("section").innerHTML=`
+  <path d="M10 16H340" stroke="${ink}"/>
+  <rect x="${sx(beam[0])}" y="${sz(beam[5])}" width="${sx(beam[3])-sx(beam[0])}" height="${sz(beam[2])-sz(beam[5])}" fill="#cbd6d3" stroke="${ink}"/>
+  <path d="M${sx(beam[3])} 27H193" stroke="${ink}"/>
+  <text x="198" y="31">BEAM</text>
+  <rect x="${sx(duct[0])}" y="${sz(duct[5])}" width="${sx(duct[3])-sx(duct[0])}" height="${sz(duct[2])-sz(duct[5])}" fill="${overlap>0?"#ffd6c8":"#c1ebdc"}" fill-opacity=".8" stroke="${overlap>0?red:teal}" stroke-width="1.5"/>
+  <path d="M${sx(duct[3])} ${sz(duct[2]+90)}H295" stroke="${ink}"/><text x="300" y="${sz(duct[2]+90)+4}">DUCT</text>`;
+ for(const [id,n] of [["xVal",u.x_mm],["zVal",duct[2]],["gap",gap],["distance",distance]]){
+  $(id).textContent=mm(n);$(id).classList.toggle("bad",n<0);
+ }
+ $("sweep").textContent=(active.length?"Air throw reaches the fan. ":"Air throw clears the fan. ")+(strobe?"Camera A sees blade strobe.":"Camera A clears the blades.");
+ $("sweep").classList.toggle("bad",Boolean(active.length||strobe));
+ $("ductGap").textContent="Clearance below beam · "+mm(beam[2]-duct[5]);
+ $("ductGap").classList.toggle("bad",overlap>0);
+}
+function refresh(){
+ current=readiness(data,preset,config);
+ const {report}=current,m=report.metrics;
+ $("score").textContent=m.score_pct.toFixed(1)+"%";badge($("verdict"),report.status);
+ $("counts").replaceChildren();
+ for(const s of ["PASS","WARN","HOLD"]){
+  const box=node("div");box.append(node("dt",s),node("dd",m.counts[s]));$("counts").append(box);
+ }
+ $("scope").textContent=`${m.room_count} spaces · ${m.gates_run} gates · ${m.check_count} checks`;
+ $("issues").textContent=`Findings · ${report.violation_count} / Warnings · ${report.warnings.length} ↓`;
+ $("meter").replaceChildren(...report.matrix.map(row=>node("span","",row.status)));
+ matrixView(report);drawCoordination(current);
+}
+function download(file,text,type){
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([text],{type}));link.download=file;
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+for(const [i,[key,title]] of Object.entries(data.titles).entries()){
+ const label=node("label"),radio=node("input"),span=node("span");
+ radio.type="radio";radio.name="project";radio.id=key;radio.value=key;radio.checked=key===preset;
+ radio.addEventListener("change",()=>loadPreset(key));
+ span.append(node("b","0"+(i+1)),title);
+ label.append(radio,span);$("presets").append(label);
+}
+for(const id of ["cassette","hood"])$(id).addEventListener("input",e=>{
+ config[id]=e.target.valueAsNumber;selected=["G45",id==="cassette"?"R05":"R03"];refresh();
+});
+$("reset").addEventListener("click",()=>loadPreset(preset));
+$("resolve").addEventListener("click",()=>loadPreset(preset,true));
+$("exportManifest").addEventListener("click",()=>download("project-"+preset+".json",JSON.stringify(current.manifest,null,2)+"\n","application/json"));
+$("exportJson").addEventListener("click",()=>download("readiness-"+preset+".json",JSON.stringify(current.report,null,2)+"\n","application/json"));
+$("exportHtml").addEventListener("click",()=>download("readiness-"+preset+".html",reportHTML(data,current.report),"text/html;charset=utf-8"));
+$("note").textContent=data.reportNote;
+loadPreset(preset);
+</script>
+</body>
+</html>

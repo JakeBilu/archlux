@@ -56,7 +56,7 @@ def rectangles(faces, axis, axes):
             runs.extend([s, b, a, d, c] for s, a, b, c, d in _stripes(flat.T))
             for direction, a, b, c, d in sorted(runs, key=priority, reverse=True):
                 region = flat[a:c, b:d]
-                if not np.all(region == direction):
+                if region[0, 0] != direction or not (region == direction).all():
                     continue
                 region[:] = 0
                 corners = []
@@ -85,6 +85,10 @@ def _half(edges, start):
 
 def _improve(triangles, u, v):
     """Flip interior diagonals only when both new facets improve the worst altitude."""
+    if len(triangles) == 2:
+        # One unsplit rectangle has the same altitude for either diagonal.
+        return
+
     def sides(a, b, c):
         return ((a, b, c), (b, c, a), (c, a, b))
 
@@ -94,17 +98,28 @@ def _improve(triangles, u, v):
 
     # All faces here lie on one oriented plane. A negative new altitude
     # indicates a concave pair. Boundary edges, including holes, never move.
-    edges = {(a, b): (i, c) for i, t in enumerate(triangles) for a, b, c in sides(*t)}
-    pending = list(edges)
+    edges, pending = {}, []
+    heights = [altitude(*t) for t in triangles]
+    for i, t in enumerate(triangles):
+        for a, b, c in sides(*t):
+            # Visit each initial interior diagonal once in reverse insertion
+            # order. Every flip below requeues all affected neighbours.
+            if (b, a) in edges:
+                pending.append((a, b))
+            edges[a, b] = i, c
     while pending:
         a, b = pending.pop()
         if (a, b) not in edges or (b, a) not in edges:
             continue
         i, c = edges[a, b]
         j, d = edges[b, a]
-        old = min(altitude(a, b, c), altitude(b, a, d))
-        if old >= MIN_STRIP or min(altitude(c, d, b), altitude(d, c, a)) <= old + 1e-8:
+        old = min(heights[i], heights[j])
+        if old >= MIN_STRIP:
             continue
+        h1, h2 = altitude(c, d, b), altitude(d, c, a)
+        if min(h1, h2) <= old + 1e-8:
+            continue
+        heights[i], heights[j] = h1, h2
         del edges[a, b], edges[b, a]
         for index, t in ((i, (c, d, b)), (j, (d, c, a))):
             triangles[index] = t

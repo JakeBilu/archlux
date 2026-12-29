@@ -96,13 +96,14 @@ def _polygon(raw):
 
 def _inside(p, poly, *, border=True):
     inside = False
-    for a, b in _edges(poly):
-        if _on(p, a, b):
+    x, y = p
+    for (ax, ay), (bx, by) in _edges(poly):
+        if (abs((x-ax)*(by-ay)-(y-ay)*(bx-ax)) < EPS
+                and min(ax, bx)-EPS <= x <= max(ax, bx)+EPS
+                and min(ay, by)-EPS <= y <= max(ay, by)+EPS):
             return border
-        if (a[1] > p[1]) != (b[1] > p[1]):
-            x = a[0] + (b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])
-            if p[0] < x:
-                inside = not inside
+        if (ay > y) != (by > y) and x < ax + (bx-ax)*(y-ay)/(by-ay):
+            inside = not inside
     return inside
 
 
@@ -113,18 +114,21 @@ def _advance(p, d, r):
 def _hits(origin, d, poly):
     """Positive ray parameters. Collinear segments include their endpoints."""
     out = []
-    for a, b in (_edges(poly) if len(poly) > 2 else [poly]):
-        edge, offset = _sub(b, a), _sub(a, origin)
-        denom = _cross(d, edge)
+    ox, oy = origin
+    dx, dy = d
+    # Keep the inner ray loop scalar. A room audit traverses the same
+    # segments thousands of times for grid, disc and zone visibility.
+    for (ax, ay), (bx, by) in (_edges(poly) if len(poly) > 2 else [poly]):
+        ex, ey, x, y = bx-ax, by-ay, ax-ox, ay-oy
+        denom = dx*ey-dy*ex
+        side = x*dy-y*dx
         if abs(denom) < 1e-10:
-            if abs(_cross(offset, d)) < EPS:
-                for q in (a, b):
-                    v = _sub(q, origin)
-                    s = v[0]*d[0]+v[1]*d[1]
+            if abs(side) < EPS:
+                for s in (x*dx+y*dy, (bx-ox)*dx+(by-oy)*dy):
                     if s > EPS:
                         out.append(s)
             continue
-        dist, u = _cross(offset, edge)/denom, _cross(offset, d)/denom
+        dist, u = (x*ey-y*ex)/denom, side/denom
         if dist > EPS and -1e-10 <= u <= 1+1e-10:
             out.append(dist)
     return sorted(out)
@@ -174,6 +178,11 @@ def _band(z, base, top, a, b):
     return min(angles), max(angles)
 
 
+def _bounds(poly):
+    xs, ys = zip(*poly)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
 class _Lens:
     def __init__(self, camera, room, blocks, ceiling, probe):
         self.origin = _point([camera["x_mm"], camera["y_mm"]])
@@ -196,6 +205,11 @@ class _Lens:
         self.yaw = math.radians(number(camera["yaw_deg"], "yaw", minimum=-360, maximum=360))
         self.limit = length(camera, "range_mm")
         self.room, self.blocks = room, blocks
+        # In a rectangular room a segment between two interior points
+        # cannot exit the room. Retain ray clipping for every other outline.
+        self.rectangle = len(room) == 4 and all(len(set(column)) == 2 for column in zip(*room))
+        self.extent = _bounds(room)
+        self.block_extents = [_bounds(poly) for poly, _, _ in blocks]
         self.plan_blockers = [room, *(poly for poly, lo, hi in blocks if lo <= self.z <= hi)]
         self.breaks = {-self.half, self.half}
         for poly in [room, *(p for p, _, _ in blocks)]:
@@ -236,9 +250,18 @@ class _Lens:
         if abs(_delta(t-self.yaw)) > self.half+1e-10 or not self.low-1e-10 <= pitch <= self.high+1e-10:
             return False
         d = _dir(t)
-        if min(_hits(self.origin, d, self.room), default=math.inf) < distance-EPS:
+        x, y = point
+        ax, ay, bx, by = self.extent
+        inside = self.rectangle and ax <= x <= bx and ay <= y <= by
+        if not inside and min(_hits(self.origin, d, self.room), default=math.inf) < distance-EPS:
             return False
-        for poly, base, top in self.blocks:
+        ox, oy = self.origin
+        for (poly, base, top), (x0, y0, x1, y1) in zip(self.blocks, self.block_extents):
+            # A separating axis rejects the entire ray before polygon clipping.
+            if ((ox < x0-EPS and x < x0-EPS) or (ox > x1+EPS and x > x1+EPS)
+                    or (oy < y0-EPS and y < y0-EPS) or (oy > y1+EPS and y > y1+EPS)
+                    or (self.z < base-EPS and z < base-EPS) or (self.z > top+EPS and z > top+EPS)):
+                continue
             for a, b in _spans(self.origin, d, poly, distance):
                 heights = [self.z+(z-self.z)*r/distance for r in (a, b)]
                 if min(heights) <= top+EPS and max(heights) >= base-EPS:
@@ -267,6 +290,8 @@ class _Lens:
 
     def visible_object(self, shape, base, top, *, radius=0):
         """Return a plan witness for a visible extruded polygon, pane or blade disc."""
+        if (self.low > 1e-10 and base >= self.z) or (self.high < -1e-10 and top <= self.z):
+            return None
         cuts = set(self.breaks)
         distances = [self.limit]
         for angle in (self.low, self.high):
@@ -300,13 +325,16 @@ class _Lens:
         angles = sorted(cuts)
         for t in [*((a+b)/2 for a, b in pairwise(angles)), *angles]:
             d = _dir(self.yaw+t)
-            limit = min(self.limit, min(_hits(self.origin, d, self.room), default=self.limit))
             if radius:
                 along = d[0]*v[0]+d[1]*v[1]
                 disc = radius*radius-_cross(v, d)**2
                 if disc < -EPS:
                     continue
                 side = math.sqrt(max(0., disc))
+                if along+side < EPS or along-side > self.limit+EPS:
+                    continue
+            limit = min(self.limit, min(_hits(self.origin, d, self.room), default=self.limit))
+            if radius:
                 spans = [(max(0., along-side), min(limit, along+side))]
             elif len(shape) == 2:
                 spans = [(s, s) for s in _hits(self.origin, d, shape) if s <= limit+EPS]
@@ -448,12 +476,14 @@ def _evaluate(spec, result: Audit):
                 findings.append(dict(camera=i, kind=kind, item=j, point_mm=point, code=code))
     _recorder(spec["nvr"], cameras, result)
     # Area coverage is sampled independently at the specified face height.
-    xs, ys = zip(*room)
+    left, bottom, right, upper = cameras[0].extent
     cells = [0, 0, 0]
     for i in range(20):
         for j in range(16):
-            p = (min(xs)+(i+.5)*(max(xs)-min(xs))/20, min(ys)+(j+.5)*(max(ys)-min(ys))/16)
-            if not _inside(p, room) or any(lo <= face <= hi and _inside(p, poly) for poly, lo, hi in blocks):
+            p = (left+(i+.5)*(right-left)/20, bottom+(j+.5)*(upper-bottom)/16)
+            if not cameras[0].rectangle and not _inside(p, room):
+                continue
+            if any(lo <= face <= hi and _inside(p, poly) for poly, lo, hi in blocks):
                 continue
             cells[min(2, sum(c.sees(p, face) for c in cameras))] += 1
     if not sum(cells):

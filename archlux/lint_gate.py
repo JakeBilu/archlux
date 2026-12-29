@@ -3699,3 +3699,29 @@ def lint_entrance_gate_qa(spec_or_path: Any, *, strict: bool = True) -> GateRepo
     from .entrance_gate_qa import audit_entrance_gate
 
     return _craft_report(spec_or_path, audit_entrance_gate, G42_ENTRANCE_GATE_QA, "entrance_gate", strict)
+
+
+G43_TROPICAL_HVAC_QA = "G43_TROPICAL_HVAC_QA"
+G44_ACOUSTICS_RT60_QA = "G44_ACOUSTICS_RT60_QA"
+G45_PROJECT_READINESS = "G45_PROJECT_READINESS"
+
+
+def lint_tropical_hvac_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G43. Check cooling capacity, direct air throw, charge and drainage."""
+    from .tropical_hvac_qa import audit_tropical_hvac
+
+    return _craft_report(spec_or_path, audit_tropical_hvac, G43_TROPICAL_HVAC_QA, "tropical_hvac", strict)
+
+
+def lint_acoustics_rt60_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G44. Check the selected six-band decay, opposing faces and speech privacy."""
+    from .acoustics_rt60_qa import audit_acoustics
+
+    return _craft_report(spec_or_path, audit_acoustics, G44_ACOUSTICS_RT60_QA, "acoustics", strict)
+
+
+def lint_project_readiness(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G45. Evaluate each room and reconcile the shared equipment geometry."""
+    from .project_cockpit import audit_project
+
+    return _craft_report(spec_or_path, audit_project, G45_PROJECT_READINESS, "project", strict)

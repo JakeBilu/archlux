@@ -1,0 +1,57 @@
+{
+  "room": {
+    "use": "bedroom",
+    "width_mm": 5400,
+    "length_mm": 4600,
+    "height_mm": 3000
+  },
+  "method": "eyring",
+  "speech_dba": 65,
+  "background_dba": 35,
+  "faces": {
+    "floor": "timber_parquet",
+    "ceiling": "plasterboard",
+    "north": "plasterboard",
+    "south": "concrete",
+    "east": "concrete",
+    "west": "laminated_glass"
+  },
+  "patches": [
+    {
+      "face": "west",
+      "material": "velvet_drapery",
+      "area_m2": 7
+    },
+    {
+      "face": "north",
+      "material": "pet_slats",
+      "area_m2": 11
+    },
+    {
+      "face": "floor",
+      "material": "rug",
+      "area_m2": 6
+    }
+  ],
+  "sofa_m2": 3,
+  "treatment_faces": {
+    "velvet_drapery": "west",
+    "rug": "floor",
+    "pet_slats": "north"
+  },
+  "partition": {
+    "width_mm": 2200,
+    "height_mm": 2500,
+    "wall": "drywall",
+    "target_stc": 35,
+    "flanking_mm2": 0,
+    "door": {
+      "width_mm": 900,
+      "height_mm": 2100,
+      "material": "acoustic_pvb_12_76",
+      "undercut_mm": 15,
+      "drop_seal": true,
+      "residual_mm": 0.5
+    }
+  }
+}

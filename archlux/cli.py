@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v1.1.0."""
+"""Command-line interface for ArchLux v1.2.0."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ from archlux import (
     demo_cctv_poe_spec, demo_entrance_gate_spec, demo_facade_stair_spec, demo_wetworks_spec,
     lint_cctv_poe_layout, lint_entrance_gate_qa, lint_facade_stair_ubbl_qa, lint_wetworks_takeoff,
     audit_wetworks_svg, compile_wetworks_takeoff, render_wetworks_html,
+    PROJECT_PRESETS, demo_acoustics_spec, demo_tropical_hvac_spec, demo_project_manifest,
+    lint_acoustics_rt60_qa, lint_tropical_hvac_qa, lint_project_readiness, render_readiness_html,
 )
 from archlux.subcon_fourview_svg import KINDS
 from archlux.cad_bq import (
@@ -147,14 +149,25 @@ def build_parser() -> argparse.ArgumentParser:
          lint_cctv_poe_layout, demo_cctv_poe_spec),
         ("entrance-gate-qa", "Check pier finishes, folding gate, driveway and door swing (G42)",
          lint_entrance_gate_qa, demo_entrance_gate_spec),
+        ("tropical-hvac", "Calculate tropical cooling, air throw, charge and drain fall (G43)",
+         lint_tropical_hvac_qa, demo_tropical_hvac_spec),
+        ("acoustics", "Calculate room decay, treatment areas and speech privacy (G44)",
+         lint_acoustics_rt60_qa, demo_acoustics_spec),
+        ("audit-project", "Issue a multi-room pre-construction readiness scorecard (G33–G45)",
+         lint_project_readiness, demo_project_manifest),
     ):
-        command = sub.add_parser(name, help=title)
+        aliases = {"tropical-hvac": ["hvac-qa", "tropical-hvac-qa"], "acoustics": ["acoustics-qa"]}
+        command = sub.add_parser(name, help=title, aliases=aliases.get(name, []))
         command.set_defaults(craft_gate=evaluate, demo_spec=demo)
         source = command.add_mutually_exclusive_group(required=True)
         source.add_argument("--input", type=Path, help="Measurement JSON")
         source.add_argument("--demo", action="store_true", help="Run a synthetic example")
         command.add_argument("--json", action="store_true", help="Print all measurements and findings")
         command.add_argument("--out-json", type=Path, help="Write the full report")
+        if name == "audit-project":
+            source.add_argument("--preset", choices=PROJECT_PRESETS, help="Synthetic whole-project manifest")
+            command.add_argument("--out-html", type=Path, help="Print-ready standalone readiness report")
+            command.add_argument("--out-manifest", type=Path, help="Save the selected synthetic preset as JSON")
         if name == "wetworks":
             source.add_argument("--check", type=Path, help="Audit a compiled G39 SVG")
             command.add_argument("--out-svg", "--out", type=Path, help="Save a verified wet-works sheet")
@@ -464,7 +477,7 @@ def _craft_command(args) -> int:
 
     try:
         paths = [getattr(args, name, None) for name in (
-            "input", "check", "out_svg", "out_html", "out_json", "out_checklist")]
+            "input", "check", "out_svg", "out_html", "out_json", "out_checklist", "out_manifest")]
         files = [path.resolve() for path in paths if path is not None]
         if len(set(files)) != len(files):
             raise ValueError("Use distinct paths for the measurements and each output")
@@ -495,10 +508,21 @@ def _craft_command(args) -> int:
             payload = audit_wetworks_svg(args.check.read_text(encoding="utf-8"))
             payload["checks_run"] = [G39_WETWORKS_TAKEOFF]
         else:
-            if spec is None:
+            if args.command == "audit-project":
+                if args.input and args.out_manifest:
+                    raise ValueError("--out-manifest is for synthetic presets only")
+                if spec is None:
+                    spec = demo_project_manifest(args.preset or "semi-d")
+                    if args.out_manifest:
+                        save(args.out_manifest, spec)
+            elif spec is None:
                 spec = args.demo_spec()
             report = args.craft_gate(spec, strict=False)
             payload = {**report.summary, "checks_run": report.checks_run}
+            if args.command == "audit-project" and args.out_html and payload["matrix"]:
+                html = render_readiness_html(payload)
+                args.out_html.parent.mkdir(parents=True, exist_ok=True)
+                args.out_html.write_text(html + "\n", encoding="utf-8")
             if args.command == "wetworks" and report.passed:
                 if args.out_svg:
                     compile_wetworks_takeoff(spec, args.out_svg, out_html=args.out_html)
@@ -515,6 +539,10 @@ def _craft_command(args) -> int:
             print(encode(payload))
         else:
             print(f"{payload['gate']} {payload['status']} · {payload['violation_count']} findings")
+            if args.command == "audit-project" and payload["matrix"]:
+                print(f'Readiness {payload["metrics"]["score_pct"]:.1f}% · {payload["metrics"]["room_count"]} spaces')
+                for row in payload["matrix"]:
+                    print(f'{row["gate"]} {row["status"]} · {row["title"]}')
             for item in payload["violations"]:
                 print(f"{item['code']} · {item['target']} · {item['message']}")
             for message in payload["warnings"]:

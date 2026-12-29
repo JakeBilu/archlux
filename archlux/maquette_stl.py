@@ -81,23 +81,31 @@ def verify_watertight_stl(
         raise ValueError("Non-finite STL vertices or normals")
     a, b, c = triangles.transpose(1, 0, 2)
     cross = np.cross(b - a, c - a)
-    if np.any(np.linalg.norm(cross, axis=1) <= 2e-9):
+    lengths = np.linalg.norm(cross, axis=1)
+    if np.any(lengths <= 2e-9):
         raise ValueError("Degenerate STL triangle")
 
     # Compare the actual float32 coordinates, with no welding tolerance. Each
     # oriented edge also gives one link in the cyclic fan around its start.
-    fans = {}
+    indices, fans = {}, []
     for triangle in triangles.tolist():
+        # Intern each exact point once. The topology walk then hashes only
+        # integer vertex indices, including when following the reverse edge.
         p, q, r = map(tuple, triangle)
+        p = indices.setdefault(p, len(indices))
+        q = indices.setdefault(q, len(indices))
+        r = indices.setdefault(r, len(indices))
+        while len(fans) < len(indices):
+            fans.append({})
         for u, v, w in ((p, q, r), (q, r, p), (r, p, q)):
-            fan = fans.setdefault(u, {})
+            fan = fans[u]
             if v in fan:
                 raise ValueError("Non-manifold STL edge or inconsistent winding")
             fan[v] = w
-    for u, fan in fans.items():
+    for u, fan in enumerate(fans):
         if any(u not in fans[v] for v in fan):
             raise ValueError("Unpaired STL boundary edge")
-    for fan in fans.values():
+    for fan in fans:
         start = current = next(iter(fan))
         for i in range(len(fan)):
             current = fan[current]
@@ -105,16 +113,18 @@ def verify_watertight_stl(
                 raise ValueError("Non-manifold STL vertex")
     # A detached furnishing can pass all edge tests while floating above the
     # plate. Require the entire printable boundary to belong to one component.
-    pending = [next(iter(fans))]
+    pending = [0]
     while pending:
         point = pending.pop()
-        pending.extend(fans.pop(point, ()))
-    if fans:
+        if fans[point]:
+            pending.extend(fans[point])
+            fans[point].clear()
+    if any(fans):
         raise ValueError("Disconnected STL shells. Attach all features to the storey.")
     volume = float(np.einsum("ij,ij->", a, cross) / 6)
     if volume <= 0:
         raise ValueError("STL must enclose positive signed volume")
-    unit = cross / np.linalg.norm(cross, axis=1)[:, None]
+    unit = cross / lengths[:, None]
     if not np.allclose(records["normal"], unit, atol=1e-6, rtol=1e-6):
         raise ValueError("STL facet normals disagree with winding")
     low, high = triangles.min(axis=(0, 1)), triangles.max(axis=(0, 1))
@@ -280,7 +290,8 @@ def _round_feature(axes, fit: _Fit, base: float, socket: bool, through: bool = F
 
 
 def _grid(part: _Part, patches=True):
-    boxes = np.array(part.solids + part.voids)
+    solids = part.solids
+    boxes = np.array(solids + part.voids)
     axes = [set(col) | set(end) for col, end in zip(boxes.T[:3], boxes.T[3:])]
     if patches:
         for fit in part.pins + part.sockets + [f for _, f in part.bores]:
@@ -298,13 +309,15 @@ def _grid(part: _Part, patches=True):
         return tuple(slice(*axis.searchsorted(np.round([lo, hi], 8)))
                      for axis, lo, hi in zip(axes, bounds[:n], bounds[n:]))
 
-    for box in part.solids:
-        solid[intervals(box)] = 1
-    # Narrow assembly slots are not certified drain paths. Conservatively
-    # close them for the layer sweep, then cut them in the actual mesh.
-    if patches:
-        for box in part.voids:
-            solid[intervals(box)] = 0
+    # Locate all box limits together. Use the same rounding as feature
+    # patches so exact coincident faces keep one grid station.
+    limits = [axes[i % 3].searchsorted(column) for i, column in enumerate(np.round(boxes, 8).T)]
+    for i, (x, y, z, u, v, w) in enumerate(zip(*limits)):
+        # Narrow assembly slots are not certified drain paths. Close them
+        # for the layer sweep, then cut them in the actual mesh.
+        if i == len(solids) and not patches:
+            break
+        solid[x:u, y:v, z:w] = int(i < len(solids))
     return axes, solid, intervals
 
 

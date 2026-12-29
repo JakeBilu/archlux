@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — Building physics and project readiness · 2026-12-30
+
+- G43 and `archlux tropical-hvac` calculate design-hour cooling in kW and BTU/h. The [cooling lab](docs/tropical_hvac_lab.html) shows how glazing, overhangs, humidity and occupancy affect unit selection. The gate also checks air throw, charge length and condensate fall.
+- G44 and `archlux acoustics` estimate six-band Sabine and Eyring decay, flag flutter paths and solve for treatment areas. The [acoustics lab](docs/acoustics_lab.html) compares partition leakage with the door seal open and engaged.
+- G45 and `archlux audit-project` combine the declared G33–G44 checks with shared equipment geometry. The [Studio Cockpit](docs/studio_cockpit.html) includes three synthetic projects, room-level findings, editable clearances and JSON and printable HTML exports.
+- Added a [measurement and scoring guide](docs/building-physics.md), browser-to-Python comparisons and a Pages deployment workflow with pinned Node 24 actions. The Python package has no new runtime dependencies.
+
 ## 1.1.0 — Landed site coordination and wet-works quantities · 2026-12-30
 
 - G39 and `archlux wetworks` compile the [wet-works plan and paired elevations](docs/wetworks_lab.html). Readback verifies the exterior quantity labels, leader geometry, counter scope and approved trade text in the [A3 SVG](docs/wetworks.svg).

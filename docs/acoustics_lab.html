@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Octave-band decay, flutter echo and door leakage. Inspect dimensioned sections and export measurements for ArchLux G44 entirely offline.">
+<title>Room acoustics · G44 | ArchLux v1.2.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#59508A; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:2.8rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.2.0</span><a href="tropical_hvac_lab.html">Cooling</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G44 / Construction checks</p><h1 tabindex="-1" id="title">Room acoustics</h1><p class="sub">Octave-band decay, flutter echo and door leakage</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G44</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Decay curve and partition section</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Decay curve and partition section" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G44 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "room": {
+    "use": "bedroom",
+    "width_mm": 5400,
+    "length_mm": 4600,
+    "height_mm": 3000
+  },
+  "method": "eyring",
+  "speech_dba": 65,
+  "background_dba": 35,
+  "faces": {
+    "floor": "timber_parquet",
+    "ceiling": "plasterboard",
+    "north": "plasterboard",
+    "south": "concrete",
+    "east": "concrete",
+    "west": "laminated_glass"
+  },
+  "patches": [
+    {
+      "face": "west",
+      "material": "velvet_drapery",
+      "area_m2": 7
+    },
+    {
+      "face": "north",
+      "material": "pet_slats",
+      "area_m2": 11
+    },
+    {
+      "face": "floor",
+      "material": "rug",
+      "area_m2": 6
+    }
+  ],
+  "sofa_m2": 3,
+  "treatment_faces": {
+    "velvet_drapery": "west",
+    "rug": "floor",
+    "pet_slats": "north"
+  },
+  "partition": {
+    "width_mm": 2200,
+    "height_mm": 2500,
+    "wall": "drywall",
+    "target_stc": 35,
+    "flanking_mm2": 0,
+    "door": {
+      "width_mm": 900,
+      "height_mm": 2100,
+      "material": "acoustic_pvb_12_76",
+      "undercut_mm": 15,
+      "drop_seal": true,
+      "residual_mm": 0.5
+    }
+  }
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const alpha={"porcelain":[0.01,0.01,0.015,0.02,0.02,0.02],"plasterboard":[0.26,0.14,0.07,0.05,0.04,0.07],"concrete":[0.02,0.02,0.02,0.02,0.03,0.04],"laminated_glass":[0.18,0.1,0.06,0.04,0.03,0.02],"timber_parquet":[0.12,0.08,0.07,0.06,0.06,0.07],"pet_slats":[0.42,0.65,0.82,0.87,0.81,0.74],"velvet_drapery":[0.14,0.32,0.55,0.7,0.72,0.68],"upholstered_sofa":[0.25,0.44,0.58,0.68,0.72,0.68],"rug":[0.03,0.1,0.24,0.38,0.48,0.54],"microperforated_ceiling":[0.43,0.68,0.82,0.85,0.78,0.63]};
+const bands=[125,250,500,1000,2000,4000];
+const ratings={"drywall":45,"brick":50,"glass_10mm":33,"acoustic_pvb_12_76":38,"solid_door":35,"acoustic_door":42};
+const limits={"bedroom":[0.4,0.65],"living":[0.4,0.65],"dining":[0.4,0.65],"office":[0.45,0.6],"boardroom":[0.45,0.6],"training":[0.45,0.6],"media":[0.25,0.4],"podcast":[0.25,0.4]};
+const modulation=[0.63,0.8,1,1.25,1.6,2,2.5,3.15,4,5,6.3,8,10,12.5];
+const copy={
+ heading:"Read the octave curve",
+ info:"The shaded band is the room target. The solid curve is the selected equation. Apply the minimum mix to add a mathematically feasible combination on the west wall, floor and north wall. The surface sliders describe the starting condition.",
+ limits:"Illustrative absorption spectra and isolation ratings depend on construction and mounting. The speech proxy and area-weighted partition estimate are screening tools. Verify with field measurements and certified assemblies.",
+ pass:"All six octave bands meet the selected target. Both wall pairs and the partition pass the screening checks."
+};
+const wallChoices=[["plasterboard","Plasterboard"],["concrete","Concrete"],["laminated_glass","Laminated glass"]];
+const groups=[
+ ["Room and target",true,[
+   ["use","Room use","bedroom",[["bedroom","Bedroom"],["living","Living"],["dining","Dining"],["office","Office"],
+     ["boardroom","Boardroom"],["training","Training stage"],["media","Home media"],["podcast","Podcast corner"]]],
+   ["method","Governing equation","eyring",[["eyring","Eyring"],["sabine","Sabine"]]],
+   ["width","Width",5400,[4800,9500,100]],["depth","Length",4600,[4400,9000,100]],["height","Ceiling",3000,[2800,7200,100]]
+ ]],
+ ["Treatment areas",true,[
+   ["curtain","Velvet · west wall",7,[0,12,.1],"m²"],["slats","PET slats · north wall",11,[0,13,.1],"m²"],
+   ["rug","Rug · floor",6,[0,21,.1],"m²"],["sofa","Exposed upholstery",3,[0,12,.1],"m²"],
+   ["apply","Apply minimum RT60 mix",false]
+ ]],
+ ["Partition and door",true,[
+   ["wall","Partition","drywall",[["drywall","Drywall · 45"],["brick","Brick · 50"],["glass_10mm","10 mm glass · 33"],["acoustic_pvb_12_76","12.76 mm acoustic PVB · 38"]]],
+   ["door","Door assembly","acoustic_pvb_12_76",[["glass_10mm","10 mm glass · 33"],["acoustic_pvb_12_76","12.76 mm acoustic PVB · 38"],
+       ["solid_door","Solid leaf · 35"],["acoustic_door","Acoustic set · 42"]]],
+   ["gap","Door undercut",15,[0,35,.5]],["seal","Drop seal engaged",true],["residual","Seal residual",.5,[0,3,.1]],
+   ["flank","Additional bypass",0,[0,12000,100],"mm²"],["privacy","Isolation target",35,[25,50,1],"dB"]
+ ]],
+ ["Finishes and speech",false,[
+   ["floor","Floor","timber_parquet",[["timber_parquet","Timber parquet"],["porcelain","Porcelain tile"],["concrete","Concrete"]]],
+   ["ceiling","Ceiling","plasterboard",[["plasterboard","Plasterboard"],["concrete","Concrete"],["microperforated_ceiling","Micro-perforated ceiling"]]],
+   ["west","West wall","laminated_glass",wallChoices],["north","North wall","plasterboard",wallChoices],
+   ["east","East wall","concrete",wallChoices],["south","South wall","concrete",wallChoices],
+   ["speech","Speech level",65,[45,85,1],"dBA"],["background","Background",35,[20,75,1],"dBA"]
+ ]]
+];
+const faults={floor:"porcelain",curtain:0,slats:0,rug:0,sofa:0,seal:false,gap:15};
+const finishes=["velvet_drapery","rug","pet_slats"],pairs=[["north","south"],["east","west"]],eps=1e-8;
+function measurements(base,v){
+ const s=structuredClone(base);
+ Object.assign(s.room,{use:v.use,width_mm:v.width,length_mm:v.depth,height_mm:v.height});
+ s.method=v.method;s.speech_dba=v.speech;s.background_dba=v.background;
+ for(const face of Object.keys(s.faces))s.faces[face]=v[face];
+ [v.curtain,v.slats,v.rug].forEach((n,i)=>s.patches[i].area_m2=n);s.sofa_m2=v.sofa;
+ Object.assign(s.partition,{wall:v.wall,target_stc:v.privacy,flanking_mm2:v.flank});
+ Object.assign(s.partition.door,{material:v.door,undercut_mm:v.gap,drop_seal:v.seal,residual_mm:Math.min(v.gap,v.residual)});
+ if(v.apply){
+   const solution=roomModel(s).mix;
+   if(solution)for(const [i,key] of finishes.entries())s.patches.push({face:s.treatment_faces[key],material:key,area_m2:solution[i]});
+ }
+ return s;
+}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function minimumMix(rules){
+ if(rules.every(([a,b])=>b>=-eps))return [0,0,0];
+ let best=null;
+ for(let i=0;i<rules.length;i++)for(let j=i+1;j<rules.length;j++)for(let k=j+1;k<rules.length;k++){
+   const [a,d]=rules[i],[b,e]=rules[j],[c,f]=rules[k];
+   const bc=cross(b,c),det=dot(a,bc);
+   if(Math.abs(det)<1e-12)continue;
+   const ca=cross(c,a),ab=cross(a,b),x=[0,1,2].map(n=>(d*bc[n]+e*ca[n]+f*ab[n])/det);
+   if(Math.min(...x)<-eps||best&&sum(x)>=sum(best)-eps)continue;
+   if(rules.every(([a,b])=>dot(a,x)<=b+eps))best=x.map(v=>Math.max(0,v));
+ }
+ return best;
+}
+function roomModel(s){
+ const [w,d,h]=[s.room.width_mm,s.room.length_mm,s.room.height_mm].map(x=>x/1000);
+ const surfaces={floor:w*d,ceiling:w*d,north:w*h,south:w*h,east:d*h,west:d*h},available={...surfaces};
+ const S=sum(Object.values(surfaces)),V=w*d*h,[low,high]=limits[s.room.use],energies={};
+ for(const patch of s.patches)available[patch.face]-=patch.area_m2;
+ for(const face of Object.keys(s.faces)){
+   const parts=s.patches.filter(p=>p.face===face);
+   energies[face]=bands.map((_,i)=>Math.max(0,available[face])*alpha[s.faces[face]][i]+sum(parts.map(row=>row.area_m2*alpha[row.material][i])));
+ }
+ const curves={sabine:[],eyring:[]},rules=[];
+ const replace=finishes.map(key=>s.treatment_faces[key]);
+ for(const [i,hz] of bands.entries()){
+   const boundary=sum(Object.values(energies).map(e=>e[i])),extra=s.sofa_m2*alpha.upholstered_sofa[i];
+   curves.sabine.push(.161*V/(boundary+extra));
+   curves.eyring.push(.161*V/(-S*Math.log1p(-boundary/S)+extra));
+   const need=seconds=>{
+     const value=.161*V/seconds-extra;
+     return s.method==="sabine"||value<0?value:-S*Math.expm1(-value/S);
+   };
+   const change=finishes.map((key,j)=>alpha[key][i]-alpha[s.faces[replace[j]]][i]);
+   rules.push([change.map(x=>-x),boundary-need(high)],[change,need(low)-boundary]);
+ }
+ for(const face of new Set(replace))rules.push([replace.map(f=>Number(f===face)),Math.max(0,available[face])]);
+ const individual=[];
+ for(const [i,key] of finishes.entries()){
+   rules.push([[0,1,2].map(j=>-Number(i===j)),0]);
+   let lower=0,upper=Math.max(0,available[replace[i]]),ok=true;
+   for(const [a,b] of rules){
+     if(Math.abs(a[i])<1e-12)ok&&=b>=-eps;
+     else if(a[i]<0)lower=Math.max(lower,b/a[i]);else upper=Math.min(upper,b/a[i]);
+   }
+   individual.push(ok&&lower<=upper+eps?lower:null);
+ }
+ const mid=face=>sum(energies[face].slice(2,5))/(3*surfaces[face]);
+ const flutter=pairs.map(pair=>Math.max(...pair.map(mid))<.15-eps);
+ const times=curves[s.method],noise=1/(1+10**(-(s.speech_dba-s.background_dba)/10));
+ const proxy=[];
+ for(const rt of times.slice(2))for(const f of modulation){
+   const mod=noise/Math.hypot(1,2*Math.PI*f*rt/13.8);
+   const level=10*Math.log10(Math.max(1e-12,mod)/Math.max(1e-12,1-mod));
+   proxy.push(Math.max(0,Math.min(1,(level+15)/30)));
+ }
+ return {curves,low,high,V,S,flutter,times,individual,mix:minimumMix(rules),proxy:sum(proxy)/proxy.length};
+}
+function evaluate(s){
+ const {check,metrics:m,warnings,finish}=audit(),room=roomModel(s);
+ const {curves,low,high,V,S,flutter,times,mix,proxy}=room;
+ for(const [i,hz] of bands.entries())check("RT60_BAND",times[i]>=low-eps&&times[i]<=high+eps,times[i].toFixed(3)+" s",
+   "Keep each "+s.method+" band in the "+low.toFixed(2)+"–"+high.toFixed(2)+" s range.",["curtain","slats","rug","ceiling"],hz+" Hz");
+ for(const [i,pair] of pairs.entries())check("FLUTTER_PAIR",!flutter[i],flutter[i]?"Hard pair":"Treated",
+  "Break the hard parallel reflection path on at least one face.",[...pair,i?"curtain":"slats"],pair.join(" / "));
+ if(["office","boardroom","training"].includes(s.room.use))check("SPEECH_PROXY",minimum(proxy,.6),proxy.toFixed(3),
+   "Improve speech clarity with a lower noise floor or shorter decay.",["speech","background"]);
+ Object.assign(m,{volume_m3:V,boundary_m2:S,target_low_s:low,target_high_s:high,rt60_min_s:Math.min(...times),
+   rt60_max_s:Math.max(...times),sti_proxy:proxy,flutter_count:flutter.filter(Boolean).length});
+ const p=s.partition,d=p.door,A=p.width_mm*p.height_mm,a=d.width_mm*d.height_mm;
+ const leak=d.width_mm*(d.drop_seal?d.residual_mm:d.undercut_mm),flank=p.flanking_mm2;
+ const transmitted=(A-a-flank)*10**(-ratings[p.wall]/10)+(a-leak)*10**(-ratings[d.material]/10)+leak+flank;
+ m.composite_stc=-10*Math.log10(transmitted/A);m.wall_stc=ratings[p.wall];m.partition_loss_db=m.wall_stc-m.composite_stc;
+ m.open_leak_mm2=leak+flank;m.undercut_leak_mm2=leak;
+ check("PARTITION_PRIVACY",minimum(m.composite_stc,p.target_stc),m.composite_stc.toFixed(2)+" dB","Review the leaf, threshold and bypass area.",
+   ["wall","door","gap","seal","flank","privacy"]);
+ m.treatment_m2=mix?sum(mix):null;
+ if(!mix)warnings.push("These three finishes cannot meet every band simultaneously on the selected faces. Review the base finishes.");
+ return finish({room});
+}
+
+function draw(d,v,s,r,has){
+ const {title,line,box,circle,poly,text,arrow}=d,{room:q,metrics:m}=r;
+ const grey="#c8d3ce",soft="#e0efea",peach="#ffe6d8",blue="#00736a";
+ title(14,27,"01   OCTAVE DECAY");
+ text(514,27,q.low.toFixed(2)+"–"+q.high.toFixed(2)+" s","end",muted,14,true);
+ line(533,10,533,515,grey);
+ const limit=Math.ceil(Math.max(q.high*1.2,...q.curves.eyring,...q.curves.sabine)*5)/5;
+ const X=i=>65+i*84,Y=x=>262-x/limit*195;
+ box(58,Y(q.high),441,Y(q.low)-Y(q.high),soft,"none");
+ for(let i=0;i<=4;i++){
+   const t=i*limit/4;
+   line(58,Y(t),499,Y(t),grey,.8);
+   text(48,Y(t)+4,t.toFixed(2),"end",muted,12);
+ }
+ text(15,53,"s","start",muted,12,true);
+ for(const y of [q.low,q.high])line(58,Y(y),499,Y(y),good,1,"3 4");
+ for(const [i,hz] of bands.entries()){
+   line(X(i),262,X(i),266,ink);
+   text(X(i),283,hz<1000?hz:hz/1000+"k","middle",muted,13);
+ }
+ text(518,283,"Hz","end",muted,12);
+ for(const method of ["sabine","eyring"]){
+   const on=method===v.method,col=method==="sabine"?accent:blue;
+   const points=q.curves[method].map((t,i)=>[X(i),Y(t)]);
+   poly(points,col,"none",on?2.8:1.55,on?"":dash);
+   for(const [i,[x,y]] of points.entries()){
+     const time=q.curves[method][i],mark=on&&!between(time,q.low-1e-8,q.high+1e-8)?bad:col;
+     circle(x,y,on?4.5:3,on?mark:paper,on?paper:col,1.2);
+   }
+   const xx=method==="sabine"?53:202;
+   line(xx,309,xx+28,309,col,on?2.8:1.6,on?"":dash);
+   text(xx+34,314,method==="sabine"?"Sabine":"Eyring","start",col,13,true);
+ }
+ text(502,314,"Selected · "+v.method,"end",ink,12);
+ line(13,333,514,333,grey);
+ title(14,359,"02   OPPOSING WALLS");
+ const sx=32,sy=379,k=Math.min(188/v.width,118/v.depth),w=v.width*k,h=v.depth*k;
+ box(sx,sy,w,h,"#f4f6f6",ink,1.3);
+ const additions=s.patches.slice(3);
+ const installed=key=>sum(s.patches.filter(p=>p.material===key).map(p=>p.area_m2));
+ const length=(key,dim)=>Math.min(dim,k*installed(key)*1e6/v.height);
+ const rug=installed("rug")*k*k;
+ const fraction=Math.sqrt(rug/(w*h));
+ if(fraction>0)box(sx+w*(1-fraction)/2,sy+h*(1-fraction)/2,w*fraction,h*fraction,"#e0d6c6","#b4a285");
+ line(sx,sy,sx+length("pet_slats",w),sy,blue,6);
+ line(sx,sy,sx,sy+length("velvet_drapery",h),accent,6);
+ for(let j=0;j<2;j++){
+   const col=q.flutter[j]?bad:good;
+   if(j===0){arrow(sx+w*.45,sy+8,sx+w*.45,sy+h-8,col);arrow(sx+w*.55,sy+h-8,sx+w*.55,sy+8,col);}
+   else{arrow(sx+9,sy+h*.43,sx+w-9,sy+h*.43,col);arrow(sx+w-9,sy+h*.57,sx+9,sy+h*.57,col);}
+   text(252,394+31*j,j?"East / West":"North / South","start",ink,13);
+   text(510,394+31*j,q.flutter[j]?"HARD PAIR":"TREATED","end",col,13,true);
+ }
+ text(252,466,"Speech proxy","start",muted,13);
+ text(510,466,q.proxy.toFixed(3),"end",has("SPEECH_PROXY")?bad:ink,15,true);
+ text(252,495,fmt(q.V)+" m³ · "+fmt(q.S)+" m²","start",muted,13);
+ title(550,27,"03   ADDED TREATMENT");
+ const labels=["Velvet","Rug","PET slats"];
+ const applied=additions.length===3;
+ const solution=applied?additions.map(a=>a.area_m2):q.mix;
+ text(553,58,"Finish","start",muted,13);text(720,58,"Alone","end",muted,13);text(822,58,applied?"Applied":"Mix","end",muted,13);
+ for(const [i,label] of labels.entries()){
+   const y=89+i*31;
+   text(553,y,label,"start",ink,13,true);
+   text(720,y,applied||q.individual[i]===null?"—":q.individual[i].toFixed(2),"end",muted,13);
+   text(822,y,solution?solution[i].toFixed(2):"—","end",solution?accent:bad,14,true);
+ }
+ line(549,165,824,165,grey);
+ text(552,190,applied?"Installed":solution?"Minimum mix":"No feasible mix","start",solution?ink:bad,14,true);
+ text(821,190,solution?sum(solution).toFixed(2)+" m²":"Review","end",solution?accent:bad,14,true);
+ text(553,217,"Areas in m² · — = unavailable","start",muted,12);
+ line(549,234,824,234,grey);title(550,263,"04   DOOR LEAKAGE");
+ const risk=has("PARTITION_PRIVACY"),col=risk?bad:good,base=416,space=v.gap*1.65;
+ box(571,290,42,base-290-space,"#e5ddd0",ink,1.4);
+ box(557,base,121,9,"#c2cfcd");
+ if(v.seal)box(583,base-space,16,space-Math.min(v.gap,v.residual)*1.65,good,good);
+ else if(v.gap)box(571,base-space,42,space,peach,"none");
+ if(m.undercut_leak_mm2>0)arrow(555,base-Math.min(v.gap,v.seal?v.residual:v.gap)*.825,637,base-Math.min(v.gap,v.seal?v.residual:v.gap)*.825,col);
+ text(653,305,"Wall "+m.wall_stc+" STC","start",muted,13);
+ text(653,333,"Gap "+mm(v.gap),"start",ink,13);
+ text(653,361,v.seal?"Seal engaged":"Open gap","start",v.seal?good:bad,13,true);
+ text(653,389,"Leak "+m.open_leak_mm2.toFixed(0)+" mm²","start",muted,13);
+ text(551,459,"Composite estimate","start",muted,13);
+ text(823,459,m.composite_stc.toFixed(2)+" dB","end",col,14,true);
+ text(551,493,"Threshold detail enlarged","start",muted,12);
+ $("residual").disabled=!v.seal;
+ return {note:"The mix replaces base finishes and solves all six RT60 limits together. Flutter and speech privacy are checked separately. "+
+   (applied?"The calculation includes the added areas.":v.apply?"No feasible mix for these surfaces.":"Select Apply minimum RT60 mix to preview it."),
+  readings:[["Peak RT60",m.rt60_max_s.toFixed(2)+" s","RT60_BAND"],["Flutter pairs",m.flutter_count,"FLUTTER_PAIR"],
+    ["STI proxy",m.sti_proxy.toFixed(2),"SPEECH_PROXY"],["Composite",m.composite_stc.toFixed(1)+" dB","PARTITION_PRIVACY"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G44", slug="acoustics", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#59508A",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(markup) {
+    const root=new DOMParser().parseFromString(markup,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=passed?"PASS":"CLASH";
+  const count=passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.ok?"PASS":"CLASH",item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

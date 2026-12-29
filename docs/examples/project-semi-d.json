@@ -1,0 +1,1218 @@
+{
+  "preset": "semi-d",
+  "rooms": [
+    {
+      "kind": "site",
+      "gates": {
+        "G33": {
+          "plan": {
+            "levels": [
+              {
+                "slab": {
+                  "width": 14500,
+                  "depth": 6500,
+                  "thickness": 200
+                },
+                "walls": [
+                  {
+                    "start": [
+                      100,
+                      100
+                    ],
+                    "end": [
+                      14400,
+                      100
+                    ],
+                    "thickness": 200,
+                    "doors": [
+                      {
+                        "offset": 2100,
+                        "width": 1100
+                      }
+                    ]
+                  },
+                  {
+                    "start": [
+                      14400,
+                      100
+                    ],
+                    "end": [
+                      14400,
+                      6400
+                    ],
+                    "thickness": 200
+                  },
+                  {
+                    "start": [
+                      14400,
+                      6400
+                    ],
+                    "end": [
+                      100,
+                      6400
+                    ],
+                    "thickness": 200
+                  },
+                  {
+                    "start": [
+                      100,
+                      6400
+                    ],
+                    "end": [
+                      100,
+                      100
+                    ],
+                    "thickness": 200
+                  },
+                  {
+                    "start": [
+                      7400,
+                      6400
+                    ],
+                    "end": [
+                      7400,
+                      1600
+                    ],
+                    "thickness": 180
+                  },
+                  {
+                    "start": [
+                      11100,
+                      6400
+                    ],
+                    "end": [
+                      11100,
+                      1600
+                    ],
+                    "thickness": 180
+                  }
+                ]
+              },
+              {
+                "slab": {
+                  "width": 14500,
+                  "depth": 6500,
+                  "thickness": 200
+                },
+                "walls": [
+                  {
+                    "start": [
+                      100,
+                      100
+                    ],
+                    "end": [
+                      14400,
+                      100
+                    ],
+                    "thickness": 200
+                  },
+                  {
+                    "start": [
+                      14400,
+                      100
+                    ],
+                    "end": [
+                      14400,
+                      6400
+                    ],
+                    "thickness": 200
+                  },
+                  {
+                    "start": [
+                      14400,
+                      6400
+                    ],
+                    "end": [
+                      100,
+                      6400
+                    ],
+                    "thickness": 200
+                  },
+                  {
+                    "start": [
+                      100,
+                      6400
+                    ],
+                    "end": [
+                      100,
+                      100
+                    ],
+                    "thickness": 200
+                  },
+                  {
+                    "start": [
+                      5600,
+                      6400
+                    ],
+                    "end": [
+                      5600,
+                      1600
+                    ],
+                    "thickness": 180
+                  },
+                  {
+                    "start": [
+                      8900,
+                      6400
+                    ],
+                    "end": [
+                      8900,
+                      1600
+                    ],
+                    "thickness": 180
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "scale": 100,
+            "printer": "msla_compact_6in",
+            "auto_tile": true
+          }
+        },
+        "G38": {
+          "kind": "cabinet",
+          "width_mm": 2400,
+          "depth_mm": 620,
+          "height_mm": 940,
+          "bays_mm": [
+            450,
+            750,
+            750,
+            450
+          ],
+          "panel_mm": 18,
+          "top_mm": 32,
+          "toe_height_mm": 90,
+          "toe_setback_mm": 50,
+          "service_mm": 35
+        },
+        "G39": {
+          "width_mm": 9600,
+          "length_mm": 6900,
+          "areas": [
+            {
+              "kind": "screed",
+              "x_mm": 0,
+              "y_mm": 0,
+              "width_mm": 5200,
+              "length_mm": 3600
+            },
+            {
+              "kind": "floor",
+              "x_mm": 0,
+              "y_mm": 3600,
+              "width_mm": 5200,
+              "length_mm": 3300
+            },
+            {
+              "kind": "tiling",
+              "x_mm": 5200,
+              "y_mm": 0,
+              "width_mm": 4400,
+              "length_mm": 3600
+            },
+            {
+              "kind": "apron",
+              "x_mm": 5200,
+              "y_mm": 3600,
+              "width_mm": 4400,
+              "length_mm": 3300
+            },
+            {
+              "kind": "cast_counter",
+              "x_mm": 6900,
+              "y_mm": 400,
+              "width_mm": 2400,
+              "length_mm": 650,
+              "tiling_workmanship": true,
+              "tile_supply": false
+            }
+          ],
+          "walls": [
+            {
+              "kind": "masonry",
+              "axis": "x",
+              "x_mm": 0,
+              "y_mm": 3600,
+              "length_mm": 5200,
+              "height_mm": 2950
+            },
+            {
+              "kind": "demolition",
+              "axis": "y",
+              "x_mm": 5200,
+              "y_mm": 0,
+              "length_mm": 3600,
+              "height_mm": 2850
+            },
+            {
+              "kind": "window_infill",
+              "axis": "x",
+              "x_mm": 5700,
+              "y_mm": 0,
+              "length_mm": 2100,
+              "height_mm": 1200,
+              "sill_mm": 900
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "entrance",
+      "gates": {
+        "G40": {
+          "stair": {
+            "flights": [
+              {
+                "risers_mm": [
+                  170,
+                  170,
+                  170,
+                  170,
+                  170,
+                  170,
+                  170,
+                  170,
+                  170,
+                  170,
+                  170,
+                  170
+                ],
+                "goings_mm": [
+                  280,
+                  280,
+                  280,
+                  280,
+                  280,
+                  280,
+                  280,
+                  280,
+                  280,
+                  280,
+                  280
+                ],
+                "landing_mm": 1800
+              }
+            ],
+            "handrail_mm": 900,
+            "ceiling_mm": 4650,
+            "soffits": [
+              {
+                "kind": "slab",
+                "start_mm": 0,
+                "end_mm": 1300,
+                "z_start_mm": 3200,
+                "z_end_mm": 3200
+              },
+              {
+                "kind": "beam",
+                "start_mm": 1300,
+                "end_mm": 1540,
+                "z_start_mm": 3300,
+                "z_end_mm": 3300
+              }
+            ]
+          },
+          "barrier": {
+            "location": "balcony",
+            "fall_mm": 3100,
+            "height_mm": 1100,
+            "gaps_mm": [
+              75,
+              85,
+              40
+            ],
+            "glass": "tempered_laminated",
+            "interlayer": "SGP",
+            "thickness_mm": 13.52
+          },
+          "door": {
+            "profile": "heavy_exterior",
+            "exposed": true,
+            "laminated": true,
+            "span_mm": 2600,
+            "tributary_width_mm": 1200,
+            "pressure_kpa": 1,
+            "ix_mm4": 1450000,
+            "weather_sealed": true,
+            "rebated_sill": true,
+            "weep_open": true,
+            "water_bar_mm": 45,
+            "drain_invert_mm": 10,
+            "required_head_mm": 25
+          }
+        },
+        "G42": {
+          "gate": {
+            "rough_opening_mm": 4771,
+            "left_finish_mm": 50,
+            "right_finish_mm": 50,
+            "catalogue_mm": 4600,
+            "fit_each_mm": 15,
+            "cut_rc": false,
+            "kind": "trackless_bifold",
+            "leaf_thickness_mm": 50,
+            "bumper_buffer_mm": 100
+          },
+          "parking": {
+            "bay_depth_mm": 6750,
+            "front_gap_mm": 350,
+            "center_x_mm": 1540
+          },
+          "vehicle": {
+            "width_mm": 1840,
+            "wheelbase_mm": 2875,
+            "front_overhang_mm": 1025,
+            "rear_overhang_mm": 1000,
+            "clearance_mm": 135
+          },
+          "profile_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              850,
+              45
+            ],
+            [
+              3350,
+              335
+            ],
+            [
+              4300,
+              385
+            ],
+            [
+              4750,
+              405
+            ]
+          ],
+          "door": {
+            "width_mm": 1524,
+            "height_mm": 2438,
+            "thickness_mm": 65,
+            "areal_mass_kg_m2": 32,
+            "hardware_mass_kg": 7,
+            "support": "pivot",
+            "pivot_offset_mm": 160,
+            "floor_header_set": true,
+            "hinge_count": 5,
+            "heavy_ball_bearing": true,
+            "rated_kg": 160,
+            "rated_moment_nm": 1000,
+            "jamb_anchored": true,
+            "lintel_anchored": true,
+            "travel_deg": 90,
+            "obstacles": [
+              {
+                "kind": "shoe_cabinet",
+                "bounds_mm": [
+                  780,
+                  1270,
+                  1780,
+                  1620
+                ]
+              },
+              {
+                "kind": "column",
+                "bounds_mm": [
+                  -700,
+                  -180,
+                  -360,
+                  210
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "kitchen",
+      "gates": {
+        "G34": {
+          "stone": {
+            "depth_mm": 630,
+            "thickness_mm": 12,
+            "edge": "straight",
+            "apron_mm": 0
+          },
+          "base": {
+            "outer_depth_mm": 600,
+            "service_mm": 35,
+            "carcass_depth_mm": 565,
+            "end_panel_depth_mm": 600,
+            "side_mm": 18,
+            "rail_thickness_mm": 18,
+            "rail_depth_mm": 50,
+            "drawer_below_rail_mm": 75,
+            "grip": "g_profile",
+            "front_top_mm": 58,
+            "retained_skirting": true,
+            "skirting_depth_mm": 12,
+            "skirting_height_mm": 90,
+            "notch_depth_mm": 15,
+            "notch_height_mm": 95
+          },
+          "rack": {
+            "bay_mm": 800,
+            "module_mm": 800,
+            "internal_depth_mm": 285,
+            "hinge_mm": 20
+          },
+          "basket": {
+            "bay_mm": 200,
+            "module_mm": 200,
+            "center_x_mm": 1750,
+            "basket_width_mm": 138,
+            "runner_side_mm": 13
+          },
+          "sink": {
+            "mount": "undermount",
+            "center_x_mm": 650,
+            "center_y_mm": 315,
+            "bowl_width_mm": 700,
+            "bowl_depth_mm": 450,
+            "rim_mm": 20,
+            "cutout_width_mm": 700,
+            "cutout_depth_mm": 450
+          },
+          "hob": {
+            "type": "lpg",
+            "center_x_mm": 2300,
+            "center_y_mm": 315,
+            "bay_mm": 900,
+            "width_mm": 780,
+            "depth_mm": 480,
+            "chassis_drop_mm": 70,
+            "clearance_mm": 5,
+            "elbow_drop_mm": 24,
+            "louver_cm2": 120,
+            "template": {
+              "locked": true,
+              "model": "Demo 780",
+              "width_mm": 740,
+              "depth_mm": 440,
+              "radius_mm": 10
+            }
+          },
+          "prep_min_mm": 600,
+          "led_from_wall_mm": 65,
+          "sockets": [
+            {
+              "center_x_mm": 1400,
+              "width_mm": 86
+            }
+          ]
+        }
+      },
+      "coordination": {
+        "hood_ducts_mm": [
+          [
+            2150,
+            200,
+            2300,
+            4450,
+            450,
+            2480
+          ]
+        ],
+        "beams_mm": [
+          [
+            3050,
+            0,
+            2550,
+            3370,
+            4600,
+            3000
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "bathroom",
+      "gates": {
+        "G35": {
+          "room": {
+            "width_mm": 2000,
+            "length_mm": 3200,
+            "height_mm": 2900,
+            "shower_length_mm": 1200
+          },
+          "dry": {
+            "drain": "point",
+            "x_mm": 1000,
+            "y_mm": 1000,
+            "fall_mm": 12.5
+          },
+          "shower": {
+            "drain": "linear",
+            "channel_width_mm": 2000,
+            "drop_mm": 20,
+            "fall_mm": 14
+          },
+          "threshold_mm": 25,
+          "ponding": {
+            "hours": 24,
+            "level_mm": 12
+          },
+          "membrane": {
+            "general_mm": 350,
+            "splash_mm": 1900,
+            "niche_width_mm": 600,
+            "niche_covered_mm": 600,
+            "threshold_width_mm": 850,
+            "threshold_covered_mm": 850
+          },
+          "seat": {
+            "height_mm": 455,
+            "folded_mm": 80,
+            "projection_mm": 440,
+            "screen_distance_mm": 1120,
+            "substrate": "masonry",
+            "backing_plate": false,
+            "rated_kg": 160
+          },
+          "tile": {
+            "width_mm": 600,
+            "height_mm": 600,
+            "grout_mm": 2,
+            "layout": "center",
+            "wall_openings_m2": 1.785,
+            "waste_pct": 10,
+            "pieces_per_box": 4
+          }
+        }
+      }
+    },
+    {
+      "kind": "living",
+      "gates": {
+        "G37": {
+          "span_mm": 7200,
+          "ceiling_mm": 2700,
+          "slab_mm": 3100,
+          "observer_mm": 2150,
+          "cove": {
+            "shelf_mm": 170,
+            "setback_mm": 90,
+            "drop_mm": 190,
+            "emitter_rise_mm": 25,
+            "lip_above_led_mm": 45,
+            "lip_thickness_mm": 12.5,
+            "wash_run_mm": 170,
+            "downstand_mm": 0
+          },
+          "arch": null,
+          "cassette": {
+            "body_mm": 280,
+            "hanger_mm": 35,
+            "run_mm": 5100,
+            "fall_mm": 60,
+            "hatch_width_mm": 480,
+            "hatch_depth_mm": 480,
+            "obstruction_mm": 0
+          },
+          "track": {
+            "voltage_v": 240,
+            "flanged": true,
+            "board_mm": 12.5,
+            "layers": 1,
+            "recess_mm": 30,
+            "route": "between_battens",
+            "bay_depth_mm": 65,
+            "bay_width_mm": 80,
+            "body_width_mm": 26
+          },
+          "pelmet": {
+            "kind": "motorized_double",
+            "clear_width_mm": 225
+          }
+        },
+        "G41": {
+          "room_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              7200,
+              0
+            ],
+            [
+              7200,
+              5600
+            ],
+            [
+              0,
+              5600
+            ]
+          ],
+          "ceiling_mm": 2700,
+          "clip_probe_mm": 1000,
+          "face_mm": 1600,
+          "max_face_angle_deg": 50,
+          "cameras": [
+            {
+              "x_mm": 300,
+              "y_mm": 300,
+              "z_mm": 2150,
+              "mount": "wall",
+              "lens_mm": 2.8,
+              "yaw_deg": 38,
+              "pitch_deg": 30,
+              "range_mm": 11000,
+              "ir": true,
+              "white_strobe": false,
+              "poe_w": 12
+            },
+            {
+              "x_mm": 6900,
+              "y_mm": 5300,
+              "z_mm": 2150,
+              "mount": "wall",
+              "lens_mm": 2.8,
+              "yaw_deg": 218,
+              "pitch_deg": 30,
+              "range_mm": 11000,
+              "ir": true,
+              "white_strobe": false,
+              "poe_w": 12
+            }
+          ],
+          "pairs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "occluders": [
+            {
+              "polygon_mm": [
+                [
+                  5500,
+                  0
+                ],
+                [
+                  5650,
+                  0
+                ],
+                [
+                  5650,
+                  1400
+                ],
+                [
+                  7200,
+                  1400
+                ],
+                [
+                  7200,
+                  1550
+                ],
+                [
+                  5500,
+                  1550
+                ]
+              ],
+              "base_mm": 0,
+              "top_mm": 2700
+            }
+          ],
+          "zones": [
+            {
+              "kind": "bathroom",
+              "polygon_mm": [
+                [
+                  5750,
+                  150
+                ],
+                [
+                  7050,
+                  150
+                ],
+                [
+                  7050,
+                  1250
+                ],
+                [
+                  5750,
+                  1250
+                ]
+              ],
+              "base_mm": 0,
+              "top_mm": 2100
+            },
+            {
+              "kind": "pet",
+              "polygon_mm": [
+                [
+                  2600,
+                  1900
+                ],
+                [
+                  4300,
+                  1900
+                ],
+                [
+                  4300,
+                  3100
+                ],
+                [
+                  2600,
+                  3100
+                ]
+              ],
+              "base_mm": 0,
+              "top_mm": 1300
+            }
+          ],
+          "glass": [
+            {
+              "segment_mm": [
+                [
+                  5800,
+                  800
+                ],
+                [
+                  6900,
+                  800
+                ]
+              ],
+              "base_mm": 0,
+              "top_mm": 2600
+            }
+          ],
+          "fans": [
+            {
+              "x_mm": 3600,
+              "y_mm": 2800,
+              "z_mm": 2650,
+              "radius_mm": 720
+            }
+          ],
+          "doorways": [
+            {
+              "segment_mm": [
+                [
+                  2900,
+                  0
+                ],
+                [
+                  4000,
+                  0
+                ]
+              ],
+              "inward_deg": 90
+            }
+          ],
+          "nvr": {
+            "location": "utility",
+            "enclosure_mm": [
+              600,
+              500,
+              500
+            ],
+            "recorder_mm": [
+              380,
+              300,
+              60
+            ],
+            "min_free_l": 35,
+            "ventilated": true,
+            "heat_w": 70,
+            "airflow_m3_h": 32,
+            "temperature_rise_c": 10,
+            "poe_ports": 4,
+            "poe_budget_w": 60
+          }
+        },
+        "G43": {
+          "room": {
+            "use": "living",
+            "width_mm": 7200,
+            "length_mm": 5600,
+            "height_mm": 2700,
+            "top_floor": true,
+            "roof_u": 1.4,
+            "roof_extra_k": 12,
+            "wall_u": 1.8
+          },
+          "design": {
+            "latitude_deg": 3,
+            "day_of_year": 105,
+            "solar_hour": 15.5,
+            "direct_normal_w_m2": 740,
+            "diffuse_vertical_w_m2": 100,
+            "outdoor_c": 34,
+            "indoor_c": 24,
+            "outdoor_rh_pct": 70,
+            "indoor_rh_pct": 55,
+            "fresh_air_l_s": 10,
+            "infiltration_ach": 0.45,
+            "allowance_pct": 5
+          },
+          "facades": [
+            {
+              "orientation": "W",
+              "wall_width_mm": 5600,
+              "windows": [
+                {
+                  "width_mm": 3200,
+                  "height_mm": 2100,
+                  "glass": "solar_laminated",
+                  "overhang_mm": 900,
+                  "gap_mm": 150
+                }
+              ]
+            },
+            {
+              "orientation": "N",
+              "wall_width_mm": 7200,
+              "windows": [
+                {
+                  "width_mm": 1800,
+                  "height_mm": 1500,
+                  "glass": "tinted",
+                  "overhang_mm": 600,
+                  "gap_mm": 100
+                }
+              ]
+            }
+          ],
+          "heat_gains": {
+            "occupants": 5,
+            "lighting_w": 130,
+            "equipment_w": 480,
+            "cooking_w": 0,
+            "moisture_kg_h": 0
+          },
+          "unit": {
+            "style": "cassette",
+            "hp": 3,
+            "inverter": true,
+            "dehumidification": false,
+            "x_mm": 2050,
+            "y_mm": 2050,
+            "z_mm": 2700,
+            "yaw_deg": 0,
+            "down_deg": 26,
+            "spread_deg": 32,
+            "vertical_deg": 20,
+            "throw_mm": 4700,
+            "width_mm": 840,
+            "depth_mm": 840,
+            "body_mm": 280
+          },
+          "targets": [],
+          "refrigerant": {
+            "run_m": 12,
+            "precharge_m": 15,
+            "additional_charge_confirmed": false
+          },
+          "drain": {
+            "route_mm": [
+              [
+                2050,
+                2050,
+                2900
+              ],
+              [
+                2200,
+                4100,
+                2840
+              ],
+              [
+                2200,
+                4100,
+                50
+              ]
+            ],
+            "outlets": [
+              {
+                "kind": "bathroom_trap",
+                "point_mm": [
+                  2200,
+                  4100,
+                  50
+                ]
+              }
+            ],
+            "destination": 0,
+            "concealed": true,
+            "insulated": true
+          }
+        }
+      }
+    },
+    {
+      "kind": "bedroom",
+      "gates": {
+        "G43": {
+          "room": {
+            "use": "bedroom",
+            "width_mm": 5400,
+            "length_mm": 4600,
+            "height_mm": 3000,
+            "top_floor": true,
+            "roof_u": 1.4,
+            "roof_extra_k": 12,
+            "wall_u": 1.8
+          },
+          "design": {
+            "latitude_deg": 3,
+            "day_of_year": 105,
+            "solar_hour": 15.5,
+            "direct_normal_w_m2": 740,
+            "diffuse_vertical_w_m2": 100,
+            "outdoor_c": 34,
+            "indoor_c": 24,
+            "outdoor_rh_pct": 70,
+            "indoor_rh_pct": 55,
+            "fresh_air_l_s": 10,
+            "infiltration_ach": 0.45,
+            "allowance_pct": 5
+          },
+          "facades": [
+            {
+              "orientation": "W",
+              "wall_width_mm": 4600,
+              "windows": [
+                {
+                  "width_mm": 3200,
+                  "height_mm": 2100,
+                  "glass": "solar_laminated",
+                  "overhang_mm": 900,
+                  "gap_mm": 150
+                }
+              ]
+            },
+            {
+              "orientation": "N",
+              "wall_width_mm": 5400,
+              "windows": [
+                {
+                  "width_mm": 1800,
+                  "height_mm": 1500,
+                  "glass": "tinted",
+                  "overhang_mm": 600,
+                  "gap_mm": 100
+                }
+              ]
+            }
+          ],
+          "heat_gains": {
+            "occupants": 2,
+            "lighting_w": 130,
+            "equipment_w": 230,
+            "cooking_w": 0,
+            "moisture_kg_h": 0
+          },
+          "unit": {
+            "style": "wall_split",
+            "hp": 2,
+            "inverter": true,
+            "dehumidification": false,
+            "x_mm": 200,
+            "y_mm": 1700,
+            "z_mm": 2550,
+            "yaw_deg": 0,
+            "down_deg": 16,
+            "spread_deg": 32,
+            "vertical_deg": 24,
+            "throw_mm": 4700,
+            "width_mm": 900,
+            "depth_mm": 300,
+            "body_mm": 260
+          },
+          "targets": [
+            {
+              "kind": "pillow",
+              "x_mm": 4200,
+              "y_mm": 3650,
+              "z_mm": 700,
+              "radius_mm": 380
+            },
+            {
+              "kind": "fan",
+              "x_mm": 2700,
+              "y_mm": 2400,
+              "z_mm": 2750,
+              "radius_mm": 720
+            }
+          ],
+          "refrigerant": {
+            "run_m": 12,
+            "precharge_m": 15,
+            "additional_charge_confirmed": false
+          },
+          "drain": {
+            "route_mm": [
+              [
+                200,
+                1700,
+                2500
+              ],
+              [
+                2200,
+                1700,
+                2470
+              ],
+              [
+                2200,
+                4100,
+                2440
+              ],
+              [
+                2200,
+                4100,
+                50
+              ]
+            ],
+            "outlets": [
+              {
+                "kind": "bathroom_trap",
+                "point_mm": [
+                  2200,
+                  4100,
+                  50
+                ]
+              },
+              {
+                "kind": "rainwater_downpipe",
+                "point_mm": [
+                  5200,
+                  4300,
+                  140
+                ]
+              }
+            ],
+            "destination": 0,
+            "concealed": true,
+            "insulated": true
+          }
+        },
+        "G44": {
+          "room": {
+            "use": "bedroom",
+            "width_mm": 5400,
+            "length_mm": 4600,
+            "height_mm": 3000
+          },
+          "method": "eyring",
+          "speech_dba": 65,
+          "background_dba": 35,
+          "faces": {
+            "floor": "timber_parquet",
+            "ceiling": "plasterboard",
+            "north": "plasterboard",
+            "south": "concrete",
+            "east": "concrete",
+            "west": "laminated_glass"
+          },
+          "patches": [
+            {
+              "face": "west",
+              "material": "velvet_drapery",
+              "area_m2": 7
+            },
+            {
+              "face": "north",
+              "material": "pet_slats",
+              "area_m2": 11
+            },
+            {
+              "face": "floor",
+              "material": "rug",
+              "area_m2": 6
+            }
+          ],
+          "sofa_m2": 3,
+          "treatment_faces": {
+            "velvet_drapery": "west",
+            "rug": "floor",
+            "pet_slats": "north"
+          },
+          "partition": {
+            "width_mm": 2200,
+            "height_mm": 2500,
+            "wall": "drywall",
+            "target_stc": 35,
+            "flanking_mm2": 0,
+            "door": {
+              "width_mm": 900,
+              "height_mm": 2100,
+              "material": "acoustic_pvb_12_76",
+              "undercut_mm": 15,
+              "drop_seal": true,
+              "residual_mm": 0.5
+            }
+          }
+        },
+        "G36": {
+          "cabinet": {
+            "width_mm": 1000,
+            "height_mm": 2400,
+            "outer_depth_mm": 600,
+            "service_mm": 35,
+            "carcass_depth_mm": 565,
+            "end_panel_depth_mm": 600,
+            "retained_skirting": true,
+            "skirting_depth_mm": 12,
+            "skirting_height_mm": 90,
+            "notch_depth_mm": 15,
+            "notch_height_mm": 95
+          },
+          "panels": [
+            {
+              "width_mm": 1800,
+              "height_mm": 2400,
+              "seams_x_mm": [
+                900
+              ],
+              "seams_y_mm": [],
+              "joint": "reveal",
+              "gap_mm": 6
+            }
+          ],
+          "corner_radius_mm": 75,
+          "toe_radius_mm": 55,
+          "doors": {
+            "kind": "sliding",
+            "beam_supported": true,
+            "bottom_track_mm": 0,
+            "leaf_mm": 510,
+            "header_height_mm": 110,
+            "header_depth_mm": 80,
+            "clear_opening_mm": 950
+          },
+          "aisle_mm": 1360,
+          "min_aisle_mm": 900,
+          "lift": {
+            "center_x_mm": 500,
+            "width_mm": 900,
+            "pivot_y_mm": 300,
+            "pivot_z_mm": 1600,
+            "arm_mm": 550,
+            "travel_deg": 105,
+            "garment_mm": 1100,
+            "garment_depth_mm": 100
+          },
+          "drawers": {
+            "x_mm": 50,
+            "width_mm": 900,
+            "front_mm": 520,
+            "bottom_mm": 80,
+            "top_mm": 650,
+            "handle_width_mm": 200,
+            "handle_projection_mm": 28
+          },
+          "obstacles": []
+        }
+      }
+    }
+  ]
+}

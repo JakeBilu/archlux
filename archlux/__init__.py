@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.1.0)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.2.0)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 42 hard code gates
-(``G1–G42``):
+interactive delivery through composable modules and 45 hard code gates
+(``G1–G45``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -61,12 +61,20 @@ interactive delivery through composable modules and 42 hard code gates
 33.  ``archlux.facade_stair_ubbl_qa`` — Stairs, glass barriers and wind deflection (G40).
 34.  ``archlux.cctv_poe_layout`` — Camera visibility, privacy and PoE coordination (G41).
 35.  ``archlux.entrance_gate_qa`` — Gates, aprons, vehicle clearance and entrance doors (G42).
+36.  ``archlux.tropical_hvac_qa`` — Tropical load, throw and condensate design (G43).
+37.  ``archlux.acoustics_rt60_qa`` — Six-band room decay and speech privacy (G44).
+38.  ``archlux.project_cockpit`` — Multi-room pre-construction readiness (G45).
 """
 
 from __future__ import annotations
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
+from .tropical_hvac_qa import audit_tropical_hvac, demo_tropical_hvac_spec
+from .acoustics_rt60_qa import audit_acoustics, demo_acoustics_spec, composite_partition
+from .project_cockpit import (
+    PROJECT_PRESETS, audit_project, compile_project_audit, demo_project_manifest, render_readiness_html,
+)
 from .wetworks_takeoff_svg import (
     audit_wetworks_svg, audit_wetworks_takeoff, compile_wetworks_takeoff,
     demo_wetworks_spec, render_wetworks_html, render_wetworks_svg,
@@ -83,6 +91,7 @@ from .subcon_fourview_svg import (
     render_shop_sheet_html, render_shop_sheet_svg,
 )
 from .lint_gate import (
+    lint_tropical_hvac_qa, lint_acoustics_rt60_qa, lint_project_readiness,
     lint_kitchen_joinery_qa, lint_maquette_printability, lint_wet_area_qa,
     lint_wardrobe_joinery_qa, lint_ceiling_cove_qa, lint_shop_sheet,
     lint_wetworks_takeoff, lint_facade_stair_ubbl_qa, lint_cctv_poe_layout, lint_entrance_gate_qa,
@@ -98,6 +107,22 @@ from .maquette_stl import (
 
 __all__ = [
     "__version__",
+    "tropical_hvac_qa",
+    "audit_tropical_hvac",
+    "demo_tropical_hvac_spec",
+    "lint_tropical_hvac_qa",
+    "acoustics_rt60_qa",
+    "audit_acoustics",
+    "demo_acoustics_spec",
+    "composite_partition",
+    "lint_acoustics_rt60_qa",
+    "project_cockpit",
+    "PROJECT_PRESETS",
+    "audit_project",
+    "compile_project_audit",
+    "demo_project_manifest",
+    "render_readiness_html",
+    "lint_project_readiness",
     "wetworks_takeoff_svg",
     "audit_wetworks_svg",
     "audit_wetworks_takeoff",

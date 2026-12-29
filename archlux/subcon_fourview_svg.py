@@ -159,6 +159,11 @@ class _Sheet:
 
 def render_shop_sheet_svg(spec: dict) -> str:
     """Compile the four views in one coordinate system and validate readback."""
+    return _checked_sheet(spec)[0]
+
+
+def _checked_sheet(spec: dict) -> tuple[str, dict]:
+    """Return the exact SVG and its single XML readback for project audits."""
     try:
         kind, w, d, h, board, top, toe, setback, service, bays = _valid(spec)
     except (KeyError, TypeError, OverflowError) as exc:
@@ -241,7 +246,7 @@ def render_shop_sheet_svg(spec: dict) -> str:
     report = audit_shop_sheet(svg)
     if not report["passed"]:
         raise ValueError("G38 blocked shop sheet — " + report["violations"][0]["message"])
-    return svg
+    return svg, report
 
 
 def _intersect(a, b):
@@ -400,9 +405,9 @@ def compile_shop_sheet(spec: dict, out_svg: str | Path, *, out_html: str | Path 
         paths.append(Path(out_html))
         if paths[0].resolve() == paths[1].resolve():
             raise ValueError("SVG and HTML output paths must differ")
-    svg = render_shop_sheet_svg(spec)
+    svg, report = _checked_sheet(spec)
     payloads = [svg] if out_html is None else [svg, render_shop_sheet_html(spec)]
     for path, payload in zip(paths, payloads):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(payload + "\n", encoding="utf-8")
-    return audit_shop_sheet(svg)
+    return report
