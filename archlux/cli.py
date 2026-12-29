@@ -398,7 +398,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_mep.add_argument("--plan", default="demo01", help="Plan JSON path or built-in preset (demo01 | demo02)")
     p_mep.add_argument("--out-json", default=None, help="Optional output path to save full 5-layer MEP layout JSON")
 
-    p_cad = sub.add_parser("cad-bq", help="Export layered AutoCAD R2000 .dxf, bilingual SVG floorplan, and indicative USD BQ (G16+G17)")
+    p_cad = sub.add_parser("cad-bq", help="Export layered AutoCAD R2000 .dxf, bilingual SVG floorplan, and physical quantity schedule (G16+G17)")
     p_cad.add_argument("--plan", default="demo01", help="Plan JSON path or built-in preset (demo01 | demo02)")
     p_cad.add_argument("--out-dxf", default=None, help="Output AutoCAD R2000 .dxf path")
     p_cad.add_argument("--out-svg", default=None, help="Output Swiss-minimalist bilingual .svg path")
@@ -1075,7 +1075,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 {
                     "project_id": plan.project_id,
                     "total_floor_area_m2": bq.total_floor_area_m2,
-                    "total_usd": bq.total_usd,
+                    "bq_items": len(bq.items),
                     "exported": exported,
                     "gate_g16_g17": rep.to_dict(),
                 },
@@ -1108,7 +1108,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "glb_url": args.glb_url,
                     "embedded_glb": bool(embed_flag and args.glb),
                     "mep_runs": len(mep.runs),
-                    "bq_total_usd": bq.total_usd,
+                    "bq_items": len(bq.items),
                 },
                 indent=2,
                 ensure_ascii=False,

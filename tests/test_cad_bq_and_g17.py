@@ -1,4 +1,4 @@
-"""Unit & hard-gate tests for ArchLux v0.5.0 AutoCAD DXF, Swiss SVG, Indicative BQ & Gate G17."""
+"""Unit & hard-gate tests for ArchLux v0.5.0 AutoCAD DXF, Swiss SVG, Physical BQ & Gate G17."""
 
 from __future__ import annotations
 
@@ -57,20 +57,35 @@ def test_render_plan_svg_bilingual_with_and_without_mep() -> None:
     assert len(svg_mep) > len(svg_clean)
 
 
-def test_bq_calculation_markdown_and_html_contain_generic_usd_and_no_private_rates() -> None:
+def test_bq_calculation_markdown_and_html_use_only_measured_quantities() -> None:
     plan = build_demo_milan_suite_plan()
     mep = route_mep_for_plan(plan)
     bq = compute_bill_of_quantities(plan, mep_layout=mep)
-    assert bq.currency == "USD"
     assert bq.total_floor_area_m2 > 40.0
-    assert bq.total_usd > 10000.0
     assert len(bq.items) >= 10
+    assert bq.mep_lengths_m == mep.length_by_system()
+    data = bq.to_dict()
+    assert set(data) == {"project_id", "title", "disclaimer", "total_floor_area_m2", "mep_lengths_m", "items"}
+    assert {it["unit"] for it in data["items"]} == {"m", "m²", "pcs"}
+    for item in data["items"]:
+        assert set(item) == {"code", "category", "description", "description_zh", "unit", "quantity", "source_note"}
+        assert item["quantity"] > 0
+    lines = {it.code: (it.quantity, it.unit) for it in bq.items}
+    assert lines["05-DOOR"] == (len(plan.doors), "pcs")
+    assert lines["06-MEP-PTS"] == (len(mep.points), "pcs")
+    assert lines["06-MEP-PWR"] == (round(mep.length_by_system()["power"], 2), "m")
+    assert lines["03-CEIL"] == (round(sum(room.area_m2 for room in plan.rooms), 2), "m²")
 
     md = export_bq_markdown(bq)
     html_doc = export_bq_html(bq)
-    assert "USD" in md and "Indicative" in md
-    assert "<table" in html_doc and "USD" in html_doc
-    # Clean-room guarantee: strictly generic international USD indicative rates
+    table = [line for line in md.splitlines() if line.startswith("|")]
+    assert table[0] == "| Code | Category | Item (EN / 中文) | Qty | Unit |"
+    assert len(table) == len(bq.items) + 2 and all(line.count("|") == 6 for line in table)
+    assert "<table" in html_doc and html_doc.count("</th>") == 5
+    assert html_doc.count("</td>") == 5 * len(bq.items)
+    for row, it in zip(table[2:], bq.items, strict=True):
+        assert row.endswith(f"| {it.quantity:.2f} | {it.unit} |")
+        assert f">{it.quantity:.2f}</td><td class='c'>{it.unit}</td>" in html_doc
     for forbidden in ("CONFIDENTIAL", "INTERNAL_ONLY", "CLIENT_SECRET"):
         assert forbidden.lower() not in md.lower()
         assert forbidden.lower() not in html_doc.lower()
@@ -180,4 +195,8 @@ def test_bq_recalculates_proportional_to_room_scale() -> None:
     bq1 = compute_bill_of_quantities(p1)
     bq2 = compute_bill_of_quantities(p2)
     assert bq1.total_floor_area_m2 != bq2.total_floor_area_m2
-    assert bq1.total_usd > 0 and bq2.total_usd > 0
+    for plan, bq in ((p1, bq1), (p2, bq2)):
+        floor = sum(it.quantity for it in bq.items if it.code.startswith("02-FLR-"))
+        assert floor == pytest.approx(sum(room.area_m2 for room in plan.rooms), abs=.01)
+        assert floor == pytest.approx(bq.total_floor_area_m2, abs=.01)
+        assert all(it.quantity > 0 for it in bq.items)

@@ -150,7 +150,10 @@ select option{background:#18181b;color:#f5f5f7}
 #bqModal table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:10px}
 #bqModal th,#bqModal td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}
 #bqModal th{font:600 10px var(--mono);color:var(--mute);text-transform:uppercase}
-#bqModal td.r{text-align:right;font-family:var(--mono)}
+#bqModal .r{text-align:right;font-family:var(--mono);white-space:nowrap}
+#bqModal td:first-child{font-family:var(--mono);overflow-wrap:anywhere}
+#bqModal td div,#bqNote{color:var(--mute);font-size:11px}
+#bqNote{margin:10px 0 0}
 .fps-badge{font:600 10.5px var(--mono);color:#cbd5e1;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .help-txt{font:10.5px var(--mono);color:var(--mute)}
 #joystick{position:absolute;left:18px;bottom:76px;width:116px;height:116px;border-radius:50%;background:rgba(20,20,24,.56);border:1.5px solid rgba(255,255,255,.26);backdrop-filter:blur(10px);z-index:12;display:none;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -192,7 +195,7 @@ select option{background:#18181b;color:#f5f5f7}
         <button id="btnNight" class="night">Day / Night 3000K</button>
         <button id="btnXray" class="xray">MEP X-Ray</button>
         <select id="selStyle" aria-label="Editorial grade and palette" title="Editorial grade / style palette"></select>
-        <button id="btnBQ">BQ</button>
+        <button id="btnBQ" aria-label="BQ quantities" aria-expanded="false" aria-controls="bqModal">BQ</button>
       </div>
       <div class="bar">
         <span class="fps-badge" id="fpsBadge">ACTIVE · 60 FPS</span>
@@ -223,13 +226,17 @@ select option{background:#18181b;color:#f5f5f7}
       <div class="joy-knob" id="joyKnob"></div>
     </div>
     <div id="touchLookHint">DRAG RIGHT SIDE TO LOOK AROUND</div>
-    <div id="bqModal">
+    <section id="bqModal" aria-labelledby="bqHeading">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><b style="font-size:14px">Bill of Quantities (Indicative USD)</b><div style="font:10px var(--mono);color:var(--mute)">SINGLE-SOURCE AUTOMATED TAKEOFF</div></div>
+        <div><b style="font-size:14px" id="bqHeading">Bill of Quantities</b><div style="font:10px var(--mono);color:var(--mute)">SINGLE-SOURCE AUTOMATED TAKEOFF</div></div>
         <button id="btnCloseBQ">Close</button>
       </div>
-      <div id="bqBody"></div>
-    </div>
+      <table aria-labelledby="bqHeading">
+        <thead><tr><th>Code</th><th>Item</th><th class="r">Qty</th></tr></thead>
+        <tbody id="bqBody"></tbody>
+      </table>
+      <p id="bqNote"></p>
+    </section>
   </main>
 </div>
 <script>
@@ -421,17 +428,30 @@ PLAN.doors.forEach(d => {
 
 // BQ Drawer
 const bqModal = document.getElementById("bqModal");
-document.getElementById("btnBQ").addEventListener("click", () => bqModal.classList.toggle("show"));
-document.getElementById("btnCloseBQ").addEventListener("click", () => bqModal.classList.remove("show"));
-(function fillBQ(){
-  let h = '<table><thead><tr><th>Code</th><th>Item</th><th class="r">Qty</th><th class="r">USD</th></tr></thead><tbody>';
-  BQ.items.forEach(it => {
-    h += '<tr><td style="font-family:var(--mono);color:var(--mute)">'+it.code+'</td><td>'+it.description+'<div style="color:var(--mute);font-size:10px">'+it.description_zh+'</div></td><td class="r">'+it.quantity+' '+it.unit+'</td><td class="r">$'+it.subtotal_usd.toLocaleString()+'</td></tr>';
-  });
-  h += '<tr><td colspan="3"><b>INDICATIVE TOTAL (USD)</b></td><td class="r"><b>$'+BQ.total_usd.toLocaleString()+'</b></td></tr></tbody></table>';
-  h += '<div style="margin-top:10px;font-size:10.5px;color:var(--mute)">'+BQ.disclaimer+'</div>';
-  document.getElementById("bqBody").innerHTML = h;
-})();
+const bqToggle = document.getElementById("btnBQ"), closeBQ = document.getElementById("btnCloseBQ");
+function showBQ(open) {
+  bqModal.classList.toggle("show", open);
+  bqToggle.setAttribute("aria-expanded", String(open));
+  (open ? closeBQ : bqToggle).focus();
+}
+bqToggle.addEventListener("click", () => showBQ(!bqModal.classList.contains("show")));
+closeBQ.addEventListener("click", () => showBQ(false));
+bqModal.addEventListener("keydown", event => { if (event.key === "Escape") showBQ(false); });
+const bqRows = document.getElementById("bqBody");
+for (const it of BQ.items) {
+  const row = bqRows.insertRow();
+  row.insertCell().textContent = it.code;
+  const description = row.insertCell();
+  description.textContent = it.description;
+  const translation = document.createElement("div");
+  translation.lang = "zh";
+  translation.textContent = it.description_zh;
+  description.append(translation);
+  const amount = row.insertCell();
+  amount.className = "r";
+  amount.textContent = it.quantity + " " + it.unit;
+}
+document.getElementById("bqNote").textContent = BQ.disclaimer;
 
 // ---- Style Editorial Grade LUT Parameters (non-destructive subtle grade on Baked GI) ----
 const STYLE_GRADES = {
@@ -1203,7 +1223,7 @@ function render3D(){
       if(m.alphaMode === "ceiling" && (navMode === "orbit" || xrayMix > 0.35)) return;
       let alpha = 1.0;
       if(m.alphaMode === "wall" && xrayMix > 0.01) alpha = 1.0 - 0.78 * xrayMix;
-      const r = PLAN.rooms.find(rm => rm.id === m.roomId) || r0;
+      const r = PLAN.rooms.find(room => room.id === m.roomId) || r0;
       const lit = m.roomId === "__all__" ? (anyLit ? 1.0 : 0.15) : (roomLights[m.roomId] ? 1.0 : 0.08);
       gl.depthMask(alpha > 0.95);
       gl.uniformMatrix4fv(uModel, false, modelMat);

@@ -69,8 +69,13 @@ def test_export_vr_html_is_offline_zero_cdn_and_js_syntax_valid(tmp_path: Path) 
         assert m, "Missing inline __ARCHLUX_VR_DATA__ payload"
         payload = json.loads(m.group(1).replace("<\\/", "</"))
         assert len(payload["plan"]["rooms"]) >= 2
-        for rm in payload["plan"]["rooms"]:
-            assert rm["width"] > 0 and rm["depth"] > 0 and rm["area_m2"] > 0
+        for room in payload["plan"]["rooms"]:
+            assert room["width"] > 0 and room["depth"] > 0 and room["area_m2"] > 0
+        bq = payload["bq"]
+        assert set(bq) == {"project_id", "title", "total_floor_area_m2", "mep_lengths_m", "items", "disclaimer"}
+        assert all(set(it) == {"code", "category", "description", "description_zh", "quantity", "unit", "source_note"}
+                   for it in bq["items"])
+        assert {it["unit"] for it in bq["items"]} == {"m", "m²", "pcs"}
         assert len(payload["systems"]) == 5
         assert len(payload["styles"]) == 6
 
@@ -164,6 +169,8 @@ def test_cli_prompt_mep_cad_bq_vr_export_and_lint_plan(tmp_path: Path, capsys: p
         == 0
     )
     out_cad = json.loads(capsys.readouterr().out)
+    assert set(out_cad) == {"project_id", "total_floor_area_m2", "bq_items", "exported", "gate_g16_g17"}
+    assert out_cad["bq_items"] >= 10
     assert out_cad["gate_g16_g17"]["passed"] is True
     assert dxf_p.is_file() and svg_p.is_file() and md_p.is_file() and html_p.is_file()
 
@@ -171,6 +178,8 @@ def test_cli_prompt_mep_cad_bq_vr_export_and_lint_plan(tmp_path: Path, capsys: p
     vr_p = tmp_path / "tour.html"
     assert cli.main(["vr-export", "--plan", "demo01", "--glb-url", "media/demo01_baked_gi.glb", "--out-html", str(vr_p)]) == 0
     out_vr = json.loads(capsys.readouterr().out)
+    assert set(out_vr) == {"project_id", "exported_html", "size_bytes", "glb_url", "embedded_glb", "mep_runs", "bq_items"}
+    assert out_vr["bq_items"] >= 10
     assert out_vr["size_bytes"] > 20_000 and vr_p.is_file()
     assert out_vr["glb_url"] == "media/demo01_baked_gi.glb"
     assert out_vr["embedded_glb"] is False

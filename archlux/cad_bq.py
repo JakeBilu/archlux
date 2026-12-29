@@ -14,8 +14,7 @@ driven by the same ``ArchitecturalPlan`` + ``MEPLayout`` SSOT:
      chains, door arcs, bilingual EN/中文 labels, optional 5-layer MEP toggle).
   3. **Automated Bill of Quantities (`compute_bill_of_quantities`)**:
      Deterministic takeoff of walls, floors, ceilings, custom joinery (lm & m2),
-     doors/windows, and all 5 MEP conduit/pipe systems using generic open-source
-     indicative international reference USD rates (zero private studio pricing).
+     doors/windows and all five MEP conduit and pipe systems in m², m and pcs.
   4. **G17 Triple Reconciliation Audit (`audit_plan_calibration_and_clearance`)**:
      Verifies scale calibration (<=1.5% error), dimension-chain closure,
      walkway clear passage (>=850mm), and door-leaf swing collision clearance.
@@ -23,9 +22,9 @@ driven by the same ``ArchitecturalPlan`` + ``MEPLayout`` SSOT:
 
 from __future__ import annotations
 
-import json
 import math
 from dataclasses import asdict, dataclass, field
+from html import escape
 from pathlib import Path
 from typing import Any
 
@@ -45,25 +44,6 @@ STANDARD_CAD_LAYERS: dict[str, dict[str, Any]] = {
     "05_DIMENSIONS": {"aci": 6, "ltype": "CONTINUOUS", "desc": "Outer dimension chains and bilingual room tags"},
 }
 
-# Generic international open-source indicative reference rates (USD) — NEVER private studio pricing!
-GENERIC_INDICATIVE_USD_RATES: dict[str, tuple[str, float]] = {
-    "wall_plaster_finish": ("m2", 42.0),
-    "floor_oak_plank": ("m2", 115.0),
-    "floor_travertine_tile": ("m2", 135.0),
-    "ceiling_gypsum_matte": ("m2", 48.0),
-    "cove_led_3000k": ("m", 38.0),
-    "custom_joinery_linear": ("m", 680.0),
-    "custom_joinery_wardrobe_m2": ("m2", 460.0),
-    "interior_door_set": ("nos", 520.0),
-    "exterior_glazing_m2": ("m2", 340.0),
-    "mep_lighting_run": ("m", 18.0),
-    "mep_power_run": ("m", 22.0),
-    "mep_data_elv_run": ("m", 16.0),
-    "mep_water_supply_run": ("m", 32.0),
-    "mep_drainage_run": ("m", 44.0),
-    "mep_point_fixture": ("nos", 45.0),
-}
-
 
 @dataclass
 class BQLineItem:
@@ -75,8 +55,6 @@ class BQLineItem:
     description_zh: str
     quantity: float
     unit: str
-    unit_rate_usd: float
-    subtotal_usd: float
     source_note: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -85,25 +63,21 @@ class BQLineItem:
 
 @dataclass
 class BQReport:
-    """Complete quantity takeoff & indicative reference estimate derived from SSOT plan."""
+    """Physical quantities derived from the plan and its five MEP systems."""
 
     project_id: str
     title: str
-    currency: str = "USD"
-    disclaimer: str = "Indicative generic international reference estimate for open-source planning only; substitute local contractor rates before tender."
+    disclaimer: str = "Verify measured quantities and site conditions before issue."
     total_floor_area_m2: float = 0.0
     items: list[BQLineItem] = field(default_factory=list)
-    total_usd: float = 0.0
     mep_lengths_m: dict[str, float] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "project_id": self.project_id,
             "title": self.title,
-            "currency": self.currency,
             "disclaimer": self.disclaimer,
             "total_floor_area_m2": self.total_floor_area_m2,
-            "total_usd": self.total_usd,
             "mep_lengths_m": self.mep_lengths_m,
             "items": [i.to_dict() for i in self.items],
         }
@@ -418,21 +392,18 @@ def render_plan_svg(
 
 
 # ---------------------------------------------------------------------------
-# Deterministic Bill of Quantities (BQ) Estimator (Generic Reference Rates)
+# Deterministic physical Bill of Quantities (BQ)
 # ---------------------------------------------------------------------------
 def compute_bill_of_quantities(
     plan: ArchitecturalPlan,
     *,
     mep_layout: MEPLayout | None = None,
-    rates: dict[str, tuple[str, float]] | None = None,
 ) -> BQReport:
     """Compute complete architectural & MEP Bill of Quantities from SSOT plan."""
     mep = mep_layout or route_mep_for_plan(plan)
-    rtable = rates or GENERIC_INDICATIVE_USD_RATES
     items: list[BQLineItem] = []
 
-    def _add(code: str, cat: str, en: str, zh: str, qty: float, rate_key: str, note: str = "") -> None:
-        unit, rate = rtable[rate_key]
+    def _add(code: str, cat: str, en: str, zh: str, qty: float, unit: str, note: str = "") -> None:
         q = round(qty, 2)
         if q <= 0.0:
             return
@@ -444,8 +415,6 @@ def compute_bill_of_quantities(
                 description_zh=zh,
                 quantity=q,
                 unit=unit,
-                unit_rate_usd=rate,
-                subtotal_usd=round(q * rate, 2),
                 source_note=note,
             )
         )
@@ -455,46 +424,44 @@ def compute_bill_of_quantities(
     win_area = sum(w.width_m * w.height_m for w in plan.windows)
     gross_wall_face_area = sum(w.length_m * w.height_m * (1.0 if w.is_exterior else 2.0) for w in plan.walls)
     net_wall_area = max(0.0, gross_wall_face_area - door_area - win_area)
-    _add("01-WALL", "Architectural Shell", "Limewash / Travertine Wall Finishes (Net of Openings)", "墙面微水泥/洞石饰面（扣门窗洞口）", net_wall_area, "wall_plaster_finish")
+    _add("01-WALL", "Architectural Shell", "Limewash / Travertine Wall Finishes (Net of Openings)", "墙面微水泥/洞石饰面（扣门窗洞口）", net_wall_area, "m²")
 
     # 2. Floor finishes grouped by finish type
     oak_m2 = sum(r.area_m2 for r in plan.rooms if r.floor_finish == "oak_plank")
     tile_m2 = sum(r.area_m2 for r in plan.rooms if r.floor_finish != "oak_plank")
-    _add("02-FLR-OAK", "Flooring", "Engineered Wide-Plank Oak Flooring", "宽幅实木复合橡木地板", oak_m2, "floor_oak_plank")
-    _add("02-FLR-STN", "Flooring", "Large-Format Travertine / Stone Floor Tile", "大规格洞石/防滑石材地砖", tile_m2, "floor_travertine_tile")
+    _add("02-FLR-OAK", "Flooring", "Engineered Wide-Plank Oak Flooring", "宽幅实木复合橡木地板", oak_m2, "m²")
+    _add("02-FLR-STN", "Flooring", "Large-Format Travertine / Stone Floor Tile", "大规格洞石/防滑石材地砖", tile_m2, "m²")
 
     # 3. Ceilings & 3000K recessed cove LEDs
     total_area = plan.total_floor_area_m2()
-    _add("03-CEIL", "Ceiling & Cove", "Architectural Gypsum Ceiling & Shadow Pelmets", "极简石膏吊顶与暗藏窗帘盒", total_area, "ceiling_gypsum_matte")
+    _add("03-CEIL", "Ceiling & Cove", "Architectural Gypsum Ceiling & Shadow Pelmets", "极简石膏吊顶与暗藏窗帘盒", total_area, "m²")
     cove_len = sum(r.width * 0.90 for r in plan.rooms if r.has_cove_led)
-    _add("03-COVE", "Ceiling & Cove", "3000K High-CRI Recessed Architectural Cove LED", "3000K 高显指暗藏灯槽灯带", cove_len, "cove_led_3000k")
+    _add("03-COVE", "Ceiling & Cove", "3000K High-CRI Recessed Architectural Cove LED", "3000K 高显指暗藏灯槽灯带", cove_len, "m")
 
     # 4. Bespoke Joinery (linear meters for consoles/kitchen/vanities + projection m2 for full-height wardrobes)
     joinery_lm = sum(max(f.width_m, f.depth_m) for f in plan.furniture if f.is_custom_joinery and f.category != "wardrobe")
     wardrobe_m2 = sum(max(f.width_m, f.depth_m) * f.height_m for f in plan.furniture if f.is_custom_joinery and f.category == "wardrobe")
-    _add("04-JOIN-LM", "Bespoke Joinery", "Custom Floating Consoles, Kitchen Run & Stone Vanities", "定制悬浮胡桃木柜/橱柜/石材浴室柜（按延米）", joinery_lm, "custom_joinery_linear")
-    _add("04-JOIN-WR", "Bespoke Joinery", "Full-Height Custom Veneer Wardrobes (Elevation Area)", "通顶定制木皮衣柜（按投影面积）", wardrobe_m2, "custom_joinery_wardrobe_m2")
+    _add("04-JOIN-LM", "Bespoke Joinery", "Custom Floating Consoles, Kitchen Run & Stone Vanities", "定制悬浮胡桃木柜/橱柜/石材浴室柜（按延米）", joinery_lm, "m")
+    _add("04-JOIN-WR", "Bespoke Joinery", "Full-Height Custom Veneer Wardrobes (Elevation Area)", "通顶定制木皮衣柜（按投影面积）", wardrobe_m2, "m²")
 
     # 5. Doors & Glazing
-    _add("05-DOOR", "Doors & Glazing", "Architectural Timber / Acoustic Door Sets", "建筑室内平开门套件", float(len(plan.doors)), "interior_door_set")
-    _add("05-GLAZ", "Doors & Glazing", "Low-E Aluminium Terrace Glazing & Windows", "断桥铝 Low-E 落地推拉门窗", win_area, "exterior_glazing_m2")
+    _add("05-DOOR", "Doors & Glazing", "Architectural Timber / Acoustic Door Sets", "建筑室内平开门套件", float(len(plan.doors)), "pcs")
+    _add("05-GLAZ", "Doors & Glazing", "Low-E Aluminium Terrace Glazing & Windows", "断桥铝 Low-E 落地推拉门窗", win_area, "m²")
 
     # 6. 5-Layer MEP Conduit/Pipe Runs + Fixture Terminations
     mep_lens = mep.length_by_system()
-    _add("06-MEP-LGT", "MEP Systems", "Lighting Conduit & Wiring (PVC-20 / 1.5mm2)", "照明回路管线（走顶）", mep_lens["lighting"], "mep_lighting_run")
-    _add("06-MEP-PWR", "MEP Systems", "Power Socket Trunks (PVC-20 / 2.5mm2)", "插座动力回路管线（走地）", mep_lens["power"], "mep_power_run")
-    _add("06-MEP-ELV", "MEP Systems", "Shielded Cat6A / Fiber ELV Conduit", "弱电网线/光纤管线（距强电≥300mm）", mep_lens["data_elv"], "mep_data_elv_run")
-    _add("06-MEP-WTR", "MEP Systems", "Insulated PPR Hot & Cold Water Supply", "冷热水给水管（走顶可检修）", mep_lens["water_supply"], "mep_water_supply_run")
-    _add("06-MEP-DRN", "MEP Systems", "PVC-U Sloped Gravity Drainage (>=2.0%)", "坡度重力排水管（坡度≥2.0%）", mep_lens["drainage"], "mep_drainage_run")
-    _add("06-MEP-PTS", "MEP Systems", "Switches, IP44/GFCI Outlets, Downlights & Points", "开关/防溅插座/4000K筒灯及水电终端点位", float(len(mep.points)), "mep_point_fixture")
+    _add("06-MEP-LGT", "MEP Systems", "Lighting Conduit & Wiring (PVC-20 / 1.5mm2)", "照明回路管线（走顶）", mep_lens["lighting"], "m")
+    _add("06-MEP-PWR", "MEP Systems", "Power Socket Trunks (PVC-20 / 2.5mm2)", "插座动力回路管线（走地）", mep_lens["power"], "m")
+    _add("06-MEP-ELV", "MEP Systems", "Shielded Cat6A / Fiber ELV Conduit", "弱电网线/光纤管线（距强电≥300mm）", mep_lens["data_elv"], "m")
+    _add("06-MEP-WTR", "MEP Systems", "Insulated PPR Hot & Cold Water Supply", "冷热水给水管（走顶可检修）", mep_lens["water_supply"], "m")
+    _add("06-MEP-DRN", "MEP Systems", "PVC-U Sloped Gravity Drainage (>=2.0%)", "坡度重力排水管（坡度≥2.0%）", mep_lens["drainage"], "m")
+    _add("06-MEP-PTS", "MEP Systems", "Switches, IP44/GFCI Outlets, Downlights & Points", "开关/防溅插座/4000K筒灯及水电终端点位", float(len(mep.points)), "pcs")
 
-    total_usd = round(sum(i.subtotal_usd for i in items), 2)
     return BQReport(
         project_id=plan.project_id,
         title=plan.title,
         total_floor_area_m2=total_area,
         items=items,
-        total_usd=total_usd,
         mep_lengths_m=mep_lens,
     )
 
@@ -504,32 +471,33 @@ def export_bq_markdown(report: BQReport) -> str:
     lines = [
         f"# Bill of Quantities — {report.title}",
         "",
-        f"> Total Floor Area: **{report.total_floor_area_m2:.2f} m²** · Indicative Total: **{report.currency} {report.total_usd:,.2f}**  ",
+        f"> Total floor area **{report.total_floor_area_m2:.2f} m²**  ",
         f"> *{report.disclaimer}*",
         "",
-        "| Code | Category | Item (EN / 中文) | Qty | Unit | Rate (USD) | Subtotal (USD) |",
-        "| :--- | :--- | :--- | ---: | :---: | ---: | ---: |",
+        "| Code | Category | Item (EN / 中文) | Qty | Unit |",
+        "| :--- | :--- | :--- | ---: | :---: |",
     ]
     for it in report.items:
         lines.append(
-            f"| `{it.code}` | {it.category} | {it.description} · {it.description_zh} | {it.quantity:.2f} | {it.unit} | {it.unit_rate_usd:,.2f} | {it.subtotal_usd:,.2f} |"
+            f"| `{it.code}` | {it.category} | {it.description} · {it.description_zh} | {it.quantity:.2f} | {it.unit} |"
         )
-    lines.append(f"| | | **INDICATIVE TOTAL** | | | | **{report.total_usd:,.2f}** |")
     return "\n".join(lines) + "\n"
 
 
 def export_bq_html(report: BQReport, plan: ArchitecturalPlan | None = None, mep_layout: MEPLayout | None = None) -> str:
-    """Format a clean zero-AI-clutter Swiss editorial HTML BQ + optional SVG dimension plan."""
+    """Export a bilingual quantity schedule with an optional dimensioned plan."""
     svg_block = render_plan_svg(plan, mep_layout=mep_layout) if plan is not None else ""
     rows_html = "\n".join(
-        f"<tr><td class='m'>{it.code}</td><td>{it.category}</td><td><b>{it.description}</b><div class='zh'>{it.description_zh}</div></td>"
-        f"<td class='n'>{it.quantity:.2f}</td><td class='c'>{it.unit}</td><td class='n'>{it.unit_rate_usd:,.2f}</td><td class='n'><b>{it.subtotal_usd:,.2f}</b></td></tr>"
+        f"<tr><td class='m'>{escape(it.code)}</td><td>{escape(it.category)}</td>"
+        f"<td><b>{escape(it.description)}</b><div class='zh' lang='zh'>{escape(it.description_zh)}</div></td>"
+        f"<td class='n'>{it.quantity:.2f}</td><td class='c'>{escape(it.unit)}</td></tr>"
         for it in report.items
     )
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>BQ · {report.title}</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BQ · {escape(report.title)}</title>
 <style>
-body{{margin:0;padding:40px;background:#fff;color:#111;font:400 14px/1.55 Inter,-apple-system,sans-serif;max-width:1120px;margin:0 auto}}
+body{{margin:0;padding:clamp(12px,4vw,40px);background:#fff;color:#111;font:400 14px/1.55 Inter,-apple-system,sans-serif;max-width:1120px;margin:0 auto}}
 h1{{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}}
 .meta{{font:12px ui-monospace,monospace;color:#666;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid #111}}
 table{{width:100%;border-collapse:collapse;margin-top:24px}}
@@ -539,16 +507,18 @@ td.m{{font-family:ui-monospace,monospace;font-size:12px;color:#555}}
 td.n{{text-align:right;font-variant-numeric:tabular-nums}}
 td.c{{text-align:center;color:#666}}
 .zh{{font-size:12px;color:#666}}
-.tot td{{border-top:1.5px solid #111;border-bottom:0;font-size:15px;padding-top:14px}}
-.note{{margin-top:18px;font-size:12px;color:#777}}
+.sheet{{overflow:auto}} .plan svg{{max-width:100%;height:auto}}
+.note{{margin-top:18px;font-size:12px;color:#555}}
 .plan{{margin:18px 0 28px;border:1px solid #e5e5e5;padding:12px}}
 </style></head><body>
-<h1>{report.title}</h1>
-<div class="meta">AREA {report.total_floor_area_m2:.2f} m² · INDICATIVE ESTIMATE {report.currency} {report.total_usd:,.2f} · ARCHLUX v0.5.0 SSOT</div>
+<main><h1>{escape(report.title)}</h1>
+<div class="meta">TOTAL FLOOR AREA {report.total_floor_area_m2:.2f} m² · ARCHLUX</div>
 {f'<div class="plan">{svg_block}</div>' if svg_block else ''}
-<table><thead><tr><th>Code</th><th>Category</th><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:center">Unit</th><th style="text-align:right">Rate</th><th style="text-align:right">Subtotal</th></tr></thead>
-<tbody>{rows_html}<tr class="tot"><td colspan="6"><b>INDICATIVE TOTAL ({report.currency})</b></td><td class="n"><b>{report.total_usd:,.2f}</b></td></tr></tbody></table>
-<p class="note">{report.disclaimer}</p></body></html>"""
+<div class="sheet" role="region" aria-label="Quantity schedule" tabindex="0">
+<table aria-label="Bill of quantities"><thead><tr><th>Code</th><th>Category</th><th>Description</th>
+<th style="text-align:right">Qty</th><th style="text-align:center">Unit</th></tr></thead>
+<tbody>{rows_html}</tbody></table></div>
+<p class="note">{escape(report.disclaimer)}</p></main></body></html>"""
 
 
 # ---------------------------------------------------------------------------
