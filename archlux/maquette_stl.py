@@ -98,21 +98,31 @@ def verify_watertight_stl(
         r = indices.setdefault(r, len(indices))
         while len(fans) < len(indices):
             fans.append({})
-        for u, v, w in ((p, q, r), (q, r, p), (r, p, q)):
-            fan = fans[u]
-            if v in fan:
-                raise ValueError("Non-manifold STL edge or inconsistent winding")
-            fan[v] = w
-    for u, fan in enumerate(fans):
-        for v in fan:
-            if u not in fans[v]:
-                raise ValueError("Unpaired STL boundary edge")
+        # Degenerate triangles were rejected above, so these vertices are
+        # distinct. Check and insert the three oriented edges together.
+        left, middle, right = fans[p], fans[q], fans[r]
+        if q in left or r in middle or p in right:
+            raise ValueError("Non-manifold STL edge or inconsistent winding")
+        left[q], middle[r], right[p] = r, p, q
+    # An incoming edge w->u is represented by the value w in fan[u].
+    # Values are unique because duplicate directed edges were rejected.
+    # A single cycle covering all keys thus also proves reverse pairing.
     for fan in fans:
-        start = current = next(iter(fan))
-        for i in range(len(fan)):
-            current = fan[current]
-            if current == start and i + 1 < len(fan):
-                raise ValueError("Non-manifold STL vertex")
+        start = next(iter(fan))
+        current = fan[start]
+        size = 1
+        try:
+            while current != start and size < len(fan):
+                size += 1
+                current = fan[current]
+        except KeyError as exc:
+            raise ValueError("Unpaired STL boundary edge") from exc
+        if current != start or size != len(fan):
+            # Preserve the boundary diagnostic if a closed fan touches
+            # an open strip, even when the cycle was encountered first.
+            if any(u not in fans[v] for u, links in enumerate(fans) for v in links):
+                raise ValueError("Unpaired STL boundary edge")
+            raise ValueError("Non-manifold STL vertex")
     # A detached furnishing can pass all edge tests while floating above the
     # plate. Require the entire printable boundary to belong to one component.
     pending = [0]

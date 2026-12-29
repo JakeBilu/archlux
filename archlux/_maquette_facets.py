@@ -21,6 +21,9 @@ def _stripes(plane):
     previous = {}
     regions = []
     for i, row in enumerate(plane.tolist()):
+        if not any(row):
+            previous = {}
+            continue
         current = {}
         a = 0
         for b in range(1, len(row)+1):
@@ -44,14 +47,16 @@ def rectangles(faces, axis, axes):
     """Choose the sweep that minimizes propagation of thin feature strips."""
     u, v = (axis + 1) % 3, (axis + 2) % 3
     planes = faces.transpose(axis, u, v)
+    us, vs = axes[u].tolist(), axes[v].tolist()
 
     def priority(region):
         _, a, b, c, d = region
-        w, h = axes[u][c] - axes[u][a], axes[v][d] - axes[v][b]
+        w, h = us[c] - us[a], vs[d] - vs[b]
         return w * h * min(1., min(w, h) / MIN_STRIP)
 
-    for level, flat in enumerate(planes):
-        while flat.any():
+    for level in np.flatnonzero(planes.any(axis=(1, 2))).tolist():
+        flat = planes[level]
+        while True:
             runs = _stripes(flat)
             runs.extend([s, b, a, d, c] for s, a, b, c, d in _stripes(flat.T))
             for direction, a, b, c, d in sorted(runs, key=priority, reverse=True):
@@ -65,6 +70,8 @@ def rectangles(faces, axis, axes):
                     position[axis], position[u], position[v] = level, x, y
                     corners.append(tuple(position))
                 yield direction, corners
+            if not flat.any():
+                break
 
 
 def _half(edges, start):
@@ -113,15 +120,19 @@ def _improve(triangles, u, v):
             edges[a, b] = i, c
     while pending:
         a, b = pending.pop()
-        if (a, b) not in edges or (b, a) not in edges:
+        first, second = edges.get((a, b)), edges.get((b, a))
+        if first is None or second is None:
             continue
-        i, c = edges[a, b]
-        j, d = edges[b, a]
+        i, c = first
+        j, d = second
         old = min(heights[i], heights[j])
         if old >= MIN_STRIP:
             continue
-        h1, h2 = altitude(c, d, b), altitude(d, c, a)
-        if min(h1, h2) <= old + 1e-8:
+        h1 = altitude(c, d, b)
+        if h1 <= old + 1e-8:
+            continue
+        h2 = altitude(d, c, a)
+        if h2 <= old + 1e-8:
             continue
         heights[i], heights[j] = h1, h2
         del edges[a, b], edges[b, a]

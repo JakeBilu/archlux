@@ -7,11 +7,27 @@ from copy import deepcopy
 import pytest
 
 from archlux import audit_cctv_poe, demo_cctv_poe_spec, lint_cctv_poe_layout
+from archlux.cctv_poe_layout import _hits, _segments, _spans
 from archlux.lint_gate import ArchLuxGateError, G41_CCTV_POE_LAYOUT
 
 
 def codes(report):
     return {v["code"] for v in report["violations"]}
+
+
+def test_prepared_segments_preserve_collinear_endpoints_and_ordered_spans():
+    origin = (300, 300)
+    ray = (1., 0.)
+    for pane in ([(900, 300), (500, 300)], [(500, 300), (900, 300)]):
+        segments = _segments(origin, pane)
+        assert sorted(_hits(ray, segments)) == [200, 600]
+        assert _hits((-1., 0.), segments) == []
+        assert _hits((0., 1.), segments) == []
+    block = [(400, 200), (800, 200), (800, 400), (700, 400), (700, 250), (500, 250),
+             (500, 400), (400, 400)]
+    for outline in (block, block[::-1]):
+        spans = _spans(origin, ray, outline, _segments(origin, outline), 450)
+        assert list(spans) == [(100, 200), (400, 450)]
 
 
 def test_diagonal_pair_height_grid_and_cooling_units():

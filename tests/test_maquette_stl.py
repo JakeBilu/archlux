@@ -264,6 +264,37 @@ def test_binary_corruption_rejected(tmp_path):
         verify_watertight_stl(raw, bed_size_mm=(99, 256, 256))
 
 
+def test_boundary_fan_distinguishes_open_strip_point_contact_and_detached_shell():
+    # Each tetrahedron is watertight. When two meet at one vertex, checking
+    # reverse edge pairs alone would incorrectly certify their shared fan.
+    def shell(sign, offset):
+        vertices = np.array([[0., 0., 0.], [sign, 0., 0.], [0., sign, 0.], [0., 0., 1.]])
+        vertices[:, 0] += offset
+        facets = []
+        for indices in ([0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]):
+            a, b, c = vertices[indices]
+            normal = np.cross(b-a, c-a)
+            normal /= np.linalg.norm(normal)
+            facets.append(struct.pack("<12fH", *normal, *a, *b, *c, 0))
+        return facets
+
+    def binary(faces):
+        return bytes(80) + struct.pack("<I", len(faces)) + b"".join(faces)
+
+    main = shell(1, 0)
+    touching = shell(-1, 2)
+    assert verify_watertight_stl(binary(main))["passed"]
+    assert verify_watertight_stl(binary(touching))["passed"]
+    for faces, message in (
+        (main + touching, "Non-manifold STL vertex"),
+        (main + touching[:-1], "Unpaired STL boundary edge"),
+        (main + shell(1, 2), "Disconnected STL shells"),
+    ):
+        for order in (faces, faces[::-1]):
+            with pytest.raises(ValueError, match=message):
+                verify_watertight_stl(binary(order))
+
+
 def test_cli_round_trip_and_determinism(tmp_path, capsys):
     plan = simple(30)
     plan["walls"][0]["doors"] = [dict(offset=600, width=3000)]

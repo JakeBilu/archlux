@@ -47,31 +47,38 @@ def _advance(p, d, r):
     return p[0]+d[0]*r, p[1]+d[1]*r
 
 
-def _hits(origin, d, poly):
-    """Positive ray parameters. Collinear segments include their endpoints."""
-    out = []
+def _segments(origin, poly):
+    """Prepare each segment once for every ray from this optical centre."""
     ox, oy = origin
-    dx, dy = d
-    # Keep the inner ray loop scalar. A room audit traverses the same
-    # segments thousands of times for grid, disc and zone visibility.
+    segments = []
     for (ax, ay), (bx, by) in (_edges(poly) if len(poly) > 2 else [poly]):
         ex, ey, x, y = bx-ax, by-ay, ax-ox, ay-oy
+        segments.append((ex, ey, x, y, bx-ox, by-oy, x*ey-y*ex))
+    return segments
+
+
+def _hits(d, segments):
+    """Positive ray parameters. Collinear segments include their endpoints."""
+    out = []
+    dx, dy = d
+    for ex, ey, x, y, u, v, cross in segments:
         denom = dx*ey-dy*ex
         side = x*dy-y*dx
         if abs(denom) < 1e-10:
             if abs(side) < EPS:
-                for s in (x*dx+y*dy, (bx-ox)*dx+(by-oy)*dy):
+                for s in (x*dx+y*dy, u*dx+v*dy):
                     if s > EPS:
                         out.append(s)
             continue
-        dist, u = (x*ey-y*ex)/denom, side/denom
-        if dist > EPS and -1e-10 <= u <= 1+1e-10:
+        dist, t = cross/denom, side/denom
+        if dist > EPS and -1e-10 <= t <= 1+1e-10:
             out.append(dist)
-    return sorted(out)
+    return out
 
 
-def _spans(origin, d, poly, limit):
-    hits = [s for s in _hits(origin, d, poly) if s < limit]
+def _spans(origin, d, poly, segments, limit):
+    hits = [s for s in _hits(d, segments) if s < limit]
+    hits.sort()
     for a, b in pairwise([0., *hits, limit]):
         if b-a > EPS and _inside(_advance(origin, d, (a+b)/2), poly):
             yield a, b
@@ -140,13 +147,17 @@ class _Lens:
         self.low, self.high = math.radians(pitch-vfov/2), math.radians(pitch+vfov/2)
         self.yaw = math.radians(number(camera["yaw_deg"], "yaw", minimum=-360, maximum=360))
         self.limit = length(camera, "range_mm")
-        self.room, self.blocks = room, blocks
+        self.room_segments = _segments(self.origin, room)
+        self.blocks = [(p, lo, hi, _segments(self.origin, p)) for p, lo, hi in blocks]
         # In a rectangular room a segment between two interior points
         # cannot exit the room. Retain ray clipping for every other outline.
         self.rectangle = len(room) == 4 and all(len(set(column)) == 2 for column in zip(*room))
         self.extent = _bounds(room)
         self.block_extents = [_bounds(poly) for poly, _, _ in blocks]
-        self.plan_blockers = [room, *(poly for poly, lo, hi in blocks if lo <= self.z <= hi)]
+        self.plan_blockers = self.room_segments.copy()
+        for _, lo, hi, segments in self.blocks:
+            if lo <= self.z <= hi:
+                self.plan_blockers.extend(segments)
         self.breaks = {-self.half, self.half}
         for poly in [room, *(p for p, _, _ in blocks)]:
             self._directions(self.breaks, poly)
@@ -160,7 +171,7 @@ class _Lens:
 
     def _stop(self, offset):
         d = _dir(self.yaw+offset)
-        return min((s for poly in self.plan_blockers for s in _hits(self.origin, d, poly)), default=math.inf)
+        return min(_hits(d, self.plan_blockers), default=math.inf)
 
     def diagram(self, probe):
         # Circle/edge and corner bearings partition the exact near-wall angle.
@@ -189,16 +200,16 @@ class _Lens:
         x, y = point
         ax, ay, bx, by = self.extent
         inside = self.rectangle and ax <= x <= bx and ay <= y <= by
-        if not inside and min(_hits(self.origin, d, self.room), default=math.inf) < distance-EPS:
+        if not inside and min(_hits(d, self.room_segments), default=math.inf) < distance-EPS:
             return False
         ox, oy = self.origin
-        for (poly, base, top), (x0, y0, x1, y1) in zip(self.blocks, self.block_extents):
+        for (poly, base, top, segments), (x0, y0, x1, y1) in zip(self.blocks, self.block_extents):
             # A separating axis rejects the entire ray before polygon clipping.
             if ((ox < x0-EPS and x < x0-EPS) or (ox > x1+EPS and x > x1+EPS)
                     or (oy < y0-EPS and y < y0-EPS) or (oy > y1+EPS and y > y1+EPS)
                     or (self.z < base-EPS and z < base-EPS) or (self.z > top+EPS and z > top+EPS)):
                 continue
-            for a, b in _spans(self.origin, d, poly, distance):
+            for a, b in _spans(self.origin, d, poly, segments, distance):
                 heights = [self.z+(z-self.z)*r/distance for r in (a, b)]
                 if min(heights) <= top+EPS and max(heights) >= base-EPS:
                     return False
@@ -211,8 +222,8 @@ class _Lens:
         visible = [(max(self.low, lo), min(self.high, hi))]
         if visible[0][0] > visible[0][1]+1e-10:
             return False
-        for poly, z0, z1 in self.blocks:
-            for a, b in _spans(self.origin, d, poly, near):
+        for poly, z0, z1, segments in self.blocks:
+            for a, b in _spans(self.origin, d, poly, segments, near):
                 lower, upper = _band(self.z, z0, z1, a, b)
                 rem = []
                 for u, v in visible:
@@ -253,6 +264,7 @@ class _Lens:
                             cuts.add(a)
         else:
             self._directions(cuts, shape)
+            segments = _segments(self.origin, shape)
             for r in distances:
                 self._directions(cuts, _circle_cuts(self.origin, shape, r))
             x0, y0, x1, y1 = _bounds(shape)
@@ -278,13 +290,13 @@ class _Lens:
             # The margin covers _hits' endpoint tolerance even at 2 km.
             elif abs(cx*d[1]-cy*d[0]) > hx*abs(d[1])+hy*abs(d[0])+.001:
                 continue
-            limit = min(self.limit, min(_hits(self.origin, d, self.room), default=self.limit))
+            limit = min(self.limit, min(_hits(d, self.room_segments), default=self.limit))
             if radius:
                 spans = [(max(0., along-side), min(limit, along+side))]
             elif len(shape) == 2:
-                spans = [(s, s) for s in _hits(self.origin, d, shape) if s <= limit+EPS]
+                spans = [(s, s) for s in sorted(_hits(d, segments)) if s <= limit+EPS]
             else:
-                spans = _spans(self.origin, d, shape, limit)
+                spans = _spans(self.origin, d, shape, segments, limit)
             for a, b in spans:
                 if self._window(d, a, b, base, top):
                     return list(_advance(self.origin, d, a))
