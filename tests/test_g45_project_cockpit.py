@@ -37,9 +37,9 @@ def row(report, code):
 
 
 @pytest.mark.parametrize("preset,status,spaces,passes,warns,holds,checks", [
-    ("semi-d", "PASS", 6, 22, 0, 0, 506),
-    ("commercial", "WARN", 6, 21, 1, 0, 493),
-    ("homestay", "HOLD", 10, 19, 0, 3, 610),
+    ("semi-d", "PASS", 6, 25, 0, 0, 668),
+    ("commercial", "WARN", 6, 24, 1, 0, 655),
+    ("homestay", "HOLD", 10, 22, 0, 3, 772),
 ])
 def test_whole_project_score_uses_worst_room_per_gate(preset, status, spaces, passes, warns, holds, checks):
     s = demo_project_manifest(preset)
@@ -48,10 +48,10 @@ def test_whole_project_score_uses_worst_room_per_gate(preset, status, spaces, pa
     assert r == audit_project(s) and s == before
     assert r["project"] == PROJECT_PRESETS[preset] and r["version"] == __version__
     assert r["status"] == status and r["passed"] == (status != "HOLD")
-    assert r["metrics"] == dict(room_count=spaces, gates_run=22, check_count=checks,
-                                score_pct=100*(passes+warns/2)/22,
+    assert r["metrics"] == dict(room_count=spaces, gates_run=25, check_count=checks,
+                                score_pct=100*(passes+warns/2)/25,
                                 counts={"PASS": passes, "WARN": warns, "HOLD": holds, "NA": 0})
-    assert [c["gate"] for c in r["matrix"]] == [f"G{i}" for i in range(33, 55)]
+    assert [c["gate"] for c in r["matrix"]] == [f"G{i}" for i in range(33, 58)]
     assert len(r["checks"]) == sum(len(c["results"]) for c in r["matrix"])
     assert row(r, "G33")["results"][0]["evidence"] == ("2 tiles" if preset == "commercial" else "4 tiles")
     assert row(r, "G38")["results"][0]["evidence"] == "0 collisions"
@@ -73,9 +73,9 @@ def test_scope_excludes_omitted_disciplines_and_warn_counts_half():
     r = audit_room(room)
     assert r["project"] == "Measured project"
     assert r["status"] == "WARN" and r["passed"]
-    assert r["metrics"]["score_pct"] == 50 and r["metrics"]["counts"]["NA"] == 21
+    assert r["metrics"]["score_pct"] == 50 and r["metrics"]["counts"]["NA"] == 24
     assert row(r, "G45")["status"] == "NA"
-    assert render_readiness_html(r).count("Outside the declared scope") == 21
+    assert render_readiness_html(r).count("Outside the declared scope") == 24
     room["gates"]["G35"]["threshold_mm"] = 15
     r = audit_room(room)
     assert not r["passed"] and r["metrics"]["score_pct"] == 0
@@ -223,7 +223,7 @@ def test_portable_reports_escape_content_and_reject_path_aliases(tmp_path):
     assert not r["passed"] and json.loads(out.read_text()) == r
     html = page.read_text()
     assert html == render_readiness_html(r)+"\n"
-    assert html.count('<th scope="row">') == 22 and "86.4%" in html
+    assert html.count('<th scope="row">') == 25 and "88.0%" in html
     assert all(code in html for code in codes(r))
     assert "@page{size:A4" in html and "tabular-nums" in html and "NA means" in html
     assert not re.search(r"<script|https?://|@import|<link", html, re.I)
@@ -309,18 +309,20 @@ for(const [key,source] of Object.entries(data.presets)){
   emit({...b,cassette:3600,hood:2680});
   emit({...a,cassette:590,hood:2370,rail:1,water:1,capacity:1});
   emit({...a,cassette:6610,hood:2380,camera:1});
+  emit({...a,cassette:2050,hood:2300,entry:2,finish:2,closure:0});
+  emit({...a,cassette:2050,hood:2300,entry:1,finish:1,closure:1});
   emit({...a,cassette:6780,hood:2820,printer:1,seal:1});
   emit({...b,cassette:2690,hood:2150,lip:0,camera:0,capacity:0});
 }
 """
     output = subprocess.run(["node", "-"], input=exercise, text=True, check=True, capture_output=True, timeout=15)
     results = output.stdout.splitlines()
-    assert len(results) == 7*len(PROJECT_PRESETS)
+    assert len(results) == 9*len(PROJECT_PRESETS)
     for i, line in enumerate(results):
         key, manifest, report, html = json.loads(line)
-        if i % 7 == 0:
+        if i % 9 == 0:
             assert manifest == demo_project_manifest(key)
-        if i % 7 == 1:
+        if i % 9 == 1:
             assert report["status"] == "PASS" and report["metrics"]["score_pct"] == 100
         assert report == audit_project(manifest), (key, i)
         assert html == render_readiness_html(report)+"\n"
@@ -401,7 +403,7 @@ def test_drafting_board_and_sunlight_issues_roll_up_independently():
     assert {"DIMENSION_CLOSURE", "SPARE_WAYS", "GLARE_HOTSPOT"} <= codes(r)
     assert all(row(r, key)["status"] == "HOLD" for key in ("G46", "G47", "G48"))
     assert row(r, "G45")["status"] == "PASS"
-    assert r["status"] == "HOLD" and r["metrics"]["score_pct"] == 100*19/22
+    assert r["status"] == "HOLD" and r["metrics"]["score_pct"] == 100*22/25
     assert all(name in render_readiness_html(r) for name in ("CAD drafting", "Electrical board", "Daylight and glare"))
 
 

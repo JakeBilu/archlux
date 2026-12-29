@@ -1,0 +1,6 @@
+ID,Room,X_mm,Y_mm,Trade,Severity,Status,duration_hours,residual_pond_depth_mm,soffit_moisture_delta_pct,zone,hollow_area_pct_per_tile,step_mm,skew_mm,trip_1x_ms,trip_5x_ms,Retest,Result,Gate
+1,R01,1190,1380,waterproofing,critical,verified_closed,48,1,0,,,,,,,pass,PASS,PASS
+2,R01,1320,1430,tiling,major,verified_closed,,,,shower_floor,0,,,,,pass,PASS,PASS
+3,R03,6150,1000,joinery,major,verified_closed,,,,,,0.8,1,,,pass,PASS,PASS
+4,R02,680,3270,electrical,critical,verified_closed,,,,,,,,32,18,pass,PASS,PASS
+5,R03,5200,3370,painting,cosmetic,verified_closed,,,,,,,,,,visual,PASS,PASS

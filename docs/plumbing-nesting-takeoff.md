@@ -86,6 +86,6 @@ Set `wet` to null for dry rooms. The wet example uses 12.6 m² floor, 2.4 m of s
 
 ## Project and repeatability
 
-The [22-gate cockpit](studio_cockpit.html) assigns G49 and the G51 survey scope to the site and G50 to the kitchen or pantry. Each demo’s G51 schedule covers the illustrated room only. In a measured project, assign each trade scope once to the relevant space. G45 derives the coordination row. Review the [scoring rules](building-physics.md) and all holds before issue.
+The [25-gate cockpit](studio_cockpit.html) assigns G49 and the G51 survey scope to the site and G50 to the kitchen or pantry. Each demo’s G51 schedule covers the illustrated room only. In a measured project, assign each trade scope once to the relevant space. G45 derives the coordination row. Review the [scoring rules](building-physics.md) and all holds before issue.
 
 From a checkout, run `python -m scripts.build_craft_labs` and `python -m scripts.build_studio_cockpit` to rebuild the examples. `python -m scripts.benchmark_cockpit` measures twenty in-memory audits of each checked-in project after warm-up, rotating the order, retaining all checks and comparing every result with its reference. It exits 1 if any median reaches 120 ms.

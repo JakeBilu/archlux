@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7286.084mm" height="4585mm" viewBox="0 0 7286.084 4585" role="img" font-family="Arial, sans-serif">
+<title>G56 / Finished stair section / PASS</title>
+<desc>Site screening only. Verify measured conditions, applicable standards and installation with the responsible professionals before issue.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="90" y="132" font-size="84" fill="#126456" text-anchor="start" >G56 / Finished stair section / PASS</text>
+<text x="90" y="249" font-size="55" fill="#235d89" text-anchor="start" >1:1 mm   /   Developed run 4276.084   /   Rise 2640   /   Walkline 300</text>
+<text x="5236.084" y="132" font-size="82" fill="#153633" text-anchor="start" >Tread schedule   /   mm</text>
+<text x="5236.084" y="294" font-size="53" fill="#235d89" text-anchor="start" >Step</text>
+<text x="5551.084" y="294" font-size="53" fill="#235d89" text-anchor="start" >Rise</text>
+<text x="5876.084" y="294" font-size="53" fill="#235d89" text-anchor="start" >Going</text>
+<text x="6201.084" y="294" font-size="53" fill="#235d89" text-anchor="start" >Build</text>
+<text x="6536.084" y="294" font-size="53" fill="#235d89" text-anchor="start" >2R+G</text>
+<text x="6901.084" y="294" font-size="53" fill="#235d89" text-anchor="start" >Check</text>
+<path d="M5156.084 335 L7206.084 335" stroke="#b9cbc6" stroke-width="4" />
+<path d="M110 4055 L440 4055" stroke="#153633" stroke-width="9" />
+<path d="M110 4085 L440 4085" stroke="#235d89" stroke-width="4" />
+<path d="M440 4055 L458 4055" stroke="#153633" stroke-width="7" />
+<path d="M458 4055 L458 3890" stroke="#153633" stroke-width="7" class="riser" data-step="S01"/>
+<path d="M440 3890 L725 3890" stroke="#153633" stroke-width="8" class="straight" data-step="S01"/>
+<path d="M440 3905 L725 3905" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M440 3890 L458 3890" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="438" font-size="51" fill="#153633" text-anchor="start" >S01</text>
+<text x="5551.084" y="438" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="438" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="438" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="438" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="438" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M725 3890 L743 3890" stroke="#153633" stroke-width="7" />
+<path d="M743 3890 L743 3725" stroke="#153633" stroke-width="7" class="riser" data-step="S02"/>
+<path d="M725 3725 L1010 3725" stroke="#153633" stroke-width="8" class="straight" data-step="S02"/>
+<path d="M725 3740 L1010 3740" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M725 3725 L743 3725" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="558" font-size="51" fill="#153633" text-anchor="start" >S02</text>
+<text x="5551.084" y="558" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="558" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="558" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="558" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="558" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M1010 3725 L1028 3725" stroke="#153633" stroke-width="7" />
+<path d="M1028 3725 L1028 3560" stroke="#153633" stroke-width="7" class="riser" data-step="S03"/>
+<path d="M1010 3560 L1295 3560" stroke="#153633" stroke-width="8" class="straight" data-step="S03"/>
+<path d="M1010 3575 L1295 3575" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M1010 3560 L1028 3560" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="678" font-size="51" fill="#153633" text-anchor="start" >S03</text>
+<text x="5551.084" y="678" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="678" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="678" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="678" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="678" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M1295 3560 L1313 3560" stroke="#153633" stroke-width="7" />
+<path d="M1313 3560 L1313 3395" stroke="#153633" stroke-width="7" class="riser" data-step="S04"/>
+<path d="M1295 3395 L1580 3395" stroke="#153633" stroke-width="8" class="straight" data-step="S04"/>
+<path d="M1295 3410 L1580 3410" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M1295 3395 L1313 3395" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="798" font-size="51" fill="#153633" text-anchor="start" >S04</text>
+<text x="5551.084" y="798" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="798" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="798" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="798" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="798" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M1580 3395 L1598 3395" stroke="#153633" stroke-width="7" />
+<path d="M1598 3395 L1598 3230" stroke="#153633" stroke-width="7" class="riser" data-step="S05"/>
+<path d="M1580 3230 L1865 3230" stroke="#153633" stroke-width="8" class="straight" data-step="S05"/>
+<path d="M1580 3245 L1865 3245" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M1580 3230 L1598 3230" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="918" font-size="51" fill="#153633" text-anchor="start" >S05</text>
+<text x="5551.084" y="918" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="918" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="918" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="918" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="918" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M1865 3230 L1883 3230" stroke="#153633" stroke-width="7" />
+<path d="M1883 3230 L1883 3065" stroke="#153633" stroke-width="7" class="riser" data-step="S06"/>
+<path d="M1865 3065 L2150 3065" stroke="#153633" stroke-width="8" class="straight" data-step="S06"/>
+<path d="M1865 3080 L2150 3080" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M1865 3065 L1883 3065" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1038" font-size="51" fill="#153633" text-anchor="start" >S06</text>
+<text x="5551.084" y="1038" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="1038" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="1038" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="1038" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="1038" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M2150 3065 L2168 3065" stroke="#235d89" stroke-width="7" />
+<path d="M2168 3065 L2168 2900" stroke="#235d89" stroke-width="7" class="riser" data-step="S07"/>
+<path d="M2150 2900 L2435.361 2900" stroke="#235d89" stroke-width="8" class="winder" data-step="S07"/>
+<path d="M2150 2915 L2435.361 2915" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M2150 2900 L2168 2900" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1158" font-size="51" fill="#235d89" text-anchor="start" >S07</text>
+<text x="5551.084" y="1158" font-size="51" fill="#235d89" text-anchor="start" >165</text>
+<text x="5876.084" y="1158" font-size="51" fill="#235d89" text-anchor="start" >285.361</text>
+<text x="6201.084" y="1158" font-size="51" fill="#235d89" text-anchor="start" >15</text>
+<text x="6536.084" y="1158" font-size="51" fill="#235d89" text-anchor="start" >615.361</text>
+<text x="6901.084" y="1158" font-size="51" fill="#235d89" text-anchor="start" >PASS</text>
+<path d="M2435.361 2900 L2453.361 2900" stroke="#235d89" stroke-width="7" />
+<path d="M2453.361 2900 L2453.361 2735" stroke="#235d89" stroke-width="7" class="riser" data-step="S08"/>
+<path d="M2435.361 2735 L2720.723 2735" stroke="#235d89" stroke-width="8" class="winder" data-step="S08"/>
+<path d="M2435.361 2750 L2720.723 2750" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M2435.361 2735 L2453.361 2735" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1278" font-size="51" fill="#235d89" text-anchor="start" >S08</text>
+<text x="5551.084" y="1278" font-size="51" fill="#235d89" text-anchor="start" >165</text>
+<text x="5876.084" y="1278" font-size="51" fill="#235d89" text-anchor="start" >285.361</text>
+<text x="6201.084" y="1278" font-size="51" fill="#235d89" text-anchor="start" >15</text>
+<text x="6536.084" y="1278" font-size="51" fill="#235d89" text-anchor="start" >615.361</text>
+<text x="6901.084" y="1278" font-size="51" fill="#235d89" text-anchor="start" >PASS</text>
+<path d="M2720.723 2735 L2738.723 2735" stroke="#235d89" stroke-width="7" />
+<path d="M2738.723 2735 L2738.723 2570" stroke="#235d89" stroke-width="7" class="riser" data-step="S09"/>
+<path d="M2720.723 2570 L3006.084 2570" stroke="#235d89" stroke-width="8" class="winder" data-step="S09"/>
+<path d="M2720.723 2585 L3006.084 2585" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M2720.723 2570 L2738.723 2570" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1398" font-size="51" fill="#235d89" text-anchor="start" >S09</text>
+<text x="5551.084" y="1398" font-size="51" fill="#235d89" text-anchor="start" >165</text>
+<text x="5876.084" y="1398" font-size="51" fill="#235d89" text-anchor="start" >285.361</text>
+<text x="6201.084" y="1398" font-size="51" fill="#235d89" text-anchor="start" >15</text>
+<text x="6536.084" y="1398" font-size="51" fill="#235d89" text-anchor="start" >615.361</text>
+<text x="6901.084" y="1398" font-size="51" fill="#235d89" text-anchor="start" >PASS</text>
+<path d="M3006.084 2570 L3024.084 2570" stroke="#153633" stroke-width="7" />
+<path d="M3024.084 2570 L3024.084 2405" stroke="#153633" stroke-width="7" class="riser" data-step="S10"/>
+<path d="M3006.084 2405 L3291.084 2405" stroke="#153633" stroke-width="8" class="straight" data-step="S10"/>
+<path d="M3006.084 2420 L3291.084 2420" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M3006.084 2405 L3024.084 2405" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1518" font-size="51" fill="#153633" text-anchor="start" >S10</text>
+<text x="5551.084" y="1518" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="1518" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="1518" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="1518" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="1518" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M3291.084 2405 L3309.084 2405" stroke="#153633" stroke-width="7" />
+<path d="M3309.084 2405 L3309.084 2240" stroke="#153633" stroke-width="7" class="riser" data-step="S11"/>
+<path d="M3291.084 2240 L3576.084 2240" stroke="#153633" stroke-width="8" class="straight" data-step="S11"/>
+<path d="M3291.084 2255 L3576.084 2255" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M3291.084 2240 L3309.084 2240" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1638" font-size="51" fill="#153633" text-anchor="start" >S11</text>
+<text x="5551.084" y="1638" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="1638" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="1638" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="1638" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="1638" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M3576.084 2240 L3594.084 2240" stroke="#153633" stroke-width="7" />
+<path d="M3594.084 2240 L3594.084 2075" stroke="#153633" stroke-width="7" class="riser" data-step="S12"/>
+<path d="M3576.084 2075 L3861.084 2075" stroke="#153633" stroke-width="8" class="straight" data-step="S12"/>
+<path d="M3576.084 2090 L3861.084 2090" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M3576.084 2075 L3594.084 2075" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1758" font-size="51" fill="#153633" text-anchor="start" >S12</text>
+<text x="5551.084" y="1758" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="1758" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="1758" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="1758" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="1758" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M3861.084 2075 L3879.084 2075" stroke="#153633" stroke-width="7" />
+<path d="M3879.084 2075 L3879.084 1910" stroke="#153633" stroke-width="7" class="riser" data-step="S13"/>
+<path d="M3861.084 1910 L4146.084 1910" stroke="#153633" stroke-width="8" class="straight" data-step="S13"/>
+<path d="M3861.084 1925 L4146.084 1925" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M3861.084 1910 L3879.084 1910" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1878" font-size="51" fill="#153633" text-anchor="start" >S13</text>
+<text x="5551.084" y="1878" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="1878" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="1878" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="1878" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="1878" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M4146.084 1910 L4164.084 1910" stroke="#153633" stroke-width="7" />
+<path d="M4164.084 1910 L4164.084 1745" stroke="#153633" stroke-width="7" class="riser" data-step="S14"/>
+<path d="M4146.084 1745 L4431.084 1745" stroke="#153633" stroke-width="8" class="straight" data-step="S14"/>
+<path d="M4146.084 1760 L4431.084 1760" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M4146.084 1745 L4164.084 1745" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="1998" font-size="51" fill="#153633" text-anchor="start" >S14</text>
+<text x="5551.084" y="1998" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="1998" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="1998" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="1998" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="1998" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M4431.084 1745 L4449.084 1745" stroke="#153633" stroke-width="7" />
+<path d="M4449.084 1745 L4449.084 1580" stroke="#153633" stroke-width="7" class="riser" data-step="S15"/>
+<path d="M4431.084 1580 L4716.084 1580" stroke="#153633" stroke-width="8" class="straight" data-step="S15"/>
+<path d="M4431.084 1595 L4716.084 1595" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M4431.084 1580 L4449.084 1580" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="2118" font-size="51" fill="#153633" text-anchor="start" >S15</text>
+<text x="5551.084" y="2118" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="2118" font-size="51" fill="#153633" text-anchor="start" >285</text>
+<text x="6201.084" y="2118" font-size="51" fill="#153633" text-anchor="start" >15</text>
+<text x="6536.084" y="2118" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="2118" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M4716.084 1580 L4734.084 1580" stroke="#153633" stroke-width="7" />
+<path d="M4734.084 1580 L4734.084 1415" stroke="#153633" stroke-width="7" class="riser" data-step="S16"/>
+<path d="M4716.084 1415 L5046.084 1415" stroke="#153633" stroke-width="8" class="landing" data-step="S16"/>
+<path d="M4716.084 1435 L5046.084 1435" stroke="#b9cbc6" stroke-width="4" class="substrate"/>
+<path d="M4716.084 1415 L4734.084 1415" stroke="#126456" stroke-width="12" class="nose"/>
+<text x="5236.084" y="2238" font-size="51" fill="#153633" text-anchor="start" >S16</text>
+<text x="5551.084" y="2238" font-size="51" fill="#153633" text-anchor="start" >165</text>
+<text x="5876.084" y="2238" font-size="51" fill="#153633" text-anchor="start" >N/A</text>
+<text x="6201.084" y="2238" font-size="51" fill="#153633" text-anchor="start" >20</text>
+<text x="6536.084" y="2238" font-size="51" fill="#153633" text-anchor="start" >615</text>
+<text x="6901.084" y="2238" font-size="51" fill="#153633" text-anchor="start" >PASS</text>
+<path d="M120 2950 L440 2950" stroke="#235d89" stroke-width="10" />
+<path d="M440 2950 L4716.084 460" stroke="#235d89" stroke-width="10" class="rail"/>
+<path d="M4716.084 460 L5036.084 460" stroke="#235d89" stroke-width="10" />
+<path d="M5236.084 2410 L7206.084 2410" stroke="#b9cbc6" stroke-width="4" />
+<text x="5236.084" y="2538" font-size="69" fill="#235d89" text-anchor="start" >Full-flight spread   /   mm</text>
+<text x="5236.084" y="2648" font-size="62" fill="#153633" text-anchor="start" >Rise 0   /   Going 0.361   /   Limit 3</text>
+<text x="5236.084" y="2830" font-size="69" fill="#235d89" text-anchor="start" >Largest clear apertures   /   mm</text>
+<text x="5236.084" y="2940" font-size="62" fill="#153633" text-anchor="start" >Guard 92   /   Open rise 0   /   Triangle 140</text>
+<text x="90" y="4305" font-size="54" fill="#153633" text-anchor="start" >Blue treads are winders. Red marks review. Dashed rises are open. Rail joins the end heights.</text>
+<text x="90" y="4453" font-size="45" fill="#153633" text-anchor="start" >Site screening only. Verify measured conditions, applicable standards and installation with the responsible professionals before issue.</text>
+</svg>

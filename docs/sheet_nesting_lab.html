@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Grain-locked HPL and plywood blanks, saw cuts and reusable offcuts. Inspect dimensioned sections and export measurements for ArchLux G50 entirely offline.">
-<title>Sheet nesting · G50 | ArchLux v1.5.0</title>
+<title>Sheet nesting · G50 | ArchLux v1.6.0</title>
 <style>
 @layer paper, drawing, controls, compact;
 @layer paper{
@@ -143,7 +143,7 @@ input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
 <body>
 <header><div class="wrap row">
  <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
- <nav aria-label="Construction labs"><span class="mono sub">v1.5.0</span><a href="sanitary_plumbing_lab.html">Plumbing</a> <a href="quantity_takeoff_lab.html">Takeoff</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.6.0</span><a href="sanitary_plumbing_lab.html">Plumbing</a> <a href="quantity_takeoff_lab.html">Takeoff</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
 </div></header>
 <main class="wrap">
  <div class="row hero">
@@ -295,6 +295,7 @@ const csvFields=["Designation","Length","Width","Thickness","Quantity","Material
 const pad=(n,size=2)=>String(n).padStart(size,"0");
 const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
 function exportSheet(spec){
+ if(typeof siteDrawing==="function")return siteDrawing(evaluate(spec),svg.namespaceURI);
  if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
  const drawing=svg.cloneNode(true),space=svg.namespaceURI;
  const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
@@ -320,7 +321,7 @@ function setup(){
   caption.classList.add("entry");value.hidden=true;
   // Sliders remain useful for broad changes. Exact entry shares the same
   // native bounds and step so a typed number can never silently snap.
-  if(unit==="mm")input.step=gate==="G50"?".1":"1";
+  if(unit==="mm"&&typeof siteDrawing!=="function")input.step=gate==="G50"?".1":"1";
   if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
   Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
    step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});
@@ -713,7 +714,7 @@ function refresh() {
   const v=current(),spec=measurements(example,v),report=evaluate(spec);
   const {issues,checks,metrics,warnings,passed}=report;
   const state=report.status??(passed?"PASS":"CLASH");
-  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  const count=state==="WARN"?warnings.length+" "+(warnings.length===1?"review note":"review notes"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
   show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
   $("badge").classList.toggle("warn",state==="WARN");
   if($("summary").textContent!==count) show("summary",count);

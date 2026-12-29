@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Pier finishes, car clearance and security door supports. Inspect dimensioned sections and export measurements for ArchLux G42 entirely offline.">
-<title>Gate and driveway · G42 | ArchLux v1.5.0</title>
+<title>Gate and driveway · G42 | ArchLux v1.6.0</title>
 <style>
 @layer paper, drawing, controls, compact;
 @layer paper{
@@ -143,7 +143,7 @@ input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
 <body>
 <header><div class="wrap row">
  <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
- <nav aria-label="Construction labs"><span class="mono sub">v1.5.0</span><a href="wetworks_lab.html">Wet works</a> <a href="facade_stair_lab.html">Stairs</a> <a href="cctv_poe_lab.html">Cameras</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.6.0</span><a href="wetworks_lab.html">Wet works</a> <a href="facade_stair_lab.html">Stairs</a> <a href="cctv_poe_lab.html">Cameras</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
 </div></header>
 <main class="wrap">
  <div class="row hero">
@@ -714,7 +714,7 @@ function refresh() {
   const v=current(),spec=measurements(example,v),report=evaluate(spec);
   const {issues,checks,metrics,warnings,passed}=report;
   const state=report.status??(passed?"PASS":"CLASH");
-  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  const count=state==="WARN"?warnings.length+" "+(warnings.length===1?"review note":"review notes"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
   show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
   $("badge").classList.toggle("warn",state==="WARN");
   if($("summary").textContent!==count) show("summary",count);

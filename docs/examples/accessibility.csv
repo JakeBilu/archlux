@@ -1,0 +1,5 @@
+Space,Use,Turn_diameter_mm,Turn_margin_mm,Door_clear_mm,Threshold_mm,Opening,Folded_mm,Seat_height_mm,Holder_mm,Mixer_mm,Grip_mm,Wet_PTV,Product_class,Rise_mm,Run_mm,Ramp_width_mm,Bottom_landing_mm,Top_landing_mm,Left_kerb_mm,Right_kerb_mm,Bottom_level,Top_level,Space_result,Gate
+R01,bathroom,1904.206,202.103,900,8,out,95,465,980,940,40,42,R11,,,,,,,,,,PASS,PASS
+R02,bedroom,2000,250,950,0,sliding,N/A,N/A,N/A,N/A,N/A,N/A,N/A,,,,,,,,,,PASS,PASS
+R03,corridor,1850,175,950,0,sliding,N/A,N/A,N/A,N/A,N/A,N/A,N/A,,,,,,,,,,PASS,PASS
+A01,ramp,,,,,,,,,,,,,150,1950,1300,1300,1500,100,100,yes,yes,PASS,PASS

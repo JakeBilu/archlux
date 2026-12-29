@@ -2,6 +2,7 @@
 const pad=(n,size=2)=>String(n).padStart(size,"0");
 const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
 function exportSheet(spec){
+ if(typeof siteDrawing==="function")return siteDrawing(evaluate(spec),svg.namespaceURI);
  if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
  const drawing=svg.cloneNode(true),space=svg.namespaceURI;
  const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
@@ -27,7 +28,7 @@ function setup(){
   caption.classList.add("entry");value.hidden=true;
   // Sliders remain useful for broad changes. Exact entry shares the same
   // native bounds and step so a typed number can never silently snap.
-  if(unit==="mm")input.step=gate==="G50"?".1":"1";
+  if(unit==="mm"&&typeof siteDrawing!=="function")input.step=gate==="G50"?".1":"1";
   if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
   Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
    step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});

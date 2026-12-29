@@ -146,5 +146,5 @@
 <path d="M36,1033 1550,1033" stroke="#1E302E" fill="none"/>
 <text id="label-29" x="36" y="1070" font-size="16" text-anchor="start" dominant-baseline="central" fill="#49625D" textLength="347.2" lengthAdjust="spacingAndGlyphs">VERIFY OPENINGS AND FIXINGS ON SITE</text>
 <text id="label-30" x="800" y="1070" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1E302E" textLength="376.96" lengthAdjust="spacingAndGlyphs">TOP 32   /   PANEL 18   /   SERVICE 35</text>
-<text id="label-31" x="1550" y="1070" font-size="16" text-anchor="end" dominant-baseline="central" fill="#B7391B" textLength="188.48" lengthAdjust="spacingAndGlyphs">ARCHLUX   /   1.5.0</text>
+<text id="label-31" x="1550" y="1070" font-size="16" text-anchor="end" dominant-baseline="central" fill="#B7391B" textLength="188.48" lengthAdjust="spacingAndGlyphs">ARCHLUX   /   1.6.0</text>
 </svg>

@@ -78,6 +78,6 @@ The slab check combines positive additions at every footprint overlap. Removing 
 
 ## Project integration
 
-All three example manifests place G52–G54 at site level. The [22-gate cockpit](studio_cockpit.html) offers one controlled change per new discipline. Try blocking the scupper outlet, locking the second exit or reducing lintel depth. Export the manifest and rerun `archlux audit-project --input project.json`. Check every finding even where a percentage score looks high.
+All three example manifests place G52–G54 at site level. The [25-gate cockpit](studio_cockpit.html) offers one controlled change per new discipline. Try blocking the scupper outlet, locking the second exit or reducing lintel depth. Export the manifest and rerun `archlux audit-project --input project.json`. Check every finding even where a percentage score looks high.
 
 Regenerate the three standalone labs and their examples with `python -m scripts.build_craft_labs`, then the cockpit and manifests with `python -m scripts.build_studio_cockpit`. Run `python -m scripts.benchmark_cockpit` for twenty timed, deterministic audits per project after warm-up.

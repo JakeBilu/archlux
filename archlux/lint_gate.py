@@ -3818,3 +3818,29 @@ def lint_structural_reno_screening(spec_or_path: Any, *, strict: bool = True) ->
 
     return _craft_report(spec_or_path, audit_structural_reno, G54_STRUCTURAL_RENO_SCREENING,
                          "structural_screening", strict)
+
+
+G55_ACCESSIBILITY_MS1184_QA = "G55_ACCESSIBILITY_MS1184_QA"
+G56_STAIRCASE_ERGONOMICS_QA = "G56_STAIRCASE_ERGONOMICS_QA"
+G57_HANDOVER_PUNCHLIST_QA = "G57_HANDOVER_PUNCHLIST_QA"
+
+
+def lint_accessibility_ms1184_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G55. Review room accessibility, seated support and ramp access."""
+    from .accessibility_ms1184_qa import audit_accessibility
+
+    return _craft_report(spec_or_path, audit_accessibility, G55_ACCESSIBILITY_MS1184_QA, "accessibility", strict)
+
+
+def lint_staircase_ergonomics_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G56. Verify individual finished steps, the guard and the handrail."""
+    from .staircase_ergonomics_qa import audit_staircase
+
+    return _craft_report(spec_or_path, audit_staircase, G56_STAIRCASE_ERGONOMICS_QA, "staircase", strict)
+
+
+def lint_handover_punchlist_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G57. Reconcile physical retests with the declared snag status."""
+    from .handover_punchlist_qa import audit_handover_punchlist
+
+    return _craft_report(spec_or_path, audit_handover_punchlist, G57_HANDOVER_PUNCHLIST_QA, "handover_punchlist", strict)

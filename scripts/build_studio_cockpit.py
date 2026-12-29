@@ -65,6 +65,12 @@ def _options(manifest):
             ("Available", True), ("Locked", False)]),
         ("lintel", "G54", 0, "RC lintel depth", ["walls", 0, "openings", 0, "depth_mm"], [
             ("200 mm", 200), ("120 mm", 120), ("350 mm", 350)]),
+        ("entry", "G55", 0, "Bathroom clear opening", ["rooms", 0, "door", "clear_mm"], [
+            ("900 mm", 900), ("820 mm", 820), ("860 mm", 860)]),
+        ("finish", "G56", 1, "Lower floor build-up", ["lower_finish_mm"], [
+            ("30 mm", 30), ("45 mm", 45), ("33 mm", 33)]),
+        ("closure", "G57", 0, "P01 waterproofing", ["pins", 0, "status"], [
+            ("Verified closed", "verified_closed"), ("Rectified", "rectified"), ("Open", "open")]),
     ]
 
 

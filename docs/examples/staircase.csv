@@ -1,0 +1,17 @@
+Step,Profile,Rough_rise_mm,Finish_mm,Finished_level_mm,Riser_mm,Going_mm,Narrow_end_mm,Stride_mm,Nosing_mm,Open_gap_mm,Nosing_profile,Contrasting,Slip_resistant,Step_result,Gate
+S01,straight,180,15,165,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S02,straight,165,15,330,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S03,straight,165,15,495,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S04,straight,165,15,660,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S05,straight,165,15,825,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S06,straight,165,15,990,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S07,winder,165,15,1155,165,285.361,128.282,615.361,18,0,rounded,yes,yes,PASS,PASS
+S08,winder,165,15,1320,165,285.361,128.282,615.361,18,0,rounded,yes,yes,PASS,PASS
+S09,winder,165,15,1485,165,285.361,128.282,615.361,18,0,rounded,yes,yes,PASS,PASS
+S10,straight,165,15,1650,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S11,straight,165,15,1815,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S12,straight,165,15,1980,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S13,straight,165,15,2145,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S14,straight,165,15,2310,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S15,straight,165,15,2475,165,285,N/A,615,18,0,rounded,yes,yes,PASS,PASS
+S16,landing,160,20,2640,165,N/A,N/A,615,18,0,rounded,yes,yes,PASS,PASS

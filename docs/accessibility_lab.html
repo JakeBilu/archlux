@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Turning space, rescue access and seated shower controls. Inspect dimensioned sections and export measurements for ArchLux G55 entirely offline.">
+<title>Barrier-free access · G55 | ArchLux v1.6.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#176057; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.warn{color:#684306;background:#fff1ce}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+thead{position:sticky;inset-block-start:0;background:var(--paper);z-index:1}
+tbody th{overflow-wrap:anywhere;min-inline-size:8rem}
+dd{overflow-wrap:anywhere}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+.exact{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:auto}
+.exact input{cursor:text;inline-size:6rem;min-block-size:2rem;border:1px solid var(--line);border-radius:3px;background:white;font-size:1rem;text-align:end}
+.exact input[aria-invalid=true]{border-color:var(--stop);background:var(--warn)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:3rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.6.0</span><a href="staircase_lab.html">Stairs</a> <a href="handover_punchlist_lab.html">Closeout</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G55 / Construction checks</p><h1 tabindex="-1" id="title">Barrier-free access</h1><p class="sub">Turning space, rescue access and seated shower controls</p><p class="sub"><strong>Site screening only.</strong> Verify measurements with the responsible professionals.</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G55</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Bathroom plan and reach zones</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Bathroom plan and reach zones" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G55 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "rooms": [
+    {
+      "kind": "bathroom",
+      "width_mm": 3000,
+      "depth_mm": 2600,
+      "turn_mm": [
+        1400,
+        1320
+      ],
+      "fixtures_mm": [
+        [
+          2300,
+          120,
+          600,
+          650
+        ],
+        [
+          50,
+          1880,
+          580,
+          650
+        ]
+      ],
+      "door": {
+        "offset_mm": 450,
+        "clear_mm": 900,
+        "opening": "out",
+        "emergency_release": true,
+        "threshold_mm": 8,
+        "bevelled": true,
+        "existing": false
+      },
+      "shower": {
+        "seat_y_mm": 1580,
+        "width_mm": 500,
+        "depth_mm": 430,
+        "height_mm": 465,
+        "backed": true,
+        "folded_mm": 95,
+        "handheld": true,
+        "holder_mm": 980,
+        "mixer_mm": 940,
+        "bars": {
+          "form": "L",
+          "backed": true,
+          "diameter_mm": 40,
+          "wall_gap_mm": 55,
+          "horizontal_height_mm": 780,
+          "horizontal_length_mm": 700,
+          "vertical_bottom_mm": 750,
+          "vertical_top_mm": 1350
+        }
+      },
+      "floor": {
+        "wet_ptv": 42,
+        "rating": "R11",
+        "barefoot_verified": true
+      }
+    },
+    {
+      "kind": "bedroom",
+      "width_mm": 4000,
+      "depth_mm": 3500,
+      "turn_mm": [
+        1100,
+        1700
+      ],
+      "fixtures_mm": [
+        [
+          2100,
+          950,
+          1800,
+          2200
+        ]
+      ],
+      "door": {
+        "offset_mm": 450,
+        "clear_mm": 950,
+        "opening": "sliding",
+        "emergency_release": true,
+        "threshold_mm": 0,
+        "bevelled": false,
+        "existing": false
+      },
+      "shower": null,
+      "floor": null
+    },
+    {
+      "kind": "corridor",
+      "width_mm": 1850,
+      "depth_mm": 3600,
+      "turn_mm": [
+        925,
+        1650
+      ],
+      "fixtures_mm": [],
+      "door": {
+        "offset_mm": 450,
+        "clear_mm": 950,
+        "opening": "sliding",
+        "emergency_release": true,
+        "threshold_mm": 0,
+        "bevelled": false,
+        "existing": false
+      },
+      "shower": null,
+      "floor": null
+    }
+  ],
+  "ramp": {
+    "rise_mm": 150,
+    "run_mm": 1950,
+    "width_mm": 1300,
+    "top_landing_mm": 1500,
+    "bottom_landing_mm": 1300,
+    "top_level": true,
+    "bottom_level": true,
+    "left_kerb_mm": 100,
+    "right_kerb_mm": 100
+  }
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const csvFields=["Space","Use","Turn_diameter_mm","Turn_margin_mm","Door_clear_mm","Threshold_mm","Opening","Folded_mm","Seat_height_mm","Holder_mm","Mixer_mm","Grip_mm","Wet_PTV","Product_class","Rise_mm","Run_mm","Ramp_width_mm","Bottom_landing_mm","Top_landing_mm","Left_kerb_mm","Right_kerb_mm","Bottom_level","Top_level","Space_result","Gate"];
+const floorClasses=["R9","R10","R11","R12","R13"];
+// All table cells come from fixed labels and numeric measurements.
+const pad=(n,size=2)=>String(n).padStart(size,"0");
+const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
+function exportSheet(spec){
+ if(typeof siteDrawing==="function")return siteDrawing(evaluate(spec),svg.namespaceURI);
+ if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
+ const drawing=svg.cloneNode(true),space=svg.namespaceURI;
+ const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
+ const caption=$("badge").textContent+" · "+$("summary").textContent;
+ title.textContent=drawing.getAttribute("aria-label")+" · "+caption;
+ description.textContent=$("diagramNote").textContent+" "+copy.limits;
+ drawing.removeAttribute("aria-describedby");
+ drawing.setAttribute("aria-label",title.textContent);
+ drawing.setAttribute("viewBox","0 0 840 567");drawing.setAttribute("height",567);
+ const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
+ for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
+ for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
+ footer.textContent=caption+" · "+(typeof screeningNote==="string"?"Early screen. Obtain PE, PSP and Bomba endorsement.":gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ drawing.prepend(title,description);drawing.append(background,footer);
+ return new XMLSerializer().serializeToString(drawing)+"\n";
+}
+function setup(){
+ for(const [id,control] of inputs){
+  const {input,unit,row,initial}=control;
+  if(input.type!=="range")continue;
+  const value=$(id+"Value"),field=element("input"),label=element("label"),hint=element("p");
+  const caption=value.parentElement;
+  caption.classList.add("entry");value.hidden=true;
+  // Sliders remain useful for broad changes. Exact entry shares the same
+  // native bounds and step so a typed number can never silently snap.
+  if(unit==="mm"&&typeof siteDrawing!=="function")input.step=gate==="G50"?".1":"1";
+  if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
+  Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
+   step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});
+  field.setAttribute("aria-label",row.querySelector("label").textContent+" in "+unit);
+  label.className="value exact";label.htmlFor=field.id;label.append(field,unit);caption.append(label);
+  hint.id=id+"Hint";hint.className="sub problem";hint.hidden=true;
+  hint.textContent="Enter "+field.min+" to "+field.max+" "+unit+" in steps of "+field.step+".";
+  row.append(hint);
+  field.addEventListener("input",()=>{
+   if(field.validity.valid)input.value=field.value;
+   else for(const key of ["export","saveCsv","saveDrawing"])$(key).disabled=true;
+  });
+  input.addEventListener("input",()=>field.value=input.value);
+  Object.assign(control,{field,hint});
+ }
+ const button=element("button");
+ button.type="button";button.id="saveCsv";button.textContent="Save CSV";
+ $("saveDrawing").after(button);
+ button.addEventListener("click",()=>{
+  refresh();
+  if(!button.disabled)save(csvRows(schedule(evaluate(read()))),slug+".csv","text/csv;charset=utf-8");
+ });
+ const section=element("details"),heading=element("summary"),scroll=element("div"),table=element("table");
+ section.className="summary";heading.id="tableTitle";heading.textContent=copy.register;
+ scroll.className="scroll";scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-labelledby",heading.id);
+ table.id="quantities";scroll.append(table);section.append(heading,scroll);
+ document.querySelector(".information").before(section);
+}
+function syncEntries(report){
+ let valid=true;
+ for(const {field,hint,input} of inputs.values()){
+  if(!field)continue;
+  if(field.validity.valid&&document.activeElement!==field)field.value=input.value;
+  const invalid=!field.validity.valid,problem=input.getAttribute("aria-invalid")==="true";
+  hint.hidden=!invalid;
+  field.setAttribute("aria-invalid",String(invalid||problem));
+  if(invalid||problem)field.setAttribute("aria-describedby",invalid?hint.id:"issues");
+  else field.removeAttribute("aria-describedby");
+  if(invalid)valid=false;
+ }
+ $("export").disabled=!valid;
+ $("saveCsv").disabled=$("saveDrawing").disabled=!valid||(gate==="G50"&&!report.passed);
+ if(!valid){
+  show("badge",gate+" INPUT");$("badge").className="badge fail";
+  show("summary","Correct the highlighted inputs. The drawing retains their last valid values.");
+  show("compact","Check inputs");$("compact").classList.add("problem");
+ }
+}
+function tableView(rows,description){
+ const caption=element("caption"),head=element("thead"),body=element("tbody");
+ caption.textContent=description;
+ rows.forEach((row,j)=>{
+  const tr=element("tr");
+  row.forEach((value,i)=>{
+   const cell=element(!j||!i?"th":"td");
+   if(!j||!i)cell.scope=j?"row":"col";
+   cell.textContent=value;
+   if(value==="CLASH"||value==="HOLD")cell.className="problem";
+   tr.append(cell);
+  });
+  (j?body:head).append(tr);
+ });
+ $("quantities").replaceChildren(caption,head,body);
+}
+const screeningNote="Site screening only. Verify measured conditions, applicable standards and installation with the responsible professionals before issue.";
+const dec=n=>n==null?"N/A":String(Math.sign(n)*Math.floor(Math.abs(n)*1000+.5)/1000);
+const sum=values=>values.reduce((a,b)=>a+b,0);
+const signed=(value,unit)=>value===null?"N/A":dec(value)+" "+unit;
+function screened(a,extra){
+ const r=a.finish(extra);
+ r.status=r.passed?"PASS":"HOLD";
+ for(const c of r.checks)c.status=c.ok?"PASS":"HOLD";
+ return r;
+}
+function safetyTable(report,note){
+ tableView(schedule(report),note);
+}
+function optionList(values,suffix=""){return values.map(v=>[v,v+suffix]);}
+// Keep the exported drawings in the same units as the command-line review sheets.
+const sheetInk="#153633",sheetRule="#b9cbc6",sheetTeal="#126456",sheetRed="#9b2e16",sheetBlue="#235d89";
+function siteReceipt(a,details){
+ const result=screened(a,details);
+ if(result.passed&&result.warnings.length)result.status="WARN";
+ return result;
+}
+function siteSheet(code,name,result,space,width,height,full=true){
+ const w=dec(width),h=dec(height),unit=full?"mm":"",caption=code+" / "+name+" / "+result.status;
+ const color=result.status==="PASS"?sheetTeal:sheetRed;
+ const xml=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#x27;");
+ const parts=[`<svg xmlns="${space}" width="${w}${unit}" height="${h}${unit}" viewBox="0 0 ${w} ${h}" role="img" font-family="Arial, sans-serif">`,
+  `<title>${xml(caption)}</title>`,`<desc>${screeningNote}</desc>`,'<rect width="100%" height="100%" fill="#FFFFFF"/>'];
+ const text=(x,y,value,size=15,c=sheetInk,anchor="start",extra="")=>parts.push(
+  `<text x="${dec(x)}" y="${dec(y)}" font-size="${size}" fill="${c}" text-anchor="${anchor}" ${extra}>${xml(value)}</text>`);
+ const line=(x,y,u,v,c=sheetInk,t=1,extra="")=>parts.push(
+  `<path d="M${dec(x)} ${dec(y)} L${dec(u)} ${dec(v)}" stroke="${c}" stroke-width="${t}" ${extra}/>`);
+ const box=(x,y,a,b,fill,c=sheetInk,t=1,extra="")=>parts.push(
+  `<rect x="${dec(x)}" y="${dec(y)}" width="${dec(a)}" height="${dec(b)}" fill="${fill}" stroke="${c}" stroke-width="${t}" ${extra}/>`);
+ const circle=(x,y,r,fill,c,t=1,extra="")=>parts.push(
+  `<circle cx="${dec(x)}" cy="${dec(y)}" r="${dec(r)}" fill="${fill}" stroke="${c}" stroke-width="${t}" ${extra}/>`);
+ return {caption,color,text,line,box,circle,finish:()=>parts.join("\n")+"\n</svg>\n"};
+}
+const copy={
+ heading:"Check a transfer before issue",
+ info:"The 1,500 mm circle is tested at the marked centre against each finished wall, fixture, folded seat and door sweep. The register also includes the bedroom and corridor. Check the full route and actual user transfer separately.",
+ limits:screeningNote+" MS 1184 and ISO 21542 inform the review. The product class, installed wet pendulum reading and wet barefoot evidence are separate checks. Confirm fixings, actual reach and rescue access on site.",
+ register:"Room and ramp clearances",
+ pass:"All three turning locations, the entry, shower support, wet finish and ramp pass the selected screen."
+};
+const groups=[
+ ["Bathroom entry",true,[
+  ["clear","Clear opening",900,[700,1100,1]],
+  ["opening","Door movement","out",[["out","Outward"],["sliding","Sliding"],["in","Inward"]]],
+  ["release","Outside emergency release",true],["lip","Threshold rise",8,[0,55,1]],
+  ["bevel","Bevelled transition",true],["existing","Existing entry · 20 mm limit",false]
+ ]],
+ ["Turning location",true,[
+  ["centreX","Centre from left",1400,[450,2500,1]],["centreY","Centre from entry",1320,[400,2200,1]],
+  ["vanity","Basin left edge",2300,[1400,2400,1]],["folded","Folded seat projection",95,[25,300,1]]
+ ]],
+ ["Seat and controls",false,[
+  ["height","Seat height",465,[350,600,1]],["depth","Usable depth",430,[300,600,1]],
+  ["seatBack","Seat backing verified",true],["handheld","Handheld shower",true],
+  ["holder","Handset above floor",980,[600,1400,1]],["mixer","Mixer above floor",940,[600,1400,1]]
+ ]],
+ ["Grab bars",false,[
+  ["form","Grip arrangement","L",[["L","L-shaped"],["pair","Horizontal and vertical"],["horizontal","Horizontal only"],["vertical","Vertical only"],["none","Missing"]]],
+  ["barBack","Bar backing verified",true],["grip","Grip diameter",40,[20,65,1]],
+  ["knuckle","Clear gap to wall",55,[15,100,1]],["horizontal","Horizontal height",780,[550,1050,1]],
+  ["length","Horizontal length",700,[250,1100,1]],["low","Vertical bottom",750,[500,1100,1]],
+  ["high","Vertical top",1350,[1150,1550,1]]
+ ]],
+ ["Wet surface",false,[
+  ["ptv","Wet pendulum",42,[10,75,1],"PTV"],["rating","Product class","R11",optionList(floorClasses)],
+  ["bare","Wet barefoot suitability verified",true]
+ ]],
+ ["Ramp and landings",false,[
+  ["rise","Vertical rise",150,[50,300,1]],["run","Horizontal run",1950,[1000,4500,1]],
+  ["width","Clear ramp width",1300,[800,1800,1]],["bottom","Bottom landing",1300,[700,1900,1]],
+  ["top","Top landing",1500,[700,1900,1]],["level","Both landings level",true],
+  ["kerb","Kerb on both edges",100,[0,180,1]]
+ ]]
+];
+const faults={clear:790,opening:"in",release:false,lip:38,bevel:false,centreX:1960,folded:240,height:530,
+ depth:365,seatBack:false,mixer:1280,grip:54,knuckle:30,ptv:27,rating:"R9",run:1300,top:960,kerb:50};
+function measurements(base,v){
+ const s=structuredClone(base),r=s.rooms[0],q=r.shower;
+ r.turn_mm=[v.centreX,v.centreY];r.fixtures_mm[0][0]=v.vanity;
+ Object.assign(r.door,{clear_mm:v.clear,opening:v.opening,emergency_release:v.release,threshold_mm:v.lip,bevelled:v.bevel,existing:v.existing});
+ Object.assign(q,{height_mm:v.height,depth_mm:v.depth,folded_mm:v.folded,backed:v.seatBack,handheld:v.handheld,holder_mm:v.holder,mixer_mm:v.mixer});
+ Object.assign(q.bars,{form:v.form,backed:v.barBack,diameter_mm:v.grip,wall_gap_mm:v.knuckle,horizontal_height_mm:v.horizontal,
+   horizontal_length_mm:v.length,vertical_bottom_mm:v.low,vertical_top_mm:v.high});
+ Object.assign(r.floor,{wet_ptv:v.ptv,rating:v.rating,barefoot_verified:v.bare});
+ Object.assign(s.ramp,{rise_mm:v.rise,run_mm:v.run,width_mm:v.width,top_landing_mm:v.top,bottom_landing_mm:v.bottom,
+   top_level:v.level,bottom_level:v.level,left_kerb_mm:v.kerb,right_kerb_mm:v.kerb});
+ return s;
+}
+function evaluate(s){
+ const a=audit(),rooms=[];
+ const overlap=([x,y,w,h],[u,v,b,d])=>x<u+b&&u<x+w&&y<v+d&&v<y+h;
+ s.rooms.forEach((r,i)=>{
+  const id="R"+pad(i+1),first=a.checks.length,[x,y]=r.turn_mm,w=r.width_mm,h=r.depth_mm;
+  const f=r.door,c=f.clear_mm,o=f.offset_mm,q=r.shower,floor=r.floor;
+  const test=(code,ok,value,note,ids=[])=>a.check(code,ok,value,note,i?[]:ids,id);
+  test("DOOR_CLEAR",c>=850,mm(c),"Measure 850 mm clear or more.",["clear"]);
+  const narrow=c>=850&&c<900;
+  if(narrow)a.warnings.push(id+" · Aim for a preferred 900 mm clear doorway.");
+  if(r.kind==="bathroom"){
+   test("RESCUE_OPENING",f.opening!=="in",f.opening,"Open out or slide for rescue access.",["opening"]);
+   test("EMERGENCY_RELEASE",f.emergency_release,f.emergency_release?"Present":"Absent","Provide release from outside.",["release"]);
+  }
+  const lipLimit=f.existing?20:12;
+  test("THRESHOLD",f.threshold_mm<=lipLimit&&(!f.threshold_mm||f.bevelled),mm(f.threshold_mm),"Use flush or bevel up to "+lipLimit+" mm.",["lip","bevel","existing"]);
+  const fixtures=r.fixtures_mm,obstacles=fixtures.slice();
+  let seat=null;
+  if(floor){
+   test("WET_PTV",floor.wet_ptv>=36,floor.wet_ptv+" PTV","Confirm wet PTV of at least 36.",["ptv"]);
+   test("WET_CLASS",floorClasses.indexOf(floor.rating)>=(q?2:1),floor.rating,"Check the R11 shower product screen.",["rating"]);
+   test("BAREFOOT",floor.barefoot_verified,floor.barefoot_verified?"Verified":"Review","Check barefoot use independently.",["bare"]);
+   test("SHOWER_SEAT",Boolean(q),q?"Present":"Missing","Provide a transfer seat.");
+  }
+  if(q){
+   const y0=q.seat_y_mm-q.width_mm/2,d=q.depth_mm,fold=q.folded_mm,b=q.bars;
+   const footprint=[w-d,y0,d,q.width_mm];
+   const fits=y0>=0&&y0+q.width_mm<=h&&d<=w&&fold>0&&fold<=d&&!fixtures.some(p=>overlap(footprint,p));
+   seat=[w-fold,y0,fold,q.width_mm];obstacles.push(seat);
+   test("SEAT_FIT",fits,mm(d),"Leave room to lower the seat.",["depth","folded"]);
+   test("SEAT_HEIGHT",between(q.height_mm,450,480),mm(q.height_mm),"Set 450–480 mm above floor.",["height"]);
+   test("SEAT_DEPTH",q.depth_mm>=400,mm(q.depth_mm),"Allow 400 mm usable depth.",["depth"]);
+   test("FOLDED_PROJECTION",between(fold,1,150),mm(fold),"Limit folded projection to 150 mm.",["folded"]);
+   test("SEAT_BACKING",q.backed,q.backed?"Verified":"Missing","Verify load-bearing support.",["seatBack"]);
+   test("HANDHELD",q.handheld,q.handheld?"Present":"Missing","Provide a handheld shower.",["handheld"]);
+   for(const [code,k] of [["HOLDER_REACH","holder"],["MIXER_REACH","mixer"]]){
+    const value=q[k+"_mm"];
+    test(code,between(value,800,1100),mm(value),"Locate the control within 800–1,100 mm above floor.",[k]);
+   }
+   test("GRAB_FORM",["L","pair"].includes(b.form),b.form,"Provide horizontal and vertical grips.",["form"]);
+   test("GRAB_BACKING",b.backed,b.backed?"Verified":"Missing","Verify all grab-bar anchors.",["barBack"]);
+   for(const [code,value,lo,hi,key] of [["GRAB_DIAMETER",b.diameter_mm,35,45,"grip"],
+      ["KNUCKLE_CLEARANCE",b.wall_gap_mm,50,75,"knuckle"],["GRAB_HEIGHT",b.horizontal_height_mm,700,850,"horizontal"]]){
+    test(code,between(value,lo,hi),mm(value),"Review the "+lo+"–"+hi+" mm mounting range.",[key]);
+   }
+   test("GRAB_LENGTH",b.horizontal_length_mm>=600,mm(b.horizontal_length_mm),"Provide a 600 mm horizontal grip.",["length"]);
+   test("VERTICAL_GRIP",b.vertical_bottom_mm<=b.horizontal_height_mm&&b.vertical_top_mm>=1200,
+    b.vertical_bottom_mm+"–"+b.vertical_top_mm+" mm","Connect the transfer zone with a grip to 1,200 mm.",["low","high","horizontal"]);
+  }
+  let radius=Math.min(x,w-x,y,h-y,...obstacles.map(([u,v,b,d])=>Math.hypot(Math.max(u-x,x-u-b,0),Math.max(v-y,y-v-d,0))));
+  if(f.opening==="in")radius=Math.min(radius,x>=o?Math.max(0,Math.hypot(x-o,y)-c):Math.hypot(o-x,Math.max(y-c,0)));
+  const entry=h>=900&&!obstacles.some(p=>overlap([o,0,c,900],p));
+  test("ENTRY_ZONE",entry,entry?"Clear":"Blocked","Clear the first 900 mm inside the door.",["clear","vanity"]);
+  test("TURN_CIRCLE",minimum(2*radius,1500),mm(2*radius),"Clear the entire 1,500 mm turning circle.",["centreX","centreY","vanity","folded","opening"]);
+  const status=a.checks.slice(first).some(c=>!c.ok)?"HOLD":narrow?"WARN":"PASS";
+  rooms.push({...r,id,offset_mm:o,clear_mm:c,threshold_mm:f.threshold_mm,wet_ptv:floor?.wet_ptv??null,rating:floor?.rating??null,
+    seat_mm:seat,turn_diameter_mm:2*radius,margin_mm:radius-750,status});
+ });
+ const p=s.ramp,ratioValue=p.run_mm/p.rise_mm,rampStart=a.checks.length;
+ a.check("RAMP_GRADE",minimum(ratioValue,12),"1:"+dec(ratioValue),"Set the ramp at 1:12 or gentler.",["rise","run"],"ramp");
+ a.check("RAMP_WIDTH",p.width_mm>=1200,mm(p.width_mm),"Allow 1,200 mm clear width.",["width"],"ramp");
+ for(const end of ["bottom","top"]){
+  const level=p[end+"_level"],len=p[end+"_landing_mm"];
+  a.check("LANDING_LENGTH",len>=1200,mm(len),"Provide a 1,200 mm landing.",[end],end);
+  a.check("LEVEL_LANDING",level,level?"Level":"Sloped","Keep both landings level.",["level"],end);
+ }
+ for(const side of ["left","right"]){
+  const h=p[side+"_kerb_mm"];
+  a.check("EDGE_KERB",h>=100,mm(h),"Protect both edges to 100 mm.",["kerb"],side);
+ }
+ Object.assign(a.metrics,{room_count:rooms.length,minimum_turn_mm:Math.min(...rooms.map(r=>r.turn_diameter_mm)),
+  minimum_door_mm:Math.min(...rooms.map(r=>r.clear_mm)),ramp_ratio:ratioValue,wet_ptv:rooms[0].wet_ptv});
+ return siteReceipt(a,{rooms,ramp:{...p,status:a.checks.slice(rampStart).every(c=>c.ok)?"PASS":"HOLD"}});
+}
+function schedule(r){
+ const rows=[csvFields,...r.rooms.map(s=>[s.id,s.kind,...[s.turn_diameter_mm,s.margin_mm,s.clear_mm,s.threshold_mm].map(dec),
+  s.door.opening,...[s.seat_mm?.[2],s.shower?.height_mm,s.shower?.holder_mm,s.shower?.mixer_mm,s.shower?.bars.diameter_mm,
+  s.wet_ptv].map(dec),s.rating??"N/A",...Array(9).fill(""),s.status,r.status])];
+ const p=r.ramp;
+ rows.push(["A01","ramp",...Array(12).fill(""),...[p.rise_mm,p.run_mm,p.width_mm,p.bottom_landing_mm,p.top_landing_mm,
+  p.left_kerb_mm,p.right_kerb_mm].map(dec),p.bottom_level?"yes":"no",p.top_level?"yes":"no",p.status,r.status]);
+ return rows;
+}
+
+function siteDrawing(r,space){
+ const doc=siteSheet("G55","Accessible spaces",r,space,1000,160+285*r.rooms.length,false);
+ const {line,box,circle,text}=doc;
+ text(24,37,doc.caption,22,doc.color);text(976,37,"Ramp   1:"+dec(r.metrics.ramp_ratio),18,sheetBlue,"end");
+ r.rooms.forEach((s,i)=>{
+  const top=65+285*i,w=s.width_mm,h=s.depth_mm,[cx,cy]=s.turn_mm;
+  const x1=Math.min(0,cx-750),y1=Math.min(0,cy-750),x2=Math.max(w,cx+750),y2=Math.max(h,cy+750);
+  const k=Math.min(420/(x2-x1),235/(y2-y1)),a=240-(x1+x2)*k/2,b=top+143-(y1+y2)*k/2;
+  line(24,top,976,top,sheetRule);
+  box(a,b,w*k,h*k,"#f2f6f5");
+  for(const [x,y,u,v] of s.fixtures_mm)box(a+x*k,b+y*k,u*k,v*k,"#d3dcd9");
+  if(s.seat_mm){const [x,y,u,v]=s.seat_mm;box(a+x*k,b+y*k,u*k,v*k,sheetBlue);}
+  line(a+s.offset_mm*k,b,a+(s.offset_mm+s.clear_mm)*k,b,sheetBlue,5);
+  const [x,y]=s.turn_mm,color=s.margin_mm>=0?sheetTeal:sheetRed;
+  circle(a+x*k,b+y*k,750*k,"none",color,2,'class="turn" data-diameter-mm="1500"');
+  text(495,top+55,s.id+"   ·   "+s.kind+"   /   "+s.status,20);
+  text(495,top+97,"Available turning diameter   "+dec(s.turn_diameter_mm)+" mm",17,color);
+  text(495,top+138,"Door   "+dec(s.clear_mm)+" mm   /   "+s.door.opening+"   /   Lip   "+dec(s.threshold_mm)+" mm");
+  if(s.rating)text(495,top+179,"Wet PTV   "+dec(s.wet_ptv)+"   /   Product   "+s.rating);
+  const t=s.shower;
+  text(495,top+222,t?"Seat "+dec(t.height_mm)+"   /   Holder "+dec(t.holder_mm)+"   /   Mixer "+dec(t.mixer_mm)+"   /   Grip Ø"+dec(t.bars.diameter_mm)+" mm":
+   "Circle   1,500 mm   /   Blue   clear opening",14,sheetBlue);
+ });
+ text(24,130+285*r.rooms.length,screeningNote,13);
+ return doc.finish();
+}
+function draw(d,v,s,r,has){
+ const {text,title,box,circle,line,arrow}=d,bath=r.rooms[0],m=r.metrics;
+ const k=.114,left=43,top=67,right=left+3000*k,base=top+2600*k,X=x=>left+k*x,Y=y=>top+k*y;
+ const turn=has("TURN_CIRCLE")?bad:good,door=has("DOOR_CLEAR","RESCUE_OPENING","EMERGENCY_RELEASE","THRESHOLD")?bad:accent;
+ title(14,26,"01   BATHROOM PLAN");text(413,26,"3,000 × 2,600 mm","end",muted,13);
+ text(43,53,v.clear+" mm  /  "+({in:"inward",out:"outward",sliding:"sliding"})[v.opening],"start",door,14,true);
+ box(left,top,3000*k,2600*k,"#f5f8f7",ink,2);
+ box(X(450),top,v.clear*k,900*k,"#e6eef2","none");
+ for(const [x,y,w,h] of bath.fixtures_mm)box(X(x),Y(y),w*k,h*k,"#c7d5d2",ink,1.3);
+ box(right-v.depth*k,Y(1330),v.depth*k,500*k,"#efeee9",muted,1,{"stroke-dasharray":"4 3"});
+ box(right-v.folded*k,Y(1330),v.folded*k,500*k,has("FOLDED_PROJECTION")?bad:accent,ink);
+ line(X(450),top,X(450+v.clear),top,door,5);
+ if(v.opening==="in"){
+  d.path("M"+X(450)+" "+top+"h"+v.clear*k+"a"+v.clear*k+" "+v.clear*k+" 0 0 1 "+(-v.clear*k)+" "+v.clear*k+"Z",bad,"#ffe0d5",1.4);
+ }else if(v.opening==="sliding")arrow(X(475),top+14,X(450+v.clear)-5,top+14,door);
+ else arrow(X(450+v.clear/2),top+29,X(450+v.clear/2),top+6,door);
+ const cx=X(v.centreX),cy=Y(v.centreY);
+ circle(cx,cy,750*k,turn===bad?"#bd381a12":"#05775c10",turn,2.4);
+ line(cx-9,cy,cx+9,cy,turn);line(cx,cy-9,cx,cy+9,turn);
+ line(cx-750*k,cy,cx+750*k,cy,turn,1,"4 4");
+ text(43,389,"Ø1,500","start",turn,15,true);text(385,389,"Radial margin "+fmt(bath.margin_mm)+" mm","end",turn,14,true);
+ line(432,13,432,405,sheetRule);
+ title(453,26,"02   SEATED REACH");text(822,26,"ABOVE FLOOR","end",muted,13);
+ const zz=h=>356-.18*h;
+ box(463,zz(1100),348,300*.18,"#dcece7","none");
+ for(const h of [800,1100]){
+  line(463,zz(h),811,zz(h),accent,1,"4 3");
+  text(820,zz(h)+(h===1100?-7:16),String(h),"end",muted,12);
+ }
+ line(470,63,470,356,ink,3);line(460,356,819,356,ink,2);
+ const rail=has("GRAB_FORM","GRAB_BACKING","GRAB_LENGTH","GRAB_HEIGHT","GRAB_DIAMETER","KNUCKLE_CLEARANCE","VERTICAL_GRIP")?bad:accent;
+ if(["L","horizontal","pair"].includes(v.form))line(485,zz(v.horizontal),485+.16*v.length,zz(v.horizontal),rail,.18*v.grip);
+ if(["L","vertical","pair"].includes(v.form))line(485+.16*v.length+(v.form==="pair"?12:0),zz(v.low),485+.16*v.length+(v.form==="pair"?12:0),zz(v.high),rail,.18*v.grip);
+ const seatColor=has("SEAT_HEIGHT","SEAT_DEPTH","SEAT_BACKING")?bad:ink;
+ box(470,zz(v.height),v.depth*.18,8,seatColor,seatColor);
+ line(475,zz(v.height)+48,470+v.depth*.15,zz(v.height)+8,seatColor,3);
+ text(485,zz(v.height)-11,"Seat "+v.height,"start",seatColor,13,true);
+ circle(716,zz(v.mixer),8,paper,has("MIXER_REACH")?bad:ink,3);
+ line(748,zz(v.holder)+16,760,zz(v.holder),has("HOLDER_REACH","HANDHELD")?bad:ink,5);
+ circle(762,zz(v.holder),7,paper,has("HOLDER_REACH","HANDHELD")?bad:ink,3);
+ text(707,72,"MIXER","middle",muted,12);text(788,72,"HANDSET","middle",muted,12);
+ text(470,389,"Reach band 800–1,100 mm","start",accent,14,true);text(820,389,"Ø"+v.grip+" grip","end",rail,14,true);
+ line(14,407,825,407,sheetRule);title(14,434,"03   RAMP");
+ const factor=742/(v.bottom+v.run+v.top),a=44+v.bottom*factor,b=a+v.run*factor;
+ const end=495-v.rise*factor,c=has("RAMP_GRADE","RAMP_WIDTH","LANDING_LENGTH","LEVEL_LANDING","EDGE_KERB")?bad:good;
+ line(44,495,a,495,ink,3);line(a,495,b,end,c,4);line(b,end,786,end,ink,3);
+ text(824,434,"1:"+fmt(m.ramp_ratio)+"   /   kerb "+v.kerb+" mm","end",c,15,true);
+ text((44+a)/2,516,v.bottom+" mm","middle",ink,13);
+ text((a+b)/2,516,v.run+" run","middle",c,13,true);text((b+786)/2,516,v.top+" mm","middle",ink,13);
+ safetyTable(r,"Available turning diameter at the selected centre. Margin is radial.");
+ return {note:"The circle marks the full turn. Blue marks the entry and folded seat. The dashed seat outline shows the deployed depth. The green band shows seated reach.",
+  readings:[["Bath turn",Math.round(bath.turn_diameter_mm)+" mm","TURN_CIRCLE"],["Door",v.clear+" mm","DOOR_CLEAR","RESCUE_OPENING"],
+   ["Wet surface",v.ptv+" PTV","WET_PTV","WET_CLASS","BAREFOOT"],["Ramp","1:"+fmt(m.ramp_ratio),"RAMP_GRADE","LANDING_LENGTH"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G55", slug="accessibility", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#176057",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(sourceSvg) {
+    const root=new DOMParser().parseFromString(sourceSvg,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=report.status??(passed?"PASS":"CLASH");
+  const count=state==="WARN"?warnings.length+" "+(warnings.length===1?"review note":"review notes"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  $("badge").classList.toggle("warn",state==="WARN");
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(state==="WARN"?count:passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.status??(item.ok?"PASS":"CLASH"),item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+  if(typeof syncEntries==="function")syncEntries(report);
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Finished rises, radial winders and child-safe openings. Inspect dimensioned sections and export measurements for ArchLux G56 entirely offline.">
+<title>Stair fabrication · G56 | ArchLux v1.6.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#30557D; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.warn{color:#684306;background:#fff1ce}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+thead{position:sticky;inset-block-start:0;background:var(--paper);z-index:1}
+tbody th{overflow-wrap:anywhere;min-inline-size:8rem}
+dd{overflow-wrap:anywhere}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+.exact{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:auto}
+.exact input{cursor:text;inline-size:6rem;min-block-size:2rem;border:1px solid var(--line);border-radius:3px;background:white;font-size:1rem;text-align:end}
+.exact input[aria-invalid=true]{border-color:var(--stop);background:var(--warn)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:3rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.6.0</span><a href="accessibility_lab.html">Access</a> <a href="handover_punchlist_lab.html">Closeout</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G56 / Construction checks</p><h1 tabindex="-1" id="title">Stair fabrication</h1><p class="sub">Finished rises, radial winders and child-safe openings</p><p class="sub"><strong>Site screening only.</strong> Verify measurements with the responsible professionals.</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G56</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Developed section and step variation</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Developed section and step variation" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G56 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "rough_height_mm": 2650,
+  "lower_finish_mm": 30,
+  "upper_finish_mm": 20,
+  "tolerance_mm": 3,
+  "width_mm": 1100,
+  "walkline_mm": 300,
+  "treads": [
+    {
+      "rough_rise_mm": 180,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": null,
+      "winder": {
+        "inner_radius_mm": 245,
+        "angle_deg": 30
+      }
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": null,
+      "winder": {
+        "inner_radius_mm": 245,
+        "angle_deg": 30
+      }
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": null,
+      "winder": {
+        "inner_radius_mm": 245,
+        "angle_deg": 30
+      }
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    }
+  ],
+  "landing": {
+    "rough_rise_mm": 160,
+    "open_gap_mm": 0,
+    "nosing_mm": 18,
+    "nosing_profile": "rounded",
+    "contrasting": true,
+    "slip_resistant": true
+  },
+  "guard": {
+    "kind": "mixed",
+    "baluster_gaps_mm": [
+      88,
+      90,
+      92
+    ],
+    "glass_bottom_gaps_mm": [
+      70
+    ],
+    "glass_post_gaps_mm": [
+      32,
+      36
+    ],
+    "triangle_gaps_mm": [
+      135,
+      140
+    ]
+  },
+  "rail": {
+    "diameter_mm": 42,
+    "min_wall_gap_mm": 55,
+    "continuous": true,
+    "heights_mm": [
+      940,
+      950,
+      955
+    ],
+    "bottom_extension_mm": 320,
+    "top_extension_mm": 320
+  }
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const csvFields=["Step","Profile","Rough_rise_mm","Finish_mm","Finished_level_mm","Riser_mm","Going_mm","Narrow_end_mm","Stride_mm","Nosing_mm","Open_gap_mm","Nosing_profile","Contrasting","Slip_resistant","Step_result","Gate"];
+// All table cells come from fixed labels and numeric measurements.
+const pad=(n,size=2)=>String(n).padStart(size,"0");
+const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
+function exportSheet(spec){
+ if(typeof siteDrawing==="function")return siteDrawing(evaluate(spec),svg.namespaceURI);
+ if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
+ const drawing=svg.cloneNode(true),space=svg.namespaceURI;
+ const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
+ const caption=$("badge").textContent+" · "+$("summary").textContent;
+ title.textContent=drawing.getAttribute("aria-label")+" · "+caption;
+ description.textContent=$("diagramNote").textContent+" "+copy.limits;
+ drawing.removeAttribute("aria-describedby");
+ drawing.setAttribute("aria-label",title.textContent);
+ drawing.setAttribute("viewBox","0 0 840 567");drawing.setAttribute("height",567);
+ const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
+ for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
+ for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
+ footer.textContent=caption+" · "+(typeof screeningNote==="string"?"Early screen. Obtain PE, PSP and Bomba endorsement.":gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ drawing.prepend(title,description);drawing.append(background,footer);
+ return new XMLSerializer().serializeToString(drawing)+"\n";
+}
+function setup(){
+ for(const [id,control] of inputs){
+  const {input,unit,row,initial}=control;
+  if(input.type!=="range")continue;
+  const value=$(id+"Value"),field=element("input"),label=element("label"),hint=element("p");
+  const caption=value.parentElement;
+  caption.classList.add("entry");value.hidden=true;
+  // Sliders remain useful for broad changes. Exact entry shares the same
+  // native bounds and step so a typed number can never silently snap.
+  if(unit==="mm"&&typeof siteDrawing!=="function")input.step=gate==="G50"?".1":"1";
+  if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
+  Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
+   step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});
+  field.setAttribute("aria-label",row.querySelector("label").textContent+" in "+unit);
+  label.className="value exact";label.htmlFor=field.id;label.append(field,unit);caption.append(label);
+  hint.id=id+"Hint";hint.className="sub problem";hint.hidden=true;
+  hint.textContent="Enter "+field.min+" to "+field.max+" "+unit+" in steps of "+field.step+".";
+  row.append(hint);
+  field.addEventListener("input",()=>{
+   if(field.validity.valid)input.value=field.value;
+   else for(const key of ["export","saveCsv","saveDrawing"])$(key).disabled=true;
+  });
+  input.addEventListener("input",()=>field.value=input.value);
+  Object.assign(control,{field,hint});
+ }
+ const button=element("button");
+ button.type="button";button.id="saveCsv";button.textContent="Save CSV";
+ $("saveDrawing").after(button);
+ button.addEventListener("click",()=>{
+  refresh();
+  if(!button.disabled)save(csvRows(schedule(evaluate(read()))),slug+".csv","text/csv;charset=utf-8");
+ });
+ const section=element("details"),heading=element("summary"),scroll=element("div"),table=element("table");
+ section.className="summary";heading.id="tableTitle";heading.textContent=copy.register;
+ scroll.className="scroll";scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-labelledby",heading.id);
+ table.id="quantities";scroll.append(table);section.append(heading,scroll);
+ document.querySelector(".information").before(section);
+}
+function syncEntries(report){
+ let valid=true;
+ for(const {field,hint,input} of inputs.values()){
+  if(!field)continue;
+  if(field.validity.valid&&document.activeElement!==field)field.value=input.value;
+  const invalid=!field.validity.valid,problem=input.getAttribute("aria-invalid")==="true";
+  hint.hidden=!invalid;
+  field.setAttribute("aria-invalid",String(invalid||problem));
+  if(invalid||problem)field.setAttribute("aria-describedby",invalid?hint.id:"issues");
+  else field.removeAttribute("aria-describedby");
+  if(invalid)valid=false;
+ }
+ $("export").disabled=!valid;
+ $("saveCsv").disabled=$("saveDrawing").disabled=!valid||(gate==="G50"&&!report.passed);
+ if(!valid){
+  show("badge",gate+" INPUT");$("badge").className="badge fail";
+  show("summary","Correct the highlighted inputs. The drawing retains their last valid values.");
+  show("compact","Check inputs");$("compact").classList.add("problem");
+ }
+}
+function tableView(rows,description){
+ const caption=element("caption"),head=element("thead"),body=element("tbody");
+ caption.textContent=description;
+ rows.forEach((row,j)=>{
+  const tr=element("tr");
+  row.forEach((value,i)=>{
+   const cell=element(!j||!i?"th":"td");
+   if(!j||!i)cell.scope=j?"row":"col";
+   cell.textContent=value;
+   if(value==="CLASH"||value==="HOLD")cell.className="problem";
+   tr.append(cell);
+  });
+  (j?body:head).append(tr);
+ });
+ $("quantities").replaceChildren(caption,head,body);
+}
+const screeningNote="Site screening only. Verify measured conditions, applicable standards and installation with the responsible professionals before issue.";
+const dec=n=>n==null?"N/A":String(Math.sign(n)*Math.floor(Math.abs(n)*1000+.5)/1000);
+const sum=values=>values.reduce((a,b)=>a+b,0);
+const signed=(value,unit)=>value===null?"N/A":dec(value)+" "+unit;
+function screened(a,extra){
+ const r=a.finish(extra);
+ r.status=r.passed?"PASS":"HOLD";
+ for(const c of r.checks)c.status=c.ok?"PASS":"HOLD";
+ return r;
+}
+function safetyTable(report,note){
+ tableView(schedule(report),note);
+}
+function optionList(values,suffix=""){return values.map(v=>[v,v+suffix]);}
+// Keep the exported drawings in the same units as the command-line review sheets.
+const sheetInk="#153633",sheetRule="#b9cbc6",sheetTeal="#126456",sheetRed="#9b2e16",sheetBlue="#235d89";
+function siteReceipt(a,details){
+ const result=screened(a,details);
+ if(result.passed&&result.warnings.length)result.status="WARN";
+ return result;
+}
+function siteSheet(code,name,result,space,width,height,full=true){
+ const w=dec(width),h=dec(height),unit=full?"mm":"",caption=code+" / "+name+" / "+result.status;
+ const color=result.status==="PASS"?sheetTeal:sheetRed;
+ const xml=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#x27;");
+ const parts=[`<svg xmlns="${space}" width="${w}${unit}" height="${h}${unit}" viewBox="0 0 ${w} ${h}" role="img" font-family="Arial, sans-serif">`,
+  `<title>${xml(caption)}</title>`,`<desc>${screeningNote}</desc>`,'<rect width="100%" height="100%" fill="#FFFFFF"/>'];
+ const text=(x,y,value,size=15,c=sheetInk,anchor="start",extra="")=>parts.push(
+  `<text x="${dec(x)}" y="${dec(y)}" font-size="${size}" fill="${c}" text-anchor="${anchor}" ${extra}>${xml(value)}</text>`);
+ const line=(x,y,u,v,c=sheetInk,t=1,extra="")=>parts.push(
+  `<path d="M${dec(x)} ${dec(y)} L${dec(u)} ${dec(v)}" stroke="${c}" stroke-width="${t}" ${extra}/>`);
+ const box=(x,y,a,b,fill,c=sheetInk,t=1,extra="")=>parts.push(
+  `<rect x="${dec(x)}" y="${dec(y)}" width="${dec(a)}" height="${dec(b)}" fill="${fill}" stroke="${c}" stroke-width="${t}" ${extra}/>`);
+ const circle=(x,y,r,fill,c,t=1,extra="")=>parts.push(
+  `<circle cx="${dec(x)}" cy="${dec(y)}" r="${dec(r)}" fill="${fill}" stroke="${c}" stroke-width="${t}" ${extra}/>`);
+ return {caption,color,text,line,box,circle,finish:()=>parts.join("\n")+"\n</svg>\n"};
+}
+const copy={
+ heading:"From substrate to finished floor",
+ info:"Start from the lower finished floor and add each measured structural rise and change of finish. Raising one substrate changes the rise on either side. The landing adds a final rise with no extra going. Red steps mark failed checks or the extremes of a failed spread.",
+ limits:screeningNote+" The radial walkline follows the declared arc. The 1:1 sheet unfolds these arcs in section. Confirm nosing shape, headroom in G40, fixing strength, site clearances and local stair rules independently.",
+ register:"Finished tread schedule",
+ pass:"The measured levels close. Each rise, going, stride, guard aperture and handrail passes the study limits."
+};
+const groups=[
+ ["Floor build-ups",true,[
+  ["lower","Ground tile and screed",30,[0,85,1]],["upper","Upper floor finish",20,[0,85,1]],
+  ["finish","Typical tread finish",15,[5,55,1]],["tolerance","Maximum spread",3,[3,5,.1]]
+ ]],
+ ["Check one tread",true,[
+  ["selected","Tread number",4,optionList(Array.from({length:15},(_,i)=>i+1))],
+  ["offset","Substrate level change",0,[-20,20,.5]],["patch","Extra finish",0,[0,30,.5]],
+  ["open","Open-riser clear gap",0,[0,160,1]],
+  ["edge","Nosing profile","rounded",[["rounded","Rounded"],["bevelled","Bevelled"],["flush","Flush"],["sharp","Sharp"],["hooked","Hooked"]]],
+  ["contrast","Contrasting strip",true],["slip","Slip-resistant insert",true]
+ ]],
+ ["Going and winders",false,[
+  ["going","Straight going",285,[230,350,1]],["nose","Nosing projection",18,[0,45,1]],
+  ["radius","Inside radius",245,[100,450,1]],["angle","Sweep per winder",30,[15,50,.5],"°"],
+  ["walk","Walkline from inside",300,[220,550,1]]
+ ]],
+ ["Guard apertures",false,[
+  ["bars","Third baluster bay",92,[30,165,1]],["under","Under the glass",70,[10,160,1]],
+  ["post","Glass to end post",36,[5,155,1]],["triangle","Upper triangle throat",140,[70,220,1]]
+ ]],
+ ["Handrail",false,[
+  ["grip","Graspable diameter",42,[20,70,1]],["wall","Minimum wall gap",55,[20,90,1]],
+  ["continuous","Continuous through turns",true],["startHeight","Height at start",940,[800,1100,1]],
+  ["middleHeight","Height at turn",950,[800,1100,1]],["endHeight","Height at landing",955,[800,1100,1]],
+  ["bottom","Lower extension",320,[0,600,1]],["top","Upper extension",320,[0,600,1]]
+ ]]
+];
+const faults={lower:52,upper:35,offset:9,open:106,edge:"hooked",contrast:false,slip:false,nose:31,radius:175,bars:105,
+ under:105,post:102,triangle:158,wall:30,continuous:false,top:160};
+function measurements(base,v){
+ const s=structuredClone(base),i=v.selected-1;
+ Object.assign(s,{lower_finish_mm:v.lower,upper_finish_mm:v.upper,tolerance_mm:v.tolerance,walkline_mm:v.walk});
+ for(const t of s.treads){
+  t.finish_mm=v.finish;t.nosing_mm=v.nose;
+  if(t.winder)t.winder={inner_radius_mm:v.radius,angle_deg:v.angle};
+  else t.going_mm=v.going;
+ }
+ s.landing.nosing_mm=v.nose;
+ const t=s.treads[i],after=s.treads[i+1]??s.landing;
+ t.rough_rise_mm+=v.offset;after.rough_rise_mm-=v.offset;
+ Object.assign(t,{finish_mm:v.finish+v.patch,open_gap_mm:v.open,nosing_profile:v.edge,contrasting:v.contrast,slip_resistant:v.slip});
+ Object.assign(s.guard,{baluster_gaps_mm:[88,90,v.bars],glass_bottom_gaps_mm:[v.under],glass_post_gaps_mm:[32,v.post],triangle_gaps_mm:[135,v.triangle]});
+ Object.assign(s.rail,{diameter_mm:v.grip,min_wall_gap_mm:v.wall,continuous:v.continuous,
+  heights_mm:[v.startHeight,v.middleHeight,v.endHeight],bottom_extension_mm:v.bottom,top_extension_mm:v.top});
+ return s;
+}
+function evaluate(s){
+ const a=audit(),steps=[],goings=[],tol=s.tolerance_mm;
+ let rough=0,previous=0,run=0,winders=0;
+ const build=["lower","upper","finish","offset","patch","selected"],runs=["going","radius","angle","walk"];
+ [...s.treads,s.landing].forEach((t,i)=>{
+  const last=i===s.treads.length,id="S"+pad(i+1),first=a.checks.length;
+  const test=(code,ok,value,note,ids)=>a.check(code,ok,value,note,ids,id);
+  const finish=last?s.upper_finish_mm:t.finish_mm;
+  rough+=t.rough_rise_mm;
+  const level=rough+finish-s.lower_finish_mm,rise=level-previous;previous=level;
+  test("FINISHED_RISER",between(rise,100,180),mm(rise),"Check each finished rise against 100–180 mm.",build);
+  let going=null,narrow=null;
+  if(!last){
+   if(t.winder){
+    const angle=t.winder.angle_deg*(Math.PI/180);
+    narrow=t.winder.inner_radius_mm*angle;going=(t.winder.inner_radius_mm+s.walkline_mm)*angle;winders++;
+    test("WINDER_NARROW_END",minimum(narrow,100),mm(narrow),"Allow at least 100 mm at the inside arc.",["angle","radius"]);
+   }else going=t.going_mm;
+   goings.push(going);
+   test("WALKLINE_GOING",minimum(going,250),mm(going),"Allow at least 250 mm on the walkline.",runs);
+  }
+  const stride=2*rise+goings.at(-1);
+  test("BLONDEL",between(stride,600,640),mm(stride),"Check 2R + G within 600–640 mm.",[...build,...runs]);
+  test("NOSING",t.nosing_mm<=25,mm(t.nosing_mm),"Limit the overhang to 25 mm.",["nose"]);
+  const safeEdge=["rounded","bevelled"].includes(t.nosing_profile)||t.nosing_profile==="flush"&&t.nosing_mm===0;
+  test("NOSING_PROFILE",safeEdge,t.nosing_profile,"Round or bevel the edge. A flush nose has zero projection.",["edge",...(t.nosing_profile==="flush"?["nose"]:[])]);
+  test("CONTRAST",t.contrasting,t.contrasting?"Present":"Missing","Provide a contrasting strip.",["contrast"]);
+  test("ANTI_SLIP",t.slip_resistant,t.slip_resistant?"Present":"Missing","Check the slip-resistant insert.",["slip"]);
+  test("OPEN_RISER",t.open_gap_mm<100,mm(t.open_gap_mm),"Exclude a 100 mm sphere.",["open"]);
+  steps.push({...t,id,x_mm:run,finish_mm:finish,level_mm:level,riser_mm:rise,going_mm:going,narrow_mm:narrow,stride_mm:stride,
+   profile:last?"landing":t.winder?"winder":"straight",status:a.checks.slice(first).every(c=>c.ok)?"PASS":"HOLD"});
+  run+=going??0;
+ });
+ const test=(code,ok,value,note,ids=[],where="flight")=>a.check(code,ok,value,note,ids,where);
+ test("FLOOR_CLOSURE",Math.abs(rough-s.rough_height_mm)<=1e-7,mm(rough),"Check the measured structural height.");
+ if(winders)test("WALKLINE_OFFSET",between(s.walkline_mm,300,Math.min(500,s.width_mm/2)),mm(s.walkline_mm),
+  "Keep the walkline 300–500 mm from the inside edge and within the inner half.",["walk"]);
+ const rises=steps.map(t=>t.riser_mm),strides=steps.map(t=>t.stride_mm);
+ const diff=xs=>Math.max(...xs)-Math.min(...xs);
+ for(const [code,key,xs,ids] of [["RISER_SPREAD","riser_mm",rises,build],["GOING_SPREAD","going_mm",goings,runs]]){
+  const ok=diff(xs)<=tol+1e-7;
+  test(code,ok,mm(diff(xs)),"Hold the full-flight spread within "+tol+" mm.",[...ids,"tolerance"]);
+  if(!ok)for(const t of steps)if([Math.min(...xs),Math.max(...xs)].includes(t[key]))t.status="HOLD";
+ }
+ const gaps={};
+ for(const [key,code,field,limit] of [["baluster","BALUSTER_GAP","bars",100],["glass_bottom","GLASS_BOTTOM","under",100],
+  ["glass_post","GLASS_POST","post",100],["triangle","TRIANGLE_THROAT","triangle",150]]){
+  gaps[key]=Math.max(...s.guard[key+"_gaps_mm"]);
+  test(code,gaps[key]<limit,mm(gaps[key]),"Keep the clear opening strictly below "+limit+" mm.",[field],"guard");
+ }
+ const rail=s.rail,hs=rail.heights_mm;
+ test("RAIL_DIAMETER",between(rail.diameter_mm,32,50),mm(rail.diameter_mm),"Use a 32–50 mm grip.",["grip"],"rail");
+ test("RAIL_CLEARANCE",rail.min_wall_gap_mm>=40,mm(rail.min_wall_gap_mm),"Allow at least 40 mm clear.",["wall"],"rail");
+ test("RAIL_CONTINUITY",rail.continuous,rail.continuous?"Continuous":"Broken","Maintain continuous support.",["continuous"],"rail");
+ test("RAIL_HEIGHT",Math.min(...hs)>=900&&Math.max(...hs)<=1000,Math.min(...hs)+"–"+Math.max(...hs)+" mm",
+  "Check 900–1,000 mm from pitch line.",["startHeight","middleHeight","endHeight"],"rail");
+ for(const side of ["bottom","top"]){
+  const length=rail[side+"_extension_mm"];
+  test("RAIL_EXTENSION",length>=300,mm(length),"Extend the rail horizontally at least 300 mm.",[side],side);
+ }
+ Object.assign(a.metrics,{riser_count:steps.length,winder_count:winders,finished_height_mm:previous,run_mm:run,
+  first_riser_mm:rises[0],last_riser_mm:rises.at(-1),riser_spread_mm:diff(rises),going_spread_mm:diff(goings),
+  stride_min_mm:Math.min(...strides),stride_max_mm:Math.max(...strides),max_open_gap_mm:Math.max(...steps.map(t=>t.open_gap_mm)),
+  max_guard_gap_mm:Math.max(gaps.baluster,gaps.glass_bottom,gaps.glass_post),max_triangle_mm:gaps.triangle});
+ return siteReceipt(a,{steps,tolerance_mm:tol,rail:{heights_mm:hs,extensions_mm:[rail.bottom_extension_mm,rail.top_extension_mm]},
+  guard_gaps_mm:gaps,lower_finish_mm:s.lower_finish_mm,upper_finish_mm:s.upper_finish_mm,walkline_mm:s.walkline_mm});
+}
+function schedule(r){
+ return [csvFields,...r.steps.map(t=>[t.id,t.profile,...[t.rough_rise_mm,t.finish_mm,t.level_mm,t.riser_mm,t.going_mm,
+  t.narrow_mm,t.stride_mm,t.nosing_mm,t.open_gap_mm].map(dec),t.nosing_profile,t.contrasting?"yes":"no",t.slip_resistant?"yes":"no",t.status,r.status])];
+}
+
+function siteDrawing(r,space){
+ const {steps,metrics:m}=r,[bottom,top]=r.rail.extensions_mm,hs=r.rail.heights_mm,lo=hs[0],hi=hs.at(-1);
+ const run=m.run_mm,x0=Math.max(420,bottom+120),left=Math.max(2850,x0+run+Math.max(420,top+120));
+ const peak=Math.max(0,...steps.map(t=>t.level_mm),steps[0].level_mm+lo,steps.at(-1).level_mm+hi),base=peak+460;
+ const foot=base-Math.min(0,...steps.map(t=>t.level_mm-t.finish_mm),-r.lower_finish_mm);
+ const width=left+2130,height=Math.max(foot+500,1560+120*steps.length);
+ const doc=siteSheet("G56","Finished stair section",r,space,width,height),{line,text}=doc;
+ text(90,132,doc.caption,84,doc.color);
+ text(90,249,"1:1 mm   /   Developed run "+dec(run)+"   /   Rise "+dec(m.finished_height_mm)+"   /   Walkline "+dec(r.walkline_mm),55,sheetBlue);
+ text(left+80,132,"Tread schedule   /   mm",82);
+ const cols=[80,395,720,1045,1380,1745];
+ ["Step","Rise","Going","Build","2R+G","Check"].forEach((name,i)=>text(left+cols[i],294,name,53,sheetBlue));
+ line(left,335,width-80,335,sheetRule,4);
+ line(x0-330,base,x0,base,sheetInk,9);line(x0-330,base+r.lower_finish_mm,x0,base+r.lower_finish_mm,sheetBlue,4);
+ let previous=base;
+ steps.forEach((t,i)=>{
+  const x=x0+t.x_mm,y=base-t.level_mm,end=x+(t.going_mm??330);
+  const c=t.status!=="PASS"?sheetRed:t.profile==="winder"?sheetBlue:sheetInk;
+  const nose=Math.min(t.nosing_mm,end-x),face=x+nose;
+  if(nose)line(x,previous,face,previous,c,7);
+  line(face,previous,face,y,c,7,`class="riser" data-step="${t.id}"`+(t.open_gap_mm?' stroke-dasharray="10 12"':""));
+  line(x,y,end,y,c,8,`class="${t.profile}" data-step="${t.id}"`);
+  line(x,y+t.finish_mm,end,y+t.finish_mm,sheetRule,4,'class="substrate"');
+  line(x,y,face,y,t.status==="HOLD"?sheetRed:sheetTeal,12,'class="nose"');previous=y;
+  [t.id,...[t.riser_mm,t.going_mm,t.finish_mm,t.stride_mm].map(dec),t.status].forEach((value,j)=>text(left+cols[j],438+120*i,value,51,c));
+ });
+ const a=base-steps[0].level_mm-lo,b=previous-hi;
+ line(x0-bottom,a,x0,a,sheetBlue,10);line(x0,a,x0+run,b,sheetBlue,10,'class="rail"');line(x0+run,b,x0+run+top,b,sheetBlue,10);
+ const row=570+120*steps.length;
+ line(left+80,row-80,width-80,row-80,sheetRule,4);
+ text(left+80,row+48,"Full-flight spread   /   mm",69,sheetBlue);
+ text(left+80,row+158,"Rise "+dec(m.riser_spread_mm)+"   /   Going "+dec(m.going_spread_mm)+"   /   Limit "+dec(r.tolerance_mm),62);
+ text(left+80,row+340,"Largest clear apertures   /   mm",69,sheetBlue);
+ text(left+80,row+450,"Guard "+dec(m.max_guard_gap_mm)+"   /   Open rise "+dec(m.max_open_gap_mm)+"   /   Triangle "+dec(m.max_triangle_mm),62);
+ text(90,height-280,"Blue treads are winders. Red marks review. Dashed rises are open. Rail joins the end heights.",54);
+ text(90,height-132,screeningNote,45);
+ return doc.finish();
+}
+function draw(d,v,s,r,has){
+ const {text,title,box,line,circle,path}=d,{steps,metrics:m}=r;
+ title(14,26,"01   FINISHED SECTION");text(532,26,"16 RISERS   /   mm","end",muted,13);
+ const k=Math.min(426/m.run_mm,300/(m.finished_height_mm+v.endHeight)),x0=66,base=368;
+ const X=t=>x0+t.x_mm*k,Y=t=>base-t.level_mm*k,end=x0+m.run_mm*k;
+ const first=Y(steps[0]),last=Y(steps.at(-1));
+ let previous=base;
+ line(x0-43,base,x0,base,ink,3);
+ line(x0-43,base+v.lower*k,x0,base+v.lower*k,accent,1.5);
+ const railA=first-v.startHeight*k,railB=last-v.endHeight*k;
+ const railColor=has("RAIL_HEIGHT","RAIL_EXTENSION","RAIL_CLEARANCE","RAIL_DIAMETER","RAIL_CONTINUITY")?bad:accent;
+ line(x0-v.bottom*k,railA,x0,railA,railColor,3);
+ line(x0,railA,end,railB,railColor,3,v.continuous?"":"20 10");line(end,railB,end+v.top*k,railB,railColor,3);
+ steps.forEach((t,i)=>{
+  const x=X(t),y=Y(t),width=(t.going_mm??380)*k,col=t.status==="HOLD"?bad:t.winder?accent:ink;
+  const nosing=t.nosing_mm*k,rail=railA+(railB-railA)*t.x_mm/m.run_mm;
+  if(!(i%3))line(x+nosing,rail,x+nosing,y,"#8ca6ae",1.2);
+  line(x,previous,x+nosing,previous,col,2);line(x+nosing,previous,x+nosing,y,col,2,t.open_gap_mm?"3 3":"");
+  box(x,y,width,Math.max(1.5,t.finish_mm*k),t.winder?"#779dcc":"#acc8c3","none");
+  line(x,y,x+width,y,col,2.3);line(x,y,x+nosing,y,col,4);
+  if(i===v.selected-1)circle(x+width/2,y,5,paper,col,2.5);
+  previous=y;
+ });
+ d.vdim(23,last,base,fmt(m.finished_height_mm)+" rise",muted);
+ d.dim(x0,end,405,fmt(m.run_mm)+" developed run",muted);
+ const chosen=steps[v.selected-1];
+ text(56,70,"LOWER  /  "+dec(m.first_riser_mm)+" mm","start",steps[0].status==="HOLD"?bad:ink,15,true);
+ text(56,96,"UPPER  /  "+dec(m.last_riser_mm)+" mm","start",steps.at(-1).status==="HOLD"?bad:ink,15,true);
+ text(56,122,"TREAD "+pad(v.selected)+"  /  "+dec(chosen.riser_mm)+" mm","start",chosen.status==="HOLD"?bad:accent,15,true);
+ line(550,14,550,410,sheetRule);title(570,26,"02   WINDER PLAN");
+ const ox=597,oy=196,sc=139/(v.radius+s.width_mm),inner=v.radius*sc,outer=(v.radius+s.width_mm)*sc;
+ const angle=v.angle*Math.PI/180,start=-Math.PI/4-1.5*angle;
+ const point=(radius,a)=>[ox+radius*Math.cos(a),oy+radius*Math.sin(a)];
+ const arc=(radius,a,b)=>"M"+point(radius,a).join(" ")+"A"+radius+" "+radius+" 0 0 1 "+point(radius,b).join(" ");
+ for(let j=0;j<=3;j++)line(...point(inner,start+j*angle),...point(outer,start+j*angle),ink,1.5);
+ path(arc(outer,start,start+angle*3),ink,"none",1.6);path(arc(inner,start,start+angle*3),ink,"none",1.6);
+ path(arc((v.radius+v.walk)*sc,start,start+angle*3),has("GOING_SPREAD","WALKLINE_OFFSET")?bad:accent,"none",3,"6 3");
+ text(819,58,"3 × "+v.angle+"°","end",ink,15,true);
+ text(819,83,"R "+v.radius,"end",muted,13);
+ const turn=steps[6];
+ text(819,223,"Walk "+fmt(turn.going_mm)+" mm","end",turn.status==="HOLD"?bad:ink,14,true);
+ text(819,247,"Inner "+fmt(turn.narrow_mm)+" mm","end",has("WINDER_NARROW_END")?bad:ink,13);
+ line(570,263,825,263,sheetRule);title(570,288,"03   SPHERE LIMITS");
+ [["Guard",m.max_guard_gap_mm,100],["Open rise",m.max_open_gap_mm,100],["Triangle",m.max_triangle_mm,150]].forEach(([label,gap,limit],i)=>{
+  const y=325+35*i,c=gap>=limit?bad:good;
+  text(571,y,label,"start",ink,14);box(658,y-12,74,12,light,"none");box(658,y-12,74*gap/220,12,c,"none");
+  line(658+74*limit/220,y-15,658+74*limit/220,y+3,ink,1.5);text(821,y,gap+" mm","end",c,14,true);
+ });
+ line(14,425,825,425,sheetRule);title(14,451,"04   RISE DEVIATION");
+ text(824,451,"FROM 165 mm   /   TOLERANCE "+v.tolerance+" mm","end",muted,13);
+ const dx=792/steps.length,sy=20/Math.max(5,...steps.map(t=>Math.abs(t.riser_mm-165)));
+ line(24,484,816,484,muted);
+ steps.forEach((t,i)=>{
+  const x=24+(i+.5)*dx,delta=t.riser_mm-165,y=484-delta*sy,c=t.status==="HOLD"?bad:accent;
+  line(x,484,x,y,c,4);circle(x,y,3.3,c,c);text(x,521,pad(i+1),"middle",i===v.selected-1?accent:muted,12,i===v.selected-1);
+ });
+ safetyTable(r,"Finished levels use the lower floor as zero. The landing stride uses the final approach going.");
+ return {note:"The ring marks the selected tread. The dashed arc is the walkline. Red flags a failed dimension. Export the millimetre section at actual size.",
+  readings:[["Rise spread",fmt(m.riser_spread_mm)+" mm","RISER_SPREAD"],["Going spread",fmt(m.going_spread_mm)+" mm","GOING_SPREAD"],
+   ["Stride",Math.round(m.stride_min_mm)+"–"+Math.round(m.stride_max_mm),"BLONDEL"],["Guard gap",m.max_guard_gap_mm+" mm","BALUSTER_GAP","GLASS_BOTTOM","GLASS_POST"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G56", slug="staircase", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#30557D",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(sourceSvg) {
+    const root=new DOMParser().parseFromString(sourceSvg,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=report.status??(passed?"PASS":"CLASH");
+  const count=state==="WARN"?warnings.length+" "+(warnings.length===1?"review note":"review notes"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  $("badge").classList.toggle("warn",state==="WARN");
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(state==="WARN"?count:passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.status??(item.ok?"PASS":"CLASH"),item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+  if(typeof syncEntries==="function")syncEntries(report);
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

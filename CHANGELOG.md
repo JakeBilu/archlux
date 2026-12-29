@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 — Accessibility, stair fabrication and handover · 2026-12-30
+
+- G55 and the [accessibility lab](docs/accessibility_lab.html) check measured turning locations, accessible entries, wet slip evidence, seated support and ramp landings.
+- G56 and the [stair lab](docs/staircase_lab.html) account for the floor finishes at both ends, compare every rise and going, and check walklines, nosings, guard gaps and handrails. Export a 1:1 developed section and tread schedule.
+- G57 and the [closeout lab](docs/handover_punchlist_lab.html) separate numbered pin labels while preserving their coordinates. Physical retests and independent verification determine readiness. Export a 1:1 plan and inspection register.
+- Added `archlux accessibility`, `archlux staircase`, `archlux handover-punchlist` and `benchmark-studio --with-handover-suite`. The [Studio Cockpit](docs/studio_cockpit.html) covers 25 gates across three projects. See the [measurement guide](docs/accessibility-stairs-handover.md) for assumptions and examples. Runtime dependencies and the MIT license are unchanged.
+
 ## 1.5.0 — Roof stormwater, solar PV, fire escape and structural changes · 2026-12-30
 
 - G52 and [the roof lab](docs/roof_stormwater_pv_lab.html) screen runoff, gutter and downpipe limits, blocked-outlet overflow, flashing and projected PV modules. `archlux roof-stormwater-pv` exports the plan and flow register.

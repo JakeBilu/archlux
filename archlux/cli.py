@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v1.5.0."""
+"""Command-line interface for ArchLux v1.6.0."""
 
 from __future__ import annotations
 
@@ -24,6 +24,9 @@ from archlux import (
     demo_fire_egress_spec, lint_fire_egress_ubbl_qa, render_fire_egress_csv, render_fire_egress_svg,
     demo_structural_screening_spec, lint_structural_reno_screening, render_structural_screening_csv,
     render_structural_screening_svg,
+    demo_accessibility_spec, lint_accessibility_ms1184_qa, render_accessibility_csv, render_accessibility_svg,
+    demo_staircase_spec, lint_staircase_ergonomics_qa, render_staircase_csv, render_staircase_svg,
+    demo_handover_punchlist_spec, lint_handover_punchlist_qa, render_handover_punchlist_csv, render_handover_punchlist_svg,
     demo_sanitary_plumbing_spec, lint_sanitary_plumbing_qa, render_sanitary_csv, render_sanitary_svg,
     demo_sheet_nesting_spec, lint_hpl_sheet_nesting, render_cutlist_csv, render_sheet_nesting_svg,
     demo_quantity_takeoff_spec, lint_quantity_reconciliation, render_quantity_csv, render_quantity_svg,
@@ -114,6 +117,9 @@ TABLE_EXPORTS = {
     "roof-stormwater-pv": (render_roof_stormwater_pv_csv, render_roof_stormwater_pv_svg),
     "fire-egress": (render_fire_egress_csv, render_fire_egress_svg),
     "structural-screening": (render_structural_screening_csv, render_structural_screening_svg),
+    "accessibility": (render_accessibility_csv, render_accessibility_svg),
+    "staircase": (render_staircase_csv, render_staircase_svg),
+    "handover-punchlist": (render_handover_punchlist_csv, render_handover_punchlist_svg),
 }
 
 
@@ -174,7 +180,7 @@ def build_parser() -> argparse.ArgumentParser:
          lint_tropical_hvac_qa, demo_tropical_hvac_spec),
         ("acoustics", "Calculate room decay, treatment areas and speech privacy (G44)",
          lint_acoustics_rt60_qa, demo_acoustics_spec),
-        ("audit-project", "Issue a multi-room pre-construction readiness scorecard (G33–G54)",
+        ("audit-project", "Issue a multi-room project readiness scorecard (G33–G57)",
          lint_project_readiness, demo_project_manifest),
         ("dxf-cad", "Compile or audit a 1:1 mm architectural DXF (G46)",
          lint_architectural_dxf, demo_dxf_spec),
@@ -194,13 +200,20 @@ def build_parser() -> argparse.ArgumentParser:
          lint_fire_egress_ubbl_qa, demo_fire_egress_spec),
         ("structural-screening", "Screen demolition, lintel bearing and suspended slab loads (G54)",
          lint_structural_reno_screening, demo_structural_screening_spec),
+        ("accessibility", "Screen wheelchair circulation, ramps and seated reach (G55)",
+         lint_accessibility_ms1184_qa, demo_accessibility_spec),
+        ("staircase", "Check finished steps, walking lines, child gaps and handrails (G56)",
+         lint_staircase_ergonomics_qa, demo_staircase_spec),
+        ("handover-punchlist", "Check snag evidence and issue a numbered closeout plan (G57)",
+         lint_handover_punchlist_qa, demo_handover_punchlist_spec),
     ):
         aliases = {"tropical-hvac": ["hvac-qa", "tropical-hvac-qa"], "acoustics": ["acoustics-qa"],
                    "dxf-cad": ["dxf-architectural"], "db-panel": ["electrical-db"],
                    "daylight-glare": ["daylight"], "sanitary-plumbing": ["sanitary-plumbing-qa"],
                    "sheet-nesting": ["hpl-sheet-nesting"], "quantity-takeoff": ["quantity-reconciliation"],
                    "roof-stormwater-pv": ["roof-pv"], "fire-egress": ["fire-egress-ubbl"],
-                   "structural-screening": ["structural-reno"]}
+                   "structural-screening": ["structural-reno"], "accessibility": ["accessibility-ms1184"],
+                   "staircase": ["staircase-ergonomics"], "handover-punchlist": ["handover"]}
         command = sub.add_parser(name, help=title, aliases=aliases.get(name, []))
         command.set_defaults(craft_gate=evaluate, demo_spec=demo, craft_name=name)
         source = command.add_mutually_exclusive_group(required=True)
@@ -360,6 +373,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--with-optics", action="store_true", help="Also run pre-exposure camera optics (archlux.optics) & Gate G22 per scene")
     p_bench.add_argument("--with-landed-suite", action="store_true", help="Include G39–G42 site checks")
     p_bench.add_argument("--with-design-suite", action="store_true", help="Include G46–G48 drafting, DB and daylight checks")
+    p_bench.add_argument("--with-handover-suite", action="store_true", help="Include G55–G57 accessibility, stairs and closeout")
     p_bench.add_argument("--with-safety-suite", action="store_true", help="Include G52–G54 roof, fire and structural checks")
     p_bench.add_argument("--with-physical-suite", action="store_true", help="Include G49–G51 plumbing, nesting and quantities")
     p_bench.add_argument("--with-craft-suite", action="store_true", help="Include G35–G38 construction checks")
@@ -979,6 +993,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             with_design_suite=args.with_design_suite,
             with_physical_suite=args.with_physical_suite,
             with_safety_suite=args.with_safety_suite,
+            with_handover_suite=args.with_handover_suite,
             out_dir=args.out_dir,
         )
         if args.out_json:

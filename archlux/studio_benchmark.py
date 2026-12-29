@@ -602,6 +602,20 @@ def run_safety_suite_benchmark(specs: dict | None = None) -> dict[str, Any]:
     }, specs)
 
 
+def run_handover_suite_benchmark(specs: dict | None = None) -> dict[str, Any]:
+    """Run G55–G57 on the supplied measurements or the synthetic site examples."""
+    from archlux import (
+        demo_accessibility_spec, demo_staircase_spec, demo_handover_punchlist_spec,
+        lint_accessibility_ms1184_qa, lint_staircase_ergonomics_qa, lint_handover_punchlist_qa,
+    )
+
+    return _fixture_benchmark({
+        "accessibility": (demo_accessibility_spec, lint_accessibility_ms1184_qa),
+        "staircase": (demo_staircase_spec, lint_staircase_ergonomics_qa),
+        "handover_punchlist": (demo_handover_punchlist_spec, lint_handover_punchlist_qa),
+    }, specs)
+
+
 def _fixture_benchmark(fixtures, specs) -> dict[str, Any]:
     if specs is not None and (not isinstance(specs, dict) or specs.keys() - fixtures.keys()):
         raise ValueError("Unknown construction benchmark fixtures")
@@ -634,6 +648,8 @@ def run_multi_scene_benchmark(
     physical_specs: dict | None = None,
     with_safety_suite: bool = False,
     safety_specs: dict | None = None,
+    with_handover_suite: bool = False,
+    handover_specs: dict | None = None,
     optics_preset: str = "architectural_fullframe",
     out_dir: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -730,6 +746,7 @@ def run_multi_scene_benchmark(
 
     landed = run_landed_site_benchmark(landed_specs) if with_landed_suite or landed_specs is not None else None
     design = run_design_suite_benchmark(design_specs) if with_design_suite or design_specs is not None else None
+    handover = run_handover_suite_benchmark(handover_specs) if with_handover_suite or handover_specs is not None else None
     safety = run_safety_suite_benchmark(safety_specs) if with_safety_suite or safety_specs is not None else None
     physical = run_physical_suite_benchmark(physical_specs) if with_physical_suite or physical_specs is not None else None
     craft = run_craft_suite_benchmark(craft_specs) if with_craft_suite or craft_specs is not None else None
@@ -743,6 +760,7 @@ def run_multi_scene_benchmark(
         and (design is None or design["all_passed"])
         and (physical is None or physical["all_passed"])
         and (safety is None or safety["all_passed"])
+        and (handover is None or handover["all_passed"])
     )
     return {
         "benchmark_version": __version__,
@@ -751,6 +769,7 @@ def run_multi_scene_benchmark(
         "with_design_suite": design is not None,
         "with_physical_suite": physical is not None,
         "with_safety_suite": safety is not None,
+        "with_handover_suite": handover is not None,
         "source_mode": source_mode,
         "scene_count": n,
         "with_optics": bool(with_optics),
@@ -768,6 +787,7 @@ def run_multi_scene_benchmark(
             "g46_g48_passed": f"{design['passed_count']}/3" if design else None,
             "g49_g51_passed": f"{physical['passed_count']}/3" if physical else None,
             "g52_g54_passed": f"{safety['passed_count']}/3" if safety else None,
+            "g55_g57_passed": f"{handover['passed_count']}/3" if handover else None,
             "gates_passed_before": f"{before_pass_count}/{n}",
             "gates_passed_after": f"{after_pass_count}/{n}",
             "violations_before": total_before_violations,
@@ -780,6 +800,7 @@ def run_multi_scene_benchmark(
         "design_suite": design,
         "physical_suite": physical,
         "safety_suite": safety,
+        "handover_suite": handover,
         "scenes": results,
     }
 
@@ -820,7 +841,8 @@ def format_benchmark_markdown(report: dict[str, Any]) -> str:
     for key, title in (("craft_suite", "Construction checks"), ("landed_suite", "Landed site checks"),
                        ("design_suite", "Drafting, electrical and daylight checks"),
                        ("physical_suite", "Plumbing, sheet nesting and quantity checks"),
-                       ("safety_suite", "Roof, fire and structural screening")):
+                       ("safety_suite", "Roof, fire and structural screening"),
+                       ("handover_suite", "Accessibility, fabrication and closeout")):
         if not report.get(key):
             continue
         lines.extend(["", "## "+title, "", "| Gate | Result | Findings |", "| --- | --- | --- |"])

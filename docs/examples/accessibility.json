@@ -1,0 +1,122 @@
+{
+  "rooms": [
+    {
+      "kind": "bathroom",
+      "width_mm": 3000,
+      "depth_mm": 2600,
+      "turn_mm": [
+        1400,
+        1320
+      ],
+      "fixtures_mm": [
+        [
+          2300,
+          120,
+          600,
+          650
+        ],
+        [
+          50,
+          1880,
+          580,
+          650
+        ]
+      ],
+      "door": {
+        "offset_mm": 450,
+        "clear_mm": 900,
+        "opening": "out",
+        "emergency_release": true,
+        "threshold_mm": 8,
+        "bevelled": true,
+        "existing": false
+      },
+      "shower": {
+        "seat_y_mm": 1580,
+        "width_mm": 500,
+        "depth_mm": 430,
+        "height_mm": 465,
+        "backed": true,
+        "folded_mm": 95,
+        "handheld": true,
+        "holder_mm": 980,
+        "mixer_mm": 940,
+        "bars": {
+          "form": "L",
+          "backed": true,
+          "diameter_mm": 40,
+          "wall_gap_mm": 55,
+          "horizontal_height_mm": 780,
+          "horizontal_length_mm": 700,
+          "vertical_bottom_mm": 750,
+          "vertical_top_mm": 1350
+        }
+      },
+      "floor": {
+        "wet_ptv": 42,
+        "rating": "R11",
+        "barefoot_verified": true
+      }
+    },
+    {
+      "kind": "bedroom",
+      "width_mm": 4000,
+      "depth_mm": 3500,
+      "turn_mm": [
+        1100,
+        1700
+      ],
+      "fixtures_mm": [
+        [
+          2100,
+          950,
+          1800,
+          2200
+        ]
+      ],
+      "door": {
+        "offset_mm": 450,
+        "clear_mm": 950,
+        "opening": "sliding",
+        "emergency_release": true,
+        "threshold_mm": 0,
+        "bevelled": false,
+        "existing": false
+      },
+      "shower": null,
+      "floor": null
+    },
+    {
+      "kind": "corridor",
+      "width_mm": 1850,
+      "depth_mm": 3600,
+      "turn_mm": [
+        925,
+        1650
+      ],
+      "fixtures_mm": [],
+      "door": {
+        "offset_mm": 450,
+        "clear_mm": 950,
+        "opening": "sliding",
+        "emergency_release": true,
+        "threshold_mm": 0,
+        "bevelled": false,
+        "existing": false
+      },
+      "shower": null,
+      "floor": null
+    }
+  ],
+  "ramp": {
+    "rise_mm": 150,
+    "run_mm": 1950,
+    "width_mm": 1300,
+    "top_landing_mm": 1500,
+    "bottom_landing_mm": 1300,
+    "top_level": true,
+    "bottom_level": true,
+    "left_kerb_mm": 100,
+    "right_kerb_mm": 100
+  }
+}

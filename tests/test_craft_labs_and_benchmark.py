@@ -23,6 +23,9 @@ from archlux import (
     demo_quantity_takeoff_spec, audit_quantity_reconciliation,
     demo_roof_stormwater_pv_spec, audit_roof_stormwater_pv,
     demo_fire_egress_spec, audit_fire_egress, demo_structural_screening_spec, audit_structural_reno,
+    demo_accessibility_spec, audit_accessibility, render_accessibility_svg, render_accessibility_csv,
+    demo_staircase_spec, audit_staircase, render_staircase_svg, render_staircase_csv,
+    demo_handover_punchlist_spec, audit_handover_punchlist, render_handover_punchlist_svg, render_handover_punchlist_csv,
     demo_wetworks_spec, demo_facade_stair_spec, demo_cctv_poe_spec, demo_entrance_gate_spec,
     demo_ceiling_cove_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
     render_shop_sheet_html, render_shop_sheet_svg,
@@ -51,6 +54,9 @@ LABS = [
     ("roof_stormwater_pv", "G52", demo_roof_stormwater_pv_spec, audit_roof_stormwater_pv),
     ("fire_egress", "G53", demo_fire_egress_spec, audit_fire_egress),
     ("structural_screening", "G54", demo_structural_screening_spec, audit_structural_reno),
+    ("accessibility", "G55", demo_accessibility_spec, audit_accessibility),
+    ("staircase", "G56", demo_staircase_spec, audit_staircase),
+    ("handover_punchlist", "G57", demo_handover_punchlist_spec, audit_handover_punchlist),
 ]
 
 
@@ -91,7 +97,8 @@ function run(v){
   const daylight=typeof solarTerms==="function"?[r.grid.cells,r.patches]:null;
   const physical=typeof schedule==="function"?csvRows(schedule(r)):null;
   const nesting=typeof layoutSVG==="function"?[r.sheets,r.offcuts,r.passed?layoutSVG(r,"http://www.w3.org/2000/svg"):null]:null;
-  console.log(JSON.stringify({s,metrics:r.metrics,checks,passed:r.passed,extras,drawing,cad,board,daylight,physical,nesting}));
+  const site=typeof siteDrawing==="function"?siteDrawing(r,"http://www.w3.org/2000/svg"):null;
+  console.log(JSON.stringify({s,site,status:r.status,metrics:r.metrics,checks,passed:r.passed,extras,drawing,cad,board,daylight,physical,nesting}));
 }
 run(initial);
 run({...initial,...faults});
@@ -122,12 +129,17 @@ for(let i=0;i<100;i++){
         assert case["metrics"].keys() == result["metrics"].keys()
         for name, value in result["metrics"].items():
             assert case["metrics"][name] == pytest.approx(value, abs=1e-7), name
+        if gate in ("G55", "G56", "G57"):
+            assert case["status"] == result["status"]
+            renderer = {"G55": render_accessibility_svg, "G56": render_staircase_svg, "G57": render_handover_punchlist_svg}
+            assert case["site"] == renderer[gate](case["s"])
         if case["physical"] and (lab != "sheet_nesting" or result["passed"]):
             from archlux import render_cutlist_csv, render_quantity_csv, render_sanitary_csv
             from archlux import render_roof_stormwater_pv_csv, render_fire_egress_csv, render_structural_screening_csv
             render = {"G49": render_sanitary_csv, "G50": render_cutlist_csv, "G51": render_quantity_csv,
                       "G52": render_roof_stormwater_pv_csv, "G53": render_fire_egress_csv,
-                      "G54": render_structural_screening_csv}[gate]
+                      "G54": render_structural_screening_csv, "G55": render_accessibility_csv,
+                      "G56": render_staircase_csv, "G57": render_handover_punchlist_csv}[gate]
             assert case["physical"] == render(case["s"])
         if case["nesting"]:
             from archlux import render_sheet_nesting_svg
@@ -230,7 +242,7 @@ def test_release_navigation_and_skill_mirror():
     guide = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert guide == (ROOT / "skills/archlux/SKILL.md").read_text(encoding="utf-8")
     for content in (site, readme, guide, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
-        assert __version__ in content and all(f"G{n}" in content for n in range(35, 55))
+        assert __version__ in content and all(f"G{n}" in content for n in range(35, 58))
     for page in [*(lab[0]+"_lab.html" for lab in LABS), "shop_sheet.html", "shop_sheet.svg", "studio_cockpit.html"]:
         assert f'href="{page}"' in site and page in readme
 
@@ -239,7 +251,7 @@ def test_release_navigation_and_skill_mirror():
 def test_cli_success_failure_and_file_alias_guard(lab, gate, demo, audit, tmp_path, capsys):
     plain = ("wetworks", "cctv_poe", "acoustics", "tropical_hvac", "dxf_cad", "db_panel", "daylight_glare",
              "sanitary_plumbing", "sheet_nesting", "quantity_takeoff", "roof_stormwater_pv", "fire_egress",
-             "structural_screening")
+             "structural_screening", "accessibility", "staircase", "handover_punchlist")
     name = lab.replace("_", "-")+("" if lab in plain else "-qa")
     spec, out = tmp_path / "spec.json", tmp_path / "output" / "audit.json"
     assert main([name, "--demo", "--json", "--out-json", str(out)]) == 0

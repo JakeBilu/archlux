@@ -121,10 +121,10 @@ def test_three_full_projects_execute_all_new_checks_and_preserve_earlier_issues(
     s = demo_project_manifest(preset)
     baseline = audit_project(s)
     site = s["rooms"][0]["gates"]
-    assert baseline["metrics"]["gates_run"] == 22
-    assert [row["gate"] for row in baseline["matrix"]] == [f"G{i}" for i in range(33, 55)]
-    assert all(row["status"] == "PASS" for row in baseline["matrix"][-3:])
-    assert baseline["matrix"][-2]["results"][0]["evidence"].startswith(f"{load} people")
+    assert baseline["metrics"]["gates_run"] == 25
+    assert [row["gate"] for row in baseline["matrix"]] == [f"G{i}" for i in range(33, 58)]
+    assert all(row["status"] == "PASS" for row in baseline["matrix"][19:22])
+    assert baseline["matrix"][20]["results"][0]["evidence"].startswith(f"{load} people")
     assert len([r for r in site["G53"]["rooms"] if r["purpose"] == "bedroom"]) == (
         5 if preset == "homestay" else 0 if preset == "commercial" else 2)
     for gate, *_ in GATES:
@@ -132,8 +132,9 @@ def test_three_full_projects_execute_all_new_checks_and_preserve_earlier_issues(
     r = audit_project(s)
     assert r["status"] == "HOLD"
     assert r["metrics"]["counts"]["HOLD"] == baseline["metrics"]["counts"]["HOLD"]+3
-    assert r["matrix"][:-3] == baseline["matrix"][:-3]
-    assert all(row["status"] == "HOLD" for row in r["matrix"][-3:])
+    assert r["matrix"][:19] == baseline["matrix"][:19]
+    assert r["matrix"][22:] == baseline["matrix"][22:]
+    assert all(row["status"] == "HOLD" for row in r["matrix"][19:22])
     codes = {v["code"] for v in r["violations"]}
     assert {"BLOCKED_OUTLET", "EXIT_AVAILABLE", "LINTEL_DEPTH"} <= codes
     assert all("R01" in v["target"] for v in r["violations"] if v["code"] in {"BLOCKED_OUTLET", "EXIT_AVAILABLE", "LINTEL_DEPTH"})

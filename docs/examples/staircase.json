@@ -1,0 +1,223 @@
+{
+  "rough_height_mm": 2650,
+  "lower_finish_mm": 30,
+  "upper_finish_mm": 20,
+  "tolerance_mm": 3,
+  "width_mm": 1100,
+  "walkline_mm": 300,
+  "treads": [
+    {
+      "rough_rise_mm": 180,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": null,
+      "winder": {
+        "inner_radius_mm": 245,
+        "angle_deg": 30
+      }
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": null,
+      "winder": {
+        "inner_radius_mm": 245,
+        "angle_deg": 30
+      }
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": null,
+      "winder": {
+        "inner_radius_mm": 245,
+        "angle_deg": 30
+      }
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    },
+    {
+      "rough_rise_mm": 165,
+      "open_gap_mm": 0,
+      "nosing_mm": 18,
+      "nosing_profile": "rounded",
+      "contrasting": true,
+      "slip_resistant": true,
+      "finish_mm": 15,
+      "going_mm": 285,
+      "winder": null
+    }
+  ],
+  "landing": {
+    "rough_rise_mm": 160,
+    "open_gap_mm": 0,
+    "nosing_mm": 18,
+    "nosing_profile": "rounded",
+    "contrasting": true,
+    "slip_resistant": true
+  },
+  "guard": {
+    "kind": "mixed",
+    "baluster_gaps_mm": [
+      88,
+      90,
+      92
+    ],
+    "glass_bottom_gaps_mm": [
+      70
+    ],
+    "glass_post_gaps_mm": [
+      32,
+      36
+    ],
+    "triangle_gaps_mm": [
+      135,
+      140
+    ]
+  },
+  "rail": {
+    "diameter_mm": 42,
+    "min_wall_gap_mm": 55,
+    "continuous": true,
+    "heights_mm": [
+      940,
+      950,
+      955
+    ],
+    "bottom_extension_mm": 320,
+    "top_extension_mm": 320
+  }
+}

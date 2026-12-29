@@ -1,0 +1,101 @@
+{
+  "rooms": [
+    {
+      "kind": "bathroom",
+      "bounds_mm": [
+        0,
+        0,
+        2800,
+        2600
+      ]
+    },
+    {
+      "kind": "entrance",
+      "bounds_mm": [
+        0,
+        2600,
+        2800,
+        1900
+      ]
+    },
+    {
+      "kind": "living",
+      "bounds_mm": [
+        2800,
+        0,
+        4400,
+        4500
+      ]
+    }
+  ],
+  "limits": {
+    "ponding_hours": 24,
+    "pond_depth_mm": 2,
+    "trip_ms": 40
+  },
+  "pins": [
+    {
+      "id": 1,
+      "room": "R01",
+      "x_mm": 1190,
+      "y_mm": 1380,
+      "trade": "waterproofing",
+      "severity": "critical",
+      "status": "verified_closed",
+      "test": {
+        "duration_hours": 48,
+        "residual_pond_depth_mm": 1,
+        "soffit_moisture_delta_pct": 0
+      }
+    },
+    {
+      "id": 2,
+      "room": "R01",
+      "x_mm": 1320,
+      "y_mm": 1430,
+      "trade": "tiling",
+      "severity": "major",
+      "status": "verified_closed",
+      "test": {
+        "zone": "shower_floor",
+        "hollow_area_pct_per_tile": 0
+      }
+    },
+    {
+      "id": 3,
+      "room": "R03",
+      "x_mm": 6150,
+      "y_mm": 1000,
+      "trade": "joinery",
+      "severity": "major",
+      "status": "verified_closed",
+      "test": {
+        "step_mm": 0.8,
+        "skew_mm": 1
+      }
+    },
+    {
+      "id": 4,
+      "room": "R02",
+      "x_mm": 680,
+      "y_mm": 3270,
+      "trade": "electrical",
+      "severity": "critical",
+      "status": "verified_closed",
+      "test": {
+        "trip_1x_ms": 32,
+        "trip_5x_ms": 18
+      }
+    },
+    {
+      "id": 5,
+      "room": "R03",
+      "x_mm": 5200,
+      "y_mm": 3370,
+      "trade": "painting",
+      "severity": "cosmetic",
+      "status": "verified_closed",
+      "test": null
+    }
+  ]
+}

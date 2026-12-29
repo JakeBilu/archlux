@@ -16,6 +16,7 @@ from pathlib import Path
 from . import __version__
 from ._craft import Audit, choice, items, number
 from ._screening import NOTICE
+from .accessibility_ms1184_qa import audit_accessibility, demo_accessibility_spec
 from .acoustics_rt60_qa import audit_acoustics, demo_acoustics_spec
 from .cctv_poe_layout import audit_cctv_poe, demo_cctv_poe_spec
 from .ceiling_cove_qa import audit_ceiling_cove, demo_ceiling_cove_spec
@@ -25,12 +26,14 @@ from .entrance_gate_qa import audit_entrance_gate, demo_entrance_gate_spec
 from .equatorial_daylight import audit_equatorial_daylight, demo_daylight_spec
 from .facade_stair_ubbl_qa import audit_facade_stair, demo_facade_stair_spec
 from .fire_egress_ubbl_qa import audit_fire_egress, demo_fire_egress_spec
+from .handover_punchlist_qa import audit_handover_punchlist, demo_handover_punchlist_spec
 from .hpl_sheet_nesting import audit_hpl_sheet_nesting, demo_sheet_nesting_spec
 from .kitchen_joinery_qa import audit_kitchen_joinery, demo_kitchen_spec
 from .maquette_stl import check_maquette_printability
 from .quantity_reconciliation import audit_quantity_reconciliation, demo_quantity_takeoff_spec
 from .roof_stormwater_pv_qa import audit_roof_stormwater_pv, demo_roof_stormwater_pv_spec
 from .sanitary_plumbing_qa import audit_sanitary_plumbing, demo_sanitary_plumbing_spec
+from .staircase_ergonomics_qa import audit_staircase, demo_staircase_spec
 from .structural_reno_screening import audit_structural_reno, demo_structural_screening_spec
 from .subcon_fourview_svg import _checked_sheet, demo_shop_sheet_spec
 from .tropical_hvac_qa import audit_tropical_hvac, demo_tropical_hvac_spec, supply_hits
@@ -65,6 +68,9 @@ GATES = {
     "G52": ("Roof drainage and PV", "roof_stormwater_pv_lab.html"),
     "G53": ("Fire escape", "fire_egress_lab.html"),
     "G54": ("Structural changes", "structural_screening_lab.html"),
+    "G55": ("Accessibility", "accessibility_lab.html"),
+    "G56": ("Stair fabrication", "staircase_lab.html"),
+    "G57": ("Handover closeout", "handover_punchlist_lab.html"),
 }
 
 
@@ -83,7 +89,8 @@ ENGINES = dict(G33=_model, G34=audit_kitchen_joinery, G35=audit_wet_area, G36=au
                G41=audit_cctv_poe, G42=audit_entrance_gate, G43=audit_tropical_hvac, G44=audit_acoustics,
                G46=audit_architectural_dxf, G47=audit_electrical_db, G48=audit_equatorial_daylight,
                G49=audit_sanitary_plumbing, G50=audit_hpl_sheet_nesting, G51=audit_quantity_reconciliation,
-               G52=audit_roof_stormwater_pv, G53=audit_fire_egress, G54=audit_structural_reno)
+               G52=audit_roof_stormwater_pv, G53=audit_fire_egress, G54=audit_structural_reno,
+               G55=audit_accessibility, G56=audit_staircase, G57=audit_handover_punchlist)
 
 
 def _shared_room(commercial):
@@ -126,6 +133,25 @@ def _massing_model(commercial, guest):
             "options": {"scale": 100, "printer": "msla_compact_6in", "auto_tile": True}}
 
 
+def _fabrication(stair):
+    """Derive raw levels from the G40 straight flight and the three finish build-ups."""
+    spec = demo_staircase_spec()
+    flight = stair["flights"][0]
+    rises = flight["risers_mm"]
+    treads = []
+    previous = spec["lower_finish_mm"]
+    for rise, going in zip(rises[:-1], flight["goings_mm"], strict=True):
+        step = spec["treads"][0].copy()
+        step.update(rough_rise_mm=rise+previous-step["finish_mm"], going_mm=going)
+        treads.append(step)
+        previous = step["finish_mm"]
+    spec["treads"] = treads
+    spec["landing"]["rough_rise_mm"] = rises[-1]+previous-spec["upper_finish_mm"]
+    spec["rough_height_mm"] = sum(rises)+spec["lower_finish_mm"]-spec["upper_finish_mm"]
+    spec["rail"]["heights_mm"] = [stair["handrail_mm"]]*2
+    return spec
+
+
 def demo_project_manifest(preset="semi-d") -> dict:
     """Return one of three synthetic, editable multi-room manifests."""
     if preset not in PROJECT_PRESETS:
@@ -140,14 +166,22 @@ def demo_project_manifest(preset="semi-d") -> dict:
     stairs, kitchen = demo_facade_stair_spec(), demo_kitchen_spec()
     plumbing, cutlist = demo_sanitary_plumbing_spec(), demo_sheet_nesting_spec()
     roof, changes = demo_roof_stormwater_pv_spec(), demo_structural_screening_spec()
+    access, closeout = demo_accessibility_spec(), demo_handover_punchlist_spec()
     escape_plan = demo_fire_egress_spec("office" if commercial else "homestay" if guest else "landed")
     if commercial:
+        access["rooms"][1]["kind"] = "office"
+        access["rooms"][0]["door"]["opening"] = "sliding"
+        closeout["rooms"][2]["kind"] = "office"
+        closeout["limits"]["ponding_hours"] = 48
         roof["use"] = "commercial"
         plumbing["water"].update(occupants=20, daily_l_per_person=60, usable_tank_l=1500)
         slab = changes["slabs"][0]
         slab.update(use="office", allowance_kn_m2=2.5)
         slab["loads"][1].update(kind="timber_platform", dry_kg=145, water_l=0, users_kg=0)
     if guest:
+        access["ramp"]["rise_mm"] = 160
+        closeout["limits"]["ponding_hours"] = 48
+        closeout["rooms"][2]["kind"] = "bedroom"
         roof["intensity_mm_h"] = 300
         for joint, point in ((1, [3000, -2500]), (3, [15000, -2500]), (3, [15000, 2500])):
             node = len(escape_plan["nodes_mm"])
@@ -169,8 +203,9 @@ def demo_project_manifest(preset="semi-d") -> dict:
         {"kind": "site", "gates": {"G33": model, "G38": demo_shop_sheet_spec("reception" if commercial else "cabinet"),
                                    "G39": demo_wetworks_spec(), "G46": demo_dxf_spec(), "G47": panel,
                                    "G49": plumbing, "G51": demo_quantity_takeoff_spec(), "G52": roof,
-                                   "G53": escape_plan, "G54": changes}},
-        {"kind": "entrance", "gates": {"G40": stairs, "G42": demo_entrance_gate_spec()}},
+                                   "G53": escape_plan, "G54": changes, "G55": access, "G57": closeout}},
+        {"kind": "entrance", "gates": {"G40": stairs, "G42": demo_entrance_gate_spec(),
+                                       "G56": _fabrication(stairs["stair"])}},
         {"kind": "pantry" if commercial else "kitchen", "gates": {"G34": kitchen, "G50": cutlist},
          "coordination": {"hood_ducts_mm": [[2150, 200, hood_level, 4450, 450, hood_level+180]],
                           "beams_mm": [[3050, 0, 2550, 3370, 4600, 3000]]}},
@@ -356,6 +391,12 @@ def _brief(key, receipt):
         ratio = m["removal_pct"]
         wall = "No walls" if ratio is None else f'{ratio:.1f}% removed'
         return f'{wall} · {m["peak_kn_m2"]:.2f} kN/m²'
+    if key == "G55":
+        return f'{m["minimum_turn_mm"]:.0f} mm turn · {m["minimum_door_mm"]:.0f} mm door'
+    if key == "G56":
+        return f'{m["riser_count"]} rises · {m["riser_spread_mm"]:.1f} mm spread'
+    if key == "G57":
+        return f'{m["verified_count"]}/{m["pin_count"]} verified · {m["blocking_count"]} blocking'
     checks = receipt["checks"]
     if len(checks) == 1 and checks[0]["code"] == "HOOD_BEAM":
         overlap = checks[0]["observed"]
@@ -424,7 +465,7 @@ def _project(manifest):
         kind = choice(room, "kind", ROOMS)
         gates = room["gates"]
         if not isinstance(gates, dict) or not gates or gates.keys()-ENGINES.keys():
-            raise ValueError("Supply discipline measurements from G33–G54, excluding derived G45")
+            raise ValueError("Supply discipline measurements from G33–G57, excluding derived G45")
         counters[kind] = counters.get(kind, 0)+1
         label = kind.title()+" "+str(counters[kind])
         room_id = f"R{i:02d}"
@@ -493,7 +534,8 @@ REPORT_NOTE = ("Design screening only. Verify local rules, survey, equipment, pr
                "Cooling and glare refer to the selected hour. Acoustic ratings and annual daylight metrics are "
                "estimates. Confirm board and cable selections with a competent electrical designer. "
                "A licensed plumber and submitting person must verify sanitary designs. "
-               "Check stock, grain and surveyed quantities before release. "+NOTICE)
+               "Check stock, grain and surveyed quantities before release. "
+               "Verify user access, finished stair dimensions and signed inspection evidence on site. "+NOTICE)
 
 
 def render_readiness_html(report: dict) -> str:

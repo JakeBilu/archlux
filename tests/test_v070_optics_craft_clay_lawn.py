@@ -535,4 +535,4 @@ def test_forest_lawn_geometry_nodes_builder_in_blender(blender_v070_bundle: dict
 
 
 def test_version_is_150() -> None:
-    assert __version__ == "1.5.0"
+    assert __version__ == "1.6.0"

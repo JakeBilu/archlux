@@ -296,7 +296,7 @@ function refresh() {
   const v=current(),spec=measurements(example,v),report=evaluate(spec);
   const {issues,checks,metrics,warnings,passed}=report;
   const state=report.status??(passed?"PASS":"CLASH");
-  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  const count=state==="WARN"?warnings.length+" "+(warnings.length===1?"review note":"review notes"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
   show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
   $("badge").classList.toggle("warn",state==="WARN");
   if($("summary").textContent!==count) show("summary",count);

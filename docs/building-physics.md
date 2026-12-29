@@ -74,11 +74,11 @@ The 45-rated example wall, 900 mm door and 15 mm gap produce about 26.0 dB with 
 
 | Synthetic input | Spaces | Initial status | Readiness | Review |
 | --- | ---: | --- | ---: | --- |
-| [2-Storey Tropical Semi-D](examples/project-semi-d.json) | 6 | PASS | 100.0% | All 22 gates pass |
-| [Commercial Advisory Floor](examples/project-commercial.json) | 6 | WARN | 97.7% | Check the handrail against the applicable rules |
-| [5-Bed Boutique Homestay](examples/project-homestay.json) | 10 | HOLD | 86.4% | Unverified hob template, open door gap, duct crossing a beam and cassette crossing the cove |
+| [2-Storey Tropical Semi-D](examples/project-semi-d.json) | 6 | PASS | 100.0% | All 25 gates pass |
+| [Commercial Advisory Floor](examples/project-commercial.json) | 6 | WARN | 98.0% | Check the handrail against the applicable rules |
+| [5-Bed Boutique Homestay](examples/project-homestay.json) | 10 | HOLD | 88.0% | Unverified hob template, open door gap, duct crossing a beam and cassette crossing the cove |
 
-The [CAD, electrical and daylight guide](cad-db-daylight.md) covers G46–G48. The [plumbing, nesting and takeoff guide](plumbing-nesting-takeoff.md) covers G49–G51. The [roof, fire and structural guide](roof-fire-structure.md) covers G52–G54. The matrix has 22 rows. G45 is the derived coordination row.
+The [CAD, electrical and daylight guide](cad-db-daylight.md) covers G46–G48. The [plumbing, nesting and takeoff guide](plumbing-nesting-takeoff.md) covers G49–G51. The [roof, fire and structural guide](roof-fire-structure.md) covers G52–G54. The [accessibility, stairs and handover guide](accessibility-stairs-handover.md) covers G55–G57. The matrix has 25 rows. G45 is the derived coordination row.
 
 A manifest contains `rooms` and an optional synthetic `preset` key. Remove `preset` for a measured project. Supply 1–100 rooms. Each room uses `kind`, `gates` and optional `coordination`. The engine numbers rooms and rejects additional project and room metadata. Omit a discipline that is outside the measured scope. A supplied but malformed gate blocks release.
 
@@ -93,6 +93,7 @@ Supported kinds are `site`, `entrance`, `kitchen`, `bathroom`, `bedroom`, `livin
 | `G46` drawing, `G47` board and `G48` daylight | [CAD](examples/dxf-cad.json), [electrical](examples/db-panel.json) and [daylight](examples/daylight-glare.json) |
 | `G49` plumbing, `G50` sheet nesting and `G51` physical takeoff | [Plumbing](examples/sanitary-plumbing.json), [cutlist](examples/sheet-nesting.json) and [schedule](examples/quantity-takeoff.json) |
 | `G52` roof, `G53` escape and `G54` renovation | [Roof](examples/roof-stormwater-pv.json), [fire](examples/fire-egress.json) and [structure](examples/structural-screening.json) |
+| `G55` access, `G56` stairs and `G57` handover | [Rooms](examples/accessibility.json), [flight](examples/staircase.json) and [pins](examples/handover-punchlist.json) |
 
 To combine two measured inputs programmatically, put them in the same room using one local coordinate system.
 

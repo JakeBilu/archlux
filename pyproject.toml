@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "archlux"
-version = "1.5.0"
-description = "Architectural design and Blender visualization toolkit with MSLA/FDM scale models, wet-area, joinery and cove checks, takeoff and shop drawings, stair and entrance geometry, camera privacy, HVAC, acoustics, project readiness, DXF drafting, distribution boards, daylight, sanitary plumbing, sheet nesting, physical quantities, roof drainage, solar PV, fire egress, structural screening, MEP and offline VR."
+version = "1.6.0"
+description = "Architectural design and Blender visualization toolkit with MSLA/FDM scale models, wet-area, joinery and cove checks, takeoff and shop drawings, stair and entrance geometry, camera privacy, HVAC, acoustics, project readiness, DXF drafting, distribution boards, daylight, sanitary plumbing, sheet nesting, physical quantities, roof drainage, solar PV, fire egress, structural screening, accessibility, staircase fabrication, handover inspection, MEP and offline VR."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -44,6 +44,9 @@ keywords = [
     "solar-pv",
     "fire-egress",
     "structural-screening",
+    "accessibility",
+    "staircase",
+    "handover-punchlist",
     "distribution-board",
     "room-acoustics",
     "construction-qa",

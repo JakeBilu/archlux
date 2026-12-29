@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.5.0)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.6.0)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 54 code gates
-(``G1–G54``):
+interactive delivery through composable modules and 57 code gates
+(``G1–G57``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -73,12 +73,25 @@ interactive delivery through composable modules and 54 code gates
 45.  ``archlux.roof_stormwater_pv_qa`` — Roof drainage, overflow and solar arrays (G52).
 46.  ``archlux.fire_egress_ubbl_qa`` — Occupants, escape paths and life safety (G53).
 47.  ``archlux.structural_reno_screening`` — Wall changes, lintels and slab loads (G54).
+48.  ``archlux.accessibility_ms1184_qa`` — Wheelchair turning and seated reach (G55).
+49.  ``archlux.staircase_ergonomics_qa`` — Finished steps, winders and guard openings (G56).
+50.  ``archlux.handover_punchlist_qa`` — Measured snag pins and closeout (G57).
 """
 
 from __future__ import annotations
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"
 
+from .accessibility_ms1184_qa import (
+    audit_accessibility, compile_accessibility, demo_accessibility_spec, render_accessibility_csv, render_accessibility_svg,
+)
+from .staircase_ergonomics_qa import (
+    audit_staircase, compile_staircase, demo_staircase_spec, render_staircase_csv, render_staircase_svg,
+)
+from .handover_punchlist_qa import (
+    audit_handover_punchlist, compile_handover_punchlist, demo_handover_punchlist_spec,
+    render_handover_punchlist_csv, render_handover_punchlist_svg,
+)
 from .roof_stormwater_pv_qa import (
     audit_roof_stormwater_pv, compile_roof_stormwater_pv, demo_roof_stormwater_pv_spec,
     gutter_capacity_l_s, render_roof_stormwater_pv_csv, render_roof_stormwater_pv_svg,
@@ -157,6 +170,12 @@ def __getattr__(name):
 
 __all__ = [
     "__version__",
+    "accessibility_ms1184_qa", "audit_accessibility", "compile_accessibility", "demo_accessibility_spec",
+    "render_accessibility_csv", "render_accessibility_svg", "lint_accessibility_ms1184_qa",
+    "staircase_ergonomics_qa", "audit_staircase", "compile_staircase", "demo_staircase_spec",
+    "render_staircase_csv", "render_staircase_svg", "lint_staircase_ergonomics_qa",
+    "handover_punchlist_qa", "audit_handover_punchlist", "compile_handover_punchlist", "demo_handover_punchlist_spec",
+    "render_handover_punchlist_csv", "render_handover_punchlist_svg", "lint_handover_punchlist_qa",
     "roof_stormwater_pv_qa", "audit_roof_stormwater_pv", "compile_roof_stormwater_pv", "demo_roof_stormwater_pv_spec",
     "gutter_capacity_l_s", "render_roof_stormwater_pv_csv", "render_roof_stormwater_pv_svg", "lint_roof_stormwater_pv_qa",
     "fire_egress_ubbl_qa", "audit_fire_egress", "compile_fire_egress", "demo_fire_egress_spec",

@@ -20,9 +20,15 @@ from archlux import (
     compile_sanitary_plumbing, compile_sheet_nesting, compile_quantity_reconciliation,
     demo_roof_stormwater_pv_spec, demo_fire_egress_spec, demo_structural_screening_spec,
     compile_roof_stormwater_pv, compile_fire_egress, compile_structural_screening,
+    demo_accessibility_spec, demo_staircase_spec, demo_handover_punchlist_spec,
+    compile_accessibility, compile_staircase, compile_handover_punchlist,
 )
 
 from archlux._screening import NOTICE
+from archlux._site_review import NOTICE as SITE_NOTICE
+from archlux.accessibility_ms1184_qa import CSV_FIELDS as ACCESS_FIELDS, RATINGS as FLOOR_CLASSES
+from archlux.staircase_ergonomics_qa import CSV_FIELDS as STAIR_FIELDS
+from archlux.handover_punchlist_qa import CSV_FIELDS as PIN_FIELDS, MEASURES, PIN_RADIUS, PIN_PITCH
 from archlux.roof_stormwater_pv_qa import CSV_FIELDS as ROOF_FIELDS, PITCH_DEG, GRAVITY
 from archlux.fire_egress_ubbl_qa import CSV_FIELDS as FIRE_FIELDS, LIMITS_M, LOAD_M2
 from archlux.structural_reno_screening import CSV_FIELDS as STRUCTURAL_FIELDS, LINTELS, ENVELOPES
@@ -76,6 +82,12 @@ LABS = {
                     "Escape network and room checks", "#933719", demo_fire_egress_spec),
     "structural_screening": ("54", "Structure", "Structural changes", "Check demolition, lintel seats and local slab surcharge",
                              "Wall elevations and load footprints", "#43548A", demo_structural_screening_spec),
+    "accessibility": ("55", "Access", "Barrier-free access", "Turning space, rescue access and seated shower controls",
+                      "Bathroom plan and reach zones", "#176057", demo_accessibility_spec),
+    "staircase": ("56", "Stairs", "Stair fabrication", "Finished rises, radial winders and child-safe openings",
+                  "Developed section and step variation", "#30557D", demo_staircase_spec),
+    "handover_punchlist": ("57", "Closeout", "Handover closeout", "Locate snags and check the evidence behind each closure",
+                           "Defect plan and inspection register", "#8B401F", demo_handover_punchlist_spec),
 }
 
 
@@ -97,6 +109,9 @@ def model(name):
         "fire_egress": dict(csvFields=FIRE_FIELDS, limitsM=LIMITS_M, loadM2=LOAD_M2,
                             officeExample=demo_fire_egress_spec("office")),
         "structural_screening": dict(csvFields=STRUCTURAL_FIELDS, lintels=LINTELS, envelopes=ENVELOPES),
+        "accessibility": dict(csvFields=ACCESS_FIELDS, floorClasses=FLOOR_CLASSES),
+        "staircase": dict(csvFields=STAIR_FIELDS),
+        "handover_punchlist": dict(csvFields=PIN_FIELDS, measures=MEASURES, pinRadius=PIN_RADIUS, pinPitch=PIN_PITCH),
     }
     data = "".join(f"const {key}={json.dumps(value, separators=(',', ':'))};\n"
                    for key, value in tables.get(name, {}).items())
@@ -105,8 +120,11 @@ def model(name):
     if int(LABS[name][0]) >= 49:
         data += (SOURCE/"physical.js").read_text(encoding="utf-8")
     if int(LABS[name][0]) >= 52:
-        data += "const screeningNote="+json.dumps(NOTICE)+";\n"
+        note = SITE_NOTICE if int(LABS[name][0]) >= 55 else NOTICE
+        data += "const screeningNote="+json.dumps(note)+";\n"
         data += (SOURCE/"screening.js").read_text(encoding="utf-8")
+    if int(LABS[name][0]) >= 55:
+        data += (SOURCE/"site_review.js").read_text(encoding="utf-8")
     return data+(SOURCE / f"{name}.js").read_text(encoding="utf-8")
 
 
@@ -121,7 +139,9 @@ def render(name):
     values = {
         "VERSION": __version__, "GATE": gate, "TITLE": title, "SUBTITLE": subtitle,
         "FIGURE": figure, "ACCENT": accent, "NAV": links, "NAME": name,
-        "SCREEN_NOTE": ('<p class="sub"><strong>Early screening only.</strong> Obtain PE, PSP and Bomba '
+        "SCREEN_NOTE": ('<p class="sub"><strong>Site screening only.</strong> Verify measurements '
+                        'with the responsible professionals.</p>' if int(gate) >= 55 else
+                        '<p class="sub"><strong>Early screening only.</strong> Obtain PE, PSP and Bomba '
                         'endorsement as applicable.</p>' if int(gate) >= 52 else ""),
         "DATA": json.dumps(demo(), indent=2, allow_nan=False).replace("<", "\\u003c"),
         "MODEL": model(name),
@@ -147,7 +167,10 @@ def main():
                                   ("quantity_takeoff", compile_quantity_reconciliation),
                                   ("roof_stormwater_pv", compile_roof_stormwater_pv),
                                   ("fire_egress", compile_fire_egress),
-                                  ("structural_screening", compile_structural_screening)):
+                                  ("structural_screening", compile_structural_screening),
+                                  ("accessibility", compile_accessibility),
+                                  ("staircase", compile_staircase),
+                                  ("handover_punchlist", compile_handover_punchlist)):
         stem = examples/name.replace("_", "-")
         report = compile_example(LABS[name][-1](), out_svg=stem.with_suffix(".svg"), out_csv=stem.with_suffix(".csv"))
         if not report["passed"]:

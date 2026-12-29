@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1015" viewBox="0 0 1000 1015" role="img" font-family="Arial, sans-serif">
+<title>G55 / Accessible spaces / PASS</title>
+<desc>Site screening only. Verify measured conditions, applicable standards and installation with the responsible professionals before issue.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="24" y="37" font-size="22" fill="#126456" text-anchor="start" >G55 / Accessible spaces / PASS</text>
+<text x="976" y="37" font-size="18" fill="#235d89" text-anchor="end" >Ramp   1:13</text>
+<path d="M24 65 L976 65" stroke="#b9cbc6" stroke-width="1" />
+<rect x="104.423" y="90.5" width="271.154" height="235" fill="#f2f6f5" stroke="#153633" stroke-width="1" />
+<rect x="312.308" y="101.346" width="54.231" height="58.75" fill="#d3dcd9" stroke="#153633" stroke-width="1" />
+<rect x="108.942" y="260.423" width="52.423" height="58.75" fill="#d3dcd9" stroke="#153633" stroke-width="1" />
+<rect x="366.99" y="210.712" width="8.587" height="45.192" fill="#235d89" stroke="#153633" stroke-width="1" />
+<path d="M145.096 90.5 L226.442 90.5" stroke="#235d89" stroke-width="5" />
+<circle cx="230.962" cy="209.808" r="67.788" fill="none" stroke="#126456" stroke-width="2" class="turn" data-diameter-mm="1500"/>
+<text x="495" y="120" font-size="20" fill="#153633" text-anchor="start" >R01   ·   bathroom   /   PASS</text>
+<text x="495" y="162" font-size="17" fill="#126456" text-anchor="start" >Available turning diameter   1904.206 mm</text>
+<text x="495" y="203" font-size="15" fill="#153633" text-anchor="start" >Door   900 mm   /   out   /   Lip   8 mm</text>
+<text x="495" y="244" font-size="15" fill="#153633" text-anchor="start" >Wet PTV   42   /   Product   R11</text>
+<text x="495" y="287" font-size="14" fill="#235d89" text-anchor="start" >Seat 465   /   Holder 980   /   Mixer 940   /   Grip Ø40 mm</text>
+<path d="M24 350 L976 350" stroke="#b9cbc6" stroke-width="1" />
+<rect x="105.714" y="375.5" width="268.571" height="235" fill="#f2f6f5" stroke="#153633" stroke-width="1" />
+<rect x="246.714" y="439.286" width="120.857" height="147.714" fill="#d3dcd9" stroke="#153633" stroke-width="1" />
+<path d="M135.929 375.5 L199.714 375.5" stroke="#235d89" stroke-width="5" />
+<circle cx="179.571" cy="489.643" r="50.357" fill="none" stroke="#126456" stroke-width="2" class="turn" data-diameter-mm="1500"/>
+<text x="495" y="405" font-size="20" fill="#153633" text-anchor="start" >R02   ·   bedroom   /   PASS</text>
+<text x="495" y="447" font-size="17" fill="#126456" text-anchor="start" >Available turning diameter   2000 mm</text>
+<text x="495" y="488" font-size="15" fill="#153633" text-anchor="start" >Door   950 mm   /   sliding   /   Lip   0 mm</text>
+<text x="495" y="572" font-size="14" fill="#235d89" text-anchor="start" >Circle   1,500 mm   /   Blue   clear opening</text>
+<path d="M24 635 L976 635" stroke="#b9cbc6" stroke-width="1" />
+<rect x="179.618" y="660.5" width="120.764" height="235" fill="#f2f6f5" stroke="#153633" stroke-width="1" />
+<path d="M208.993 660.5 L271.007 660.5" stroke="#235d89" stroke-width="5" />
+<circle cx="240" cy="768.208" r="48.958" fill="none" stroke="#126456" stroke-width="2" class="turn" data-diameter-mm="1500"/>
+<text x="495" y="690" font-size="20" fill="#153633" text-anchor="start" >R03   ·   corridor   /   PASS</text>
+<text x="495" y="732" font-size="17" fill="#126456" text-anchor="start" >Available turning diameter   1850 mm</text>
+<text x="495" y="773" font-size="15" fill="#153633" text-anchor="start" >Door   950 mm   /   sliding   /   Lip   0 mm</text>
+<text x="495" y="857" font-size="14" fill="#235d89" text-anchor="start" >Circle   1,500 mm   /   Blue   clear opening</text>
+<text x="24" y="985" font-size="13" fill="#153633" text-anchor="start" >Site screening only. Verify measured conditions, applicable standards and installation with the responsible professionals before issue.</text>
+</svg>

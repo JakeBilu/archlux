@@ -116,12 +116,13 @@ def test_repo_viewer_demo_and_agent_skill_files_exist_and_stay_synced() -> None:
     assert skill_root.is_file() and skill_mirror.is_file()
     assert skill_root.read_text(encoding="utf-8") == skill_mirror.read_text(encoding="utf-8")
     assert "name: archlux" in skill_root.read_text(encoding="utf-8")
-    assert __version__ == "1.5.0"
+    assert __version__ == "1.6.0"
     for filename in (
         "index.html", "viewer_demo.html", "swatch_lab.html", "lightmix_lab.html", "mep_lab.html",
         "wainscoting_lab.html", "walkthrough_lab.html", "maquette_lab.html", "kitchen_qa_lab.html",
         "tropical_hvac_lab.html", "acoustics_lab.html", "studio_cockpit.html",
         "dxf_cad_lab.html", "db_panel_lab.html", "daylight_glare_lab.html",
+        "accessibility_lab.html", "staircase_lab.html", "handover_punchlist_lab.html",
         "roof_stormwater_pv_lab.html", "fire_egress_lab.html", "structural_screening_lab.html",
         "sanitary_plumbing_lab.html", "sheet_nesting_lab.html", "quantity_takeoff_lab.html",
         "wetworks_lab.html", "facade_stair_lab.html", "cctv_poe_lab.html", "entrance_gate_lab.html",
