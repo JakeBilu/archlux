@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — Landed site coordination and wet-works quantities · 2026-12-30
+
+- G39 and `archlux wetworks` compile the [wet-works plan and paired elevations](docs/wetworks_lab.html). Readback verifies the exterior quantity labels, leader geometry, counter scope and approved trade text in the [A3 SVG](docs/wetworks.svg).
+- G40 and `archlux facade-stair-qa` check the [stair and façade section](docs/facade_stair_lab.html), including the smallest headroom along each pitch, tempered laminate, openings, wind deflection and weather sill. Project thresholds and the Malaysian model by-law comparison are separate.
+- G41 and `archlux cctv-poe` check [camera placement](docs/cctv_poe_lab.html), mutual visibility, frontal doorway coverage, protected zones, fan discs, glass, PoE load and recorder cooling.
+- G42 and `archlux entrance-gate-qa` check the [entrance and apron](docs/entrance_gate_lab.html), including finished pier clearance, wing reach, three vehicle scrape zones and security-leaf supports and swing.
+- Four standalone labs share synthetic JSON inputs with Python. Added `benchmark-studio --with-landed-suite` and a [measurement guide](docs/landed-site.md). No new runtime dependencies.
+
 ## 1.0.0 — Interior construction checks and shop drawings · 2026-12-30
 
 - G35 and `archlux wet-area-qa` check local falls to point or linear drains, integrate ponding volume, screen seat and membrane details and calculate tile cuts and orders. The [wet-area lab](docs/wet_area_lab.html) exports a blank test record.

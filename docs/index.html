@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArchLux v1.0.0 · Construction checks, four-view shop sheets and architectural visualisation</title>
-<meta name="description" content="Check drainage, wardrobe clearances and cove sightlines, then print a dimensioned A3 shop sheet. ArchLux v1.0.0 includes 38 code gates and eleven browser labs.">
+<title>ArchLux v1.1.0 · Wet-works takeoff, stair and entrance checks, camera sightlines and visualisation</title>
+<meta name="description" content="Measure wet works and check stairs, camera coverage, privacy and driveway clearance. ArchLux v1.1.0 includes 42 code gates and fifteen browser labs.">
 <link rel="canonical" href="https://jakebilu.github.io/archlux/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ArchLux">
 <meta property="og:url" content="https://jakebilu.github.io/archlux/">
-<meta property="og:title" content="ArchLux v1.0.0 — Architecture that grades itself (38 Code Gates, MIT)">
-<meta property="og:description" content="Check tile cuts, garment lift travel and bare LED sightlines. Explore eleven interactive labs and an A3 drawing viewer with no external dependencies.">
+<meta property="og:title" content="ArchLux v1.1.0 — Architecture that grades itself (42 Code Gates, MIT)">
+<meta property="og:description" content="Check soffit clearances, camera sightlines, sliding doors and driveway scrapes. Explore fifteen interactive labs and an A3 drawing viewer with no external dependencies.">
 <meta property="og:image" content="https://jakebilu.github.io/archlux/media/og_card_v06.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ArchLux v0.6.1 comparison card: Vanilla Cycles 69.8 vs ArchLux 93.7, 7.82 MiB WebGL2 Baked-GI VR with 5-layer MEP X-Ray, and G18 Single-Swatch CPU PBR Darkroom.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ArchLux v1.0.0 — Architecture that grades itself (38 Code Gates, MIT)">
+<meta name="twitter:title" content="ArchLux v1.1.0 — Architecture that grades itself (42 Code Gates, MIT)">
 <meta name="twitter:description" content="Blender 5.2 Cycles gates (69.8 → 93.7), 7.82 MiB zero-CDN WebGL2 Baked-GI VR + 5-layer MEP X-Ray, CPU single-swatch PBR darkroom (G18), and video-to-layout DXF. MIT.">
 <meta name="twitter:image" content="https://jakebilu.github.io/archlux/media/og_card_v06.jpg">
 <meta name="twitter:image:alt" content="ArchLux v0.6.1 comparison card: Vanilla Cycles 69.8 vs ArchLux 93.7, WebGL2 MEP X-Ray, and G18 Swatch PBR Darkroom.">
@@ -147,20 +147,90 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v1.0.0</span></div>
+  <div class="mark">Arch<i>Lux</i> <span style="font:500 12px var(--mono);color:var(--mute);margin-left:8px">v1.1.0</span></div>
   <nav aria-label="Main">
-    <a href="#construction">Labs</a><a href="shop_sheet.html">Shop sheet</a>
+    <a href="#landed">Site labs</a><a href="#construction">Interiors</a><a href="shop_sheet.html">Shop sheet</a>
     <a href="#showcase">Film</a><a href="#proof">Renders</a><a href="#vr">3D VR</a>
-    <a href="#modules">Modules</a><a href="#gate">38 Gates</a>
+    <a href="#modules">Modules</a><a href="#gate">42 Gates</a>
     <a href="#start">Start</a><a href="https://github.com/JakeBilu/archlux" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </div></header>
 
 <main>
 <div class="wrap hero">
-  <div class="eyebrow">ArchLux 1.0 · Construction and visualisation · MIT</div>
-  <h1>Check the details <span style="color:var(--sig)">before fabrication.</span></h1>
-  <p class="lede">Find a flat patch in a shower, a handle in the path of a garment lift or a visible LED in a ceiling cove. Change the dimensions in your browser and export the measurements to repeat the check in Python.</p>
+  <div class="eyebrow">ArchLux 1.1 · Construction and visualisation · MIT</div>
+  <h1>Catch site clashes <span style="color:var(--sig)">before ordering.</span></h1>
+  <p class="lede">Will the new gate clear a parked car? Can both cameras see the doorway without looking into a bathroom? Change the measurements in your browser, inspect the drawings and repeat the checks in Python.</p>
+
+  <div class="craft-header" id="landed">
+    <h2>Site checks · G39–G42</h2>
+    <a href="wetworks.svg" download>Download wet-works takeoff (SVG) ↓</a>
+  </div>
+  <div class="craft">
+    <a href="wetworks_lab.html">
+      <svg viewBox="0 0 246 144" aria-hidden="true">
+        <path fill="#fff" d="M68 16H178V84H68Z"/>
+        <path fill="#cfe2db" d="M68 16H125V54H68Z"/>
+        <path fill="#e2dcd0" d="M68 54H125V84H68Z"/>
+        <path stroke="#916854" stroke-width="2" stroke-dasharray="4 2" d="M125 16V84"/>
+        <path stroke="#23655d" stroke-width="3" d="M68 54H125"/>
+        <path stroke="#3f518c" stroke-width="3" stroke-dasharray="2 2" d="M140 16H168"/>
+        <path d="M68 35H50V24H11M68 71H53V76H12M178 36H193V30H233M178 67H200V75H234"/>
+        <text x="12" y="19">H01</text><text x="13" y="70">H02</text>
+        <text x="211" y="25">H03</text><text x="211" y="69">H04</text>
+        <path stroke="#aac0b9" d="M10 97H235M15 129H231"/>
+        <path stroke="#23655d" fill="#fff" d="M23 105H79V129H23Z"/>
+        <path stroke="#916854" stroke-dasharray="4 2" fill="#fff" d="M103 105H145V129H103Z"/>
+        <path stroke="#3f518c" stroke-dasharray="2 2" fill="#fff" d="M173 106H213V118H173Z"/>
+      </svg>
+      <strong><small>G39</small> Wet works ↗</strong>
+      <span>Change a floor area or wall height. Check measured elevations and export one A3 takeoff.</span>
+    </a>
+    <a href="facade_stair_lab.html">
+      <svg viewBox="0 0 246 144" aria-hidden="true">
+        <path d="M18 125H40V114H58V103H76V92H94V81H112V70H156M40 114V87L129 33H157M112 70V44"/>
+        <path stroke-dasharray="3 3" d="M40 114L112 70"/>
+        <path fill="#cbd7d4" d="M16 17H93V24H77V33H62V24H16Z"/>
+        <path stroke="#166956" stroke-width="1.6" d="M70 33V96M64 33H76M64 96H76"/>
+        <text x="82" y="51">H</text>
+        <path stroke="#afbfba" d="M168 14V129"/>
+        <path d="M200 15V126" stroke-dasharray="3 3"/>
+        <path stroke="#415e9e" stroke-width="2" d="M200 15C227 47 227 93 200 126"/>
+        <path d="M178 45H196L190 41M178 70H196L190 66M178 95H196L190 91"/>
+      </svg>
+      <strong><small>G40</small> Stairs &amp; façades ↗</strong>
+      <span>Probe headroom under a beam, inspect a glass guard and test mullion deflection.</span>
+    </a>
+    <a href="cctv_poe_lab.html">
+      <svg viewBox="0 0 246 144" aria-hidden="true">
+        <path fill="white" d="M27 16H219V128H27Z"/>
+        <path fill="#c1dcd5" stroke="#216c58" d="M40 116L27 22L141 16H219V77L157 116Z"/>
+        <path fill="#7099cd52" stroke="#375489" d="M205 28L74 16L27 29V128H163Z"/>
+        <path fill="#fff" stroke-width="2" d="M168 128V86H219V128Z"/>
+        <path stroke-dasharray="4 3" d="M40 116L205 28"/>
+        <circle cx="40" cy="116" r="7" fill="#115741"/><circle cx="205" cy="28" r="7" fill="#284a7a"/>
+        <circle cx="122" cy="71" r="22" stroke-dasharray="3 3" fill="#f4f5f7"/>
+        <path d="M122 71L132 56M122 71L104 71M122 71L132 86" stroke-width="4"/>
+      </svg>
+      <strong><small>G41</small> Camera sightlines ↗</strong>
+      <span>Drag a camera, test two-way visibility and keep private rooms outside the view.</span>
+    </a>
+    <a href="entrance_gate_lab.html">
+      <svg viewBox="0 0 246 144" aria-hidden="true">
+        <path fill="#e5ddca" d="M10 113H65L164 77H235V121H10Z"/>
+        <g transform="translate(119 80) rotate(-18)">
+          <path fill="#c8d9db" d="M-76 1V-19L-50 -23L-21 -42H19L49 -20L75 -14V1Z"/>
+          <path fill="#fff" d="M-44 -22L-19 -37H-7V-22ZM0 -37H17L39 -22H0Z"/>
+          <circle cx="-45" cy="1" r="11" fill="#273838"/><circle cx="45" cy="1" r="11" fill="#273838"/>
+          <circle cx="-45" cy="1" r="5" fill="#fff"/><circle cx="45" cy="1" r="5" fill="#fff"/>
+          <path stroke="#ba361c" stroke-width="2" d="M-30 1H30"/>
+        </g>
+        <path stroke="#ba361c" d="M77 120V134M164 83V134M77 129H164"/>
+      </svg>
+      <strong><small>G42</small> Gate &amp; driveway ↗</strong>
+      <span>Compare the gate order with finished piers, then trace a vehicle across the apron.</span>
+    </a>
+  </div>
 
   <div class="craft-header" id="construction">
     <h2>Construction checks · G35–G38</h2>
@@ -223,7 +293,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
       <span>Inspect the plan, isometric, elevation and section, then print all four on one A3 page.</span>
     </a>
   </div>
-  <div class="craft-header"><h2>More browser labs</h2><a href="#gate">All 38 checks ↓</a></div>
+  <div class="craft-header"><h2>More browser labs</h2><a href="#gate">All 42 checks ↓</a></div>
   <div class="cta">
     <a class="btn sig" href="maquette_lab.html">Build a maquette · G33 &rarr;</a>
     <a class="btn sig" href="kitchen_qa_lab.html">Check kitchen joinery · G34 &rarr;</a>
@@ -236,8 +306,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     <a class="btn" href="#showcase">Watch 40s Flagship Film &darr;</a>
     <a class="btn" href="https://github.com/JakeBilu/archlux">☆ Star on GitHub</a>
   </div>
-  <p class="cap">Eleven browser labs and a print viewer. All scripts, fonts and assets load locally.</p>
-  <p class="cap" lang="zh">免安装零 CDN 十一个浏览器实验室 · 湿区排水与排砖 · 衣柜五金 · 灯槽视线 · 四视图施工图 · 建筑模型分块打印 · 厨房制作检查 · 烘焙光照漫游 · 单图转 PBR · 交互式 LightMix · 机电符号 · 欧式护墙板与 48V 磁吸轨道 · 建筑运镜与微动态 · 38 道代码门禁</p>
+  <p class="cap">Fifteen browser labs and a print viewer. All scripts, fonts and assets load locally.</p>
+  <p class="cap" lang="zh">免安装零 CDN 十五个浏览器实验室 · 泥作工程量 · 楼梯净高 · 摄像机隐私 · 大门车道 · 湿区排水与排砖 · 衣柜五金 · 灯槽视线 · 四视图施工图 · 建筑模型分块打印 · 厨房制作检查 · 烘焙光照漫游 · 单图转 PBR · 交互式 LightMix · 机电符号 · 欧式护墙板与 48V 磁吸轨道 · 建筑运镜与微动态 · 42 道代码门禁</p>
 
   <div class="hook-grid" role="group" aria-label="Live zero-CDN interactive browser demos">
     <div class="hook-card">
@@ -401,6 +471,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     </g>
   </svg>
   <div class="grid2">
+    <div class="mod"><h3>archlux.wetworks_takeoff_svg <span class="new">v1.1.0</span></h3><p>Place measured quantities outside a plan, pair each wall with its elevation and verify the SVG. <a href="wetworks_lab.html">Measure wet works</a>.</p></div>
+    <div class="mod"><h3>archlux.facade_stair_ubbl_qa <span class="new">v1.1.0</span></h3><p>Check stair headroom, laminated guards, sliding members and weather sills. <a href="facade_stair_lab.html">Inspect the section</a>.</p></div>
+    <div class="mod"><h3>archlux.cctv_poe_layout <span class="new">v1.1.0</span></h3><p>Test mutual visibility, doorway faces, private rooms and recorder cooling. <a href="cctv_poe_lab.html">Place cameras</a>.</p></div>
+    <div class="mod"><h3>archlux.entrance_gate_qa <span class="new">v1.1.0</span></h3><p>Check pier finishes, folding gate reach, the apron profile and security door swing. <a href="entrance_gate_lab.html">Cross the driveway</a>.</p></div>
     <div class="mod"><h3>archlux.wet_area_qa <span class="new">v1.0.0</span></h3><p>Check the slope of each screed face and valley, flood volume, membrane upturns, seats and tile cuts. <a href="wet_area_lab.html">Explore the wet area</a>.</p></div>
     <div class="mod"><h3>archlux.wardrobe_joinery_qa <span class="new">v1.0.0</span></h3><p>Check flat HPL pieces and bends, then trace the arms, rail and garments through their full travel. <a href="wardrobe_lab.html">Test the lift</a>.</p></div>
     <div class="mod"><h3>archlux.ceiling_cove_qa <span class="new">v1.0.0</span></h3><p>Check direct views of the LED and the upper wash along with plenum depth, hatch, tracks and pelmet. <a href="ceiling_cove_lab.html">Trace sightlines</a>.</p></div>
@@ -437,12 +511,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     <div class="mod"><h3>archlux.lightmix_lab <span class="new">v0.9.1</span></h3><p>Zero-CDN single-file interactive browser LightMix &amp; Post-Stack Lab exporter (<code>archlux lightmix-lab</code> &rarr; <a href="lightmix_lab.html">lightmix_lab.html</a>, 0&nbsp;fps idle sleep, 5 linear LightGroups + C2 Day&rarr;Evening temporal scrubber + Kelvin tint + AO/Cryptomatte/Reflect/Trans/Depth + live <code>G5/G6/G12</code> HUD + JSON recipe export).</p></div>
     <div class="mod"><h3>archlux.vfb</h3><p>ACES 2.0 darkroom: soft highlight shoulder, log-domain shadow-detail lift, optical halation, trilinear .cube LUTs, tilt-shift 0.4&nbsp;px radial CA, shadow-guarded vignette and 35mm optical grain.</p></div>
     <div class="mod"><h3>archlux.evolver</h3><p>Four-axis, resolution-normalised perceptual judge and gate-aware closed-loop optimiser (<code>evolve_studio_multilayer_exr</code>): accepts an improvement only when every gate stays green.</p></div>
-    <div class="mod"><h3>archlux.lint_gate</h3><p>Thirty-eight deterministic code gates (<code>G1–G38</code>) covering shop drawings, interior construction, model printing, temporal LightMix coherence, camera paths, micro-motion, loudness, floorplan geometry, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops &amp; 48V tracks, single-swatch PBR, pre-render Blender scenes, multi-layer Studio EXRs, post-render optical outputs, pre-exposure CMOS realism, UV2 lightmaps and object exports. Any violation exits 1.</p></div>
+    <div class="mod"><h3>archlux.lint_gate</h3><p>Forty-two deterministic code gates (<code>G1–G42</code>) covering site and entrance details, takeoffs, privacy, shop drawings, interior construction, model printing, temporal LightMix coherence, camera paths, micro-motion, loudness, floorplan geometry, 5-layer MEP, perpendicular electrical symbols, European wainscoting trim, 2-way lighting loops &amp; 48V tracks, single-swatch PBR, pre-render Blender scenes, multi-layer Studio EXRs, post-render optical outputs, pre-exposure CMOS realism, UV2 lightmaps and object exports. Any violation exits 1.</p></div>
   </div>
 </div></section>
 
 <section id="gate"><div class="wrap">
-  <h2><span>05</span> Code-Gate &gt; prose (G1–G38)</h2>
+  <h2><span>05</span> Code-Gate &gt; prose (G1–G42)</h2>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Gate reference">
   <table>
     <thead><tr><th>Gate</th><th>Rule</th><th>Phase</th></tr></thead>
@@ -485,15 +559,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
       <tr><td>G36</td><td>Fit each HPL piece, check radii, lift travel, handles, drawer tops and dressing clearance.</td><td class="ph">wardrobe</td></tr>
       <tr><td>G37</td><td>Trace bare LED and wash rays. Check mechanical and electrical clearances above the ceiling.</td><td class="ph">ceiling</td></tr>
       <tr><td>G38</td><td>Require four shop views on one A3 sheet, with no overlapping labels or crossing leaders.</td><td class="ph">shop sheet</td></tr>
+      <tr><td>G39</td><td>Issue horizontal quantities in the exterior margin with a paired elevation per wall, measured infill heights, sill levels and explicit counter scope.</td><td class="ph">wet works</td></tr>
+      <tr><td>G40</td><td>Check project stair dimensions, headroom, glass barriers, wind bow and sill drainage. Review model by-law differences separately.</td><td class="ph">façade / stair</td></tr>
+      <tr><td>G41</td><td>Verify mutual camera visibility, doorway faces, private zones, fans, infrared, recorder cooling and PoE load.</td><td class="ph">camera layout</td></tr>
+      <tr><td>G42</td><td>Check finished pier width, parked-car clearance, approach and breakover, door mass, moment and swept envelope.</td><td class="ph">entrance</td></tr>
     </tbody>
   </table></div>
-  <p class="cap"><a href="https://github.com/JakeBilu/archlux/blob/main/docs/craft-suite.md">Construction measurements and scope</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md">Fabrication guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/studio-benchmark.md">Multi-scene studio benchmark &amp; G21 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md">Export manifest and UV2 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/vggt-monocular-drift.md">VGGT-1B field note on 20% median unanchored drift</a></p>
+  <p class="cap"><a href="https://github.com/JakeBilu/archlux/blob/main/docs/landed-site.md">Site measurements and limitations</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/craft-suite.md">Construction measurements and scope</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md">Fabrication guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/studio-benchmark.md">Multi-scene studio benchmark &amp; G21 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/export-guards.md">Export manifest and UV2 guide</a> · <a href="https://github.com/JakeBilu/archlux/blob/main/docs/vggt-monocular-drift.md">VGGT-1B field note on 20% median unanchored drift</a></p>
 </div></section>
 
 <section id="start"><div class="wrap">
   <h2><span>06</span> Quick start</h2>
-<pre tabindex="0" role="region" aria-label="Quick start commands"><span class="c"># install + run full unit &amp; G1–G38 gate suite</span>
+<pre tabindex="0" role="region" aria-label="Quick start commands"><span class="c"># install + run full unit &amp; G1–G42 gate suite</span>
 pip install -e ".[dev]" &amp;&amp; pytest -W error
+
+<span class="c"># v1.1.0 landed site checks and wet-works takeoff (G39–G42)</span>
+archlux wetworks --input docs/examples/wetworks.json --out-svg out/works.svg --out-html out/works.html
+archlux wetworks --check out/works.svg
+archlux facade-stair-qa --input docs/examples/facade-stair.json --json
+archlux cctv-poe --input docs/examples/cctv-poe.json --json
+archlux entrance-gate-qa --input docs/examples/entrance-gate.json --json
+archlux benchmark-studio --with-landed-suite
 
 <span class="c"># v1.0.0 construction checks and a single-page sheet (G35–G38)</span>
 archlux wet-area-qa --input docs/examples/wet-area.json --out-checklist out/ponding.json
@@ -555,7 +641,7 @@ archlux studio-evolve --exr scene_layers.exr --out-png champion.png --report stu
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>MIT License · 100&nbsp;% clean-room · no trademarks, no client data, no private studio pricing in the repository.</span><span>ArchLux v1.0.0</span></div></footer>
+<footer><div class="wrap"><span>MIT License · 100&nbsp;% clean-room · no trademarks, no client data, no private studio pricing in the repository.</span><span>ArchLux v1.1.0</span></div></footer>
 
 <script>
 const SCENES=[{"title": "Milanese master suite", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.6.1 · Studio Stack", "stats": [["Score", "69.8 → 93.7", "of 100, four-axis judge"], ["Gates G1–G20", "PASS", "before: fail G5 G9 G12"], ["Texture pore", "75.4 → 77.5", "1 px weave & open-pore wood"], ["Black crush", "2.61% → 0.56%", "albedo-aware G12: 0.47%"]], "caption": "Cracked-open floor-to-ceiling terrace door with Cloth-Physics breeze-billowing sheer voile & puddled Belgian linen drape, 513k-vert sculpted upholstered bed, sunlit cashmere bench throw (Sheen 0.86), 122k-vert cognac leather lounge chair, Italian tapered travertine-terracotta urn planter with dark soil & river pebbles, and micro-chamfered walnut/micro-cement walls. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}, {"title": "Roman travertine living loft", "before_label": "Vanilla Cycles · clamped · AgX", "after_label": "ArchLux v0.6.1 · Studio Stack", "stats": [["Score", "82.6 → 96.5", "of 100, four-axis judge"], ["Gates G1–G20", "PASS", "before: fail G5 G7 G9 G12"], ["Texture pore", "75.4 → 87.6", "1 px weave & open-pore wood"], ["Black crush", "1.89% → 0.85%", "albedo-aware G12: 0.75%"]], "caption": "Large-format micro-chamfered Roman travertine slabs with 8mm shadow reveals, recessed walnut float-framed wabi-sabi lime-plaster bas-relief, cracked-open East terrace door with Cloth-Physics billowing sheer voile, 178k-vert modular velvet sofa, sunlit cashmere throw on 122k-vert cognac chair, Italian tapered travertine-terracotta urn planter with river pebbles, and hotel-folded Belgian linen napkins with brushed-brass rings. 100% real high-poly royalty-free models & CC0 Poly Haven textures (G14 enforced). Same geometry, same camera, same L4 GPU session."}];

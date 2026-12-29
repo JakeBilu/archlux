@@ -1,13 +1,13 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.0.0)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.1.0)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 38 hard code gates
-(``G1–G38``):
+interactive delivery through composable modules and 42 hard code gates
+(``G1–G42``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
@@ -57,10 +57,23 @@ interactive delivery through composable modules and 38 hard code gates
 29.  ``archlux.wardrobe_joinery_qa`` — HPL layout and continuous lift sweep (G36).
 30.  ``archlux.ceiling_cove_qa`` — Sightlines, plenum and recessed track fit (G37).
 31.  ``archlux.subcon_fourview_svg`` — Four-view shop drawings and annotation checks (G38).
+32.  ``archlux.wetworks_takeoff_svg`` — Margin callouts and paired elevations (G39).
+33.  ``archlux.facade_stair_ubbl_qa`` — Stairs, glass barriers and wind deflection (G40).
+34.  ``archlux.cctv_poe_layout`` — Camera visibility, privacy and PoE coordination (G41).
+35.  ``archlux.entrance_gate_qa`` — Gates, aprons, vehicle clearance and entrance doors (G42).
 """
 
 from __future__ import annotations
 
+__version__ = "1.1.0"
+
+from .wetworks_takeoff_svg import (
+    audit_wetworks_svg, audit_wetworks_takeoff, compile_wetworks_takeoff,
+    demo_wetworks_spec, render_wetworks_html, render_wetworks_svg,
+)
+from .facade_stair_ubbl_qa import audit_facade_stair, demo_facade_stair_spec, mullion_deflection
+from .cctv_poe_layout import audit_cctv_poe, demo_cctv_poe_spec
+from .entrance_gate_qa import audit_entrance_gate, demo_entrance_gate_spec, vehicle_clearance
 from .kitchen_joinery_qa import audit_kitchen_joinery, demo_kitchen_spec
 from .ceiling_cove_qa import audit_ceiling_cove, demo_ceiling_cove_spec
 from .wardrobe_joinery_qa import audit_wardrobe_joinery, demo_wardrobe_spec
@@ -72,6 +85,7 @@ from .subcon_fourview_svg import (
 from .lint_gate import (
     lint_kitchen_joinery_qa, lint_maquette_printability, lint_wet_area_qa,
     lint_wardrobe_joinery_qa, lint_ceiling_cove_qa, lint_shop_sheet,
+    lint_wetworks_takeoff, lint_facade_stair_ubbl_qa, lint_cctv_poe_layout, lint_entrance_gate_qa,
 )
 from .maquette_stl import (
     PRINTER_PROFILES,
@@ -82,9 +96,30 @@ from .maquette_stl import (
     verify_watertight_stl,
 )
 
-__version__ = "1.0.0"
 __all__ = [
     "__version__",
+    "wetworks_takeoff_svg",
+    "audit_wetworks_svg",
+    "audit_wetworks_takeoff",
+    "compile_wetworks_takeoff",
+    "demo_wetworks_spec",
+    "render_wetworks_html",
+    "render_wetworks_svg",
+    "lint_wetworks_takeoff",
+    "facade_stair_ubbl_qa",
+    "audit_facade_stair",
+    "demo_facade_stair_spec",
+    "mullion_deflection",
+    "lint_facade_stair_ubbl_qa",
+    "cctv_poe_layout",
+    "audit_cctv_poe",
+    "demo_cctv_poe_spec",
+    "lint_cctv_poe_layout",
+    "entrance_gate_qa",
+    "audit_entrance_gate",
+    "demo_entrance_gate_spec",
+    "vehicle_clearance",
+    "lint_entrance_gate_qa",
     "wet_area_qa",
     "audit_wet_area",
     "demo_wet_area_spec",

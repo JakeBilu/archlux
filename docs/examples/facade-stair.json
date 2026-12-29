@@ -1,0 +1,82 @@
+{
+  "stair": {
+    "flights": [
+      {
+        "risers_mm": [
+          170,
+          170,
+          170,
+          170,
+          170,
+          170,
+          170,
+          170,
+          170,
+          170,
+          170,
+          170
+        ],
+        "goings_mm": [
+          280,
+          280,
+          280,
+          280,
+          280,
+          280,
+          280,
+          280,
+          280,
+          280,
+          280
+        ],
+        "landing_mm": 1800
+      }
+    ],
+    "handrail_mm": 900,
+    "ceiling_mm": 4650,
+    "soffits": [
+      {
+        "kind": "slab",
+        "start_mm": 0,
+        "end_mm": 1300,
+        "z_start_mm": 3200,
+        "z_end_mm": 3200
+      },
+      {
+        "kind": "beam",
+        "start_mm": 1300,
+        "end_mm": 1540,
+        "z_start_mm": 3300,
+        "z_end_mm": 3300
+      }
+    ]
+  },
+  "barrier": {
+    "location": "balcony",
+    "fall_mm": 3100,
+    "height_mm": 1100,
+    "gaps_mm": [
+      75,
+      85,
+      40
+    ],
+    "glass": "tempered_laminated",
+    "interlayer": "SGP",
+    "thickness_mm": 13.52
+  },
+  "door": {
+    "profile": "heavy_exterior",
+    "exposed": true,
+    "laminated": true,
+    "span_mm": 2600,
+    "tributary_width_mm": 1200,
+    "pressure_kpa": 1,
+    "ix_mm4": 1450000,
+    "weather_sealed": true,
+    "rebated_sill": true,
+    "weep_open": true,
+    "water_bar_mm": 45,
+    "drain_invert_mm": 10,
+    "required_head_mm": 25
+  }
+}

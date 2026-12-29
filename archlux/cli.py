@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v1.0.0."""
+"""Command-line interface for ArchLux v1.1.0."""
 
 from __future__ import annotations
 
@@ -12,6 +12,9 @@ from archlux import (
     PRINTER_PROFILES, __version__, audit_shop_sheet, compile_maquette_stl, compile_shop_sheet, demo_ceiling_cove_spec,
     demo_kitchen_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
     lint_ceiling_cove_qa, lint_wardrobe_joinery_qa, lint_wet_area_qa,
+    demo_cctv_poe_spec, demo_entrance_gate_spec, demo_facade_stair_spec, demo_wetworks_spec,
+    lint_cctv_poe_layout, lint_entrance_gate_qa, lint_facade_stair_ubbl_qa, lint_wetworks_takeoff,
+    audit_wetworks_svg, compile_wetworks_takeoff, render_wetworks_html,
 )
 from archlux.subcon_fourview_svg import KINDS
 from archlux.cad_bq import (
@@ -136,6 +139,14 @@ def build_parser() -> argparse.ArgumentParser:
          lint_wardrobe_joinery_qa, demo_wardrobe_spec),
         ("ceiling-cove-qa", "Trace cove sightlines and check plenum and track depth (G37)",
          lint_ceiling_cove_qa, demo_ceiling_cove_spec),
+        ("wetworks", "Check takeoff quantities and compile a paired elevation sheet (G39)",
+         lint_wetworks_takeoff, demo_wetworks_spec),
+        ("facade-stair-qa", "Check stair pitch, guards and exposed mullion deflection (G40)",
+         lint_facade_stair_ubbl_qa, demo_facade_stair_spec),
+        ("cctv-poe", "Trace camera visibility, privacy and recorder requirements (G41)",
+         lint_cctv_poe_layout, demo_cctv_poe_spec),
+        ("entrance-gate-qa", "Check pier finishes, folding gate, driveway and door swing (G42)",
+         lint_entrance_gate_qa, demo_entrance_gate_spec),
     ):
         command = sub.add_parser(name, help=title)
         command.set_defaults(craft_gate=evaluate, demo_spec=demo)
@@ -144,6 +155,10 @@ def build_parser() -> argparse.ArgumentParser:
         source.add_argument("--demo", action="store_true", help="Run a synthetic example")
         command.add_argument("--json", action="store_true", help="Print all measurements and findings")
         command.add_argument("--out-json", type=Path, help="Write the full report")
+        if name == "wetworks":
+            source.add_argument("--check", type=Path, help="Audit a compiled G39 SVG")
+            command.add_argument("--out-svg", "--out", type=Path, help="Save a verified wet-works sheet")
+            command.add_argument("--out-html", type=Path, help="Save a standalone A3 viewer")
         if name == "wet-area-qa":
             command.add_argument("--out-checklist", type=Path, help="Save a blank ponding-test record as JSON")
 
@@ -278,6 +293,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--height", type=int, default=144, help="Synthetic benchmark height in pixels (default 144)")
     p_bench.add_argument("--no-ablation", action="store_true", help="Skip per-stage 6-pass ablation telemetry for faster runs")
     p_bench.add_argument("--with-optics", action="store_true", help="Also run pre-exposure camera optics (archlux.optics) & Gate G22 per scene")
+    p_bench.add_argument("--with-landed-suite", action="store_true", help="Include G39–G42 site checks")
     p_bench.add_argument("--with-craft-suite", action="store_true", help="Include G35–G38 construction checks")
     p_bench.add_argument("--with-sequence-coherence", action="store_true", help="Also run temporal LightMix timeline & cross-room CIE u'v' sequence coherence (Gate G32)")
     p_bench.add_argument("--out-json", default=None, help="Optional output JSON benchmark report path")
@@ -471,9 +487,25 @@ def _craft_command(args) -> int:
                     spec = demo_shop_sheet_spec(args.preset or "cabinet")
                 payload = compile_shop_sheet(spec, args.out_svg, out_html=args.out_html)
             payload["checks_run"] = [G38_FOURVIEW_SHOP_SHEET]
+        elif args.command == "wetworks" and args.check:
+            from archlux.lint_gate import G39_WETWORKS_TAKEOFF
+
+            if args.out_svg or args.out_html:
+                raise ValueError("Use --check by itself to audit an existing sheet")
+            payload = audit_wetworks_svg(args.check.read_text(encoding="utf-8"))
+            payload["checks_run"] = [G39_WETWORKS_TAKEOFF]
         else:
-            report = args.craft_gate(args.demo_spec() if spec is None else spec, strict=False)
+            if spec is None:
+                spec = args.demo_spec()
+            report = args.craft_gate(spec, strict=False)
             payload = {**report.summary, "checks_run": report.checks_run}
+            if args.command == "wetworks" and report.passed:
+                if args.out_svg:
+                    compile_wetworks_takeoff(spec, args.out_svg, out_html=args.out_html)
+                elif args.out_html:
+                    html = render_wetworks_html(spec)
+                    args.out_html.parent.mkdir(parents=True, exist_ok=True)
+                    args.out_html.write_text(html + "\n", encoding="utf-8")
             if getattr(args, "out_checklist", None) and "checklist" in payload:
                 save(args.out_checklist, {**payload["checklist"], "status": payload["status"],
                                           "blocking_checks": [v["code"] for v in payload["violations"]]})
@@ -841,6 +873,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             with_optics=bool(args.with_optics),
             with_sequence_coherence=bool(args.with_sequence_coherence),
             with_craft_suite=args.with_craft_suite,
+            with_landed_suite=args.with_landed_suite,
             out_dir=args.out_dir,
         )
         if args.out_json:

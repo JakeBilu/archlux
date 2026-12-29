@@ -1,16 +1,16 @@
 ---
 name: archlux
-description: Plan and verify architectural layouts, print keyed MSLA or FDM scale models, check kitchens, wet-area drainage, HPL wardrobes and ceiling coves, compile four-view shop sheets, and prepare Blender renders, film, CAD, MEP and offline VR. Use for floorplan reconstruction from video or point clouds, calibrated architectural details, fabrication review, Malaysian room screening, single-swatch PBR, lighting, camera and audio checks, AutoCAD DXF and quantities, editorial prompts or interactive browser delivery.
+description: Plan and verify architectural layouts, print keyed MSLA or FDM scale models, check kitchens, wet-area drainage, HPL wardrobes and ceiling coves, measure wet works, check stairs, glazing, cameras, gates and driveway clearances, compile four-view shop sheets, and prepare Blender renders, film, CAD, MEP and offline VR. Use for floorplan reconstruction from video or point clouds, calibrated architectural details, fabrication review, Malaysian room screening, single-swatch PBR, lighting, camera and audio checks, AutoCAD DXF and quantities, editorial prompts or interactive browser delivery.
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v1.0.0 — Architectural Design, Interior Construction, Shop Drawings, Visualisation, CAD and MEP
+# ArchLux v1.1.0 — Architectural Design, Interior Construction, Shop Drawings, Visualisation, CAD and MEP
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G38`) to the following deliverables.
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G42`) to the following deliverables.
 
 1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
 2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
@@ -27,12 +27,16 @@ ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit th
 13. **Flat sheet divisions, bend radii and continuous wardrobe lift contacts** (`G36`)
 14. **Cove visibility, wash, plenum and recessed track checks** (`G37`)
 15. **A dimensioned four-view A3 SVG with an annotation audit** (`G38`)
+16. **Wet-works quantities with exterior callouts and paired elevations** (`G39`)
+17. **Continuous stair headroom, glass guard and exposed mullion checks** (`G40`)
+18. **Paired camera visibility, privacy and PoE equipment review** (`G41`)
+19. **Finished gate, driveway and entrance leaf checks** (`G42`)
 
 ---
 
 ## End-to-End Autonomous Execution Workflow
 
-Follow these phases in strict order. **Never bypass a failing `G1–G38` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
+Follow these phases in strict order. **Never bypass a failing `G1–G42` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
 
 ### Phase 0 (Optional) — Reconstruct Site Floorplan from Walkthrough Video or `.ply` (`video-to-layout`)
 When starting from a real-world site walkthrough `.mp4` or Z-up `.ply` point cloud plus handheld laser measurements:
@@ -89,6 +93,21 @@ archlux cad-bq --plan my_plan.json \
 ```
 
 Use `archlux export-junctions-dxf --out out/details.dxf` for standard sections and matching SVG. Run `lint_architectural_junction_detailing(scene)` and `lint_wet_area_drop_and_plinth(scene)` on the project assemblies. Check actual skirting height and depth before sizing a cabinet notch. Paths use metres and section dimensions use millimetres.
+
+### Landed site coordination and takeoff (`G39–G42`)
+
+Use the relevant measurement object in `docs/examples/` or export one from `docs/wetworks_lab.html`, `docs/facade_stair_lab.html`, `docs/cctv_poe_lab.html` or `docs/entrance_gate_lab.html`. Keep private measurements outside the public repository. Pass only numeric dimensions and approved trade fields into wet-works sheets.
+
+```sh
+archlux wetworks --input docs/examples/wetworks.json --out-svg out/site.svg --out-html out/site.html
+archlux wetworks --check out/site.svg --json
+archlux facade-stair-qa --input docs/examples/facade-stair.json --out-json out/stair.json
+archlux cctv-poe --input docs/examples/cctv-poe.json --out-json out/coverage.json
+archlux entrance-gate-qa --input docs/examples/entrance-gate.json --out-json out/entrance.json
+archlux benchmark-studio --with-landed-suite --out-md out/landed.md
+```
+
+For masonry and infill, verify the paired elevation, surveyed height and sill level. State counter tiling workmanship and tile supply separately. Check the stair’s tightest point and any Malaysian model by-law differences against the applicable state gazette. Test both directions of camera coverage and exclude private spaces before considering the score. Use finished pier faces and actual vehicle and hardware data. Confirm ratings, wind design, detailing, control safety and site conditions with the responsible professionals. See `docs/landed-site.md`.
 
 ### Interior construction and fabrication review (`G35–G38`)
 
@@ -178,7 +197,7 @@ Run `archlux maquette --input docs/examples/maquette.json --out-dir out/model --
 
 Run `archlux kitchen-qa --input docs/examples/kitchen.json --json` or use measurements exported from the [kitchen lab](https://jakebilu.github.io/archlux/kitchen_qa_lab.html). Respect `HOLD_TEMPLATE_REQUIRED` until the exact model, cutout dimensions and corner radius are confirmed. Check hardware and appliance instructions and applicable rules with the fabricator. See the [measurement guide](https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md).
 
-## Deterministic Code-Gate Reference (`G1–G38`)
+## Deterministic Code-Gate Reference (`G1–G42`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -208,6 +227,10 @@ Run `archlux kitchen-qa --input docs/examples/kitchen.json --json` or use measur
 | `G36` | Wardrobe (`wardrobe-qa`) | Check stock and bends, lift sweep, top-hung doors, rear service space, notches and aisle. |
 | `G37` | Ceiling (`ceiling-cove-qa`) | Trace sightlines, check wash clearance, drain fall, access hatch, track and pelmet. |
 | `G38` | Shop sheet (`shop-sheet`) | Check four views, annotation bounds and all label and leader intersections in the SVG. |
+| `G39` | Wet works (`wetworks`) | Require exterior callouts, paired wall elevations, counter scope and verified SVG content. |
+| `G40` | Stairs and façades (`facade-stair-qa`) | Check the developed pitch, laminated guards, mullion deflection and weather sill. |
+| `G41` | Camera layout (`cctv-poe`) | Check optical interlock, doorway faces, animal and private zones, glass, fans, cooling and power. |
+| `G42` | Entrance (`entrance-gate-qa`) | Check finished opening, gate reach, apron clearance, leaf gravity moment and swing. |
 
 ## Hard Agent Guardrails
 - **Zero External CDN in Browser Labs**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.

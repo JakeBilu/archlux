@@ -1,0 +1,197 @@
+{
+  "room_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      7200,
+      0
+    ],
+    [
+      7200,
+      5600
+    ],
+    [
+      0,
+      5600
+    ]
+  ],
+  "ceiling_mm": 3200,
+  "clip_probe_mm": 1000,
+  "face_mm": 1600,
+  "max_face_angle_deg": 50,
+  "cameras": [
+    {
+      "x_mm": 300,
+      "y_mm": 300,
+      "z_mm": 2350,
+      "mount": "wall",
+      "lens_mm": 2.8,
+      "yaw_deg": 38,
+      "pitch_deg": 30,
+      "range_mm": 11000,
+      "ir": true,
+      "white_strobe": false,
+      "poe_w": 12
+    },
+    {
+      "x_mm": 6900,
+      "y_mm": 5300,
+      "z_mm": 2350,
+      "mount": "wall",
+      "lens_mm": 2.8,
+      "yaw_deg": 218,
+      "pitch_deg": 30,
+      "range_mm": 11000,
+      "ir": true,
+      "white_strobe": false,
+      "poe_w": 12
+    }
+  ],
+  "pairs": [
+    [
+      0,
+      1
+    ]
+  ],
+  "occluders": [
+    {
+      "polygon_mm": [
+        [
+          5500,
+          0
+        ],
+        [
+          5650,
+          0
+        ],
+        [
+          5650,
+          1400
+        ],
+        [
+          7200,
+          1400
+        ],
+        [
+          7200,
+          1550
+        ],
+        [
+          5500,
+          1550
+        ]
+      ],
+      "base_mm": 0,
+      "top_mm": 3200
+    }
+  ],
+  "zones": [
+    {
+      "kind": "bathroom",
+      "polygon_mm": [
+        [
+          5750,
+          150
+        ],
+        [
+          7050,
+          150
+        ],
+        [
+          7050,
+          1250
+        ],
+        [
+          5750,
+          1250
+        ]
+      ],
+      "base_mm": 0,
+      "top_mm": 2100
+    },
+    {
+      "kind": "pet",
+      "polygon_mm": [
+        [
+          2600,
+          1900
+        ],
+        [
+          4300,
+          1900
+        ],
+        [
+          4300,
+          3100
+        ],
+        [
+          2600,
+          3100
+        ]
+      ],
+      "base_mm": 0,
+      "top_mm": 1300
+    }
+  ],
+  "glass": [
+    {
+      "segment_mm": [
+        [
+          5800,
+          800
+        ],
+        [
+          6900,
+          800
+        ]
+      ],
+      "base_mm": 0,
+      "top_mm": 2600
+    }
+  ],
+  "fans": [
+    {
+      "x_mm": 3600,
+      "y_mm": 2800,
+      "z_mm": 2850,
+      "radius_mm": 720
+    }
+  ],
+  "doorways": [
+    {
+      "segment_mm": [
+        [
+          2900,
+          0
+        ],
+        [
+          4000,
+          0
+        ]
+      ],
+      "inward_deg": 90
+    }
+  ],
+  "nvr": {
+    "location": "utility",
+    "enclosure_mm": [
+      600,
+      500,
+      500
+    ],
+    "recorder_mm": [
+      380,
+      300,
+      60
+    ],
+    "min_free_l": 35,
+    "ventilated": true,
+    "heat_w": 70,
+    "airflow_m3_h": 32,
+    "temperature_rise_c": 10,
+    "poe_ports": 4,
+    "poe_budget_w": 60
+  }
+}

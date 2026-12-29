@@ -46,3 +46,9 @@ archlux benchmark-studio --exr-dir /path/to/studio_exrs --out-md out/real_bench.
 ## Construction benchmark (`G35–G38`)
 
 Add `--with-craft-suite` to `archlux benchmark-studio` to run the [four construction fixtures](craft-suite.md) once alongside all scenes. The Markdown summary includes each gate, its result and its finding count. The JSON `craft_suite.checks` object keeps each full measurement report. A failing fixture changes `aggregate.all_passed` and the command exit status. To exercise a measured fixture in Python, pass `craft_specs={"wardrobe": measurements}` to `run_multi_scene_benchmark` or call `run_craft_suite_benchmark` directly.
+
+## Landed site benchmark (`G39–G42`)
+
+Run `archlux benchmark-studio --with-landed-suite --out-json out/site.json --out-md out/site.md` to include four [site checks](landed-site.md). The `landed_suite.checks` field contains the full reports, and `aggregate.g39_g42_passed` counts passing fixtures. A failed site gate changes the combined verdict and exit status. The independent `--with-craft-suite` switch still covers G35–G38. Enable both switches to run all eight.
+
+In Python, use `run_landed_site_benchmark()` from `archlux.studio_benchmark`. Pass a dictionary keyed by `wetworks`, `facade_stair`, `cctv_poe` or `entrance_gate` to replace selected synthetic fixtures. The same overrides are available through `run_multi_scene_benchmark(landed_specs=measurements)`.

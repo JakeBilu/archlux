@@ -534,5 +534,5 @@ def test_forest_lawn_geometry_nodes_builder_in_blender(blender_v070_bundle: dict
     assert res["cow"]["blade_width_mm"] == 7.5
 
 
-def test_version_is_100() -> None:
-    assert __version__ == "1.0.0"
+def test_version_is_110() -> None:
+    assert __version__ == "1.1.0"

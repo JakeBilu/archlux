@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PoE coverage, blind spots and protected rooms. Inspect dimensioned sections and export measurements for ArchLux G41 entirely offline.">
+<title>Camera sightlines · G41 | ArchLux v1.1.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#066853; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:2.8rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.1.0</span><a href="wetworks_lab.html">Wet works</a> <a href="facade_stair_lab.html">Stairs</a> <a href="entrance_gate_lab.html">Entrances</a> <a href="shop_sheet.html">Shop sheet</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G41 / Construction checks</p><h1 tabindex="-1" id="title">Camera sightlines</h1><p class="sub">PoE coverage, blind spots and protected rooms</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G41</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Visibility and privacy plan</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Visibility and privacy plan" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G41 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "room_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      7200,
+      0
+    ],
+    [
+      7200,
+      5600
+    ],
+    [
+      0,
+      5600
+    ]
+  ],
+  "ceiling_mm": 3200,
+  "clip_probe_mm": 1000,
+  "face_mm": 1600,
+  "max_face_angle_deg": 50,
+  "cameras": [
+    {
+      "x_mm": 300,
+      "y_mm": 300,
+      "z_mm": 2350,
+      "mount": "wall",
+      "lens_mm": 2.8,
+      "yaw_deg": 38,
+      "pitch_deg": 30,
+      "range_mm": 11000,
+      "ir": true,
+      "white_strobe": false,
+      "poe_w": 12
+    },
+    {
+      "x_mm": 6900,
+      "y_mm": 5300,
+      "z_mm": 2350,
+      "mount": "wall",
+      "lens_mm": 2.8,
+      "yaw_deg": 218,
+      "pitch_deg": 30,
+      "range_mm": 11000,
+      "ir": true,
+      "white_strobe": false,
+      "poe_w": 12
+    }
+  ],
+  "pairs": [
+    [
+      0,
+      1
+    ]
+  ],
+  "occluders": [
+    {
+      "polygon_mm": [
+        [
+          5500,
+          0
+        ],
+        [
+          5650,
+          0
+        ],
+        [
+          5650,
+          1400
+        ],
+        [
+          7200,
+          1400
+        ],
+        [
+          7200,
+          1550
+        ],
+        [
+          5500,
+          1550
+        ]
+      ],
+      "base_mm": 0,
+      "top_mm": 3200
+    }
+  ],
+  "zones": [
+    {
+      "kind": "bathroom",
+      "polygon_mm": [
+        [
+          5750,
+          150
+        ],
+        [
+          7050,
+          150
+        ],
+        [
+          7050,
+          1250
+        ],
+        [
+          5750,
+          1250
+        ]
+      ],
+      "base_mm": 0,
+      "top_mm": 2100
+    },
+    {
+      "kind": "pet",
+      "polygon_mm": [
+        [
+          2600,
+          1900
+        ],
+        [
+          4300,
+          1900
+        ],
+        [
+          4300,
+          3100
+        ],
+        [
+          2600,
+          3100
+        ]
+      ],
+      "base_mm": 0,
+      "top_mm": 1300
+    }
+  ],
+  "glass": [
+    {
+      "segment_mm": [
+        [
+          5800,
+          800
+        ],
+        [
+          6900,
+          800
+        ]
+      ],
+      "base_mm": 0,
+      "top_mm": 2600
+    }
+  ],
+  "fans": [
+    {
+      "x_mm": 3600,
+      "y_mm": 2800,
+      "z_mm": 2850,
+      "radius_mm": 720
+    }
+  ],
+  "doorways": [
+    {
+      "segment_mm": [
+        [
+          2900,
+          0
+        ],
+        [
+          4000,
+          0
+        ]
+      ],
+      "inward_deg": 90
+    }
+  ],
+  "nvr": {
+    "location": "utility",
+    "enclosure_mm": [
+      600,
+      500,
+      500
+    ],
+    "recorder_mm": [
+      380,
+      300,
+      60
+    ],
+    "min_free_l": 35,
+    "ventilated": true,
+    "heat_w": 70,
+    "airflow_m3_h": 32,
+    "temperature_rise_c": 10,
+    "poe_ports": 4,
+    "poe_budget_w": 60
+  }
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const copy={
+ heading:"Place the two cameras",
+ info:"Drag the A and B handles within their mounting areas or focus a handle and use the arrow keys. Slider tracks also support a single tap. The tinted polygons show lens-height visibility. Dots across the doorway mark three face targets.",
+ limits:"This geometric review uses a 16:9 lens estimate, a 1 m wall probe and a 20 × 16 face-height sample grid. Verify the actual lens, masks, night reflections, heat removal and permissions on site. No footage or network connection is used.",
+ pass:"The two cameras see one another, cover the doorway and leave the private zone screened. Recorder power and cooling checks pass."
+};
+const lenses=[[2.8,"2.8 mm · 100°"],[4,"4.0 mm · 80°"]];
+const groups=[
+ ["Camera A",true,[
+   ["ax","A · X",300,[100,3500,25]],["ay","A · Y",300,[100,5500,25]],["az","Yaw A",38,[0,360,1],"°"],
+   ["ap","Downward pitch A",30,[0,80,1],"°"],["al","Lens A",2.8,lenses],["high","A on ceiling at 3,150 mm",false]
+ ]],
+ ["Camera B",true,[
+   ["pair","Enable partner camera",true],["bx","B · X",6900,[3700,7100,25]],["by","B · Y",5300,[1650,5500,25]],
+   ["bz","Yaw B",218,[0,360,1],"°"],["bp","Downward pitch B",30,[0,80,1],"°"],["bl","Lens B",2.8,lenses]
+ ]],
+ ["Screening and night mode",true,[
+   ["grid","Show face-height dots",true],["partition","Private room partition",true],["blockH","Partition height",3200,[800,3200,50]],
+   ["zone","Protected use","bathroom",[["bathroom","Bathroom"],["bed","Bed"]]],
+   ["pane","Expose balcony glazing",false],["fan","Swept blade height",2850,[2050,3100,25]],
+   ["ir","Infrared night mode",true],["flash","White strobe",false],
+   ["animal","Animal zone","pet",[["pet","Pet area"],["aviary","Aviary"]]]
+ ]],
+ ["PoE and recorder",false,[
+   ["room","Recorder location","utility",[["utility","Utility store"],["under_stair","Under stairs"],["tv_console","TV console"]]],
+   ["depth","Internal depth",500,[220,630,10]],["height","Internal height",500,[90,600,10]],
+   ["vent","Ventilated",true],["flow","Measured air flow",32,[0,60,1],"m³/h"],
+   ["load","Heat output",70,[35,150,5],"W"],["budget","PoE budget",60,[10,80,2],"W"]
+ ]]
+];
+const faults={high:true,partition:false,flash:true,bz:355,depth:290,room:"tv_console",vent:false,budget:16};
+function measurements(base,v){
+ const s=structuredClone(base);
+ Object.assign(s.cameras[0],{x_mm:v.ax,y_mm:v.ay,z_mm:v.high?3150:2350,mount:v.high?"ceiling":"wall",
+  yaw_deg:v.az,pitch_deg:v.ap,lens_mm:v.al,ir:v.ir,white_strobe:v.flash});
+ Object.assign(s.cameras[1],{x_mm:v.bx,y_mm:v.by,yaw_deg:v.bz,pitch_deg:v.bp,lens_mm:v.bl,ir:v.ir,white_strobe:v.flash});
+ if(!v.pair){s.cameras.pop();s.pairs=[];}
+ if(v.partition)s.occluders[0].top_mm=v.blockH;else s.occluders=[];
+ s.zones[0].kind=v.zone;s.zones[1].kind=v.animal;s.fans[0].z_mm=v.fan;
+ if(v.pane)s.glass[0].segment_mm=[[4600,3900],[6400,3900]];
+ Object.assign(s.nvr,{location:v.room,enclosure_mm:[600,v.depth,v.height],ventilated:v.vent,heat_w:v.load,airflow_m3_h:v.flow,poe_budget_w:v.budget});
+ return s;
+}
+const PI=Math.PI,deg=PI/180,eps=1e-7;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],cross=(a,b)=>a[0]*b[1]-a[1]*b[0],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const direction=t=>[Math.cos(t),Math.sin(t)],move=(o,d,r)=>[o[0]+d[0]*r,o[1]+d[1]*r];
+const angleOf=d=>Math.atan2(d[1],d[0]),wrap=t=>Math.atan2(Math.sin(t),Math.cos(t));
+const sorted=a=>[...a].sort((x,y)=>x-y);
+function inside(p,poly){
+ let hit=false;
+ for(let i=0;i<poly.length;i++){
+   const a=poly[i],b=poly[(i+1)%poly.length];
+   if(Math.abs(cross(sub(p,a),sub(b,a)))<eps&&p.every((x,k)=>x>=Math.min(a[k],b[k])-eps&&x<=Math.max(a[k],b[k])+eps))return true;
+   if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<a[0]+(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1]))hit=!hit;
+ }
+ return hit;
+}
+function rayHits(o,d,poly){
+ const hits=[];
+ for(let i=0;i<(poly.length===2?1:poly.length);i++){
+   const a=poly[i],b=poly[(i+1)%poly.length],edge=sub(b,a),v=sub(a,o),den=cross(d,edge);
+   if(Math.abs(den)<1e-10){
+     if(Math.abs(cross(v,d))<eps)for(const q of [a,b]){const t=dot(sub(q,o),d);if(t>eps)hits.push(t);}
+     continue;
+   }
+   const t=cross(v,edge)/den,u=cross(v,d)/den;
+   if(t>eps&&u>=-1e-10&&u<=1+1e-10)hits.push(t);
+ }
+ return hits.sort((x,y)=>x-y);
+}
+function spans(o,d,poly,limit){
+ const cuts=[0,...rayHits(o,d,poly).filter(t=>t<limit),limit],pairs=[];
+ for(let i=1;i<cuts.length;i++){
+   const a=cuts[i-1],b=cuts[i];if(b-a>eps&&inside(move(o,d,(a+b)/2),poly))pairs.push([a,b]);
+ }
+ return pairs;
+}
+function circleCuts(o,shape,r){
+ const pts=[];
+ for(let i=0;i<(shape.length===2?1:shape.length);i++){
+   const a=shape[i],b=shape[(i+1)%shape.length],v=sub(a,o),e=sub(b,a),aa=dot(e,e),bb=dot(v,e);
+   const disc=bb*bb-aa*(dot(v,v)-r*r);
+   if(disc>=0)for(const q of [-1,1]){
+     const u=(-bb+q*Math.sqrt(disc))/aa;if(u>0&&u<1)pts.push(move(a,e,u));
+   }
+ }
+ return pts;
+}
+function band(z,bottom,top,a,b){
+ const angles=[top,bottom].flatMap(v=>[Math.atan2(z-v,Math.max(eps,a)),Math.atan2(z-v,b)]);
+ return [Math.min(...angles),Math.max(...angles)];
+}
+function lensView(c,s){
+ const o=[c.x_mm,c.y_mm],z=c.z_mm,yaw=c.yaw_deg*deg,half=(c.lens_mm===2.8?50:40)*deg;
+ const vertical=Math.atan(Math.tan(half)*9/16),lo=c.pitch_deg*deg-vertical,hi=c.pitch_deg*deg+vertical;
+ const range=c.range_mm,blocks=s.occluders,room=s.room_mm;
+ const planWalls=[room,...blocks.filter(b=>b.base_mm<=z&&b.top_mm>=z).map(b=>b.polygon_mm)];
+ const cuts=new Set([-half,half]);
+ function directions(set,pts){
+   for(const pt of pts){
+     const a=wrap(angleOf(sub(pt,o))-yaw);if(Math.abs(a)<half)set.add(a);
+   }
+ }
+ for(const p of [room,...blocks.map(b=>b.polygon_mm)]){
+   directions(cuts,p);directions(cuts,circleCuts(o,p,s.clip_probe_mm));
+ }
+ const stop=t=>Math.min(...planWalls.map(p=>rayHits(o,direction(yaw+t),p)[0]??Infinity));
+ const edges=sorted(cuts),angles=new Set(Array.from({length:73},(_,i)=>half*(i/36-1)));
+ let blocked=0;
+ for(let i=1;i<edges.length;i++)if(stop((edges[i]+edges[i-1])/2)<s.clip_probe_mm)blocked+=edges[i]-edges[i-1];
+ for(const a of cuts)for(const delta of [-1e-6,0,1e-6])if(Math.abs(a+delta)<=half)angles.add(a+delta);
+ const poly=[o,...sorted(angles).map(a=>move(o,direction(yaw+a),Math.min(range,stop(a))))];
+ function sees(pt,h){
+   const diff=sub(pt,o),dist=Math.hypot(...diff),alpha=angleOf(diff),pitch=Math.atan2(z-h,dist);
+   if(dist<eps||dist>range+eps||Math.abs(wrap(alpha-yaw))>half+1e-10||pitch<lo-1e-10||pitch>hi+1e-10)return false;
+   const d=direction(alpha);
+   if((rayHits(o,d,room)[0]??Infinity)<dist-eps)return false;
+   for(const b of blocks)for(const [a,u] of spans(o,d,b.polygon_mm,dist)){
+     const y=z+(h-z)*a/dist,v=z+(h-z)*u/dist;
+     if(Math.min(y,v)<=b.top_mm+eps&&Math.max(y,v)>=b.base_mm-eps)return false;
+   }
+   return true;
+ }
+ function windowOpen(d,a,b,base,top){
+   if(b<a-eps||b<eps)return false;
+   const [lower,upper]=band(z,base,top,a,b);
+   let windows=[[Math.max(lo,lower),Math.min(hi,upper)]];
+   if(windows[0][0]>windows[0][1]+1e-10)return false;
+   for(const block of blocks)for(const [x,y] of spans(o,d,block.polygon_mm,a)){
+     const [u,v]=band(z,block.base_mm,block.top_mm,x,y),next=[];
+     for(const [m,n] of windows){
+       if(m<u-1e-10)next.push([m,Math.min(n,u)]);
+       if(n>v+1e-10)next.push([Math.max(m,v),n]);
+     }
+     windows=next;
+   }
+   return windows.length>0;
+ }
+ function visible(shape,base,top,radius=0){
+   const slices=new Set(cuts),lengths=[range];
+   for(const a of [lo,hi])if(Math.abs(a)>eps&&Math.abs(a)<PI/2)for(const h of [base,top]){
+     const r=(z-h)/Math.tan(a);if(r>eps&&r<range)lengths.push(r);
+   }
+   let v;
+   if(radius){
+     v=sub(shape,o);const dist=Math.hypot(...v),theta=angleOf(v);
+     if(dist>0){
+       const w=[0,Math.asin(Math.min(1,radius/dist))];
+       for(const r of lengths){
+         const a=(r*r+dist*dist-radius*radius)/(2*r*dist);
+         if(Math.abs(a)<=1)w.push(Math.acos(a));
+       }
+       for(const delta of w)for(const sign of [-1,1]){
+         const a=wrap(theta+sign*delta-yaw);if(Math.abs(a)<=half)slices.add(a);
+       }
+     }
+   }else{
+     directions(slices,shape);
+     for(const r of lengths)directions(slices,circleCuts(o,shape,r));
+   }
+   for(let i=0;i<=48;i++)slices.add(half*(i/24-1));
+   const cells=sorted(slices);
+   for(const a of [...cells.slice(1).map((v,i)=>(v+cells[i])/2),...cells]){
+     const d=direction(yaw+a),limit=Math.min(range,rayHits(o,d,room)[0]??range);
+     let ranges;
+     if(radius){
+       const q=dot(d,v),disc=radius*radius-cross(v,d)**2;
+       if(disc< -eps)continue;
+       const side=Math.sqrt(Math.max(0,disc));ranges=[[Math.max(0,q-side),Math.min(limit,q+side)]];
+     }else if(shape.length===2)ranges=rayHits(o,d,shape).filter(r=>r<=limit+eps).map(r=>[r,r]);
+     else ranges=spans(o,d,shape,limit);
+     for(const [a,b] of ranges)if(windowOpen(d,a,b,base,top))return move(o,d,a);
+   }
+   return null;
+ }
+ return {o,z,yaw,half,poly,clip:100*blocked/(2*half),sees,visible};
+}
+
+function evaluate(s){
+ const {check,checks,metrics:m,finish}=audit(),views=s.cameras.map(c=>lensView(c,s)),n=s.nvr;
+ const ids=["A","B"];
+ for(const [i,c] of views.entries())check("WALL_CLIP",c.clip<=3+eps,c.clip.toFixed(2)+"%",
+   "Keep nearby wall clipping at or below 3% of the horizontal cone.",i?["bx","by","bz"]:["ax","ay","az"],ids[i]);
+ const [a,b]=views;
+ const ab=b&&a.sees(b.o,b.z),ba=b&&b.sees(a.o,a.z);
+ const diagonal=b&&(a.o[0]-3600)*(b.o[0]-3600)<0&&(a.o[1]-2800)*(b.o[1]-2800)<0;
+ if(b){
+   check("DIAGONAL_PAIR",diagonal,diagonal?"Opposed":"Same side","Place the lenses in opposite plan quadrants.",["ay","by"]);
+   check("INTERLOCK",ab&&ba,ab&&ba?"Two ways":ab||ba?"One way":"None",
+      "Keep each camera visible to its partner in plan and section.",["ap","bp","az","bz","high"]);
+ }
+ check("UNPAIRED",Boolean(b),b?"Paired":"Single","Enable a second angle for mutual coverage.",["pair"]);
+ const door=s.doorways[0],dir=direction(door.inward_deg*deg);
+ const targets=[.15,.5,.85].map(f=>{
+   const [a,b]=door.segment_mm,pt=move(a,sub(b,a),f),seen=[];
+   for(const [i,c] of views.entries()){
+     const v=sub(c.o,pt),dotRatio=dot(v,dir)/Math.max(eps,Math.hypot(...v,c.z-s.face_mm));
+     if(dotRatio>=Math.cos(s.max_face_angle_deg*deg)-eps&&c.sees(pt,s.face_mm))seen.push(i);
+   }
+   return {pt,seen};
+ });
+ const count=targets.filter(t=>t.seen.length).length;
+ check("DOOR_FACE",count===3,count+" / 3 face targets","Aim for a frontal view across the entrance. Overhead views can miss faces.",["pair","bz","by","bp"]);
+ const fan=s.fans[0],pane=s.glass[0],hits=[];
+ for(const [i,c] of views.entries()){
+   const camera=s.cameras[i];
+   function inspect(type,tag,point,message,fields){
+     check(type,!point,point?"In sight":"Clear",message,fields,ids[i]+" · "+tag);
+     if(point)hits.push({i,tag,type,point});
+   }
+   inspect("FAN_STROBE","fan",c.visible([fan.x_mm,fan.y_mm],fan.z_mm,fan.z_mm,fan.radius_mm),
+           "Move the active cone clear of the fan blades.",["high","fan","ap","bp"]);
+   if(camera.ir)inspect("IR_GLARE","glass",c.visible(pane.segment_mm,pane.base_mm,pane.top_mm),
+           "Screen reflective glass from active night illumination.",["pane","partition","ir"]);
+   for(const zone of s.zones){
+     const pet=zone.kind==="pet"||zone.kind==="aviary";
+     if(pet&&camera.ir&&!camera.white_strobe)continue;
+     const point=c.visible(zone.polygon_mm,zone.base_mm,zone.top_mm);
+     if(pet)inspect("IR_ONLY",zone.kind,point,"Use infrared only without a white strobe around animals.",["ir","flash"]);
+     else inspect("PRIVACY",zone.kind,point,"Keep beds and bathrooms completely outside active sightlines.",["partition","blockH","az","bz"]);
+   }
+ }
+ const volume=v=>v.reduce((a,b)=>a*b,1);
+ m.free_volume_l=(volume(n.enclosure_mm)-volume(n.recorder_mm))/1e6;
+ const fits=n.enclosure_mm.every((v,i)=>v>n.recorder_mm[i]);
+ check("NVR_FIT",fits,fits?"Fits":"Tight","Keep clearance around the recorder.",["depth","height"]);
+ check("NVR_VOLUME",minimum(m.free_volume_l,n.min_free_l),fmt(m.free_volume_l)+" L","Reserve at least 35 L of free air space.",["height","depth"]);
+ if(n.location==="tv_console")check("SHALLOW_CONSOLE",n.ventilated||n.enclosure_mm[1]>300,mm(n.enclosure_mm[1]),
+   "Avoid sealed TV consoles 300 mm deep or less.",["vent","room","depth"]);
+ m.required_airflow_m3_h=3600*n.heat_w/(1.2*1005*n.temperature_rise_c);
+ const flow=n.ventilated?n.airflow_m3_h:0;
+ check("NVR_VENTILATION",minimum(flow,m.required_airflow_m3_h),flow+" m³/h","Verify at least "+fmt(m.required_airflow_m3_h)+" m³/h of cooling air.",["flow","load","vent"]);
+ m.poe_load_w=s.cameras.reduce((sum,c)=>sum+c.poe_w,0);
+ check("POE_PORTS",n.poe_ports>=views.length,n.poe_ports,"Supply one port per camera.");
+ check("POE_BUDGET",minimum(n.poe_budget_w,m.poe_load_w),m.poe_load_w+" W","Allow the peak PoE demand.",["budget"]);
+ const grid=[],cells=[0,0,0];
+ for(let i=0;i<20;i++)for(let j=0;j<16;j++){
+   const p=[(i+.5)*360,(j+.5)*350];
+   if(s.occluders.some(b=>b.base_mm<=s.face_mm&&b.top_mm>=s.face_mm&&inside(p,b.polygon_mm)))continue;
+   const n=views.filter(c=>c.sees(p,s.face_mm)).length;cells[n]++;grid.push({p,n});
+ }
+ const total=cells.reduce((a,b)=>a+b);
+ m.score_pct=100*checks.filter(c=>c.ok).length/checks.length;m.max_wall_clip_pct=Math.max(...views.map(v=>v.clip));
+ m.interlocked_pairs=ab&&ba&&diagonal?1:0;m.face_coverage_pct=100*(cells[1]+cells[2])/total;
+ m.overlap_pct=100*cells[2]/total;m.privacy_hits=hits.filter(h=>h.type==="PRIVACY").length;
+ return finish({views,targets,hits,ab,ba,diagonal,grid});
+}
+
+const planPoint=([x,y])=>[31+x*.068,445-y*.068],cameraColors=["#16598A","#09644E"];
+function draw(d,v,s,r,has){
+ const {line,box,poly,circle,text,title,arrow}=d,m=r.metrics;
+ const goodFill="#D8EFE9",risk="#FBE0D6",floor="#FAFCFA";
+ title(13,27,"01   CAMERA PLAN");
+ text(523,27,"7,200 × 5,600","end",muted,13);
+ line(550,12,550,513,"#c5d1cc");
+ const top=planPoint([0,5600])[1];
+ box(31,top,7200*.068,5600*.068,floor,ink,1.8);
+ const tint=["#368bc32e","#0aa9802e"];
+ for(const [i,c] of r.views.entries())poly(c.poly.map(planPoint),cameraColors[i],tint[i],1.1);
+ for(const [i,z] of s.zones.entries()){
+   const warn=has(i?"IR_ONLY":"PRIVACY");
+   poly(z.polygon_mm.map(planPoint),warn?bad:muted,warn?"#ffd1bfaa":i?"#fff5d790":"#f3eeeb",1.1,"5 3");
+ }
+ if(v.grid)for(const {p,n} of r.grid)circle(...planPoint(p),n?1.35:2.5,n===0?"#b85f35":n===1?"#68929d":"#217064","none");
+ for(const wall of s.occluders)poly(wall.polygon_mm.map(planPoint),ink,v.blockH>=2350?"#324c49":"#b7c6c4",1);
+ const [p1,p2]=s.glass[0].segment_mm.map(planPoint);
+ line(...p1,...p2,has("IR_GLARE")?bad:"#0a7fb7",4);
+ const [fx,fy]=planPoint([3600,2800]),radius=.068*s.fans[0].radius_mm,fanCol=has("FAN_STROBE")?bad:"#637470";
+ circle(fx,fy,radius,has("FAN_STROBE")?"#ffc3adbb":"#ffffff99",fanCol,1.2).setAttribute("stroke-dasharray",dash);
+ for(let i=0;i<3;i++){
+   const t=i*2*PI/3-.45;
+   const points=[[0,0],[radius*.95,0],[radius*.88,10],[radius*.18,4]].map(([x,y])=>[fx+x*Math.cos(t)-y*Math.sin(t),fy+x*Math.sin(t)+y*Math.cos(t)]);
+   poly(points,fanCol,fanCol);
+ }
+ circle(fx,fy,6,paper,fanCol,2);
+ text(fx,fy+79,v.animal.toUpperCase(),"middle",has("IR_ONLY")?bad:ink,13,true);
+ text(466,426,v.zone==="bed"?"BED":"BATH","middle",has("PRIVACY")?bad:ink,13,true);
+ for(const point of r.targets){
+   for(const i of point.seen)line(...planPoint(point.pt),...planPoint(r.views[i].o),cameraColors[i],.8,"2 5");
+   circle(...planPoint(point.pt),5,point.seen.length?good:bad,paper,1.4);
+ }
+ for(const {i,point} of r.hits){
+   line(...planPoint(r.views[i].o),...planPoint(point),bad,1.2,"4 3");
+   circle(...planPoint(point),4,bad,paper);
+ }
+ if(v.pair)line(...planPoint(r.views[0].o),...planPoint(r.views[1].o),m.interlocked_pairs?good:bad,1.8,"7 5");
+ for(const [i,c] of r.views.entries()){
+   const [x,y]=planPoint(c.o),color=cameraColors[i];
+   const tip=planPoint(move(c.o,direction(c.yaw),425));
+   arrow(x,y,...tip,color);circle(x,y,12,color,paper,1.4);
+   text(x,y+4,i?"B":"A","middle",paper,13,true);
+ }
+ text(272,471,"Door faces · "+r.targets.filter(p=>p.seen.length).length+" / 3","middle",has("DOOR_FACE")?bad:ink,14,true);
+ text(272,501,v.grid?"Face grid · orange = missed · green = overlap":"Lenses shown at their mounting height","middle",muted,13);
+ title(565,27,"02   INTERLOCK");
+ for(const [i,id] of ["A","B"].entries()){
+   const c=r.views[i],y=61+53*i;
+   circle(581,y,11,cameraColors[i],"none");text(581,y+4,id,"middle",paper,13,true);
+   const link=i?r.ba:r.ab;
+   text(605,y+4,i?"B → A":"A → B","start",ink,14,true);
+   text(823,y+4,link?"VISIBLE":"NO LINK","end",link?good:bad,14,true);
+   text(605,y+24,c?Math.round(2*c.half/deg)+"°   clip "+c.clip.toFixed(1)+"%":"Partner disabled","start",c?.clip>3?bad:muted,13);
+ }
+ line(565,158,823,158,"#c5d1cc");title(565,185,"03   FAN SECTION");
+ const A=r.views[0],S=check=>199+(3200-check)*.042;
+ const dist=Math.hypot(3600-A.o[0],2800-A.o[1]),q=214/(dist+900);
+ const x=580+dist*q,half=Math.min(65,q*720);
+ const fanTop=S(v.fan),z=S(A.z);
+ line(574,199,821,199,ink,1.7);line(574,S(0),821,S(0),ink,1.7);
+ line(x,199,x,fanTop,fanCol,2);line(Math.max(576,x-half),fanTop,Math.min(819,x+half),fanTop,fanCol,4);
+ const offset=wrap(angleOf(sub([3600,2800],A.o))-A.yaw),angle=(v.al===2.8?50:40)*deg;
+ const aim=Math.abs(offset)<=angle+Math.asin(Math.min(1,720/Math.max(1,dist)));
+ const vf=Math.atan(Math.tan(angle)*9/16);
+ const ray=t=>{
+   if(t>=PI/2)return [581,S(0)];
+   const slope=Math.tan(t);
+   const run=Math.min(238/q,slope>0?A.z/slope:slope<0?(A.z-3200)/slope:Infinity);
+   return [580+q*run,S(A.z-slope*run)];
+ };
+ if(aim){
+   const lo=ray(v.ap*deg-vf),hi=ray(v.ap*deg+vf);
+   poly([[580,z],lo,[818,S(0)],hi],"none","#397aa82b");
+   for(const point of [lo,hi])line(580,z,...point,cameraColors[0],1.2,dash);
+ }
+ circle(580,z,5,cameraColors[0],paper);
+ text(565,360,"A · "+A.z+" mm","start",cameraColors[0],13);
+ text(823,360,"Fan "+v.fan,"end",fanCol,13,true);
+ line(565,376,823,376,"#c5d1cc");title(565,400,"04   RECORDER");
+ const nvBad=has("NVR_FIT","NVR_VOLUME","SHALLOW_CONSOLE","NVR_VENTILATION");
+ box(573,419,81,78,nvBad?risk:goodFill,nvBad?bad:ink);
+ box(581,458,65,20,paper,ink);for(const y of [464,470])line(589,y,611,y,muted);
+ for(const x of [622,630,638])circle(x,468,2,has("POE_BUDGET")?bad:good,"none");
+ if(v.vent)for(const x of [590,614,638])arrow(x,450,x,410,good);
+ text(671,437,fmt(m.free_volume_l)+" L free","start",nvBad?bad:ink,13,true);
+ text(671,461,(v.vent?v.flow:0)+" / "+fmt(m.required_airflow_m3_h)+" m³/h","start",nvBad?bad:muted,13);
+ text(671,487,m.poe_load_w+" / "+v.budget+" W","start",has("POE_BUDGET")?bad:ink,13);
+ for(const key of ["bx","by","bz","bp","bl"])$(key).disabled=!v.pair;
+ $("blockH").disabled=!v.partition;$("flow").disabled=!v.vent;
+ syncHandles();
+ return {note:"Plan tints show lens-level visibility. The fan section projects camera A toward the disc. "+(has("FAN_STROBE")?"Blade intersection detected.":"No blade intersection.")+" The score is the share of checks passed.",
+   readings:[["G41 score",fmt(m.score_pct)+"%"],["Face coverage",fmt(m.face_coverage_pct)+"%","DOOR_FACE"],
+    ["Overlap",fmt(m.overlap_pct)+"%","INTERLOCK","UNPAIRED"],["Privacy hits",m.privacy_hits,"PRIVACY"]]};
+}
+
+let syncHandles=()=>{};
+function setup(){
+ const board=$("board"),handles=[],live=element("div");
+ board.style.position="relative";live.className="sr";live.setAttribute("role","status");board.after(live);
+ const local=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ const position=(x,y)=>planPoint([x.valueAsNumber,y.valueAsNumber]);
+ for(const [i,key] of ["a","b"].entries()){
+   const x=$(key+"x"),y=$(key+"y"),button=element("button"),name=key.toUpperCase();
+   button.id="handle"+name;button.type="button";button.textContent=name;
+   button.setAttribute("aria-label",name+" camera. Move with arrow keys, or activate to edit its position.");
+   button.style.cssText="position:absolute;transform:translate(-50%,-50%);inline-size:30px;block-size:30px;min-block-size:30px;border-radius:50%;border:2px solid white;color:white;font:700 14px monospace;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;background:"+cameraColors[i];
+   board.append(button);handles.push({button,x,y});
+   let pointer=null,dx=0,dy=0,moved=false;
+   function set(a,b){
+     x.value=Math.round(a/25)*25;y.value=Math.round(b/25)*25;queue();
+   }
+   function announce(){
+     live.textContent="Camera "+name+" moved to the "+(y.valueAsNumber>2800?"upper ":"lower ")+(x.valueAsNumber>3600?"right":"left")+" part of the plan.";
+   }
+   button.addEventListener("pointerdown",e=>{
+     if(!e.isPrimary||e.button!==0)return;
+     const p=local(e),[a,b]=position(x,y);dx=p.x-a;dy=p.y-b;
+     pointer=e.pointerId;moved=false;button.style.cursor="grabbing";button.setPointerCapture(pointer);
+   });
+   button.addEventListener("pointermove",e=>{
+     if(e.pointerId!==pointer)return;
+     const p=local(e);moved=true;
+     set((p.x-31-dx)/.068,(445+dy-p.y)/.068);
+   });
+   button.addEventListener("lostpointercapture",()=>{pointer=null;button.style.cursor="grab";if(moved)announce();});
+   button.addEventListener("click",e=>{
+     if(moved&&e.detail){moved=false;return;}
+     x.closest("details").open=true;x.focus();
+   });
+   button.addEventListener("keydown",e=>{
+     const pair={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+     if(!pair)return;
+     e.preventDefault();const step=e.shiftKey?250:25;
+     set(x.valueAsNumber+pair[0]*step,y.valueAsNumber+pair[1]*step);announce();
+   });
+ }
+ let frame;
+ syncHandles=()=>{
+   cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(()=>{
+     const rect=board.getBoundingClientRect(),matrix=svg.getScreenCTM();
+     if(!matrix)return;
+     for(const [i,{button,x,y}] of handles.entries()){
+       button.hidden=i===1&&!$("pair").checked;
+       const p=new DOMPoint(...position(x,y)).matrixTransform(matrix);
+       button.style.left=(p.x-rect.left+board.scrollLeft)+"px";
+       button.style.top=(p.y-rect.top+board.scrollTop-board.clientTop)+"px";
+     }
+   });
+ };
+ new ResizeObserver(syncHandles).observe(svg);
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G41", slug="cctv_poe", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#066853",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(markup) {
+    const root=new DOMParser().parseFromString(markup,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=passed?"PASS":"CLASH";
+  const count=passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.ok?"PASS":"CLASH",item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

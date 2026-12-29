@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1584 1120" role="img" aria-label="Wet works plan and elevations" font-family="monospace" stroke-width="0.5pt" style="font-variant-numeric:tabular-nums">
+<metadata>{"width_mm":9600,"length_mm":6900,"areas":[{"kind":"screed","x_mm":0,"y_mm":0,"width_mm":5200,"length_mm":3600},{"kind":"floor","x_mm":0,"y_mm":3600,"width_mm":5200,"length_mm":3300},{"kind":"tiling","x_mm":5200,"y_mm":0,"width_mm":4400,"length_mm":3600},{"kind":"apron","x_mm":5200,"y_mm":3600,"width_mm":4400,"length_mm":3300},{"kind":"cast_counter","x_mm":6900,"y_mm":400,"width_mm":2400,"length_mm":650,"tiling_workmanship":true,"tile_supply":false}],"walls":[{"kind":"masonry","axis":"x","x_mm":0,"y_mm":3600,"length_mm":5200,"height_mm":2950},{"kind":"demolition","axis":"y","x_mm":5200,"y_mm":0,"length_mm":3600,"height_mm":2850},{"kind":"window_infill","axis":"x","x_mm":5700,"y_mm":0,"length_mm":2100,"height_mm":1200,"sill_mm":900}]}</metadata>
+<rect x="0" y="0" width="1584" height="1120" fill="#FFFFFF" stroke="none"/>
+<text x="36" y="42" font-size="28" fill="#172D29" text-anchor="start" dominant-baseline="central" textLength="359" lengthAdjust="spacingAndGlyphs" data-label="note">ARCHLUX  /  WET WORKS</text>
+<text x="1548" y="42" font-size="18" fill="#AE391B" text-anchor="end" dominant-baseline="central" textLength="187" lengthAdjust="spacingAndGlyphs" data-label="note">G39  /  A3  /  MM</text>
+<line x1="36" y1="76" x2="1548" y2="76" stroke="#172D29" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<text x="792" y="97" font-size="16" fill="#405C57" text-anchor="middle" dominant-baseline="central" textLength="137" lengthAdjust="spacingAndGlyphs" data-label="note">PLAN  /  W × L</text>
+<rect x="432" y="131" width="721" height="518" fill="#F8FAF9" stroke="#172D29"/>
+<rect x="432" y="131" width="390" height="270" fill="#E7EFEF" stroke="#172D29"/>
+<rect x="432" y="401" width="390" height="248" fill="#EFEAE2" stroke="#172D29"/>
+<rect x="822" y="131" width="330" height="270" fill="#E2ECE4" stroke="#172D29"/>
+<line x1="848" y1="131" x2="848" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="874" y1="131" x2="874" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="900" y1="131" x2="900" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="926" y1="131" x2="926" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="952" y1="131" x2="952" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="978" y1="131" x2="978" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="1004" y1="131" x2="1004" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="1030" y1="131" x2="1030" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="1056" y1="131" x2="1056" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="1082" y1="131" x2="1082" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="1108" y1="131" x2="1108" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="1134" y1="131" x2="1134" y2="401" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="157" x2="1152" y2="157" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="183" x2="1152" y2="183" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="209" x2="1152" y2="209" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="235" x2="1152" y2="235" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="261" x2="1152" y2="261" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="287" x2="1152" y2="287" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="313" x2="1152" y2="313" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="339" x2="1152" y2="339" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="365" x2="1152" y2="365" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="822" y1="391" x2="1152" y2="391" stroke="#B4CAC3" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<rect x="822" y="401" width="330" height="248" fill="#F5F3EE" stroke="#172D29"/>
+<rect x="950" y="161" width="180" height="49" fill="#C9D5D4" stroke="#172D29"/>
+<line x1="432" y1="266" x2="353" y2="266" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H01"/>
+<line x1="353" y1="266" x2="353" y2="249" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H01"/>
+<line x1="353" y1="249" x2="299" y2="249" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H01"/>
+<rect x="429" y="263" width="6" height="6" fill="#AE391B" stroke="#AE391B"/>
+<text x="24" y="219" font-size="17" fill="#AE391B" text-anchor="start" dominant-baseline="central" textLength="114" lengthAdjust="spacingAndGlyphs" data-label="H01">H01  SCREED</text>
+<text x="24" y="243" font-size="16" fill="#172D29" text-anchor="start" dominant-baseline="central" textLength="137" lengthAdjust="spacingAndGlyphs" data-label="H01">5200 × 3600 mm</text>
+<text x="24" y="266" font-size="16" fill="#405C57" text-anchor="start" dominant-baseline="central" textLength="215" lengthAdjust="spacingAndGlyphs" data-label="H01">18.72 m² / 201.50 sqft</text>
+<line x1="432" y1="525" x2="353" y2="525" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H02"/>
+<line x1="353" y1="525" x2="353" y2="527" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H02"/>
+<line x1="353" y1="527" x2="299" y2="527" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H02"/>
+<rect x="429" y="522" width="6" height="6" fill="#AE391B" stroke="#AE391B"/>
+<text x="24" y="497" font-size="17" fill="#AE391B" text-anchor="start" dominant-baseline="central" textLength="104" lengthAdjust="spacingAndGlyphs" data-label="H02">H02  FLOOR</text>
+<text x="24" y="521" font-size="16" fill="#172D29" text-anchor="start" dominant-baseline="central" textLength="137" lengthAdjust="spacingAndGlyphs" data-label="H02">5200 × 3300 mm</text>
+<text x="24" y="544" font-size="16" fill="#405C57" text-anchor="start" dominant-baseline="central" textLength="215" lengthAdjust="spacingAndGlyphs" data-label="H02">17.16 m² / 184.71 sqft</text>
+<line x1="1130" y1="185" x2="1249" y2="185" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H05"/>
+<line x1="1249" y1="185" x2="1249" y2="203" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H05"/>
+<line x1="1249" y1="203" x2="1285" y2="203" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H05"/>
+<rect x="1127" y="182" width="6" height="6" fill="#AE391B" stroke="#AE391B"/>
+<text x="1292" y="173" font-size="17" fill="#AE391B" text-anchor="start" dominant-baseline="central" textLength="176" lengthAdjust="spacingAndGlyphs" data-label="H05">H05  CAST COUNTER</text>
+<text x="1292" y="197" font-size="16" fill="#172D29" text-anchor="start" dominant-baseline="central" textLength="127" lengthAdjust="spacingAndGlyphs" data-label="H05">2400 × 650 mm</text>
+<text x="1292" y="220" font-size="16" fill="#405C57" text-anchor="start" dominant-baseline="central" textLength="195" lengthAdjust="spacingAndGlyphs" data-label="H05">1.56 m² / 16.79 sqft</text>
+<text x="1292" y="242" font-size="13" fill="#172D29" text-anchor="start" dominant-baseline="central" textLength="254" lengthAdjust="spacingAndGlyphs" data-label="H05">Tiling work IN / Tile supply OUT</text>
+<line x1="1152" y1="262" x2="1240" y2="262" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H03"/>
+<line x1="1240" y1="262" x2="1240" y2="388" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H03"/>
+<line x1="1240" y1="388" x2="1285" y2="388" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H03"/>
+<rect x="1149" y="259" width="6" height="6" fill="#AE391B" stroke="#AE391B"/>
+<text x="1292" y="358" font-size="17" fill="#AE391B" text-anchor="start" dominant-baseline="central" textLength="114" lengthAdjust="spacingAndGlyphs" data-label="H03">H03  TILING</text>
+<text x="1292" y="382" font-size="16" fill="#172D29" text-anchor="start" dominant-baseline="central" textLength="137" lengthAdjust="spacingAndGlyphs" data-label="H03">4400 × 3600 mm</text>
+<text x="1292" y="405" font-size="16" fill="#405C57" text-anchor="start" dominant-baseline="central" textLength="215" lengthAdjust="spacingAndGlyphs" data-label="H03">15.84 m² / 170.50 sqft</text>
+<line x1="1152" y1="521" x2="1231" y2="521" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H04"/>
+<line x1="1231" y1="521" x2="1231" y2="573" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H04"/>
+<line x1="1231" y1="573" x2="1285" y2="573" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="H04"/>
+<rect x="1149" y="518" width="6" height="6" fill="#AE391B" stroke="#AE391B"/>
+<text x="1292" y="543" font-size="17" fill="#AE391B" text-anchor="start" dominant-baseline="central" textLength="104" lengthAdjust="spacingAndGlyphs" data-label="H04">H04  APRON</text>
+<text x="1292" y="567" font-size="16" fill="#172D29" text-anchor="start" dominant-baseline="central" textLength="137" lengthAdjust="spacingAndGlyphs" data-label="H04">4400 × 3300 mm</text>
+<text x="1292" y="590" font-size="16" fill="#405C57" text-anchor="start" dominant-baseline="central" textLength="215" lengthAdjust="spacingAndGlyphs" data-label="H04">14.52 m² / 156.29 sqft</text>
+<line x1="36" y1="701" x2="1548" y2="701" stroke="#172D29" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<text x="36" y="728" font-size="17" fill="#405C57" text-anchor="start" dominant-baseline="central" textLength="508" lengthAdjust="spacingAndGlyphs" data-label="note">ELEVATIONS  /  L × H  /  SILL FROM FINISHED FLOOR</text>
+<line x1="432" y1="401" x2="822" y2="401" stroke="#23655D" stroke-width="7" stroke-dasharray="none" data-line="W01"/>
+<g data-elevation="W01">
+<text x="288" y="766" font-size="17" fill="#23655D" text-anchor="middle" dominant-baseline="central" textLength="124" lengthAdjust="spacingAndGlyphs" data-label="note">W01  MASONRY</text>
+<rect x="162" y="795" width="252" height="143" fill="#F2F4F3" stroke="#23655D"/>
+<line x1="162" y1="795" x2="414" y2="795" stroke="#23655D" stroke-width="5" stroke-dasharray="none" data-line="ink"/>
+<line x1="153" y1="938" x2="423" y2="938" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<text x="288" y="968" font-size="17" fill="#172D29" text-anchor="middle" dominant-baseline="central" textLength="145" lengthAdjust="spacingAndGlyphs" data-label="note">5200 × 2950 mm</text>
+<text x="288" y="993" font-size="16" fill="#405C57" text-anchor="middle" dominant-baseline="central" textLength="215" lengthAdjust="spacingAndGlyphs" data-label="note">15.34 m² / 165.12 sqft</text>
+</g>
+<line x1="822" y1="131" x2="822" y2="401" stroke="#9E452C" stroke-width="7" stroke-dasharray="11 5" data-line="W02"/>
+<g data-elevation="W02">
+<text x="792" y="766" font-size="17" fill="#9E452C" text-anchor="middle" dominant-baseline="central" textLength="156" lengthAdjust="spacingAndGlyphs" data-label="note">W02  DEMOLITION</text>
+<rect x="702" y="795" width="181" height="143" fill="#F2F4F3" stroke="#9E452C"/>
+<line x1="702" y1="795" x2="883" y2="795" stroke="#9E452C" stroke-width="5" stroke-dasharray="11 5" data-line="ink"/>
+<line x1="693" y1="938" x2="892" y2="938" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<text x="792" y="968" font-size="17" fill="#172D29" text-anchor="middle" dominant-baseline="central" textLength="145" lengthAdjust="spacingAndGlyphs" data-label="note">3600 × 2850 mm</text>
+<text x="792" y="993" font-size="16" fill="#405C57" text-anchor="middle" dominant-baseline="central" textLength="215" lengthAdjust="spacingAndGlyphs" data-label="note">10.26 m² / 110.44 sqft</text>
+</g>
+<line x1="860" y1="131" x2="1018" y2="131" stroke="#3F518C" stroke-width="7" stroke-dasharray="3 4" data-line="W03"/>
+<g data-elevation="W03">
+<text x="1296" y="766" font-size="17" fill="#3F518C" text-anchor="middle" dominant-baseline="central" textLength="187" lengthAdjust="spacingAndGlyphs" data-label="note">W03  WINDOW INFILL</text>
+<rect x="1225" y="795" width="143" height="82" fill="#F2F4F3" stroke="#3F518C"/>
+<line x1="1225" y1="795" x2="1368" y2="795" stroke="#3F518C" stroke-width="5" stroke-dasharray="3 4" data-line="ink"/>
+<line x1="1216" y1="938" x2="1377" y2="938" stroke="#405C57" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<line x1="1225" y1="877" x2="1225" y2="938" stroke="#3F518C" stroke-width="1" stroke-dasharray="4 3" data-line="ink"/>
+<line x1="1368" y1="877" x2="1368" y2="938" stroke="#3F518C" stroke-width="1" stroke-dasharray="4 3" data-line="ink"/>
+<text x="1296" y="1019" font-size="15" fill="#405C57" text-anchor="middle" dominant-baseline="central" textLength="101" lengthAdjust="spacingAndGlyphs" data-label="note">Sill 900 mm</text>
+<text x="1296" y="968" font-size="17" fill="#172D29" text-anchor="middle" dominant-baseline="central" textLength="145" lengthAdjust="spacingAndGlyphs" data-label="note">2100 × 1200 mm</text>
+<text x="1296" y="993" font-size="16" fill="#405C57" text-anchor="middle" dominant-baseline="central" textLength="195" lengthAdjust="spacingAndGlyphs" data-label="note">2.52 m² / 27.13 sqft</text>
+</g>
+<line x1="36" y1="1046" x2="1548" y2="1046" stroke="#172D29" stroke-width="1" stroke-dasharray="none" data-line="ink"/>
+<text x="36" y="1080" font-size="16" fill="#405C57" text-anchor="start" dominant-baseline="central" textLength="547" lengthAdjust="spacingAndGlyphs" data-label="note">H  /  PLAN OPERATION     W  /  WALL AND PAIRED ELEVATION</text>
+<text x="1548" y="1080" font-size="16" fill="#405C57" text-anchor="end" dominant-baseline="central" textLength="420" lengthAdjust="spacingAndGlyphs" data-label="note">IN = INCLUDED    OUT = EXCLUDED    /    NTS</text>
+</svg>

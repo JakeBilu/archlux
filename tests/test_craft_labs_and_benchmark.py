@@ -12,6 +12,8 @@ import pytest
 
 from archlux import (
     __version__, audit_ceiling_cove, audit_wardrobe_joinery, audit_wet_area,
+    audit_wetworks_takeoff, audit_facade_stair, audit_cctv_poe, audit_entrance_gate,
+    demo_wetworks_spec, demo_facade_stair_spec, demo_cctv_poe_spec, demo_entrance_gate_spec,
     demo_ceiling_cove_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
     render_shop_sheet_html, render_shop_sheet_svg,
 )
@@ -24,6 +26,10 @@ LABS = [
     ("wet_area", "G35", demo_wet_area_spec, audit_wet_area),
     ("wardrobe", "G36", demo_wardrobe_spec, audit_wardrobe_joinery),
     ("ceiling_cove", "G37", demo_ceiling_cove_spec, audit_ceiling_cove),
+    ("wetworks", "G39", demo_wetworks_spec, audit_wetworks_takeoff),
+    ("facade_stair", "G40", demo_facade_stair_spec, audit_facade_stair),
+    ("cctv_poe", "G41", demo_cctv_poe_spec, audit_cctv_poe),
+    ("entrance_gate", "G42", demo_entrance_gate_spec, audit_entrance_gate),
 ]
 
 
@@ -58,7 +64,8 @@ function run(v){
   const s=measurements(base,v), r=evaluate(s);
   const checks=r.checks.map(c=>[c.code,c.ok]);
   const extras=r.hits?.map(h=>[h.kind,h.part,h.angle]) ?? [];
-  console.log(JSON.stringify({s,metrics:r.metrics,checks,passed:r.passed,extras}));
+  const drawing=typeof sheetFor==="function"&&r.passed?sheetFor(s,"http://www.w3.org/2000/svg").markup:null;
+  console.log(JSON.stringify({s,metrics:r.metrics,checks,passed:r.passed,extras,drawing}));
 }
 run(initial);
 run({...initial,...faults});
@@ -89,6 +96,10 @@ for(let i=0;i<100;i++){
         assert case["metrics"].keys() == result["metrics"].keys()
         for name, value in result["metrics"].items():
             assert case["metrics"][name] == pytest.approx(value, abs=1e-7), name
+        if case["drawing"]:
+            from archlux import audit_wetworks_svg, render_wetworks_svg
+            assert audit_wetworks_svg(case["drawing"])["passed"]
+            assert case["drawing"] == render_wetworks_svg(case["s"])
         if lab == "wardrobe":
             for (kind, part, angle), hit in zip(case["extras"], result["sweep"]["collisions"], strict=True):
                 assert [kind, part] == [hit["kind"], hit["part"]]
@@ -98,6 +109,8 @@ for(let i=0;i<100;i++){
 def test_sheet_assets_have_one_source():
     s = demo_shop_sheet_spec()
     assert json.loads((DOCS / "examples/shop-sheet.json").read_text()) == s
+    from archlux import render_wetworks_svg
+    assert (DOCS / "wetworks.svg").read_text() == render_wetworks_svg(demo_wetworks_spec()) + "\n"
     assert (DOCS / "shop_sheet.svg").read_text() == render_shop_sheet_svg(s) + "\n"
     assert (DOCS / "shop_sheet.html").read_text() == render_shop_sheet_html(s) + "\n"
 
@@ -147,14 +160,14 @@ def test_release_navigation_and_skill_mirror():
     guide = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert guide == (ROOT / "skills/archlux/SKILL.md").read_text(encoding="utf-8")
     for content in (site, readme, guide, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
-        assert __version__ in content and all(f"G{n}" in content for n in range(35, 39))
+        assert __version__ in content and all(f"G{n}" in content for n in range(35, 43))
     for page in [*(lab[0]+"_lab.html" for lab in LABS), "shop_sheet.html", "shop_sheet.svg"]:
         assert f'href="{page}"' in site and page in readme
 
 
 @pytest.mark.parametrize("lab,gate,demo,audit", LABS)
 def test_cli_success_failure_and_file_alias_guard(lab, gate, demo, audit, tmp_path, capsys):
-    name = lab.replace("_", "-")+"-qa"
+    name = lab.replace("_", "-")+("" if lab in ("wetworks", "cctv_poe") else "-qa")
     spec, out = tmp_path / "spec.json", tmp_path / "output" / "audit.json"
     assert main([name, "--demo", "--json", "--out-json", str(out)]) == 0
     saved = json.loads(out.read_text())
@@ -190,3 +203,29 @@ def test_studio_benchmark_includes_all_four_gates_and_propagates_failures(tmp_pa
     summary = json.loads(capsys.readouterr().out)
     assert summary["g35_g38_passed"] == "4/4" and status == int(not summary["all_passed"])
     assert "G38_FOURVIEW_SHOP_SHEET | PASS" in out.read_text()
+
+
+def test_landed_benchmark_propagates_failures_and_combines_with_earlier_checks(tmp_path, capsys):
+    from archlux.studio_benchmark import run_landed_site_benchmark
+
+    result = run_landed_site_benchmark()
+    assert result["all_passed"] and result["passed_count"] == 4
+    assert [c["checks_run"][0][:3] for c in result["checks"].values()] == ["G39", "G40", "G41", "G42"]
+    with pytest.raises(ValueError):
+        run_landed_site_benchmark({"unknown": {}})
+    bad = demo_entrance_gate_spec()
+    bad["gate"]["catalogue_mm"] = 4877
+    report = run_multi_scene_benchmark(width=160, height=90, include_ablation=False, with_craft_suite=True,
+                                       landed_specs={"entrance_gate": bad})
+    assert report["aggregate"]["g39_g42_passed"] == "3/4" and report["aggregate"]["g35_g38_passed"] == "4/4"
+    assert report["with_landed_suite"] and not report["aggregate"]["all_passed"]
+    assert "G42_ENTRANCE_GATE_QA | FAIL" in format_benchmark_markdown(report)
+    unapproved = demo_wetworks_spec()
+    unapproved["walls"][0]["height_mm"] = None
+    assert run_landed_site_benchmark({"wetworks": unapproved})["passed_count"] == 3
+    out = tmp_path / "landed.md"
+    status = main(["benchmark-studio", "--width", "160", "--height", "90", "--no-ablation",
+                   "--with-craft-suite", "--with-landed-suite", "--out-md", str(out)])
+    summary = json.loads(capsys.readouterr().out)
+    assert status == 0 and summary["g35_g38_passed"] == summary["g39_g42_passed"] == "4/4"
+    assert all(name in out.read_text() for name in ("G39_WETWORKS_TAKEOFF", "G41_CCTV_POE_LAYOUT"))

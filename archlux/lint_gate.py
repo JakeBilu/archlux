@@ -3603,6 +3603,10 @@ G35_WET_AREA_QA = "G35_WET_AREA_QA"
 G36_WARDROBE_JOINERY_QA = "G36_WARDROBE_JOINERY_QA"
 G37_CEILING_COVE_QA = "G37_CEILING_COVE_QA"
 G38_FOURVIEW_SHOP_SHEET = "G38_FOURVIEW_SHOP_SHEET"
+G39_WETWORKS_TAKEOFF = "G39_WETWORKS_TAKEOFF"
+G40_FACADE_STAIR_UBBL_QA = "G40_FACADE_STAIR_UBBL_QA"
+G41_CCTV_POE_LAYOUT = "G41_CCTV_POE_LAYOUT"
+G42_ENTRANCE_GATE_QA = "G42_ENTRANCE_GATE_QA"
 
 
 def _craft_report(source, evaluate, code, kind, strict, *, read=_read_spec):
@@ -3640,6 +3644,18 @@ def lint_ceiling_cove_qa(spec_or_path: Any, *, strict: bool = True) -> GateRepor
     return _craft_report(spec_or_path, audit_ceiling_cove, G37_CEILING_COVE_QA, "ceiling_cove_qa", strict)
 
 
+def _read_sheet(value):
+    if isinstance(value, str) and value.lstrip().startswith("<"):
+        return value
+    if isinstance(value, (str, Path)):
+        path = Path(value)
+        payload = path.read_text(encoding="utf-8")
+        if path.suffix.lower() == ".svg" or payload.lstrip().startswith("<"):
+            return payload
+        return json.loads(payload)
+    return value
+
+
 def lint_shop_sheet(spec_or_svg: Any, *, strict: bool = True) -> GateReport:
     """G38. Validate a dimensional specification, or read the actual SVG back."""
     from .subcon_fourview_svg import audit_shop_sheet, render_shop_sheet_svg
@@ -3649,15 +3665,37 @@ def lint_shop_sheet(spec_or_svg: Any, *, strict: bool = True) -> GateReport:
             source = render_shop_sheet_svg(source)
         return audit_shop_sheet(source)
 
-    def read(value):
-        if isinstance(value, str) and value.lstrip().startswith("<"):
-            return value
-        if isinstance(value, (str, Path)):
-            path = Path(value)
-            payload = path.read_text(encoding="utf-8")
-            if path.suffix.lower() == ".svg" or payload.lstrip().startswith("<"):
-                return payload
-            return json.loads(payload)
-        return value
+    return _craft_report(spec_or_svg, evaluate, G38_FOURVIEW_SHOP_SHEET, "shop_sheet", strict, read=_read_sheet)
 
-    return _craft_report(spec_or_svg, evaluate, G38_FOURVIEW_SHOP_SHEET, "shop_sheet", strict, read=read)
+
+def lint_wetworks_takeoff(spec_or_svg: Any, *, strict: bool = True) -> GateReport:
+    """G39. Validate measured operations or read back the issued wet-works sheet."""
+    from .wetworks_takeoff_svg import audit_wetworks_svg, audit_wetworks_takeoff
+
+    def evaluate(source):
+        if isinstance(source, str):
+            return audit_wetworks_svg(source)
+        return audit_wetworks_takeoff(source)
+
+    return _craft_report(spec_or_svg, evaluate, G39_WETWORKS_TAKEOFF, "wetworks_takeoff", strict, read=_read_sheet)
+
+
+def lint_facade_stair_ubbl_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G40. Check developed stair headroom, barriers and exposed sliding members."""
+    from .facade_stair_ubbl_qa import audit_facade_stair
+
+    return _craft_report(spec_or_path, audit_facade_stair, G40_FACADE_STAIR_UBBL_QA, "facade_stair", strict)
+
+
+def lint_cctv_poe_layout(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G41. Check paired cameras, doorway views, private zones, fan discs and recorder capacity."""
+    from .cctv_poe_layout import audit_cctv_poe
+
+    return _craft_report(spec_or_path, audit_cctv_poe, G41_CCTV_POE_LAYOUT, "cctv_poe", strict)
+
+
+def lint_entrance_gate_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G42. Check entrance fit, vehicle clearance and security-leaf supports and swing."""
+    from .entrance_gate_qa import audit_entrance_gate
+
+    return _craft_report(spec_or_path, audit_entrance_gate, G42_ENTRANCE_GATE_QA, "entrance_gate", strict)

@@ -542,6 +542,26 @@ def run_craft_suite_benchmark(specs: dict | None = None) -> dict[str, Any]:
         "ceiling_cove": (demo_ceiling_cove_spec, lint_ceiling_cove_qa),
         "shop_sheet": (demo_shop_sheet_spec, lint_shop_sheet),
     }
+    return _fixture_benchmark(fixtures, specs)
+
+
+def run_landed_site_benchmark(specs: dict | None = None) -> dict[str, Any]:
+    """Run G39–G42 on measured fixtures independently from image benchmarks."""
+    from archlux import (
+        demo_cctv_poe_spec, demo_entrance_gate_spec, demo_facade_stair_spec, demo_wetworks_spec,
+        lint_cctv_poe_layout, lint_entrance_gate_qa, lint_facade_stair_ubbl_qa, lint_wetworks_takeoff,
+    )
+
+    fixtures = {
+        "wetworks": (demo_wetworks_spec, lint_wetworks_takeoff),
+        "facade_stair": (demo_facade_stair_spec, lint_facade_stair_ubbl_qa),
+        "cctv_poe": (demo_cctv_poe_spec, lint_cctv_poe_layout),
+        "entrance_gate": (demo_entrance_gate_spec, lint_entrance_gate_qa),
+    }
+    return _fixture_benchmark(fixtures, specs)
+
+
+def _fixture_benchmark(fixtures, specs) -> dict[str, Any]:
     if specs is not None and (not isinstance(specs, dict) or specs.keys() - fixtures.keys()):
         raise ValueError("Unknown construction benchmark fixtures")
     checks = {}
@@ -565,6 +585,8 @@ def run_multi_scene_benchmark(
     with_sequence_coherence: bool = False,
     with_craft_suite: bool = False,
     craft_specs: dict | None = None,
+    with_landed_suite: bool = False,
+    landed_specs: dict | None = None,
     optics_preset: str = "architectural_fullframe",
     out_dir: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -659,6 +681,7 @@ def run_multi_scene_benchmark(
             "gate_g32": g32_rep.to_dict(),
         }
 
+    landed = run_landed_site_benchmark(landed_specs) if with_landed_suite or landed_specs is not None else None
     craft = run_craft_suite_benchmark(craft_specs) if with_craft_suite or craft_specs is not None else None
     all_ok = (
         g21_pass_count == n
@@ -666,10 +689,12 @@ def run_multi_scene_benchmark(
         and (not with_optics or g22_pass_count == n)
         and (not with_sequence_coherence or g32_passed)
         and (craft is None or craft["all_passed"])
+        and (landed is None or landed["all_passed"])
     )
     return {
         "benchmark_version": __version__,
         "with_craft_suite": craft is not None,
+        "with_landed_suite": landed is not None,
         "source_mode": source_mode,
         "scene_count": n,
         "with_optics": bool(with_optics),
@@ -683,6 +708,7 @@ def run_multi_scene_benchmark(
             "g22_optics_passed": f"{g22_pass_count}/{n}" if with_optics else None,
             "g32_coherence_passed": bool(g32_passed) if with_sequence_coherence else None,
             "g35_g38_passed": f"{craft['passed_count']}/4" if craft else None,
+            "g39_g42_passed": f"{landed['passed_count']}/4" if landed else None,
             "gates_passed_before": f"{before_pass_count}/{n}",
             "gates_passed_after": f"{after_pass_count}/{n}",
             "violations_before": total_before_violations,
@@ -691,6 +717,7 @@ def run_multi_scene_benchmark(
         },
         "sequence_coherence": coherence_payload,
         "craft_suite": craft,
+        "landed_suite": landed,
         "scenes": results,
     }
 
@@ -728,9 +755,11 @@ def format_benchmark_markdown(report: dict[str, Any]) -> str:
             f"**{s['after']['total_score']:.2f}** | `{sign}{delta:.2f}` | "
             f"`{b_v} fail` -> **`{a_v} fail`** | `{g_str}` | `{wood_lift:.2f}x` |"
         )
-    if report.get("craft_suite"):
-        lines.extend(["", "## Construction checks", "", "| Gate | Result | Findings |", "| --- | --- | --- |"])
-        for item in report["craft_suite"]["checks"].values():
+    for key, title in (("craft_suite", "Construction checks"), ("landed_suite", "Landed site checks")):
+        if not report.get(key):
+            continue
+        lines.extend(["", "## "+title, "", "| Gate | Result | Findings |", "| --- | --- | --- |"])
+        for item in report[key]["checks"].values():
             status = "PASS" if item["passed"] else "FAIL"
             lines.append(f"| {item['checks_run'][0]} | {status} | {item['violation_count']} |")
     lines.append("")

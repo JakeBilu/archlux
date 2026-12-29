@@ -1,0 +1,84 @@
+{
+  "gate": {
+    "rough_opening_mm": 4771,
+    "left_finish_mm": 50,
+    "right_finish_mm": 50,
+    "catalogue_mm": 4600,
+    "fit_each_mm": 15,
+    "cut_rc": false,
+    "kind": "trackless_bifold",
+    "leaf_thickness_mm": 50,
+    "bumper_buffer_mm": 100
+  },
+  "parking": {
+    "bay_depth_mm": 6750,
+    "front_gap_mm": 350,
+    "center_x_mm": 1540
+  },
+  "vehicle": {
+    "width_mm": 1840,
+    "wheelbase_mm": 2875,
+    "front_overhang_mm": 1025,
+    "rear_overhang_mm": 1000,
+    "clearance_mm": 135
+  },
+  "profile_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      850,
+      45
+    ],
+    [
+      3350,
+      335
+    ],
+    [
+      4300,
+      385
+    ],
+    [
+      4750,
+      405
+    ]
+  ],
+  "door": {
+    "width_mm": 1524,
+    "height_mm": 2438,
+    "thickness_mm": 65,
+    "areal_mass_kg_m2": 32,
+    "hardware_mass_kg": 7,
+    "support": "pivot",
+    "pivot_offset_mm": 160,
+    "floor_header_set": true,
+    "hinge_count": 5,
+    "heavy_ball_bearing": true,
+    "rated_kg": 160,
+    "rated_moment_nm": 1000,
+    "jamb_anchored": true,
+    "lintel_anchored": true,
+    "travel_deg": 90,
+    "obstacles": [
+      {
+        "kind": "shoe_cabinet",
+        "bounds_mm": [
+          780,
+          1270,
+          1780,
+          1620
+        ]
+      },
+      {
+        "kind": "column",
+        "bounds_mm": [
+          -700,
+          -180,
+          -360,
+          210
+        ]
+      }
+    ]
+  }
+}

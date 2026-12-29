@@ -13,6 +13,7 @@ from itertools import accumulate, combinations, pairwise
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from . import __version__
 from ._craft import Audit, choice, items, length, number
 
 WIDTH, HEIGHT = 1587.4, 1122.52  # 420 × 297 mm at 96 CSS pixels/inch
@@ -234,7 +235,7 @@ def render_shop_sheet_svg(spec: dict) -> str:
     sheet.path([(36, 1033), (1550, 1033)])
     sheet.text(36, 1070, "VERIFY OPENINGS AND FIXINGS ON SITE", 16, "start", MUTED)
     sheet.text(800, 1070, f"TOP {_format(top)}   /   PANEL {_format(board)}   /   SERVICE {_format(service)}", 16)
-    sheet.text(1550, 1070, "ARCHLUX   /   1.0.0", 16, "end", RED)
+    sheet.text(1550, 1070, f"ARCHLUX   /   {__version__}", 16, "end", RED)
     sheet.lines.append("</svg>")
     svg = "\n".join(sheet.lines)
     report = audit_shop_sheet(svg)
@@ -358,7 +359,7 @@ def render_shop_sheet_html(spec: dict) -> str:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Four-view shop sheet · ArchLux v1.0.0</title>
+<title>Four-view shop sheet · ArchLux v{__version__}</title>
 <style>
 body{{margin:0;background:#FFFFFF;color:#1e302e;font:100%/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}}
 header{{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem;padding:1rem;border-block-end:1px solid #9caeaa}}

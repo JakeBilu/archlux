@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Screed, waterproofing, seat and tile layout. Inspect dimensioned sections and export measurements for ArchLux G35 entirely offline.">
-<title>Wet-area drainage · G35 | ArchLux v1.0.0</title>
+<title>Wet-area drainage · G35 | ArchLux v1.1.0</title>
 <style>
 @layer paper, drawing, controls, compact;
 @layer paper{
@@ -43,6 +43,7 @@ nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
 .hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
 .hero .sub{margin-block-start:.5rem}
 .eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
 .primary{background:var(--ink);color:white;border-color:var(--ink)}
 .primary:hover{background:var(--accent);border-color:var(--accent);color:white}
 #stress{color:var(--brand);border-color:var(--brand)}
@@ -134,7 +135,7 @@ input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
 <body>
 <header><div class="wrap row">
  <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
- <nav aria-label="Construction labs"><span class="mono sub">v1.0.0</span><a href="wardrobe_lab.html">Wardrobe</a> <a href="ceiling_cove_lab.html">Ceiling</a> <a href="shop_sheet.html">Shop sheet</a> <a href="index.html">All labs</a></nav>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.1.0</span><a href="wardrobe_lab.html">Wardrobe</a> <a href="ceiling_cove_lab.html">Ceiling</a> <a href="shop_sheet.html">Shop sheet</a> <a href="index.html">All labs</a></nav>
 </div></header>
 <main class="wrap">
  <div class="row hero">
@@ -241,7 +242,7 @@ function audit() {
     const issues=checks.filter(c=>!c.ok);
     return {...details,checks,issues,metrics,warnings,passed:!issues.length};
   }
-  return {check,metrics,warnings,finish};
+  return {check,checks,metrics,warnings,finish};
 }
 const copy={
  heading:"Ponding record",
@@ -526,7 +527,14 @@ function draft() {
     poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
   }
   box(0,0,840,525,paper,"none");
-  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,finish:()=>svg.replaceChildren(stack)};
+  function sheet(markup) {
+    const root=new DOMParser().parseFromString(markup,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
 }
 
 const inputs=new Map();
@@ -628,7 +636,10 @@ $("zoom").addEventListener("click",()=>{
 });
 $("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
 $("saveDrawing").addEventListener("click",()=>{
-  refresh(); save(new XMLSerializer().serializeToString(svg),slug+".svg","image/svg+xml");
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
 });
 if(typeof setup==="function")setup();
 refresh();

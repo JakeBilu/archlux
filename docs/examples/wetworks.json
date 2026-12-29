@@ -1,0 +1,70 @@
+{
+  "width_mm": 9600,
+  "length_mm": 6900,
+  "areas": [
+    {
+      "kind": "screed",
+      "x_mm": 0,
+      "y_mm": 0,
+      "width_mm": 5200,
+      "length_mm": 3600
+    },
+    {
+      "kind": "floor",
+      "x_mm": 0,
+      "y_mm": 3600,
+      "width_mm": 5200,
+      "length_mm": 3300
+    },
+    {
+      "kind": "tiling",
+      "x_mm": 5200,
+      "y_mm": 0,
+      "width_mm": 4400,
+      "length_mm": 3600
+    },
+    {
+      "kind": "apron",
+      "x_mm": 5200,
+      "y_mm": 3600,
+      "width_mm": 4400,
+      "length_mm": 3300
+    },
+    {
+      "kind": "cast_counter",
+      "x_mm": 6900,
+      "y_mm": 400,
+      "width_mm": 2400,
+      "length_mm": 650,
+      "tiling_workmanship": true,
+      "tile_supply": false
+    }
+  ],
+  "walls": [
+    {
+      "kind": "masonry",
+      "axis": "x",
+      "x_mm": 0,
+      "y_mm": 3600,
+      "length_mm": 5200,
+      "height_mm": 2950
+    },
+    {
+      "kind": "demolition",
+      "axis": "y",
+      "x_mm": 5200,
+      "y_mm": 0,
+      "length_mm": 3600,
+      "height_mm": 2850
+    },
+    {
+      "kind": "window_infill",
+      "axis": "x",
+      "x_mm": 5700,
+      "y_mm": 0,
+      "length_mm": 2100,
+      "height_mm": 1200,
+      "sill_mm": 900
+    }
+  ]
+}
