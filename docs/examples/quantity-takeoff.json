@@ -1,0 +1,176 @@
+{
+  "rooms": [
+    {
+      "polygon_mm": [
+        [
+          0,
+          0
+        ],
+        [
+          4200,
+          0
+        ],
+        [
+          4200,
+          3000
+        ],
+        [
+          0,
+          3000
+        ]
+      ],
+      "height_mm": 2700,
+      "openings": [
+        {
+          "kind": "door",
+          "edge": 0,
+          "offset_mm": 480,
+          "width_mm": 900,
+          "height_mm": 2100,
+          "sill_mm": 0,
+          "reveal_mm": 100,
+          "verified": true
+        },
+        {
+          "kind": "window",
+          "edge": 1,
+          "offset_mm": 900,
+          "width_mm": 1200,
+          "height_mm": 1000,
+          "sill_mm": 1000,
+          "reveal_mm": 80,
+          "verified": true
+        }
+      ],
+      "wet": {
+        "shower_spans": [
+          {
+            "edge": 2,
+            "offset_mm": 3000,
+            "width_mm": 1200
+          },
+          {
+            "edge": 3,
+            "offset_mm": 0,
+            "width_mm": 1200
+          }
+        ],
+        "shower_height_mm": 1800,
+        "upturn_mm": 300,
+        "kerbs": [
+          {
+            "run_mm": 1200,
+            "height_mm": 150,
+            "faces": 2
+          }
+        ]
+      },
+      "built_ins": [
+        {
+          "footprint_mm": [
+            [
+              3600,
+              3000
+            ],
+            [
+              2000,
+              3000
+            ],
+            [
+              2000,
+              2500
+            ],
+            [
+              3600,
+              2500
+            ]
+          ],
+          "flush_mm": 1600,
+          "exposed_returns_mm": 1000
+        }
+      ],
+      "l_box_mm": [
+        [
+          [
+            200,
+            200
+          ],
+          [
+            4000,
+            200
+          ],
+          [
+            4000,
+            2800
+          ]
+        ]
+      ],
+      "cove_mm": [
+        [
+          [
+            300,
+            300
+          ],
+          [
+            3900,
+            300
+          ],
+          [
+            3900,
+            2700
+          ]
+        ]
+      ],
+      "pelmet_mm": [
+        [
+          [
+            4100,
+            750
+          ],
+          [
+            4100,
+            2250
+          ]
+        ]
+      ],
+      "electrical_points_mm": [
+        [
+          2400,
+          400
+        ],
+        [
+          3200,
+          400
+        ],
+        [
+          3200,
+          2000
+        ],
+        [
+          2200,
+          2000
+        ],
+        [
+          1450,
+          80
+        ],
+        [
+          3700,
+          2400
+        ]
+      ]
+    }
+  ],
+  "schedule": {
+    "wall_finish_m2": 36.652,
+    "waterproofing_m2": 20.88,
+    "skirting_m": 12.9,
+    "plaster_ceiling_m2": 12.6,
+    "l_box_m": 6.4,
+    "cove_m": 6,
+    "pelmet_m": 1.5,
+    "electrical_pcs": 6
+  },
+  "warning_pct": 2,
+  "hold_pct": 5
+}

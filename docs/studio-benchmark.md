@@ -52,3 +52,9 @@ Add `--with-craft-suite` to `archlux benchmark-studio` to run the [four construc
 Run `archlux benchmark-studio --with-landed-suite --out-json out/site.json --out-md out/site.md` to include four [site checks](landed-site.md). The `landed_suite.checks` field contains the full reports, and `aggregate.g39_g42_passed` counts passing fixtures. A failed site gate changes the combined verdict and exit status. The independent `--with-craft-suite` switch still covers G35–G38. Enable both switches to run all eight.
 
 In Python, use `run_landed_site_benchmark()` from `archlux.studio_benchmark`. Pass a dictionary keyed by `wetworks`, `facade_stair`, `cctv_poe` or `entrance_gate` to replace selected synthetic fixtures. The same overrides are available through `run_multi_scene_benchmark(landed_specs=measurements)`.
+
+## Construction and project timing
+
+Run `archlux benchmark-studio --with-design-suite --with-physical-suite` to include the G46–G48 drafting, board and daylight examples and G49–G51 [plumbing, sheet nesting and physical quantities](plumbing-nesting-takeoff.md). A failed discipline makes the aggregate fail. The individual results are in `design_suite` and `physical_suite`.
+
+Run `python -m scripts.benchmark_cockpit` from a checkout to test the three complete [project manifests](building-physics.md). It loads the JSON once, warms each preset, rotates their order over twenty measured runs and compares every report with its reference. All 19 gates must run. The command exits 1 if any median is at least 120 ms. The intentional homestay hold remains in the comparison.

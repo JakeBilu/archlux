@@ -1,0 +1,88 @@
+{
+  "sheet": {
+    "width_mm": 1220,
+    "length_mm": 2440,
+    "trim_mm": 10,
+    "kerf_mm": 3.2
+  },
+  "parts": [
+    {
+      "kind": "front",
+      "material": "hpl",
+      "finish": "oak",
+      "thickness_mm": 0.8,
+      "width_mm": 560,
+      "length_mm": 2120,
+      "quantity": 2,
+      "grain_locked": true
+    },
+    {
+      "kind": "end_panel",
+      "material": "hpl",
+      "finish": "oak",
+      "thickness_mm": 0.8,
+      "width_mm": 600,
+      "length_mm": 2280,
+      "quantity": 1,
+      "grain_locked": true
+    },
+    {
+      "kind": "fascia",
+      "material": "hpl",
+      "finish": "oak",
+      "thickness_mm": 0.8,
+      "width_mm": 110,
+      "length_mm": 1100,
+      "quantity": 2,
+      "grain_locked": true
+    },
+    {
+      "kind": "panel",
+      "material": "hpl",
+      "finish": "oak",
+      "thickness_mm": 0.8,
+      "length_mm": 880,
+      "quantity": 1,
+      "grain_locked": true,
+      "bend": {
+        "radius_mm": 80,
+        "substrate_mm": 18,
+        "angle_deg": 90,
+        "tangent_tails_mm": [
+          100,
+          180
+        ]
+      }
+    },
+    {
+      "kind": "carcass",
+      "material": "plywood",
+      "finish": "birch",
+      "thickness_mm": 18,
+      "width_mm": 565,
+      "length_mm": 2250,
+      "quantity": 2,
+      "grain_locked": false
+    },
+    {
+      "kind": "shelf",
+      "material": "plywood",
+      "finish": "birch",
+      "thickness_mm": 18,
+      "width_mm": 1050,
+      "length_mm": 520,
+      "quantity": 3,
+      "grain_locked": false
+    },
+    {
+      "kind": "back",
+      "material": "plywood",
+      "finish": "birch",
+      "thickness_mm": 18,
+      "width_mm": 1620,
+      "length_mm": 780,
+      "quantity": 1,
+      "grain_locked": false
+    }
+  ]
+}

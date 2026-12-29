@@ -242,7 +242,14 @@ const MEP = DATA.mep;
 const BQ = DATA.bq;
 const SYSTEMS = DATA.systems;
 const STYLES = DATA.styles;
-const HAS_GLB_SOURCE = Boolean(DATA.embedded_glb_b64 || DATA.glb_url);
+// Browsers cannot fetch a sibling file from a double-clicked document.
+// Keep the embedded asset or use the built-in geometry on that path.
+const preload = document.querySelector("#glbPreload");
+const source = preload?.content.firstElementChild;
+const streamGLB = source && new URL(source.getAttribute("href"), document.baseURI).protocol !== "file:";
+if(streamGLB) document.head.append(source);
+const HAS_GLB_SOURCE = Boolean(DATA.embedded_glb_b64 || streamGLB);
+if(!HAS_GLB_SOURCE) document.getElementById("modeSub").textContent = "PARAMETRIC PLAN";
 
 // ---- State ----
 let navMode = "walk"; // "walk" | "orbit"
@@ -1074,7 +1081,7 @@ async function initSceneAssets(){
       loadOverlay.classList.remove("show");
       wake("glbEmbeddedReady");
     }
-  } else if(DATA.glb_url){
+  } else if(streamGLB){
     loadOverlay.classList.add("show");
     try{
       const resp = await fetch(DATA.glb_url);
@@ -1590,7 +1597,8 @@ def export_vr_html(
     raw_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     preload = ""
     if glb_url and not payload["embedded_glb_b64"]:
-        preload = f'<link rel="preload" as="fetch" href="{html.escape(glb_url)}" crossorigin>\n'
+        preload = (f'<template id="glbPreload"><link rel="preload" as="fetch" '
+                   f'href="{html.escape(glb_url)}" crossorigin></template>\n')
     page = (
         _VIEWER_HTML_TEMPLATE.replace("__VERSION__", __version__)
         .replace("__PRELOAD__", preload)

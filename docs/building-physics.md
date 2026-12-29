@@ -74,11 +74,11 @@ The 45-rated example wall, 900 mm door and 15 mm gap produce about 26.0 dB with 
 
 | Synthetic input | Spaces | Initial status | Readiness | Review |
 | --- | ---: | --- | ---: | --- |
-| [2-Storey Tropical Semi-D](examples/project-semi-d.json) | 6 | PASS | 100.0% | All 16 gates pass |
-| [Commercial Advisory Floor](examples/project-commercial.json) | 6 | WARN | 96.9% | Check the handrail against the applicable rules |
-| [5-Bed Boutique Homestay](examples/project-homestay.json) | 10 | HOLD | 81.2% | Unverified hob template, open door gap, duct crossing a beam and cassette crossing the cove |
+| [2-Storey Tropical Semi-D](examples/project-semi-d.json) | 6 | PASS | 100.0% | All 19 gates pass |
+| [Commercial Advisory Floor](examples/project-commercial.json) | 6 | WARN | 97.4% | Check the handrail against the applicable rules |
+| [5-Bed Boutique Homestay](examples/project-homestay.json) | 10 | HOLD | 84.2% | Unverified hob template, open door gap, duct crossing a beam and cassette crossing the cove |
 
-The [CAD, electrical and daylight guide](cad-db-daylight.md) covers G46–G48. These gates extend the project matrix to 16 rows. G45 is the derived coordination row.
+The [CAD, electrical and daylight guide](cad-db-daylight.md) covers G46–G48. The [plumbing, nesting and takeoff guide](plumbing-nesting-takeoff.md) covers G49–G51. Together the project matrix has 19 rows. G45 is the derived coordination row.
 
 A manifest contains `rooms` and an optional synthetic `preset` key. Remove `preset` for a measured project. Supply 1–100 rooms. Each room uses `kind`, `gates` and optional `coordination`. The engine numbers rooms and rejects additional project and room metadata. Omit a discipline that is outside the measured scope. A supplied but malformed gate blocks release.
 
@@ -91,6 +91,7 @@ Supported kinds are `site`, `entrance`, `kitchen`, `bathroom`, `bedroom`, `livin
 | `G39` quantities, `G40` stair and façade, `G41` cameras, `G42` entrance | [Site coordination](landed-site.md) |
 | `G43` cooling and `G44` acoustics | [Cooling example](examples/tropical-hvac.json) and [acoustics example](examples/acoustics.json) |
 | `G46` drawing, `G47` board and `G48` daylight | [CAD](examples/dxf-cad.json), [electrical](examples/db-panel.json) and [daylight](examples/daylight-glare.json) |
+| `G49` plumbing, `G50` sheet nesting and `G51` physical takeoff | [Plumbing](examples/sanitary-plumbing.json), [cutlist](examples/sheet-nesting.json) and [schedule](examples/quantity-takeoff.json) |
 
 To combine two measured inputs programmatically, put them in the same room using one local coordinate system.
 

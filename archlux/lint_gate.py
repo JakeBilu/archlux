@@ -3762,3 +3762,31 @@ def lint_equatorial_daylight(spec_or_path: Any, *, strict: bool = True) -> GateR
     from .equatorial_daylight import audit_equatorial_daylight
 
     return _craft_report(spec_or_path, audit_equatorial_daylight, G48_EQUATORIAL_DAYLIGHT, "daylight_glare", strict)
+
+
+G49_SANITARY_PLUMBING_QA = "G49_SANITARY_PLUMBING_QA"
+G50_HPL_SHEET_NESTING = "G50_HPL_SHEET_NESTING"
+G51_QUANTITY_RECONCILIATION = "G51_QUANTITY_RECONCILIATION"
+
+
+def lint_sanitary_plumbing_qa(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G49. Check branch falls, trap protection, interceptor and water duty."""
+    from .sanitary_plumbing_qa import audit_sanitary_plumbing
+
+    return _craft_report(spec_or_path, audit_sanitary_plumbing, G49_SANITARY_PLUMBING_QA,
+                         "sanitary_plumbing", strict)
+
+
+def lint_hpl_sheet_nesting(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G50. Check sheet fit, grain direction, curves and material balance."""
+    from .hpl_sheet_nesting import audit_hpl_sheet_nesting
+
+    return _craft_report(spec_or_path, audit_hpl_sheet_nesting, G50_HPL_SHEET_NESTING, "sheet_nesting", strict)
+
+
+def lint_quantity_reconciliation(spec_or_path: Any, *, strict: bool = True) -> GateReport:
+    """G51. Compare measured quantities with the declared trade schedule."""
+    from .quantity_reconciliation import audit_quantity_reconciliation
+
+    return _craft_report(spec_or_path, audit_quantity_reconciliation, G51_QUANTITY_RECONCILIATION,
+                         "quantity_takeoff", strict)

@@ -722,6 +722,335 @@
               "dc_detection_ma": 6
             }
           ]
+        },
+        "G49": {
+          "branches": [
+            {
+              "fixture": "wc",
+              "diameter_mm": 100,
+              "outside_mm": 110,
+              "segments": [
+                {
+                  "run_mm": 2400,
+                  "fall_mm": 40
+                },
+                {
+                  "run_mm": 1800,
+                  "fall_mm": 30
+                }
+              ],
+              "cover_mm": 20,
+              "recess_mm": 220,
+              "chase_mm": 0,
+              "structural_approval": false,
+              "cleanouts_mm": [
+                0
+              ],
+              "trap_seal_mm": 50,
+              "idle": false,
+              "vent": "open",
+              "vent_at_mm": 2200
+            },
+            {
+              "fixture": "floor_trap",
+              "diameter_mm": 50,
+              "outside_mm": 60,
+              "segments": [
+                {
+                  "run_mm": 2800,
+                  "fall_mm": 70
+                }
+              ],
+              "cover_mm": 20,
+              "recess_mm": 160,
+              "chase_mm": 0,
+              "structural_approval": false,
+              "cleanouts_mm": [
+                0
+              ],
+              "trap_seal_mm": 75,
+              "idle": true,
+              "vent": "none",
+              "vent_at_mm": null
+            },
+            {
+              "fixture": "basin",
+              "diameter_mm": 50,
+              "outside_mm": 60,
+              "segments": [
+                {
+                  "run_mm": 2200,
+                  "fall_mm": 55
+                }
+              ],
+              "cover_mm": 20,
+              "recess_mm": 150,
+              "chase_mm": 0,
+              "structural_approval": false,
+              "cleanouts_mm": [
+                0
+              ],
+              "trap_seal_mm": 50,
+              "idle": false,
+              "vent": "open",
+              "vent_at_mm": 1400
+            },
+            {
+              "fixture": "sink",
+              "diameter_mm": 50,
+              "outside_mm": 60,
+              "segments": [
+                {
+                  "run_mm": 1500,
+                  "fall_mm": 35
+                },
+                {
+                  "run_mm": 1700,
+                  "fall_mm": 40
+                }
+              ],
+              "cover_mm": 20,
+              "recess_mm": 170,
+              "chase_mm": 0,
+              "structural_approval": false,
+              "cleanouts_mm": [
+                0
+              ],
+              "trap_seal_mm": 50,
+              "idle": false,
+              "vent": "open",
+              "vent_at_mm": 1500
+            },
+            {
+              "fixture": "washing",
+              "diameter_mm": 40,
+              "outside_mm": 50,
+              "segments": [
+                {
+                  "run_mm": 1400,
+                  "fall_mm": 42
+                }
+              ],
+              "cover_mm": 20,
+              "recess_mm": 130,
+              "chase_mm": 0,
+              "structural_approval": false,
+              "cleanouts_mm": [
+                0
+              ],
+              "trap_seal_mm": 50,
+              "idle": false,
+              "vent": "none",
+              "vent_at_mm": null
+            }
+          ],
+          "grease": {
+            "fixture_flows_l_s": [
+              0.3,
+              0.2
+            ],
+            "rated_flow_l_s": 0.6,
+            "retention_s": 60,
+            "working_volume_l": 35,
+            "body_height_mm": 380,
+            "lid_lift_mm": 80,
+            "basket_lift_mm": 240,
+            "cabinet_clear_mm": 680
+          },
+          "water": {
+            "occupants": 20,
+            "daily_l_per_person": 60,
+            "reserve_hours": 24,
+            "usable_tank_l": 1500,
+            "flow_l_s": 0.6,
+            "pipe_id_mm": 25,
+            "run_m": 32,
+            "fittings_m": 12,
+            "hw_c": 140,
+            "static_lift_m": 6,
+            "rainshower_bar": 1.8,
+            "pump_head_m": 32,
+            "bypass": true,
+            "bypass_drop_m": 3.5,
+            "bypass_flow_l_s": 0.1,
+            "bypass_min_bar": 0.2
+          }
+        },
+        "G51": {
+          "rooms": [
+            {
+              "polygon_mm": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  4200,
+                  0
+                ],
+                [
+                  4200,
+                  3000
+                ],
+                [
+                  0,
+                  3000
+                ]
+              ],
+              "height_mm": 2700,
+              "openings": [
+                {
+                  "kind": "door",
+                  "edge": 0,
+                  "offset_mm": 480,
+                  "width_mm": 900,
+                  "height_mm": 2100,
+                  "sill_mm": 0,
+                  "reveal_mm": 100,
+                  "verified": true
+                },
+                {
+                  "kind": "window",
+                  "edge": 1,
+                  "offset_mm": 900,
+                  "width_mm": 1200,
+                  "height_mm": 1000,
+                  "sill_mm": 1000,
+                  "reveal_mm": 80,
+                  "verified": true
+                }
+              ],
+              "wet": {
+                "shower_spans": [
+                  {
+                    "edge": 2,
+                    "offset_mm": 3000,
+                    "width_mm": 1200
+                  },
+                  {
+                    "edge": 3,
+                    "offset_mm": 0,
+                    "width_mm": 1200
+                  }
+                ],
+                "shower_height_mm": 1800,
+                "upturn_mm": 300,
+                "kerbs": [
+                  {
+                    "run_mm": 1200,
+                    "height_mm": 150,
+                    "faces": 2
+                  }
+                ]
+              },
+              "built_ins": [
+                {
+                  "footprint_mm": [
+                    [
+                      3600,
+                      3000
+                    ],
+                    [
+                      2000,
+                      3000
+                    ],
+                    [
+                      2000,
+                      2500
+                    ],
+                    [
+                      3600,
+                      2500
+                    ]
+                  ],
+                  "flush_mm": 1600,
+                  "exposed_returns_mm": 1000
+                }
+              ],
+              "l_box_mm": [
+                [
+                  [
+                    200,
+                    200
+                  ],
+                  [
+                    4000,
+                    200
+                  ],
+                  [
+                    4000,
+                    2800
+                  ]
+                ]
+              ],
+              "cove_mm": [
+                [
+                  [
+                    300,
+                    300
+                  ],
+                  [
+                    3900,
+                    300
+                  ],
+                  [
+                    3900,
+                    2700
+                  ]
+                ]
+              ],
+              "pelmet_mm": [
+                [
+                  [
+                    4100,
+                    750
+                  ],
+                  [
+                    4100,
+                    2250
+                  ]
+                ]
+              ],
+              "electrical_points_mm": [
+                [
+                  2400,
+                  400
+                ],
+                [
+                  3200,
+                  400
+                ],
+                [
+                  3200,
+                  2000
+                ],
+                [
+                  2200,
+                  2000
+                ],
+                [
+                  1450,
+                  80
+                ],
+                [
+                  3700,
+                  2400
+                ]
+              ]
+            }
+          ],
+          "schedule": {
+            "wall_finish_m2": 36.652,
+            "waterproofing_m2": 20.88,
+            "skirting_m": 12.9,
+            "plaster_ceiling_m2": 12.6,
+            "l_box_m": 6.4,
+            "cove_m": 6,
+            "pelmet_m": 1.5,
+            "electrical_pcs": 6
+          },
+          "warning_pct": 2,
+          "hold_pct": 5
         }
       }
     },
@@ -971,6 +1300,94 @@
             {
               "center_x_mm": 1400,
               "width_mm": 86
+            }
+          ]
+        },
+        "G50": {
+          "sheet": {
+            "width_mm": 1220,
+            "length_mm": 2440,
+            "trim_mm": 10,
+            "kerf_mm": 3.2
+          },
+          "parts": [
+            {
+              "kind": "front",
+              "material": "hpl",
+              "finish": "oak",
+              "thickness_mm": 0.8,
+              "width_mm": 560,
+              "length_mm": 2120,
+              "quantity": 4,
+              "grain_locked": true
+            },
+            {
+              "kind": "end_panel",
+              "material": "hpl",
+              "finish": "oak",
+              "thickness_mm": 0.8,
+              "width_mm": 600,
+              "length_mm": 2280,
+              "quantity": 1,
+              "grain_locked": true
+            },
+            {
+              "kind": "fascia",
+              "material": "hpl",
+              "finish": "oak",
+              "thickness_mm": 0.8,
+              "width_mm": 110,
+              "length_mm": 1100,
+              "quantity": 2,
+              "grain_locked": true
+            },
+            {
+              "kind": "panel",
+              "material": "hpl",
+              "finish": "oak",
+              "thickness_mm": 0.8,
+              "length_mm": 880,
+              "quantity": 1,
+              "grain_locked": true,
+              "bend": {
+                "radius_mm": 80,
+                "substrate_mm": 18,
+                "angle_deg": 90,
+                "tangent_tails_mm": [
+                  100,
+                  180
+                ]
+              }
+            },
+            {
+              "kind": "carcass",
+              "material": "plywood",
+              "finish": "birch",
+              "thickness_mm": 18,
+              "width_mm": 565,
+              "length_mm": 2250,
+              "quantity": 2,
+              "grain_locked": false
+            },
+            {
+              "kind": "shelf",
+              "material": "plywood",
+              "finish": "birch",
+              "thickness_mm": 18,
+              "width_mm": 1050,
+              "length_mm": 520,
+              "quantity": 3,
+              "grain_locked": false
+            },
+            {
+              "kind": "back",
+              "material": "plywood",
+              "finish": "birch",
+              "thickness_mm": 18,
+              "width_mm": 1620,
+              "length_mm": 780,
+              "quantity": 1,
+              "grain_locked": false
             }
           ]
         }

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6820mm" height="2800mm" viewBox="0 0 6820 2800" role="img" font-family="monospace" fill="#163432">
+<title>G50 · Millimetre cutting layout · Grain runs down each sheet</title>
+<desc>Solid parts, dark saw paths and dashed reusable offcuts. R indicates rotation.</desc>
+<rect width="6820" height="2800" fill="white"/>
+<g id="S01" transform="translate(120 240)">
+<text x="0" y="-85" font-size="55">S01 · hpl / oak · 0.8 mm</text>
+<text x="0" y="-22" font-size="55">1220 × 2440 mm · grain ↓</text>
+<rect width="1220" height="2440" fill="#f0f2f1" stroke="#163432" stroke-width="2"/>
+<path d="M-48 0 V2440 l-18 -32 m18 32 18 -32" stroke="#126456" stroke-width="6" fill="none"/>
+<rect x="570" y="10" width="3.2" height="2420" class="kerf" fill="#526763"/>
+<rect x="10" y="2130" width="560" height="3.2" class="kerf" fill="#526763"/>
+<rect x="1133.2" y="10" width="3.2" height="2120" class="kerf" fill="#526763"/>
+<rect x="573.2" y="2130" width="636.8" height="3.2" class="kerf" fill="#526763"/>
+<rect x="10" y="10" width="560" height="2120" class="part" id="P01-001" fill="#dbece7" stroke="#163432" stroke-width="1"/>
+<g transform="translate(290 1070) rotate(-90)" text-anchor="middle" font-size="64">
+<text y="-20.48">P01-001</text>
+<text y="70.4">560 × 2120</text></g>
+<rect x="573.2" y="10" width="560" height="2120" class="part" id="P01-002" fill="#dbece7" stroke="#163432" stroke-width="1"/>
+<g transform="translate(853.2 1070) rotate(-90)" text-anchor="middle" font-size="64">
+<text y="-20.48">P01-002</text>
+<text y="70.4">560 × 2120</text></g>
+<rect x="10" y="2133.2" width="560" height="296.8" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="290" y="2281.6" text-anchor="middle" font-size="42" fill="#126456">560 × 296.8</text>
+<rect x="573.2" y="2133.2" width="636.8" height="296.8" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="891.6" y="2281.6" text-anchor="middle" font-size="42" fill="#126456">636.8 × 296.8</text>
+</g>
+<g id="S02" transform="translate(1460 240)">
+<text x="0" y="-85" font-size="55">S02 · hpl / oak · 0.8 mm</text>
+<text x="0" y="-22" font-size="55">1220 × 2440 mm · grain ↓</text>
+<rect width="1220" height="2440" fill="#f0f2f1" stroke="#163432" stroke-width="2"/>
+<path d="M-48 0 V2440 l-18 -32 m18 32 18 -32" stroke="#126456" stroke-width="6" fill="none"/>
+<rect x="610" y="10" width="3.2" height="2420" class="kerf" fill="#526763"/>
+<rect x="10" y="2290" width="600" height="3.2" class="kerf" fill="#526763"/>
+<rect x="1047.139" y="10" width="3.2" height="880" class="kerf" fill="#526763"/>
+<rect x="613.2" y="890" width="596.8" height="3.2" class="kerf" fill="#526763"/>
+<rect x="723.2" y="893.2" width="3.2" height="1536.8" class="kerf" fill="#526763"/>
+<rect x="613.2" y="1993.2" width="110" height="3.2" class="kerf" fill="#526763"/>
+<rect x="836.4" y="893.2" width="3.2" height="1100" class="kerf" fill="#526763"/>
+<rect x="726.4" y="1993.2" width="483.6" height="3.2" class="kerf" fill="#526763"/>
+<rect x="10" y="10" width="600" height="2280" class="part" id="P02-001" fill="#dbece7" stroke="#163432" stroke-width="1"/>
+<g transform="translate(310 1150) rotate(-90)" text-anchor="middle" font-size="64">
+<text y="-20.48">P02-001</text>
+<text y="70.4">600 × 2280</text></g>
+<rect x="613.2" y="10" width="433.939" height="880" class="part" id="P04-001" fill="#dbece7" stroke="#163432" stroke-width="1"/>
+<g transform="translate(830.1695 450) rotate(-90)" text-anchor="middle" font-size="64">
+<text y="-20.48">P04-001</text>
+<text y="70.4">433.939 × 880</text></g>
+<rect x="613.2" y="893.2" width="110" height="1100" class="part" id="P03-001" fill="#dbece7" stroke="#163432" stroke-width="1"/>
+<g transform="translate(668.2 1443.2) rotate(-90)" text-anchor="middle" font-size="32.3529">
+<text y="-10.3529">P03-001</text>
+<text y="35.5882">110 × 1100</text></g>
+<rect x="726.4" y="893.2" width="110" height="1100" class="part" id="P03-002" fill="#dbece7" stroke="#163432" stroke-width="1"/>
+<g transform="translate(781.4 1443.2) rotate(-90)" text-anchor="middle" font-size="32.3529">
+<text y="-10.3529">P03-002</text>
+<text y="35.5882">110 × 1100</text></g>
+<rect x="1050.339" y="10" width="159.661" height="880" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="1130.1695" y="450" text-anchor="middle" font-size="12.2816" fill="#126456">159.661 × 880</text>
+<rect x="839.6" y="893.2" width="370.4" height="1100" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="1024.8" y="1443.2" text-anchor="middle" font-size="28.4923" fill="#126456">370.4 × 1100</text>
+<rect x="726.4" y="1996.4" width="483.6" height="433.6" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="968.2" y="2213.2" text-anchor="middle" font-size="37.2" fill="#126456">483.6 × 433.6</text>
+</g>
+<g id="S03" transform="translate(2800 240)">
+<text x="0" y="-85" font-size="55">S03 · plywood / birch · 18 mm</text>
+<text x="0" y="-22" font-size="55">1220 × 2440 mm · grain ↓</text>
+<rect width="1220" height="2440" fill="#f0f2f1" stroke="#163432" stroke-width="2"/>
+<path d="M-48 0 V2440 l-18 -32 m18 32 18 -32" stroke="#126456" stroke-width="6" fill="none"/>
+<rect x="575" y="10" width="3.2" height="2420" class="kerf" fill="#526763"/>
+<rect x="10" y="2260" width="565" height="3.2" class="kerf" fill="#526763"/>
+<rect x="1143.2" y="10" width="3.2" height="2250" class="kerf" fill="#526763"/>
+<rect x="578.2" y="2260" width="631.8" height="3.2" class="kerf" fill="#526763"/>
+<rect x="10" y="10" width="565" height="2250" class="part" id="P05-001" fill="#f1e4ce" stroke="#163432" stroke-width="1"/>
+<g transform="translate(292.5 1135) rotate(-90)" text-anchor="middle" font-size="64">
+<text y="-20.48">P05-001</text>
+<text y="70.4">565 × 2250</text></g>
+<rect x="578.2" y="10" width="565" height="2250" class="part" id="P05-002" fill="#f1e4ce" stroke="#163432" stroke-width="1"/>
+<g transform="translate(860.7 1135) rotate(-90)" text-anchor="middle" font-size="64">
+<text y="-20.48">P05-002</text>
+<text y="70.4">565 × 2250</text></g>
+<rect x="10" y="2263.2" width="565" height="166.8" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="292.5" y="2346.6" text-anchor="middle" font-size="42" fill="#126456">565 × 166.8</text>
+<rect x="578.2" y="2263.2" width="631.8" height="166.8" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="894.1" y="2346.6" text-anchor="middle" font-size="42" fill="#126456">631.8 × 166.8</text>
+</g>
+<g id="S04" transform="translate(4140 240)">
+<text x="0" y="-85" font-size="55">S04 · plywood / birch · 18 mm</text>
+<text x="0" y="-22" font-size="55">1220 × 2440 mm · grain ↓</text>
+<rect width="1220" height="2440" fill="#f0f2f1" stroke="#163432" stroke-width="2"/>
+<path d="M-48 0 V2440 l-18 -32 m18 32 18 -32" stroke="#126456" stroke-width="6" fill="none"/>
+<rect x="790" y="10" width="3.2" height="1620" class="kerf" fill="#526763"/>
+<rect x="10" y="1630" width="1200" height="3.2" class="kerf" fill="#526763"/>
+<rect x="1060" y="1633.2" width="3.2" height="520" class="kerf" fill="#526763"/>
+<rect x="10" y="2153.2" width="1200" height="3.2" class="kerf" fill="#526763"/>
+<rect x="10" y="10" width="780" height="1620" class="part" id="P07-001" fill="#f1e4ce" stroke="#163432" stroke-width="1"/>
+<g transform="translate(400 820) rotate(-90)" text-anchor="middle" font-size="64">
+<text y="-20.48">P07-001 R</text>
+<text y="70.4">780 × 1620</text></g>
+<rect x="10" y="1633.2" width="1050" height="520" class="part" id="P06-001" fill="#f1e4ce" stroke="#163432" stroke-width="1"/>
+<g transform="translate(535 1893.2) rotate(0)" text-anchor="middle" font-size="64">
+<text y="-20.48">P06-001</text>
+<text y="70.4">1050 × 520</text></g>
+<rect x="793.2" y="10" width="416.8" height="1620" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="1001.6" y="820" text-anchor="middle" font-size="32.0615" fill="#126456">416.8 × 1620</text>
+<rect x="10" y="2156.4" width="1200" height="273.6" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="610" y="2293.2" text-anchor="middle" font-size="42" fill="#126456">1200 × 273.6</text>
+</g>
+<g id="S05" transform="translate(5480 240)">
+<text x="0" y="-85" font-size="55">S05 · plywood / birch · 18 mm</text>
+<text x="0" y="-22" font-size="55">1220 × 2440 mm · grain ↓</text>
+<rect width="1220" height="2440" fill="#f0f2f1" stroke="#163432" stroke-width="2"/>
+<path d="M-48 0 V2440 l-18 -32 m18 32 18 -32" stroke="#126456" stroke-width="6" fill="none"/>
+<rect x="1060" y="10" width="3.2" height="520" class="kerf" fill="#526763"/>
+<rect x="10" y="530" width="1200" height="3.2" class="kerf" fill="#526763"/>
+<rect x="1060" y="533.2" width="3.2" height="520" class="kerf" fill="#526763"/>
+<rect x="10" y="1053.2" width="1200" height="3.2" class="kerf" fill="#526763"/>
+<rect x="10" y="10" width="1050" height="520" class="part" id="P06-002" fill="#f1e4ce" stroke="#163432" stroke-width="1"/>
+<g transform="translate(535 270) rotate(0)" text-anchor="middle" font-size="64">
+<text y="-20.48">P06-002</text>
+<text y="70.4">1050 × 520</text></g>
+<rect x="10" y="533.2" width="1050" height="520" class="part" id="P06-003" fill="#f1e4ce" stroke="#163432" stroke-width="1"/>
+<g transform="translate(535 793.2) rotate(0)" text-anchor="middle" font-size="64">
+<text y="-20.48">P06-003</text>
+<text y="70.4">1050 × 520</text></g>
+<rect x="10" y="1056.4" width="1200" height="1373.6" class="offcut" fill="#fff" stroke="#126456" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="610" y="1743.2" text-anchor="middle" font-size="42" fill="#126456">1200 × 1373.6</text>
+</g>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="498" viewBox="0 0 1100 498" role="img" fill="#163432" font-family="monospace" font-size="15">
+<title>G51 · Measured and declared quantities</title>
+<rect width="1100" height="498" fill="white"/>
+<text x="20" y="36" font-size="22" font-weight="bold">G51 / PASS · Trade quantities</text>
+<path d="M20 58H1080" stroke="#c8d3cf"/>
+<text x="20" y="85" fill="#163432">Trade</text>
+<text x="210" y="85" fill="#163432">Unit</text>
+<text x="280" y="85" fill="#163432">Measured</text>
+<text x="415" y="85" fill="#163432">Declared</text>
+<text x="550" y="85" fill="#163432">Difference</text>
+<text x="685" y="85" fill="#163432">Drift (%)</text>
+<text x="855" y="85" fill="#163432">Result</text>
+<text x="975" y="85" fill="#163432">Gate</text>
+<path d="M20 103H1080" stroke="#c8d3cf"/>
+<text x="20" y="130" fill="#163432">Wall finish</text>
+<text x="210" y="130" fill="#163432">m²</text>
+<text x="280" y="130" fill="#163432">36.652</text>
+<text x="415" y="130" fill="#163432">36.652</text>
+<text x="550" y="130" fill="#163432">0</text>
+<text x="685" y="130" fill="#163432">0</text>
+<text x="855" y="130" fill="#163432">PASS</text>
+<text x="975" y="130" fill="#163432">PASS</text>
+<path d="M20 148H1080" stroke="#c8d3cf"/>
+<text x="20" y="175" fill="#163432">Waterproofing</text>
+<text x="210" y="175" fill="#163432">m²</text>
+<text x="280" y="175" fill="#163432">20.88</text>
+<text x="415" y="175" fill="#163432">20.88</text>
+<text x="550" y="175" fill="#163432">0</text>
+<text x="685" y="175" fill="#163432">0</text>
+<text x="855" y="175" fill="#163432">PASS</text>
+<text x="975" y="175" fill="#163432">PASS</text>
+<path d="M20 193H1080" stroke="#c8d3cf"/>
+<text x="20" y="220" fill="#163432">Skirting</text>
+<text x="210" y="220" fill="#163432">m</text>
+<text x="280" y="220" fill="#163432">12.9</text>
+<text x="415" y="220" fill="#163432">12.9</text>
+<text x="550" y="220" fill="#163432">0</text>
+<text x="685" y="220" fill="#163432">0</text>
+<text x="855" y="220" fill="#163432">PASS</text>
+<text x="975" y="220" fill="#163432">PASS</text>
+<path d="M20 238H1080" stroke="#c8d3cf"/>
+<text x="20" y="265" fill="#163432">Plaster ceiling</text>
+<text x="210" y="265" fill="#163432">m²</text>
+<text x="280" y="265" fill="#163432">12.6</text>
+<text x="415" y="265" fill="#163432">12.6</text>
+<text x="550" y="265" fill="#163432">0</text>
+<text x="685" y="265" fill="#163432">0</text>
+<text x="855" y="265" fill="#163432">PASS</text>
+<text x="975" y="265" fill="#163432">PASS</text>
+<path d="M20 283H1080" stroke="#c8d3cf"/>
+<text x="20" y="310" fill="#163432">L-box</text>
+<text x="210" y="310" fill="#163432">m</text>
+<text x="280" y="310" fill="#163432">6.4</text>
+<text x="415" y="310" fill="#163432">6.4</text>
+<text x="550" y="310" fill="#163432">0</text>
+<text x="685" y="310" fill="#163432">0</text>
+<text x="855" y="310" fill="#163432">PASS</text>
+<text x="975" y="310" fill="#163432">PASS</text>
+<path d="M20 328H1080" stroke="#c8d3cf"/>
+<text x="20" y="355" fill="#163432">Cove</text>
+<text x="210" y="355" fill="#163432">m</text>
+<text x="280" y="355" fill="#163432">6</text>
+<text x="415" y="355" fill="#163432">6</text>
+<text x="550" y="355" fill="#163432">0</text>
+<text x="685" y="355" fill="#163432">0</text>
+<text x="855" y="355" fill="#163432">PASS</text>
+<text x="975" y="355" fill="#163432">PASS</text>
+<path d="M20 373H1080" stroke="#c8d3cf"/>
+<text x="20" y="400" fill="#163432">Curtain pelmet</text>
+<text x="210" y="400" fill="#163432">m</text>
+<text x="280" y="400" fill="#163432">1.5</text>
+<text x="415" y="400" fill="#163432">1.5</text>
+<text x="550" y="400" fill="#163432">0</text>
+<text x="685" y="400" fill="#163432">0</text>
+<text x="855" y="400" fill="#163432">PASS</text>
+<text x="975" y="400" fill="#163432">PASS</text>
+<path d="M20 418H1080" stroke="#c8d3cf"/>
+<text x="20" y="445" fill="#163432">Electrical points</text>
+<text x="210" y="445" fill="#163432">pcs</text>
+<text x="280" y="445" fill="#163432">6</text>
+<text x="415" y="445" fill="#163432">6</text>
+<text x="550" y="445" fill="#163432">0</text>
+<text x="685" y="445" fill="#163432">0</text>
+<text x="855" y="445" fill="#163432">PASS</text>
+<text x="975" y="445" fill="#163432">PASS</text>
+</svg>

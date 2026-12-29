@@ -1,0 +1,8 @@
+Designation,Length,Width,Thickness,Quantity,Material,Tags
+P01-front,2120,560,0.8,2,hpl-oak,grain-locked
+P02-end_panel,2280,600,0.8,1,hpl-oak,grain-locked
+P03-fascia,1100,110,0.8,2,hpl-oak,grain-locked
+P04-panel,880,433.939,0.8,1,hpl-oak,grain-locked
+P05-carcass,2250,565,18,2,plywood-birch,rotatable
+P06-shelf,520,1050,18,3,plywood-birch,rotatable
+P07-back,780,1620,18,1,plywood-birch,rotatable

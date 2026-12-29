@@ -1,20 +1,20 @@
 ---
 name: archlux
-description: Plan and verify architectural layouts, print keyed MSLA or FDM scale models, check kitchens, wet-area drainage, HPL wardrobes and ceiling coves, measure wet works, check stairs, glazing, cameras, gates and driveway clearances, size tropical cooling, estimate room decay and speech privacy, audit multi-room projects, compile AC1027 plans, balance DB and EV circuits, trace daylight through lightwells, compile four-view shop sheets, and prepare Blender renders, film, CAD, MEP and offline VR. Use for floorplan reconstruction from video or point clouds, calibrated architectural details, fabrication review, Malaysian room screening, single-swatch PBR, lighting, camera and audio checks, AutoCAD DXF and quantities, editorial prompts or interactive browser delivery.
+description: Plan and verify architectural layouts, print keyed MSLA or FDM scale models, check kitchens, wet-area drainage, HPL wardrobes and ceiling coves, measure wet works, check stairs, glazing, cameras, gates and driveway clearances, size tropical cooling, estimate room decay and speech privacy, audit multi-room projects, compile AC1027 plans, balance DB and EV circuits, trace daylight through lightwells, screen sanitary drainage and booster duty, nest grain-locked sheets, reconcile physical quantities, compile four-view shop sheets, and prepare Blender renders, film, CAD, MEP and offline VR. Use for floorplan reconstruction from video or point clouds, calibrated architectural details, fabrication review, Malaysian room screening, single-swatch PBR, lighting, camera and audio checks, AutoCAD DXF and quantities, editorial prompts or interactive browser delivery.
 license: MIT
 compatibility: Claude Code, Antigravity, Cursor, Codex, OpenClaw
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   repository: "https://github.com/JakeBilu/archlux"
 ---
 
-# ArchLux v1.3.0 — Architectural Design, Interior Construction, Shop Drawings, Visualisation, CAD and MEP
+# ArchLux v1.4.0 — Architectural Design, Interior Construction, Shop Drawings, Visualisation, CAD and MEP
 
-ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G48`) to the following deliverables.
+ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit that takes an indoor walkthrough video, point cloud, architectural brief, material swatch, or floorplan and drives it end-to-end through deterministic code gates (`G1–G51`) to the following deliverables.
 
 1. **Laser-Calibrated Site Layout DXF & Same-Camera 3D X-Ray Overlay from Walkthrough Video / `.ply`** (`archlux.video_to_layout`)
 2. **Calibrated ArchitecturalPlan JSON & 5-Layer 3D MEP Network** (`archlux.plan_schema`, `archlux.mep_router`, `G16` + `G17`)
-3. **AutoCAD R2000 Layered `.dxf` + Swiss Bilingual SVG + Indicative USD Bill of Quantities** (`archlux.cad_bq`)
+3. **AutoCAD R2000 Layered `.dxf` + Swiss Bilingual SVG + Bill of Quantities** (`archlux.cad_bq`)
 4. **Physics-Banded Single-Swatch 6-Map PBR Pack, Blender 5.2 Recipe & Zero-CDN WebGL2 Swatch Lab** (`archlux.swatch_pbr`, `docs/swatch_lab.html`, `G18`)
 5. **Corona-Grade Blender 5.2+ Cycles Single-Source Master & Multi-Layer EXR** (`archlux.lighting`, `archlux.materials`, `archlux.curtain_wind`, `archlux.micro_realism`, `archlux.multipass`, `G1–G15`)
 6. **ACES 2.0 Studio Darkroom + Two-Stage Architectural Photography Prompts** (`archlux.vfb`, `archlux.studio_stack`, `archlux.prompt_compiler`)
@@ -37,12 +37,15 @@ ArchLux is a **single-source-of-truth (SSOT)** clean-room engineering toolkit th
 23. **1:1 mm CAD plan, bilingual annotations and dimension audit** (`G46`)
 24. **Phase-balanced distribution board and cable schedule** (`G47`)
 25. **Solar patches, workplane daylight and glare witnesses** (`G48`)
+26. **Tropical sanitary branches, grease interception and booster head** (`G49`)
+27. **Grain-locked HPL and plywood cutting layouts and cutlists** (`G50`)
+28. **Physical drawing-to-schedule reconciliation** (`G51`)
 
 ---
 
 ## End-to-End Autonomous Execution Workflow
 
-Follow these phases in strict order. **Never bypass a failing `G1–G48` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
+Follow these phases in strict order. **Never bypass a failing `G1–G51` hard gate** — fix the underlying plan, MEP route, material swatch, or lighting parameter and re-run until `violation_count == 0`.
 
 ### Phase 0 (Optional) — Reconstruct Site Floorplan from Walkthrough Video or `.ply` (`video-to-layout`)
 When starting from a real-world site walkthrough `.mp4` or Z-up `.ply` point cloud plus handheld laser measurements:
@@ -88,7 +91,7 @@ For Malaysian residential work, run `archlux lint-malaysia spec.json`. Inspect `
    - Zero parallel `< 100mm` power/data EMI clashes.
 
 ### Phase 3 — Export AutoCAD DXF, Swiss Bilingual SVG & Bill of Quantities
-Export millimeter AutoCAD R2000 (`AC1015`, `$INSUNITS = 4`) layered CAD (`01_SHELL`, `02_FURNITURE`, `03_LIGHTING_RCP`, `04_ELECTRICAL_MEP` + 5 MEP sub-layers, `05_DIMENSIONS`), Swiss-minimalist bilingual SVG dimension-chain plans, and indicative international USD Bill of Quantities from the exact same SSOT:
+Export millimeter AutoCAD R2000 (`AC1015`, `$INSUNITS = 4`) layered CAD (`01_SHELL`, `02_FURNITURE`, `03_LIGHTING_RCP`, `04_ELECTRICAL_MEP` + 5 MEP sub-layers, `05_DIMENSIONS`), Swiss-minimalist bilingual SVG dimension-chain plans, and the Bill of Quantities from the exact same SSOT:
 ```bash
 archlux cad-bq --plan my_plan.json \
   --out-dxf out/floorplan_mep.dxf \
@@ -99,6 +102,21 @@ archlux cad-bq --plan my_plan.json \
 ```
 
 Use `archlux export-junctions-dxf --out out/details.dxf` for standard sections and matching SVG. Run `lint_architectural_junction_detailing(scene)` and `lint_wet_area_drop_and_plinth(scene)` on the project assemblies. Check actual skirting height and depth before sizing a cabinet notch. Paths use metres and section dimensions use millimetres.
+
+### Plumbing, sheet layouts and physical takeoff (`G49–G51`)
+
+Use the [measurement guide](docs/plumbing-nesting-takeoff.md) and the three synthetic input templates. The [plumbing](docs/sanitary_plumbing_lab.html), [nesting](docs/sheet_nesting_lab.html) and [takeoff](docs/quantity_takeoff_lab.html) labs export offline JSON inputs, SVG drawings and CSV registers.
+
+```sh
+archlux sanitary-plumbing --input docs/examples/sanitary-plumbing.json --out-svg out/riser.svg --out-json out/water.json
+archlux sheet-nesting --input docs/examples/sheet-nesting.json --out-csv out/cutlist.csv --out-svg out/layout.svg
+archlux quantity-takeoff --input docs/examples/quantity-takeoff.json --out-csv out/trades.csv --out-json out/drift.json
+archlux benchmark-studio --with-physical-suite
+```
+
+- For G49 measure every run and fall, outside diameter, cover, recess, water seal, cleanout and first vent. Check peak kitchen discharge, retention and removal height. Check storage and booster head at flow plus upper-floor gravity service. Obtain structural approval before any slab chase. A licensed plumber and submitting person must verify the design.
+- For G50 separate stock by material, finish and thickness. Keep visible grain along the specified length. Use the outside arc and both tails on bends. Review every seam, check kerf and retain the offcut register. Issue fabrication files only from a passing audit.
+- For G51 use surveyed polygons, verified apertures, cabinet contacts and exposed ends. Measure shower and dry perimeter separately. Review deviations above 2% and resolve holds above 5% at default settings. Record quantities only in physical units.
 
 ### Drawing, electrical and daylight review (`G46–G48`)
 
@@ -127,7 +145,7 @@ archlux audit-project --preset semi-d --out-manifest out/project.json
 archlux audit-project --input out/project.json --out-json out/readiness.json --out-html out/readiness.html
 ```
 
-In the manifest, group measured `G33–G44` and `G46–G48` specifications by room. Share one XYZ origin in millimetres and place ducts and beams in the kitchen's `coordination` object. `G45` is derived. Check the full matrix for omissions, review each warning and resolve every hold. A score alone cannot authorize release. The [Studio Cockpit](docs/studio_cockpit.html), [tropical cooling lab](docs/tropical_hvac_lab.html) and [acoustics lab](docs/acoustics_lab.html) export compatible inputs offline.
+In the manifest, group measured `G33–G44` and `G46–G51` specifications by room for the 19-gate cockpit. Share one XYZ origin in millimetres and place ducts and beams in the kitchen's `coordination` object. `G45` is derived. Check the full matrix for omissions, review each warning and resolve every hold. A score alone cannot authorize release. The [Studio Cockpit](docs/studio_cockpit.html), [tropical cooling lab](docs/tropical_hvac_lab.html) and [acoustics lab](docs/acoustics_lab.html) export compatible inputs offline.
 
 ### Landed site coordination and takeoff (`G39–G42`)
 
@@ -232,7 +250,7 @@ Run `archlux maquette --input docs/examples/maquette.json --out-dir out/model --
 
 Run `archlux kitchen-qa --input docs/examples/kitchen.json --json` or use measurements exported from the [kitchen lab](https://jakebilu.github.io/archlux/kitchen_qa_lab.html). Respect `HOLD_TEMPLATE_REQUIRED` until the exact model, cutout dimensions and corner radius are confirmed. Check hardware and appliance instructions and applicable rules with the fabricator. See the [measurement guide](https://github.com/JakeBilu/archlux/blob/main/docs/fabrication.md).
 
-## Deterministic Code-Gate Reference (`G1–G48`)
+## Deterministic Code-Gate Reference (`G1–G51`)
 
 | Gate | Scope | Mechanical Invariant Enforced |
 |---|---|---|
@@ -272,8 +290,11 @@ Run `archlux kitchen-qa --input docs/examples/kitchen.json --json` or use measur
 | `G46` | Architectural CAD (`dxf-cad`) | Verify 1:1 units, chain closure, text clearance, arcs, upper cabinets and seat bearings. |
 | `G47` | Distribution board (`db-panel`) | Review demand, phase spread, DIN ways, residual protection, EV circuits and cable losses. |
 | `G48` | Solar access (`daylight-glare`) | Check illuminance, reflectance, direct glare, well efficiency and sampled exposure. |
+| `G49` | Sanitary plumbing (`sanitary-plumbing`) | Check grades, trap seals, venting, grease retention, reserve and pump duty. |
+| `G50` | Sheet cutting (`sheet-nesting`) | Check locked orientation, seams, cold bends, blade loss and offcuts. |
+| `G51` | Physical quantities (`quantity-takeoff`) | Compare eight declared quantities with measured drawings. |
 
 ## Hard Agent Guardrails
 - **Zero External CDN in Browser Labs**: Never inject `<script src="https://...">` or remote Google Fonts into exported offline `.html` walkthroughs or `docs/swatch_lab.html`; they must open with zero console errors via local `file://` double-click.
-- **Zero Hardcoded Studio Pricing or PII**: Keep all BQ templates strictly on generic international indicative USD rates unless the caller supplies their own local rate table.
+- **Protect measurements and identities.** Keep private information outside public examples. G50 and G51 accept only physical engineering quantities and the fixed measurement fields.
 - **Always Verify with Exit Codes**: Treat `archlux lint-plan`, `archlux swatch-to-pbr`, `archlux lint-blend`, and `archlux lint-image` returning exit code `0` as the mandatory definition of done.

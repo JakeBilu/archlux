@@ -574,6 +574,20 @@ def run_design_suite_benchmark(specs: dict | None = None) -> dict[str, Any]:
     }, specs)
 
 
+def run_physical_suite_benchmark(specs: dict | None = None) -> dict[str, Any]:
+    """Run G49–G51 on measured inputs or their deterministic examples."""
+    from archlux import (
+        demo_sanitary_plumbing_spec, demo_sheet_nesting_spec, demo_quantity_takeoff_spec,
+        lint_sanitary_plumbing_qa, lint_hpl_sheet_nesting, lint_quantity_reconciliation,
+    )
+
+    return _fixture_benchmark({
+        "sanitary_plumbing": (demo_sanitary_plumbing_spec, lint_sanitary_plumbing_qa),
+        "sheet_nesting": (demo_sheet_nesting_spec, lint_hpl_sheet_nesting),
+        "quantity_takeoff": (demo_quantity_takeoff_spec, lint_quantity_reconciliation),
+    }, specs)
+
+
 def _fixture_benchmark(fixtures, specs) -> dict[str, Any]:
     if specs is not None and (not isinstance(specs, dict) or specs.keys() - fixtures.keys()):
         raise ValueError("Unknown construction benchmark fixtures")
@@ -602,6 +616,8 @@ def run_multi_scene_benchmark(
     landed_specs: dict | None = None,
     with_design_suite: bool = False,
     design_specs: dict | None = None,
+    with_physical_suite: bool = False,
+    physical_specs: dict | None = None,
     optics_preset: str = "architectural_fullframe",
     out_dir: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -698,6 +714,7 @@ def run_multi_scene_benchmark(
 
     landed = run_landed_site_benchmark(landed_specs) if with_landed_suite or landed_specs is not None else None
     design = run_design_suite_benchmark(design_specs) if with_design_suite or design_specs is not None else None
+    physical = run_physical_suite_benchmark(physical_specs) if with_physical_suite or physical_specs is not None else None
     craft = run_craft_suite_benchmark(craft_specs) if with_craft_suite or craft_specs is not None else None
     all_ok = (
         g21_pass_count == n
@@ -707,12 +724,14 @@ def run_multi_scene_benchmark(
         and (craft is None or craft["all_passed"])
         and (landed is None or landed["all_passed"])
         and (design is None or design["all_passed"])
+        and (physical is None or physical["all_passed"])
     )
     return {
         "benchmark_version": __version__,
         "with_craft_suite": craft is not None,
         "with_landed_suite": landed is not None,
         "with_design_suite": design is not None,
+        "with_physical_suite": physical is not None,
         "source_mode": source_mode,
         "scene_count": n,
         "with_optics": bool(with_optics),
@@ -728,6 +747,7 @@ def run_multi_scene_benchmark(
             "g35_g38_passed": f"{craft['passed_count']}/4" if craft else None,
             "g39_g42_passed": f"{landed['passed_count']}/4" if landed else None,
             "g46_g48_passed": f"{design['passed_count']}/3" if design else None,
+            "g49_g51_passed": f"{physical['passed_count']}/3" if physical else None,
             "gates_passed_before": f"{before_pass_count}/{n}",
             "gates_passed_after": f"{after_pass_count}/{n}",
             "violations_before": total_before_violations,
@@ -738,6 +758,7 @@ def run_multi_scene_benchmark(
         "craft_suite": craft,
         "landed_suite": landed,
         "design_suite": design,
+        "physical_suite": physical,
         "scenes": results,
     }
 
@@ -776,7 +797,8 @@ def format_benchmark_markdown(report: dict[str, Any]) -> str:
             f"`{b_v} fail` -> **`{a_v} fail`** | `{g_str}` | `{wood_lift:.2f}x` |"
         )
     for key, title in (("craft_suite", "Construction checks"), ("landed_suite", "Landed site checks"),
-                       ("design_suite", "Drafting, electrical and daylight checks")):
+                       ("design_suite", "Drafting, electrical and daylight checks"),
+                       ("physical_suite", "Plumbing, sheet nesting and quantity checks")):
         if not report.get(key):
             continue
         lines.extend(["", "## "+title, "", "| Gate | Result | Findings |", "| --- | --- | --- |"])

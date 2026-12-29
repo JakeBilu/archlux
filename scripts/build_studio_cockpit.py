@@ -53,6 +53,12 @@ def _options(manifest):
             ("54 ways", 54), ("72 ways", 72), ("36 ways", 36)]),
         ("overhang", "G48", 5, "West window shade", ["windows", 0, "overhang_mm"], [
             ("1,600 mm", 1600), ("No projection", 0)]),
+        ("trap", "G49", 0, "Floor trap seal", ["branches", 1, "trap_seal_mm"], [
+            ("75 mm", 75), ("50 mm", 50)]),
+        ("blank", "G50", 2, "Visible door width", ["parts", 0, "width_mm"], [
+            ("560 mm", 560), ("610 mm", 610), ("1,210 mm", 1210)]),
+        ("skirting", "G51", 0, "Scheduled skirting", ["schedule", "skirting_m"], [
+            ("12.9 m", 12.9), ("13.3 m", 13.3), ("14.5 m", 14.5)]),
     ]
 
 

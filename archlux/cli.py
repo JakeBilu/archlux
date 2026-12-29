@@ -1,4 +1,4 @@
-"""Command-line interface for ArchLux v1.3.0."""
+"""Command-line interface for ArchLux v1.4.0."""
 
 from __future__ import annotations
 
@@ -20,6 +20,9 @@ from archlux import (
     compile_architectural_dxf, demo_dxf_spec, lint_architectural_dxf,
     demo_electrical_db_spec, lint_electrical_db, render_db_csv, render_db_svg,
     demo_daylight_spec, lint_equatorial_daylight,
+    demo_sanitary_plumbing_spec, lint_sanitary_plumbing_qa, render_sanitary_csv, render_sanitary_svg,
+    demo_sheet_nesting_spec, lint_hpl_sheet_nesting, render_cutlist_csv, render_sheet_nesting_svg,
+    demo_quantity_takeoff_spec, lint_quantity_reconciliation, render_quantity_csv, render_quantity_svg,
 )
 from archlux.subcon_fourview_svg import KINDS
 from archlux.cad_bq import (
@@ -99,6 +102,14 @@ def _load_plan_arg(spec: str) -> ArchitecturalPlan:
     return ArchitecturalPlan.load_json(spec)
 
 
+TABLE_EXPORTS = {
+    "db-panel": (render_db_csv, render_db_svg),
+    "sanitary-plumbing": (render_sanitary_csv, render_sanitary_svg),
+    "sheet-nesting": (render_cutlist_csv, render_sheet_nesting_svg),
+    "quantity-takeoff": (render_quantity_csv, render_quantity_svg),
+}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="archlux",
@@ -156,7 +167,7 @@ def build_parser() -> argparse.ArgumentParser:
          lint_tropical_hvac_qa, demo_tropical_hvac_spec),
         ("acoustics", "Calculate room decay, treatment areas and speech privacy (G44)",
          lint_acoustics_rt60_qa, demo_acoustics_spec),
-        ("audit-project", "Issue a multi-room pre-construction readiness scorecard (G33–G48)",
+        ("audit-project", "Issue a multi-room pre-construction readiness scorecard (G33–G51)",
          lint_project_readiness, demo_project_manifest),
         ("dxf-cad", "Compile or audit a 1:1 mm architectural DXF (G46)",
          lint_architectural_dxf, demo_dxf_spec),
@@ -164,10 +175,17 @@ def build_parser() -> argparse.ArgumentParser:
          lint_electrical_db, demo_electrical_db_spec),
         ("daylight-glare", "Project solar patches and measure the workplane grid (G48)",
          lint_equatorial_daylight, demo_daylight_spec),
+        ("sanitary-plumbing", "Screen drain falls, seals, interceptors and water supply (G49)",
+         lint_sanitary_plumbing_qa, demo_sanitary_plumbing_spec),
+        ("sheet-nesting", "Nest grain-locked HPL and plywood blanks (G50)",
+         lint_hpl_sheet_nesting, demo_sheet_nesting_spec),
+        ("quantity-takeoff", "Reconcile physical drawing and schedule quantities (G51)",
+         lint_quantity_reconciliation, demo_quantity_takeoff_spec),
     ):
         aliases = {"tropical-hvac": ["hvac-qa", "tropical-hvac-qa"], "acoustics": ["acoustics-qa"],
                    "dxf-cad": ["dxf-architectural"], "db-panel": ["electrical-db"],
-                   "daylight-glare": ["daylight"]}
+                   "daylight-glare": ["daylight"], "sanitary-plumbing": ["sanitary-plumbing-qa"],
+                   "sheet-nesting": ["hpl-sheet-nesting"], "quantity-takeoff": ["quantity-reconciliation"]}
         command = sub.add_parser(name, help=title, aliases=aliases.get(name, []))
         command.set_defaults(craft_gate=evaluate, demo_spec=demo, craft_name=name)
         source = command.add_mutually_exclusive_group(required=True)
@@ -178,9 +196,9 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "dxf-cad":
             source.add_argument("--check", type=Path, help="Read back an issued G46 DXF")
             command.add_argument("--out-dxf", "--out", type=Path, help="Write a verified AC1027 DXF")
-        if name == "db-panel":
-            command.add_argument("--out-svg", type=Path, help="Save the enclosure and circuit schedule")
-            command.add_argument("--out-csv", type=Path, help="Save the branch schedule as UTF-8 CSV")
+        if name in TABLE_EXPORTS:
+            command.add_argument("--out-svg", type=Path, help="Save the checked diagram as SVG")
+            command.add_argument("--out-csv", type=Path, help="Save the schedule as UTF-8 CSV")
         if name == "audit-project":
             source.add_argument("--preset", choices=PROJECT_PRESETS, help="Synthetic whole-project manifest")
             command.add_argument("--out-html", type=Path, help="Print-ready standalone readiness report")
@@ -325,6 +343,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--with-optics", action="store_true", help="Also run pre-exposure camera optics (archlux.optics) & Gate G22 per scene")
     p_bench.add_argument("--with-landed-suite", action="store_true", help="Include G39–G42 site checks")
     p_bench.add_argument("--with-design-suite", action="store_true", help="Include G46–G48 drafting, DB and daylight checks")
+    p_bench.add_argument("--with-physical-suite", action="store_true", help="Include G49–G51 plumbing, nesting and quantities")
     p_bench.add_argument("--with-craft-suite", action="store_true", help="Include G35–G38 construction checks")
     p_bench.add_argument("--with-sequence-coherence", action="store_true", help="Also run temporal LightMix timeline & cross-room CIE u'v' sequence coherence (Gate G32)")
     p_bench.add_argument("--out-json", default=None, help="Optional output JSON benchmark report path")
@@ -546,8 +565,9 @@ def _craft_command(args) -> int:
                 if args.out_dxf.suffix.lower() != ".dxf":
                     raise ValueError("Select a .dxf output file")
                 compile_architectural_dxf(spec, args.out_dxf)
-            if args.craft_name == "db-panel" and payload.get("circuits"):
-                for path, render in ((args.out_csv, render_db_csv), (args.out_svg, render_db_svg)):
+            if (args.craft_name in TABLE_EXPORTS and payload.get("status") != "INVALID_SPEC"
+                    and (args.craft_name != "sheet-nesting" or report.passed)):
+                for path, render in zip((args.out_csv, args.out_svg), TABLE_EXPORTS[args.craft_name]):
                     if path:
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_bytes(render(spec).encode("utf-8"))
@@ -935,6 +955,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             with_craft_suite=args.with_craft_suite,
             with_landed_suite=args.with_landed_suite,
             with_design_suite=args.with_design_suite,
+            with_physical_suite=args.with_physical_suite,
             out_dir=args.out_dir,
         )
         if args.out_json:

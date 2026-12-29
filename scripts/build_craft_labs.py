@@ -16,6 +16,8 @@ from archlux import (
     demo_tropical_hvac_spec, demo_acoustics_spec,
     demo_dxf_spec, demo_electrical_db_spec, demo_daylight_spec,
     render_architectural_dxf, render_db_csv, render_db_svg,
+    demo_sanitary_plumbing_spec, demo_sheet_nesting_spec, demo_quantity_takeoff_spec,
+    compile_sanitary_plumbing, compile_sheet_nesting, compile_quantity_reconciliation,
 )
 
 from archlux.acoustics_rt60_qa import ABSORPTION, BANDS_HZ, RATINGS, TARGETS, MODULATION_HZ
@@ -24,6 +26,9 @@ from archlux.electrical_db_schedule import (
     SUPPLIES, ENCLOSURES, AREAS, AMPACITY, TEMPERATURES, CORRECTION, EV, CSV_FIELDS,
 )
 from archlux.equatorial_daylight import CELL_MM, FACES, GLASS_VT
+from archlux.hpl_sheet_nesting import VISIBLE, CSV_FIELDS as CUTLIST_FIELDS
+from archlux.quantity_reconciliation import TRADES, CSV_FIELDS as QUANTITY_FIELDS
+from archlux.sanitary_plumbing_qa import BRANCH_RULES, BAR_HEAD_M
 from archlux.tropical_hvac_qa import CAPACITY_BTU_H, GLAZING, ORIENTATIONS, PEOPLE_W, BTU_H_PER_W
 
 SOURCE = Path(__file__).parent / "craft"
@@ -53,6 +58,12 @@ LABS = {
                  "Maximum demand and DIN rails", "#126456", demo_electrical_db_spec),
     "daylight_glare": ("48", "Daylight", "Equatorial daylight", "Seasonal sun, lightwells and glare at screens and pillows",
                        "Workplane illuminance and sun path", "#8C4D11", demo_daylight_spec),
+    "sanitary_plumbing": ("49", "Plumbing", "Sanitary plumbing", "Branch falls, trap seals, kitchen grease and booster duty",
+                          "Drainage profile and water supply", "#12617A", demo_sanitary_plumbing_spec),
+    "sheet_nesting": ("50", "Nesting", "Sheet nesting", "Grain-locked HPL and plywood blanks, saw cuts and reusable offcuts",
+                      "Cutting layout and stock balance", "#805126", demo_sheet_nesting_spec),
+    "quantity_takeoff": ("51", "Takeoff", "Quantity takeoff", "Check eight trade quantities against a measured room",
+                         "Floor plan and schedule differences", "#126456", demo_quantity_takeoff_spec),
 }
 
 
@@ -67,11 +78,16 @@ def model(name):
         "db_panel": dict(supplies=SUPPLIES, enclosures=ENCLOSURES, areas=AREAS, ampacity=AMPACITY,
                          temperatures=TEMPERATURES, correction=CORRECTION, ev=EV, csvFields=CSV_FIELDS),
         "daylight_glare": dict(cellSize=CELL_MM, faces=FACES, glazing=GLASS_VT),
+        "sanitary_plumbing": dict(branchRules=BRANCH_RULES, barHead=BAR_HEAD_M),
+        "sheet_nesting": dict(visibleKinds=VISIBLE, csvFields=CUTLIST_FIELDS),
+        "quantity_takeoff": dict(trades=TRADES, csvFields=QUANTITY_FIELDS),
     }
     data = "".join(f"const {key}={json.dumps(value, separators=(',', ':'))};\n"
                    for key, value in tables.get(name, {}).items())
     if name == "tropical_hvac":
         data += (SOURCE/"air_throw.js").read_text(encoding="utf-8")
+    if int(LABS[name][0]) >= 49:
+        data += (SOURCE/"physical.js").read_text(encoding="utf-8")
     return data+(SOURCE / f"{name}.js").read_text(encoding="utf-8")
 
 
@@ -79,7 +95,7 @@ def render(name):
     gate, _, title, subtitle, figure, accent, demo = LABS[name]
     links = " ".join(
         f'<a href="{key}_lab.html">{row[1]}</a>' for key, row in LABS.items()
-        if key != name and (int(row[0]) >= 46 and int(gate) >= 46
+        if key != name and (int(row[0]) >= 46 and (int(row[0])-46)//3 == (int(gate)-46)//3
                             or int(row[0]) < 46 and int(gate) < 46 and (int(row[0])-35)//4 == (int(gate)-35)//4)
     )
     html = (SOURCE / "workbench.html").read_text(encoding="utf-8")
@@ -105,6 +121,13 @@ def main():
     panel = demo_electrical_db_spec()
     (examples/"db-panel.csv").write_bytes(render_db_csv(panel).replace("\r\n", "\n").encode("utf-8"))
     (examples/"db-panel.svg").write_text(render_db_svg(panel)+"\n", encoding="utf-8")
+    for name, compile_example in (("sanitary_plumbing", compile_sanitary_plumbing),
+                                  ("sheet_nesting", compile_sheet_nesting),
+                                  ("quantity_takeoff", compile_quantity_reconciliation)):
+        stem = examples/name.replace("_", "-")
+        report = compile_example(LABS[name][-1](), out_svg=stem.with_suffix(".svg"), out_csv=stem.with_suffix(".csv"))
+        if not report["passed"]:
+            raise ValueError(f"Unable to release {name} example")
     spec = demo_shop_sheet_spec()
     (DOCS / "examples/shop-sheet.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
     compile_shop_sheet(spec, DOCS / "shop_sheet.svg", out_html=DOCS / "shop_sheet.html")

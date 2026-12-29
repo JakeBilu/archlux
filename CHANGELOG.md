@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 — Sanitary plumbing, grain-locked sheet nesting and physical quantities · 2026-12-30
+
+- G49 and [the plumbing lab](docs/sanitary_plumbing_lab.html) check pipe grades, recesses, trap seals, vent reach, grease retention, usable reserve and pump duty. `archlux sanitary-plumbing` exports a riser and branch register for licensed review.
+- G50 and [the sheet lab](docs/sheet_nesting_lab.html) preserve visible grain, calculate curved HPL blanks and account for trim, kerf and reusable offcuts. `archlux sheet-nesting` releases a millimetre SVG and OpenCutList CSV on pass.
+- G51 and [the takeoff lab](docs/quantity_takeoff_lab.html) compare eight physical quantities with measured geometry. `archlux quantity-takeoff` reports opening, cabinet and schedule discrepancies with configurable warning and hold thresholds.
+- The [Studio Cockpit](docs/studio_cockpit.html) now covers G33–G51. Faster model triangulation, camera clipping, phase balancing and daylight projection retain the physical checks. Added `python -m scripts.benchmark_cockpit`, `benchmark-studio --with-physical-suite` and a [measurement guide](docs/plumbing-nesting-takeoff.md). No new runtime dependencies.
+
 ## 1.3.0 — Architectural DXF, distribution boards and equatorial daylight · 2026-12-30
 
 - G46 and `archlux dxf-cad` compile and read back a metric AC1027 drawing. The [CAD lab](docs/dxf_cad_lab.html) toggles ten AIA layers, highlights text collisions and checks dimension closure, door arcs, overhead cabinetry and seating directions. The [sample DXF](docs/examples/dxf-cad.dxf) uses native UTF-8 room labels.

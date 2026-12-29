@@ -22,8 +22,11 @@ from .electrical_db_schedule import audit_electrical_db, demo_electrical_db_spec
 from .equatorial_daylight import audit_equatorial_daylight, demo_daylight_spec
 from .entrance_gate_qa import audit_entrance_gate, demo_entrance_gate_spec
 from .facade_stair_ubbl_qa import audit_facade_stair, demo_facade_stair_spec
+from .hpl_sheet_nesting import audit_hpl_sheet_nesting, demo_sheet_nesting_spec
 from .kitchen_joinery_qa import audit_kitchen_joinery, demo_kitchen_spec
 from .maquette_stl import check_maquette_printability
+from .quantity_reconciliation import audit_quantity_reconciliation, demo_quantity_takeoff_spec
+from .sanitary_plumbing_qa import audit_sanitary_plumbing, demo_sanitary_plumbing_spec
 from .subcon_fourview_svg import _checked_sheet, demo_shop_sheet_spec
 from .tropical_hvac_qa import audit_tropical_hvac, demo_tropical_hvac_spec, supply_hits
 from .wardrobe_joinery_qa import audit_wardrobe_joinery, demo_wardrobe_spec
@@ -51,6 +54,9 @@ GATES = {
     "G46": ("CAD drafting", "dxf_cad_lab.html"),
     "G47": ("Electrical board", "db_panel_lab.html"),
     "G48": ("Daylight and glare", "daylight_glare_lab.html"),
+    "G49": ("Sanitary plumbing", "sanitary_plumbing_lab.html"),
+    "G50": ("Sheet nesting", "sheet_nesting_lab.html"),
+    "G51": ("Physical takeoff", "quantity_takeoff_lab.html"),
 }
 
 
@@ -67,7 +73,8 @@ def _sheet(spec):
 ENGINES = dict(G33=_model, G34=audit_kitchen_joinery, G35=audit_wet_area, G36=audit_wardrobe_joinery,
                G37=audit_ceiling_cove, G38=_sheet, G39=audit_wetworks_takeoff, G40=audit_facade_stair,
                G41=audit_cctv_poe, G42=audit_entrance_gate, G43=audit_tropical_hvac, G44=audit_acoustics,
-               G46=audit_architectural_dxf, G47=audit_electrical_db, G48=audit_equatorial_daylight)
+               G46=audit_architectural_dxf, G47=audit_electrical_db, G48=audit_equatorial_daylight,
+               G49=audit_sanitary_plumbing, G50=audit_hpl_sheet_nesting, G51=audit_quantity_reconciliation)
 
 
 def _shared_room(commercial):
@@ -122,14 +129,23 @@ def demo_project_manifest(preset="semi-d") -> dict:
     if guest:
         panel["enclosure_ways"] = 72
     stairs, kitchen = demo_facade_stair_spec(), demo_kitchen_spec()
+    plumbing, cutlist = demo_sanitary_plumbing_spec(), demo_sheet_nesting_spec()
+    if guest:
+        plumbing["water"].update(occupants=12, usable_tank_l=2400, rainshower_bar=2)
+        for branch in plumbing["branches"]:
+            branch.update(idle=True, trap_seal_mm=75)
+    if commercial:
+        plumbing["water"].update(occupants=20, daily_l_per_person=60, usable_tank_l=1500)
+    cutlist["parts"][0]["quantity"] = 6 if guest else 4 if commercial else 2
     stairs["stair"]["handrail_mm"] = 950 if commercial else 900
     kitchen["hob"]["template"]["locked"] = not guest
     hood_level = 2630 if guest else 2300
     rooms = [
         {"kind": "site", "gates": {"G33": model, "G38": demo_shop_sheet_spec("reception" if commercial else "cabinet"),
-                                   "G39": demo_wetworks_spec(), "G46": demo_dxf_spec(), "G47": panel}},
+                                   "G39": demo_wetworks_spec(), "G46": demo_dxf_spec(), "G47": panel,
+                                   "G49": plumbing, "G51": demo_quantity_takeoff_spec()}},
         {"kind": "entrance", "gates": {"G40": stairs, "G42": demo_entrance_gate_spec()}},
-        {"kind": "pantry" if commercial else "kitchen", "gates": {"G34": kitchen},
+        {"kind": "pantry" if commercial else "kitchen", "gates": {"G34": kitchen, "G50": cutlist},
          "coordination": {"hood_ducts_mm": [[2150, 200, hood_level, 4450, 450, hood_level+180]],
                           "beams_mm": [[3050, 0, 2550, 3370, 4600, 3000]]}},
         {"kind": "bathroom", "gates": {"G35": demo_wet_area_spec()}},
@@ -296,6 +312,15 @@ def _brief(key, receipt):
         return f'{m["used_ways"]}/{m["ways"]} ways · {m["imbalance_pct"]:.1f}% spread'
     if key == "G48":
         return f'{m["median_lux"]:.0f} lx median · {m["glare_count"]} hotspots'
+    if key == "G49":
+        return f'{m["tdh_m"]:.2f} m TDH · {m["min_recess_spare_mm"]:g} mm recess spare'
+    if key == "G50":
+        if m["unplaced_count"]:
+            return f'{m["unplaced_count"]} unplaced · review seams'
+        return f'{m["sheet_count"]} sheets · {m["utilization_pct"]:.1f}% used'
+    if key == "G51":
+        drift = m["max_drift_pct"]
+        return "Unmeasured scope" if drift is None else f'{drift:.2f}% peak drift · {m["electrical_pcs"]} points'
     checks = receipt["checks"]
     if len(checks) == 1 and checks[0]["code"] == "HOOD_BEAM":
         overlap = checks[0]["observed"]
@@ -364,7 +389,7 @@ def _project(manifest):
         kind = choice(room, "kind", ROOMS)
         gates = room["gates"]
         if not isinstance(gates, dict) or not gates or gates.keys()-ENGINES.keys():
-            raise ValueError("Supply discipline measurements from G33–G48, excluding derived G45")
+            raise ValueError("Supply discipline measurements from G33–G51, excluding derived G45")
         counters[kind] = counters.get(kind, 0)+1
         label = kind.title()+" "+str(counters[kind])
         room_id = f"R{i:02d}"
@@ -431,7 +456,9 @@ small{display:block;color:#435c57}li{margin-bottom:.4rem}footer{font-size:.8rem;
 """
 REPORT_NOTE = ("Design screening only. Verify local rules, survey, equipment, privacy and life safety before issue. "
                "Cooling and glare refer to the selected hour. Acoustic ratings and annual daylight metrics are "
-               "estimates. Confirm board and cable selections with a competent electrical designer.")
+               "estimates. Confirm board and cable selections with a competent electrical designer. "
+               "A licensed plumber and submitting person must verify sanitary designs. "
+               "Check stock, grain and surveyed quantities before release.")
 
 
 def render_readiness_html(report: dict) -> str:

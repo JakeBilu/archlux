@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Continuous headroom, glass guards and wind deflection. Inspect dimensioned sections and export measurements for ArchLux G40 entirely offline.">
-<title>Stairs and façades · G40 | ArchLux v1.3.0</title>
+<title>Stairs and façades · G40 | ArchLux v1.4.0</title>
 <style>
 @layer paper, drawing, controls, compact;
 @layer paper{
@@ -57,6 +57,7 @@ footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;paddin
 .verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
 .verdict p{flex:1 1 12rem;font-size:.925rem}
 .badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.warn{color:#684306;background:#fff1ce}
 .badge.fail{color:var(--stop);background:var(--warn)}
 figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
 figcaption h2{font-size:1rem}
@@ -77,6 +78,9 @@ dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:
 summary{cursor:pointer;font-weight:600;padding-block:.85rem}
 .scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
 table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+thead{position:sticky;inset-block-start:0;background:var(--paper);z-index:1}
+tbody th{overflow-wrap:anywhere;min-inline-size:8rem}
+dd{overflow-wrap:anywhere}
 caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
 th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
 th{font:600 .8rem/1.4 var(--mono)}
@@ -94,6 +98,10 @@ label{font-size:.9rem;cursor:pointer}
 output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
 select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
 input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+.exact{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:auto}
+.exact input{cursor:text;inline-size:6rem;min-block-size:2rem;border:1px solid var(--line);border-radius:3px;background:white;font-size:1rem;text-align:end}
+.exact input[aria-invalid=true]{border-color:var(--stop);background:var(--warn)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
 input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
 .tick{display:flex;align-items:center;gap:.65rem}
 .tick label{padding-block:.45rem;flex:1}
@@ -127,7 +135,7 @@ input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
  .information,fieldset{grid-template-columns:minmax(0,1fr)}
  .board{scrollbar-gutter:auto}
 }
-@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:2.8rem}}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:3rem}}
 @media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
 }
 </style>
@@ -135,7 +143,7 @@ input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
 <body>
 <header><div class="wrap row">
  <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
- <nav aria-label="Construction labs"><span class="mono sub">v1.3.0</span><a href="wetworks_lab.html">Wet works</a> <a href="cctv_poe_lab.html">Cameras</a> <a href="entrance_gate_lab.html">Entrances</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.4.0</span><a href="wetworks_lab.html">Wet works</a> <a href="cctv_poe_lab.html">Cameras</a> <a href="entrance_gate_lab.html">Entrances</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
 </div></header>
 <main class="wrap">
  <div class="row hero">
@@ -543,8 +551,8 @@ function draft() {
     poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
   }
   box(0,0,840,525,paper,"none");
-  function sheet(markup) {
-    const root=new DOMParser().parseFromString(markup,"image/svg+xml").documentElement;
+  function sheet(sourceSvg) {
+    const root=new DOMParser().parseFromString(sourceSvg,"image/svg+xml").documentElement;
     for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
     const size=root.viewBox.baseVal;
     svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
@@ -588,11 +596,12 @@ let frame=0;
 function refresh() {
   const v=current(),spec=measurements(example,v),report=evaluate(spec);
   const {issues,checks,metrics,warnings,passed}=report;
-  const state=passed?"PASS":"CLASH";
-  const count=passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  const state=report.status??(passed?"PASS":"CLASH");
+  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
   show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  $("badge").classList.toggle("warn",state==="WARN");
   if($("summary").textContent!==count) show("summary",count);
-  show("compact",gate+" "+state+" · "+(passed?"Clear":issues.length+" issues"));
+  show("compact",gate+" "+state+" · "+(state==="WARN"?count:passed?"Clear":issues.length+" issues"));
   $("compact").classList.toggle("problem",!passed);
   const has=(...codes)=>issues.some(c=>codes.includes(c.code));
   for(const [id,{input,row,unit}] of inputs) {
@@ -625,7 +634,7 @@ function refresh() {
   $("issues").replaceChildren(list.children.length?list:copy.pass);
   $("report").replaceChildren(...checks.map(item=>{
     const row=element("tr");
-    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.ok?"PASS":"CLASH",item.value,item.message].entries()) {
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.status??(item.ok?"PASS":"CLASH"),item.value,item.message].entries()) {
       const cell=element(i?"td":"th");
       if(!i)cell.scope="row";
       if(!item.ok)cell.className="problem";
@@ -633,6 +642,7 @@ function refresh() {
     }
     return row;
   }));
+  if(typeof syncEntries==="function")syncEntries(report);
 }
 function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
 show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);

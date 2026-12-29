@@ -77,3 +77,45 @@ def audit(gate, spec, evaluate):
         message = f"Missing measurement {exc}" if isinstance(exc, KeyError) else str(exc)
         result.check("INVALID_SPEC", gate, False, None, "valid measurements", message)
         return result.report()
+
+
+def fields(value, allowed):
+    """Accept only the named properties. Never echo unknown input in a receipt."""
+    if not isinstance(value, dict) or value.keys() - set(allowed.split()):
+        raise ValueError("Use only the measurement fields shown in the example")
+    return value
+
+
+def count(value, name, *, minimum=1, maximum=1000):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError(f"{name} must be an integer from {minimum} to {maximum}")
+    return value
+
+
+def csv_text(rows):
+    """UTF-8 friendly, platform-independent table with one LF per record."""
+    import csv
+    import io
+
+    stream = io.StringIO(newline="")
+    csv.writer(stream, lineterminator="\n").writerows(rows)
+    return stream.getvalue()
+
+
+def issue(report, out_json, *formats, only_on_pass=False):
+    """Resolve and render all requested outputs before touching any files."""
+    import json
+    from pathlib import Path
+
+    paths = [Path(p).resolve() for p in [out_json, *(path for path, _ in formats)] if p is not None]
+    if len(paths) != len(set(paths)):
+        raise ValueError("Use distinct output paths")
+    outputs = []
+    if out_json:
+        outputs.append((Path(out_json), json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)+"\n"))
+    if report["status"] != "INVALID_SPEC" and (report["passed"] or not only_on_pass):
+        outputs.extend((Path(path), render(report)) for path, render in formats if path)
+    for path, data in outputs:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data.encode("utf-8"))
+    return report

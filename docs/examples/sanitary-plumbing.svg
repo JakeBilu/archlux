@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 630" width="960" height="630" role="img" font-family="monospace" fill="#163432" font-size="15">
+<title>Sanitary riser and branch falls</title>
+<rect width="960" height="630" fill="white"/>
+<text x="20" y="28" font-weight="bold">G49 / PASS · Branch falls in mm · schematic</text>
+<text x="20" y="60">Fixture / bore</text><text x="235" y="60">Developed run → stack</text>
+<text x="700" y="60">Seal / vent / spare</text>
+<path d="M655 40 V498 m-9 -10 l9 10 9 -10" stroke="#135d70" stroke-width="5" fill="none"/>
+<g id="B01" data-fall-mm="70.0" stroke="#126456" fill="none">
+<path d="M208 87 v22 a9 9 0 0 0 18 0 v-9 h9" stroke-width="3"/>
+<polyline points="235.000,100.000 475.000,117.714 655.000,131.000" stroke-width="4"/>
+<rect class="cleanout" x="231.000" y="96.000" width="8" height="8" stroke-width="2" fill="white" data-station-mm="0.0"/>
+<path class="vent" data-station-mm="2200.0" d="M455.000 116.238 V84" stroke="#135d70" stroke-width="2"/>
+<circle cx="455.000" cy="84" r="4" stroke-width="2" fill="white"/>
+</g>
+<text x="20" y="100" fill="#126456">B01 WC · 100</text>
+<text x="20" y="124">PASS</text>
+<text x="244" y="149">4200 run · 70 fall</text>
+<text x="700" y="100">50 · OPEN · 20</text>
+<text x="700" y="124">2200 unvented</text>
+<g id="B02" data-fall-mm="70.0" stroke="#126456" fill="none">
+<path d="M208 171 v22 a9 9 0 0 0 18 0 v-9 h9" stroke-width="3"/>
+<polyline points="235.000,184.000 655.000,215.000" stroke-width="4"/>
+<rect class="cleanout" x="231.000" y="180.000" width="8" height="8" stroke-width="2" fill="white" data-station-mm="0.0"/>
+</g>
+<text x="20" y="184" fill="#126456">B02 FLOOR TRAP · 50</text>
+<text x="20" y="208">PASS</text>
+<text x="244" y="233">2800 run · 70 fall</text>
+<text x="700" y="184">75 · NONE · 10</text>
+<text x="700" y="208">2800 unvented</text>
+<g id="B03" data-fall-mm="55.0" stroke="#126456" fill="none">
+<path d="M208 255 v22 a9 9 0 0 0 18 0 v-9 h9" stroke-width="3"/>
+<polyline points="235.000,268.000 655.000,299.000" stroke-width="4"/>
+<rect class="cleanout" x="231.000" y="264.000" width="8" height="8" stroke-width="2" fill="white" data-station-mm="0.0"/>
+<path class="vent" data-station-mm="1400.0" d="M502.273 287.727 V252" stroke="#135d70" stroke-width="2"/>
+<circle cx="502.273" cy="252" r="4" stroke-width="2" fill="white"/>
+</g>
+<text x="20" y="268" fill="#126456">B03 BASIN · 50</text>
+<text x="20" y="292">PASS</text>
+<text x="244" y="317">2200 run · 55 fall</text>
+<text x="700" y="268">50 · OPEN · 15</text>
+<text x="700" y="292">1400 unvented</text>
+<g id="B04" data-fall-mm="75.0" stroke="#126456" fill="none">
+<path d="M208 339 v22 a9 9 0 0 0 18 0 v-9 h9" stroke-width="3"/>
+<polyline points="235.000,352.000 431.875,366.467 655.000,383.000" stroke-width="4"/>
+<rect class="cleanout" x="231.000" y="348.000" width="8" height="8" stroke-width="2" fill="white" data-station-mm="0.0"/>
+<path class="vent" data-station-mm="1500.0" d="M431.875 366.467 V336" stroke="#135d70" stroke-width="2"/>
+<circle cx="431.875" cy="336" r="4" stroke-width="2" fill="white"/>
+</g>
+<text x="20" y="352" fill="#126456">B04 SINK · 50</text>
+<text x="20" y="376">PASS</text>
+<text x="244" y="401">3200 run · 75 fall</text>
+<text x="700" y="352">50 · OPEN · 15</text>
+<text x="700" y="376">1500 unvented</text>
+<g id="B05" data-fall-mm="42.0" stroke="#126456" fill="none">
+<path d="M208 423 v22 a9 9 0 0 0 18 0 v-9 h9" stroke-width="3"/>
+<polyline points="235.000,436.000 655.000,467.000" stroke-width="4"/>
+<rect class="cleanout" x="231.000" y="432.000" width="8" height="8" stroke-width="2" fill="white" data-station-mm="0.0"/>
+</g>
+<text x="20" y="436" fill="#126456">B05 WASHING · 40</text>
+<text x="20" y="460">PASS</text>
+<text x="244" y="485">1400 run · 42 fall</text>
+<text x="700" y="436">50 · NONE · 18</text>
+<text x="700" y="460">1400 unvented</text>
+<text x="20" y="536">Square · cleanout     Circle · open vent     Cap · AAV     Local fall scales</text>
+<text x="20" y="562">Interceptor ≥ 30.0 L · Basket spare 60.0 mm · Reserve ≥ 1080.0 L</text>
+<text x="20" y="588">Booster TDH 27.76 m · Terminal 2.22 bar</text>
+<text x="20" y="614">Screening only. Licensed plumber and submitting person to verify before issue.</text>
+</svg>

@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Branch falls, trap seals, kitchen grease and booster duty. Inspect dimensioned sections and export measurements for ArchLux G49 entirely offline.">
+<title>Sanitary plumbing · G49 | ArchLux v1.4.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#12617A; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.warn{color:#684306;background:#fff1ce}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+thead{position:sticky;inset-block-start:0;background:var(--paper);z-index:1}
+tbody th{overflow-wrap:anywhere;min-inline-size:8rem}
+dd{overflow-wrap:anywhere}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+.exact{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:auto}
+.exact input{cursor:text;inline-size:6rem;min-block-size:2rem;border:1px solid var(--line);border-radius:3px;background:white;font-size:1rem;text-align:end}
+.exact input[aria-invalid=true]{border-color:var(--stop);background:var(--warn)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:3rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.4.0</span><a href="sheet_nesting_lab.html">Nesting</a> <a href="quantity_takeoff_lab.html">Takeoff</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G49 / Construction checks</p><h1 tabindex="-1" id="title">Sanitary plumbing</h1><p class="sub">Branch falls, trap seals, kitchen grease and booster duty</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G49</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Drainage profile and water supply</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Drainage profile and water supply" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G49 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "branches": [
+    {
+      "fixture": "wc",
+      "diameter_mm": 100,
+      "outside_mm": 110,
+      "segments": [
+        {
+          "run_mm": 2400,
+          "fall_mm": 40
+        },
+        {
+          "run_mm": 1800,
+          "fall_mm": 30
+        }
+      ],
+      "cover_mm": 20,
+      "recess_mm": 220,
+      "chase_mm": 0,
+      "structural_approval": false,
+      "cleanouts_mm": [
+        0
+      ],
+      "trap_seal_mm": 50,
+      "idle": false,
+      "vent": "open",
+      "vent_at_mm": 2200
+    },
+    {
+      "fixture": "floor_trap",
+      "diameter_mm": 50,
+      "outside_mm": 60,
+      "segments": [
+        {
+          "run_mm": 2800,
+          "fall_mm": 70
+        }
+      ],
+      "cover_mm": 20,
+      "recess_mm": 160,
+      "chase_mm": 0,
+      "structural_approval": false,
+      "cleanouts_mm": [
+        0
+      ],
+      "trap_seal_mm": 75,
+      "idle": true,
+      "vent": "none",
+      "vent_at_mm": null
+    },
+    {
+      "fixture": "basin",
+      "diameter_mm": 50,
+      "outside_mm": 60,
+      "segments": [
+        {
+          "run_mm": 2200,
+          "fall_mm": 55
+        }
+      ],
+      "cover_mm": 20,
+      "recess_mm": 150,
+      "chase_mm": 0,
+      "structural_approval": false,
+      "cleanouts_mm": [
+        0
+      ],
+      "trap_seal_mm": 50,
+      "idle": false,
+      "vent": "open",
+      "vent_at_mm": 1400
+    },
+    {
+      "fixture": "sink",
+      "diameter_mm": 50,
+      "outside_mm": 60,
+      "segments": [
+        {
+          "run_mm": 1500,
+          "fall_mm": 35
+        },
+        {
+          "run_mm": 1700,
+          "fall_mm": 40
+        }
+      ],
+      "cover_mm": 20,
+      "recess_mm": 170,
+      "chase_mm": 0,
+      "structural_approval": false,
+      "cleanouts_mm": [
+        0
+      ],
+      "trap_seal_mm": 50,
+      "idle": false,
+      "vent": "open",
+      "vent_at_mm": 1500
+    },
+    {
+      "fixture": "washing",
+      "diameter_mm": 40,
+      "outside_mm": 50,
+      "segments": [
+        {
+          "run_mm": 1400,
+          "fall_mm": 42
+        }
+      ],
+      "cover_mm": 20,
+      "recess_mm": 130,
+      "chase_mm": 0,
+      "structural_approval": false,
+      "cleanouts_mm": [
+        0
+      ],
+      "trap_seal_mm": 50,
+      "idle": false,
+      "vent": "none",
+      "vent_at_mm": null
+    }
+  ],
+  "grease": {
+    "fixture_flows_l_s": [
+      0.3,
+      0.2
+    ],
+    "rated_flow_l_s": 0.6,
+    "retention_s": 60,
+    "working_volume_l": 35,
+    "body_height_mm": 380,
+    "lid_lift_mm": 80,
+    "basket_lift_mm": 240,
+    "cabinet_clear_mm": 680
+  },
+  "water": {
+    "occupants": 6,
+    "daily_l_per_person": 180,
+    "reserve_hours": 24,
+    "usable_tank_l": 1200,
+    "flow_l_s": 0.6,
+    "pipe_id_mm": 25,
+    "run_m": 32,
+    "fittings_m": 12,
+    "hw_c": 140,
+    "static_lift_m": 6,
+    "rainshower_bar": 1.8,
+    "pump_head_m": 32,
+    "bypass": true,
+    "bypass_drop_m": 3.5,
+    "bypass_flow_l_s": 0.1,
+    "bypass_min_bar": 0.2
+  }
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const branchRules={"wc":[100,0.0125,0.025,6000,12000],"basin":[50,0.02,0.05,1700,6000],"shower":[50,0.02,0.05,3000,6000],"sink":[50,0.02,0.05,3000,6000],"floor_trap":[50,0.02,0.05,3000,6000],"condensate":[40,0.025,0.05,1500,6000],"washing":[40,0.025,0.05,1500,6000]};
+const barHead=10.197162129779283;
+// All table cells come from fixed labels and numeric measurements.
+const pad=(n,size=2)=>String(n).padStart(size,"0");
+const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
+function exportSheet(spec){
+ if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
+ const drawing=svg.cloneNode(true),space=svg.namespaceURI;
+ const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
+ const caption=$("badge").textContent+" · "+$("summary").textContent;
+ title.textContent=drawing.getAttribute("aria-label")+" · "+caption;
+ description.textContent=$("diagramNote").textContent+" "+copy.limits;
+ drawing.removeAttribute("aria-describedby");
+ drawing.setAttribute("aria-label",title.textContent);
+ drawing.setAttribute("viewBox","0 0 840 567");drawing.setAttribute("height",567);
+ const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
+ for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
+ for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
+ footer.textContent=caption+" · "+(gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ drawing.prepend(title,description);drawing.append(background,footer);
+ return new XMLSerializer().serializeToString(drawing)+"\n";
+}
+function setup(){
+ for(const [id,control] of inputs){
+  const {input,unit,row,initial}=control;
+  if(input.type!=="range")continue;
+  const value=$(id+"Value"),field=element("input"),label=element("label"),hint=element("p");
+  const caption=value.parentElement;
+  caption.classList.add("entry");value.hidden=true;
+  // Sliders remain useful for broad changes. Exact entry shares the same
+  // native bounds and step so a typed number can never silently snap.
+  if(unit==="mm")input.step=gate==="G50"?".1":"1";
+  if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
+  Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
+   step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});
+  field.setAttribute("aria-label",row.querySelector("label").textContent+" in "+unit);
+  label.className="value exact";label.htmlFor=field.id;label.append(field,unit);caption.append(label);
+  hint.id=id+"Hint";hint.className="sub problem";hint.hidden=true;
+  hint.textContent="Enter "+field.min+" to "+field.max+" "+unit+" in steps of "+field.step+".";
+  row.append(hint);
+  field.addEventListener("input",()=>{
+   if(field.validity.valid)input.value=field.value;
+   else for(const key of ["export","saveCsv","saveDrawing"])$(key).disabled=true;
+  });
+  input.addEventListener("input",()=>field.value=input.value);
+  Object.assign(control,{field,hint});
+ }
+ const button=element("button");
+ button.type="button";button.id="saveCsv";button.textContent="Save CSV";
+ $("saveDrawing").after(button);
+ button.addEventListener("click",()=>{
+  refresh();
+  if(!button.disabled)save(csvRows(schedule(evaluate(read()))),slug+".csv","text/csv;charset=utf-8");
+ });
+ const section=element("details"),heading=element("summary"),scroll=element("div"),table=element("table");
+ section.className="summary";heading.id="tableTitle";heading.textContent=copy.register;
+ scroll.className="scroll";scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-labelledby",heading.id);
+ table.id="quantities";scroll.append(table);section.append(heading,scroll);
+ document.querySelector(".information").before(section);
+}
+function syncEntries(report){
+ let valid=true;
+ for(const {field,hint,input} of inputs.values()){
+  if(!field)continue;
+  if(field.validity.valid&&document.activeElement!==field)field.value=input.value;
+  const invalid=!field.validity.valid,problem=input.getAttribute("aria-invalid")==="true";
+  hint.hidden=!invalid;
+  field.setAttribute("aria-invalid",String(invalid||problem));
+  if(invalid||problem)field.setAttribute("aria-describedby",invalid?hint.id:"issues");
+  else field.removeAttribute("aria-describedby");
+  if(invalid)valid=false;
+ }
+ $("export").disabled=!valid;
+ $("saveCsv").disabled=$("saveDrawing").disabled=!valid||(gate==="G50"&&!report.passed);
+ if(!valid){
+  show("badge",gate+" INPUT");$("badge").className="badge fail";
+  show("summary","Correct the highlighted inputs. The drawing retains their last valid values.");
+  show("compact","Check inputs");$("compact").classList.add("problem");
+ }
+}
+function tableView(rows,description){
+ const caption=element("caption"),head=element("thead"),body=element("tbody");
+ caption.textContent=description;
+ rows.forEach((row,j)=>{
+  const tr=element("tr");
+  row.forEach((value,i)=>{
+   const cell=element(!j||!i?"th":"td");
+   if(!j||!i)cell.scope=j?"row":"col";
+   cell.textContent=value;
+   if(value==="CLASH"||value==="HOLD")cell.className="problem";
+   tr.append(cell);
+  });
+  (j?body:head).append(tr);
+ });
+ $("quantities").replaceChildren(caption,head,body);
+}
+const copy={
+ heading:"Read a branch from left to right",
+ info:"The trap feeds a stack at the right. Each blue mark shows the first vent or air admittance valve (AAV). Downward slopes are positive. The drawing exaggerates each fall separately. The register lists full runs, rodding gaps and spare recess.",
+ limits:"Screening only. A licensed plumber and submitting person must verify MS 1402, MS 1228, SPAN and local UBBL requirements, pump curves and backflow protection. Obtain structural approval before any slab chase.",
+ register:"Branch register · millimetres",
+ pass:"All five branches fit the recess. Trap protection, kitchen service space, tank reserve and pump duty meet the selected checks."
+};
+const groups=[
+ ["Soil branch · WC",true,[
+  ["bore","Nominal bore",100,[[75,"75 mm"],[100,"100 mm"],[110,"110 mm"]]],
+  ["run","First leg run",2400,[1000,14000,100]],
+  ["fall","First leg fall",40,[-20,300,5]],
+  ["recess","Available recess",220,[100,480,5]],
+  ["chase","Additional slab chase",0,[0,80,5]],
+  ["approval","Structural approval recorded",false],
+  ["eye","Add rodding eye at midpoint",false]
+ ]],
+ ["Trap seals and vents",true,[
+  ["trap","Second branch","floor_trap",[["floor_trap","Floor trap"],["shower","Shower"]]],
+  ["seal","Water seal",75,[30,100,5]],
+  ["vacancy","Second branch in an idle room",true],
+  ["idle","Basin in an idle room",false],
+  ["basinSeal","Basin water seal",50,[25,100,5]],
+  ["vent","Basin vent","open",[["open","Open vent"],["aav","Air admittance valve"],["none","Unvented"]]],
+  ["station","Basin vent from trap",1400,[200,2200,100]],
+  ["waste","40 mm branch","washing",[["washing","Washing machine"],["condensate","Condensate"]]],
+  ["indirect","Condensate air gap verified",true]
+ ]],
+ ["Grease interceptor",false,[
+  ["flow","First sink peak",.3,[.1,1,.05],"L/s"],
+  ["rated","Rated throughput",.6,[.1,1.5,.05],"L/s"],
+  ["retention","Required retention",60,[30,150,5],"s"],
+  ["volume","Working volume",35,[10,120,5],"L"],
+  ["cabinet","Clear cabinet height",680,[420,880,10]],
+  ["basket","Basket removal lift",240,[100,400,10]]
+ ]],
+ ["Storage and pump duty",false,[
+  ["people","Occupants",6,[1,16,1],"people"],
+  ["storage","Usable reserve",1200,[300,3000,50],"L"],
+  ["supply","Design flow",.6,[.2,1.2,.05],"L/s"],
+  ["pipe","Pipe internal diameter",25,[[20,"20 mm"],[25,"25 mm"],[32,"32 mm"],[40,"40 mm"]]],
+  ["extra","Fitting equivalent length",12,[0,50,1],"m"],
+  ["lift","Static lift",6,[0,18,.5],"m"],
+  ["target","Rainshower minimum",1.8,[1,2.5,.1],"bar"],
+  ["head","Pump head at flow",32,[10,60,1],"m"],
+  ["bypass","Gravity bypass installed",true],
+  ["drop","Header above upper outlet",3.5,[0,8,.1],"m"]
+ ]]
+];
+const faults={fall:15,chase:40,recess:135,seal:40,vent:"none",flow:.65,volume:20,cabinet:550,people:12,head:19,drop:.5};
+function measurements(base,v){
+ const s=structuredClone(base),[wc,floor,basin]=s.branches;
+ Object.assign(wc,{diameter_mm:v.bore,outside_mm:v.bore+10,recess_mm:v.recess,chase_mm:v.chase,
+  structural_approval:v.approval,cleanouts_mm:v.eye?[0,(v.run+1800)/2]:[0]});
+ wc.segments[0]={run_mm:v.run,fall_mm:v.fall};
+ Object.assign(floor,{fixture:v.trap,trap_seal_mm:v.seal,idle:v.vacancy});
+ s.branches[4].fixture=v.waste;
+ if(v.waste==="condensate")s.branches[4].indirect=v.indirect;
+ Object.assign(basin,{idle:v.idle,trap_seal_mm:v.basinSeal,vent:v.vent,vent_at_mm:v.vent==="none"?null:v.station});
+ Object.assign(s.grease,{fixture_flows_l_s:[v.flow,.2],rated_flow_l_s:v.rated,retention_s:v.retention,
+  working_volume_l:v.volume,cabinet_clear_mm:v.cabinet,basket_lift_mm:v.basket});
+ Object.assign(s.water,{occupants:v.people,usable_tank_l:v.storage,flow_l_s:v.supply,pipe_id_mm:v.pipe,
+  fittings_m:v.extra,static_lift_m:v.lift,rainshower_bar:v.target,pump_head_m:v.head,bypass:v.bypass,bypass_drop_m:v.drop});
+ return s;
+}
+function evaluate(s){
+ const {check,checks,metrics:m,finish}=audit(),branches=[];
+ for(const [i,b] of s.branches.entries()){
+  const [bore,low,high,arm,gap]=branchRules[b.fixture],id="B"+pad(i+1)+" "+b.fixture,first=checks.length;
+  check("PIPE_DIAMETER",b.diameter_mm>=bore,mm(b.diameter_mm),"Allow at least "+bore+" mm bore.",["bore"],id);
+  if(b.fixture==="condensate")check("INDIRECT_WASTE",b.indirect,b.indirect?"Air gap":"Direct",
+    "Verify an indirect condensate discharge with the plumber.",["indirect"],id);
+  let run=0,fall=0,deepest=0;
+  const profile=[[0,0]];
+  for(const [j,segment] of b.segments.entries()){
+   const slope=segment.fall_mm/segment.run_mm,tag=id+" / leg "+(j+1);
+   const velocity=(b.diameter_mm/4000)**(2/3)*Math.sqrt(Math.max(0,slope))/.011;
+   check("MIN_SLOPE",minimum(slope,low),ratio(slope),"Increase fall to at least "+ratio(low)+".",["fall","run"],tag);
+   check("MAX_SLOPE",slope<=high+1e-9,ratio(slope),"Reduce fall to "+ratio(high)+" or flatter.",["fall","run"],tag);
+   check("SELF_CLEANSING",minimum(velocity,.6),velocity.toFixed(2)+" m/s","Review half-full velocity below 0.6 m/s.",["fall","run","bore"],tag);
+   run+=segment.run_mm;fall+=segment.fall_mm;deepest=Math.max(deepest,fall);profile.push([run,fall]);
+  }
+  const spare=b.recess_mm+(b.structural_approval?b.chase_mm:0)-b.outside_mm-b.cover_mm-deepest;
+  check("SLAB_CHASE",!b.chase_mm||b.structural_approval,mm(b.chase_mm),"Obtain structural approval before chasing.",["chase","approval"],id);
+  check("RECESS_BUDGET",minimum(spare,0),mm(spare),"Allow cover, outside diameter and the full fall.",["fall","recess","bore"],id);
+  const eyes=[...b.cleanouts_mm,run],spacing=Math.max(...eyes.map((x,j)=>x-(eyes[j-1]??0)));
+  check("RODDING_ACCESS",b.cleanouts_mm[0]===0,eyes[0]+" mm","Provide branch head access.",["eye"],id);
+  check("CLEANOUT_SPACING",spacing<=gap,mm(spacing),"Add access within each "+gap+" mm reach.",["eye","run"],id);
+  const required=b.idle||b.fixture==="floor_trap"?75:50,unvented=b.vent_at_mm??run;
+  check("TRAP_SEAL",minimum(b.trap_seal_mm,required),mm(b.trap_seal_mm),"Provide a "+required+" mm seal and plan replenishment.",
+   i===1?["seal","vacancy"]:["idle","basinSeal"],id);
+  check("VENT_DISTANCE",unvented<=arm,mm(unvented),"Place a vent or accepted AAV within "+arm+" mm.",
+   i===2?["station","vent"]:["run"],id);
+  branches.push({id,bore:b.diameter_mm,run,fall,spare,seal:b.trap_seal_mm,vent:b.vent,unvented,spacing,profile,
+   status:checks.slice(first).every(c=>c.ok)?"PASS":"CLASH"});
+ }
+ const g=s.grease,w=s.water,peak=g.fixture_flows_l_s.reduce((a,b)=>a+b,0),required=peak*g.retention_s;
+ const clearance=g.cabinet_clear_mm-g.body_height_mm-Math.max(g.lid_lift_mm,g.basket_lift_mm);
+ check("GREASE_FLOW",minimum(g.rated_flow_l_s,peak),peak.toFixed(2)+" L/s","Check rated throughput at peak discharge.",["flow","rated"]);
+ check("GREASE_VOLUME",minimum(g.working_volume_l,required),fmt(required)+" L","Provide the required effective volume.",["flow","retention","volume"]);
+ check("BASKET_CLEARANCE",minimum(clearance,0),mm(clearance),"Leave room to remove the lid and basket.",["cabinet","basket"]);
+ const reserve=w.occupants*w.daily_l_per_person*w.reserve_hours/24,equivalent=w.run_m+w.fittings_m;
+ const friction=flow=>10.67*equivalent*(flow/1000)**1.852/(w.hw_c**1.852*(w.pipe_id_mm/1000)**4.87);
+ const loss=friction(w.flow_l_s),tdh=w.static_lift_m+loss+Math.max(1.5,w.rainshower_bar)*barHead;
+ const residual=(w.pump_head_m-w.static_lift_m-loss)/barHead,gravity=(w.bypass_drop_m-friction(w.bypass_flow_l_s))/barHead;
+ check("TANK_RESERVE",minimum(w.usable_tank_l,reserve),reserve+" L","Allow usable reserve for the occupancy.",["people","storage"]);
+ check("RAINSHOWER_TARGET",minimum(w.rainshower_bar,1.5),w.rainshower_bar+" bar","Confirm at least 1.5 bar at flow.",["target"]);
+ check("PUMP_TDH",minimum(w.pump_head_m,tdh),tdh.toFixed(2)+" m","Check the pump curve at the selected flow.",["head","lift","supply","pipe","extra","target"]);
+ check("GRAVITY_BYPASS",w.bypass&&minimum(gravity,w.bypass_min_bar),w.bypass?gravity.toFixed(2)+" bar":"Absent",
+  "Verify gravity pressure at the upper outlet.",["bypass","drop"]);
+ Object.assign(m,{peak_flow_l_s:peak,retention_volume_l:required,basket_spare_mm:clearance,required_reserve_l:reserve,
+  equivalent_length_m:equivalent,friction_m:loss,tdh_m:tdh,residual_bar:residual,bypass_bar:w.bypass?gravity:null,
+  branch_count:branches.length,min_recess_spare_mm:Math.min(...branches.map(b=>b.spare))});
+ return finish({branches});
+}
+function schedule(r){
+ const f=n=>n.toFixed(3);
+ return [["Branch","Bore_mm","Run_mm","Fall_mm","Recess_spare_mm","Seal_mm","Vent","Unvented_mm","Max_rodding_gap_mm","Result","Gate"],
+  ...r.branches.map(b=>[b.id,f(b.bore),f(b.run),f(b.fall),f(b.spare),f(b.seal),b.vent,f(b.unvented),f(b.spacing),b.status,r.passed?"PASS":"CLASH"])];
+}
+function draw(d,v,s,r,has){
+ const {line,path,box,text,title,arrow,circle}=d,m=r.metrics,grey="#c1cfca",blue="#186489";
+ const a=has("GREASE_VOLUME","GREASE_FLOW","BASKET_CLEARANCE")?bad:good;
+ const p=has("PUMP_TDH","RAINSHOWER_TARGET")?bad:good;
+ title(14,24,"01   BRANCH FALLS");
+ text(824,24,"SCHEMATIC  /  mm","end",muted,13);
+ ["Fixture","Run","Fall","Seal","Spare"].forEach((t,i)=>text([15,545,635,725,820][i],53,t,i?"end":"start",muted,13));
+ line(14,64,824,64,grey);line(455,48,455,283,blue,5);arrow(455,281,455,293,blue);
+ for(const [i,b] of r.branches.entries()){
+  const y=82+42*i,c=b.status==="PASS"?good:bad;
+  text(15,y+8,b.id.slice(4).toUpperCase().replace("_"," ")+" "+b.bore,"start",c,14,true);
+  const scale=14/Math.max(1,...b.profile.map(z=>Math.abs(z[1])));
+  const pts=b.profile.map(([x,z])=>[188+267*x/b.run,y+scale*z]);
+  path("M159 "+(y-7)+"v12a8 8 0 0 0 16 0v-5h13",c,"none",3);
+  line(162,y+5,172,y+5,blue,3);
+  d.poly(pts,c,"none",3);
+  function station(distance){
+   const j=b.profile.findIndex(([x])=>x>=distance),x=188+267*distance/b.run;
+   const [x1,y1]=pts[Math.max(0,j-1)],[x2,y2]=pts[j];
+   return [x,y2-(x2-x)*(y2-y1)/(x2-x1||1)];
+  }
+  if(b.vent!=="none"){
+   const [x,level]=station(b.unvented);
+   line(x,level,x,y-12,blue,2);
+   if(b.vent==="aav")line(x-5,y-12,x+5,y-12,blue,3);
+   else circle(x,y-12,3,paper,blue,2);
+  }
+  for(const x of s.branches[i].cleanouts_mm){
+   const [pos,level]=station(x);
+   box(pos-3,level-3,6,6,paper,c,2);
+  }
+  [b.run,b.fall,b.seal,b.spare].forEach((q,k)=>text([545,635,725,820][k],y+8,q,"end",c,14));
+ }
+ line(14,300,824,300,grey);line(407,310,407,512,grey);
+ title(14,328,"02   INTERCEPTOR");title(425,328,"03   BOOSTER DUTY");
+ const base=490,top=base-.15*v.cabinet,tankTop=base-.15*s.grease.body_height_mm;
+ box(21,top,145,base-top,"none",ink,2);box(33,tankTop,121,base-tankTop,"#e1f0f3",a,2);
+ line(33,tankTop-3,154,tankTop-3,a,3);
+ box(65,tankTop+6,55,30,paper,a,1.5);
+ line(65,tankTop+19,120,tankTop+19,a,1,dash);
+ arrow(93,tankTop,93,tankTop-v.basket*.15,a);
+ line(35,tankTop-v.basket*.15,151,tankTop-v.basket*.15,a,1,dash);
+ text(93,510,"Basket lift","middle",muted,12);
+ text(188,365,"PEAK / EFFECTIVE","start",muted,13);
+ text(188,389,m.peak_flow_l_s.toFixed(2)+" L/s · "+fmt(m.retention_volume_l)+" L","start",a,15,true);
+ text(188,433,"REMOVAL SPARE","start",muted,13);
+ text(188,457,mm(m.basket_spare_mm),"start",a,18,true);
+ const limit=Math.max(m.tdh_m,v.head)*1.08,k=385/limit;
+ const marker=426+v.head*k;
+ let left=426;
+ for(const [w,c] of [[v.lift,"#256484"],[m.friction_m,"#ab641c"],[Math.max(1.5,v.target)*barHead,"#156c57"]]){
+  box(left,378,w*k,18,c,"none");left+=w*k;
+ }
+ line(marker,369,marker,401,ink,2);
+ text(426,358,"Head "+v.head+" m","start",p,14,true);
+ text(820,358,"Need "+m.tdh_m.toFixed(2)+" m","end",p,14,true);
+ text(426,419,"Lift "+v.lift+" + loss "+m.friction_m.toFixed(2)+" + terminal "+(Math.max(1.5,v.target)*barHead).toFixed(2),"start",muted,13);
+ text(426,458,"Reserve  "+v.storage+" / "+m.required_reserve_l+" L","start",has("TANK_RESERVE")?bad:ink,15);
+ text(426,490,"Gravity  "+(v.bypass?m.bypass_bar.toFixed(2)+" bar":"No bypass"),"start",has("GRAVITY_BYPASS")?bad:ink,15);
+ tableView(schedule(r),"Positive fall runs downhill. Spare includes outside diameter and cover.");
+ return {note:"Pipe lengths and falls use separate scales. The black marker shows available pump head at design flow.",
+  readings:[["Least spare",m.min_recess_spare_mm+" mm","RECESS_BUDGET","SLAB_CHASE"],
+   ["Working volume",fmt(m.retention_volume_l)+" L","GREASE_VOLUME","GREASE_FLOW"],
+   ["Required TDH",m.tdh_m.toFixed(2)+" m","PUMP_TDH"],["At terminal",m.residual_bar.toFixed(2)+" bar","PUMP_TDH","RAINSHOWER_TARGET"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G49", slug="sanitary_plumbing", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#12617A",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(sourceSvg) {
+    const root=new DOMParser().parseFromString(sourceSvg,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=report.status??(passed?"PASS":"CLASH");
+  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  $("badge").classList.toggle("warn",state==="WARN");
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(state==="WARN"?count:passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.status??(item.ok?"PASS":"CLASH"),item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+  if(typeof syncEntries==="function")syncEntries(report);
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>

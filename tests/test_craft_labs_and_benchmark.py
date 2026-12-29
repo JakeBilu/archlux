@@ -18,6 +18,9 @@ from archlux import (
     demo_tropical_hvac_spec, demo_acoustics_spec, audit_tropical_hvac, audit_acoustics,
     demo_dxf_spec, audit_architectural_dxf, render_architectural_dxf, demo_electrical_db_spec, audit_electrical_db,
     demo_daylight_spec, audit_equatorial_daylight,
+    demo_sanitary_plumbing_spec, audit_sanitary_plumbing,
+    demo_sheet_nesting_spec, audit_hpl_sheet_nesting,
+    demo_quantity_takeoff_spec, audit_quantity_reconciliation,
     demo_wetworks_spec, demo_facade_stair_spec, demo_cctv_poe_spec, demo_entrance_gate_spec,
     demo_ceiling_cove_spec, demo_shop_sheet_spec, demo_wardrobe_spec, demo_wet_area_spec,
     render_shop_sheet_html, render_shop_sheet_svg,
@@ -40,6 +43,9 @@ LABS = [
     ("dxf_cad", "G46", demo_dxf_spec, audit_architectural_dxf),
     ("db_panel", "G47", demo_electrical_db_spec, audit_electrical_db),
     ("daylight_glare", "G48", demo_daylight_spec, audit_equatorial_daylight),
+    ("sanitary_plumbing", "G49", demo_sanitary_plumbing_spec, audit_sanitary_plumbing),
+    ("sheet_nesting", "G50", demo_sheet_nesting_spec, audit_hpl_sheet_nesting),
+    ("quantity_takeoff", "G51", demo_quantity_takeoff_spec, audit_quantity_reconciliation),
 ]
 
 
@@ -78,7 +84,9 @@ function run(v){
   const cad=typeof dxfFile==="function"?dxfFile(s):null;
   const board=typeof panelCSV==="function"?[r.circuits,r.devices,r.phase_currents_a,panelCSV(r)]:null;
   const daylight=typeof solarTerms==="function"?[r.grid.cells,r.patches]:null;
-  console.log(JSON.stringify({s,metrics:r.metrics,checks,passed:r.passed,extras,drawing,cad,board,daylight}));
+  const physical=typeof schedule==="function"?csvRows(schedule(r)):null;
+  const nesting=typeof layoutSVG==="function"?[r.sheets,r.offcuts,r.passed?layoutSVG(r,"http://www.w3.org/2000/svg"):null]:null;
+  console.log(JSON.stringify({s,metrics:r.metrics,checks,passed:r.passed,extras,drawing,cad,board,daylight,physical,nesting}));
 }
 run(initial);
 run({...initial,...faults});
@@ -109,6 +117,16 @@ for(let i=0;i<100;i++){
         assert case["metrics"].keys() == result["metrics"].keys()
         for name, value in result["metrics"].items():
             assert case["metrics"][name] == pytest.approx(value, abs=1e-7), name
+        if case["physical"] and (lab != "sheet_nesting" or result["passed"]):
+            from archlux import render_cutlist_csv, render_quantity_csv, render_sanitary_csv
+            render = {"G49": render_sanitary_csv, "G50": render_cutlist_csv, "G51": render_quantity_csv}[gate]
+            assert case["physical"] == render(case["s"])
+        if case["nesting"]:
+            from archlux import render_sheet_nesting_svg
+            sheets, offcuts, svg = case["nesting"]
+            assert sheets == result["sheets"] and offcuts == result["offcuts"]
+            if svg:
+                assert svg == render_sheet_nesting_svg(case["s"])
         if case["drawing"]:
             from archlux import audit_wetworks_svg, render_wetworks_svg
             assert audit_wetworks_svg(case["drawing"])["passed"]
@@ -204,14 +222,15 @@ def test_release_navigation_and_skill_mirror():
     guide = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert guide == (ROOT / "skills/archlux/SKILL.md").read_text(encoding="utf-8")
     for content in (site, readme, guide, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
-        assert __version__ in content and all(f"G{n}" in content for n in range(35, 49))
+        assert __version__ in content and all(f"G{n}" in content for n in range(35, 52))
     for page in [*(lab[0]+"_lab.html" for lab in LABS), "shop_sheet.html", "shop_sheet.svg", "studio_cockpit.html"]:
         assert f'href="{page}"' in site and page in readme
 
 
 @pytest.mark.parametrize("lab,gate,demo,audit", LABS)
 def test_cli_success_failure_and_file_alias_guard(lab, gate, demo, audit, tmp_path, capsys):
-    plain = ("wetworks", "cctv_poe", "acoustics", "tropical_hvac", "dxf_cad", "db_panel", "daylight_glare")
+    plain = ("wetworks", "cctv_poe", "acoustics", "tropical_hvac", "dxf_cad", "db_panel", "daylight_glare",
+             "sanitary_plumbing", "sheet_nesting", "quantity_takeoff")
     name = lab.replace("_", "-")+("" if lab in plain else "-qa")
     spec, out = tmp_path / "spec.json", tmp_path / "output" / "audit.json"
     assert main([name, "--demo", "--json", "--out-json", str(out)]) == 0

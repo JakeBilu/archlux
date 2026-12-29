@@ -1,18 +1,18 @@
 """
 ArchLux — Autonomous Full-Stack Architectural Design, Pre-Exposure Camera Optics,
 World-Space Craft Weathering, Single-Swatch PBR Engine, Corona-Grade Raytracing,
-Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.3.0)
+Offline VR Walkthrough, CAD/DXF & 5-Layer MEP (v1.4.0)
 =================================================================================
 
 Clean-room MIT-licensed toolkit elevating single-source architectural design and
 Blender 5.2+ Cycles interiors to editorial architectural photography & offline
-interactive delivery through composable modules and 48 hard code gates
-(``G1–G48``):
+interactive delivery through composable modules and 51 code gates
+(``G1–G51``):
 
 1.  ``archlux.plan_schema``     — Unified SI-meter Z-up ArchitecturalPlan SSOT.
 2.  ``archlux.mep_router``      — Automated 5-layer 3D MEP routing & ``G16`` gate.
 3.  ``archlux.cad_bq``          — Pure-Python AutoCAD R2000 ``.dxf``, Swiss bilingual
-    SVG dimension chains, generic indicative USD BQ & ``G17`` gate.
+    SVG dimension chains, quantity reports & ``G17`` gate.
 4.  ``archlux.swatch_pbr``      — Physics-banded single-swatch 6-map PBR synthesizer,
     Blender 5.2 Principled BSDF recipe & ``G18`` gate.
 5.  ``archlux.video_to_layout`` — Walkthrough video / ``.ply`` -> VGGT / SpatialLM +
@@ -67,12 +67,27 @@ interactive delivery through composable modules and 48 hard code gates
 39.  ``archlux.dxf_architectural`` — Millimetre CAD and drawing readback (G46).
 40.  ``archlux.electrical_db_schedule`` — Phase balance and circuit protection (G47).
 41.  ``archlux.equatorial_daylight`` — Solar patches and workplane illuminance (G48).
+42.  ``archlux.sanitary_plumbing_qa`` — Drainage, interceptor and pump review (G49).
+43.  ``archlux.hpl_sheet_nesting`` — Grain-locked sheet cutting layouts (G50).
+44.  ``archlux.quantity_reconciliation`` — Drawing and schedule quantities (G51).
 """
 
 from __future__ import annotations
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
+from .sanitary_plumbing_qa import (
+    audit_sanitary_plumbing, compile_sanitary_plumbing, demo_sanitary_plumbing_spec,
+    hazen_williams_head_m, render_sanitary_csv, render_sanitary_svg,
+)
+from .hpl_sheet_nesting import (
+    audit_hpl_sheet_nesting, compile_sheet_nesting, demo_sheet_nesting_spec,
+    developed_arc_mm, render_cutlist_csv, render_sheet_nesting_svg,
+)
+from .quantity_reconciliation import (
+    audit_quantity_reconciliation, compile_quantity_reconciliation, demo_quantity_takeoff_spec,
+    render_quantity_csv, render_quantity_svg,
+)
 from .dxf_architectural import (
     audit_architectural_dxf, compile_architectural_dxf, demo_dxf_spec,
     parse_architectural_dxf, plan_to_dxf_spec, render_architectural_dxf,
@@ -128,6 +143,12 @@ def __getattr__(name):
 
 __all__ = [
     "__version__",
+    "sanitary_plumbing_qa", "audit_sanitary_plumbing", "compile_sanitary_plumbing", "demo_sanitary_plumbing_spec",
+    "hazen_williams_head_m", "render_sanitary_csv", "render_sanitary_svg", "lint_sanitary_plumbing_qa",
+    "hpl_sheet_nesting", "audit_hpl_sheet_nesting", "compile_sheet_nesting", "demo_sheet_nesting_spec",
+    "developed_arc_mm", "render_cutlist_csv", "render_sheet_nesting_svg", "lint_hpl_sheet_nesting",
+    "quantity_reconciliation", "audit_quantity_reconciliation", "compile_quantity_reconciliation",
+    "demo_quantity_takeoff_spec", "render_quantity_csv", "render_quantity_svg", "lint_quantity_reconciliation",
     "dxf_architectural", "audit_architectural_dxf", "compile_architectural_dxf", "demo_dxf_spec",
     "parse_architectural_dxf", "plan_to_dxf_spec", "render_architectural_dxf", "lint_architectural_dxf",
     "electrical_db_schedule", "audit_electrical_db", "compile_db_schedule", "demo_electrical_db_spec",

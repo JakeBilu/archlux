@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check eight trade quantities against a measured room. Inspect dimensioned sections and export measurements for ArchLux G51 entirely offline.">
+<title>Quantity takeoff · G51 | ArchLux v1.4.0</title>
+<style>
+@layer paper, drawing, controls, compact;
+@layer paper{
+:root{
+ --paper:#FFFFFF; --ink:#162827; --muted:#526461; --hair:#c8d3cf; --line:#758580;
+ --accent:#126456; --brand:#bb381d; --pass:#05624c; --pale:#e5f4ee; --stop:#9b2e16; --warn:#fff0e9;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --gutter:clamp(1rem,3.4vi,3.5rem);
+ font:100%/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums;
+ accent-color:var(--accent); color:var(--ink); background:var(--paper);
+}
+body,p,h1,h2,h3,figure,fieldset,dd,dl{margin:0}
+:where(button,input,select){font:inherit;color:inherit;cursor:pointer;box-sizing:border-box}
+:where(button,select){min-block-size:2.55rem;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:.45rem .7rem}
+button{font-size:.885rem;font-weight:600}
+a{color:inherit;text-underline-offset:.25rem}
+:where(a,button,summary):hover{color:var(--brand)}
+:focus-visible{outline:3px solid #0965b3;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:700;font-size:clamp(2rem,1.4rem + 2.15vi,3.5rem);line-height:1.05;letter-spacing:-.055em}
+h2{font-size:1.125rem;letter-spacing:-.025em}
+.wrap{max-inline-size:96rem;margin-inline:auto;padding-inline:var(--gutter)}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+.sr:not(:focus){position:absolute;inline-size:1px;block-size:1px;overflow:clip;white-space:nowrap;clip-path:inset(50%)}
+.mono,.eyebrow,dt{font:500 .75rem/1.5 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.sub,dt{color:var(--muted)}
+.sub{font-size:.88rem}
+header{border-block-end:1px solid var(--hair)}
+header .wrap{padding-block:.3rem;min-block-size:3.65rem}
+header a{text-decoration:none}
+.brand{font-weight:bold;font-size:1.4rem;letter-spacing:-.06em}
+.brand b{color:var(--brand)}
+nav,.actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+nav{font-size:.875rem;gap:.35rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-block-size:2.6rem}
+.hero{padding-block:clamp(1.3rem,2.4vi,2.2rem)}
+.hero .sub{margin-block-start:.5rem}
+.eyebrow{color:var(--accent);margin-block-end:.4rem;font-weight:bold}
+button:disabled{color:var(--muted);background:#eff3f3;cursor:not-allowed}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:var(--accent);border-color:var(--accent);color:white}
+#stress{color:var(--brand);border-color:var(--brand)}
+#stress:hover{background:var(--warn)}
+footer{border-block-start:1px solid var(--hair);margin-block-start:1.4rem;padding-block:1rem}
+}
+@layer drawing{
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,26%,24rem);border-block:1px solid var(--ink);align-items:start}
+.study{min-inline-size:0;container:study / inline-size}
+.study>div,.study>figure,.study>section{padding-inline-end:1.25rem}
+.verdict{min-block-size:3.8rem;border-block-end:1px solid var(--hair);padding-block:.25rem}
+.verdict p{flex:1 1 12rem;font-size:.925rem}
+.badge{display:inline-block;color:var(--pass);background:var(--pale);padding:.35rem .6rem;font:700 .8rem/1.4 var(--mono);border-radius:2px}
+.badge.warn{color:#684306;background:#fff1ce}
+.badge.fail{color:var(--stop);background:var(--warn)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;padding-block:.8rem}
+figcaption h2{font-size:1rem}
+figcaption button{min-block-size:2.3rem;font-size:.8rem;padding:.35rem .65rem}
+.board{overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--hair);scrollbar-gutter:stable}
+svg{display:block;inline-size:100%;block-size:auto;max-block-size:70dvh}
+.magnify svg{inline-size:max(74rem,155%);max-block-size:none}
+.diagram-note{margin-block:.65rem .9rem}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:1rem;gap:1rem .5rem;border-block:1px solid var(--hair)}
+dd{font-size:clamp(1.15rem,1rem + .8cqi,1.65rem);font-weight:700;letter-spacing:-.035em}
+.problem{color:var(--stop)}
+#findings{padding-block:.9rem 1.15rem;font-size:.9rem}
+#findings h2{margin-block-end:.35rem}
+#findings ul{padding-inline-start:1.2rem;margin-block:.45rem 0}
+#findings li+li{margin-block-start:.35rem}
+#findings code{font:600 .8rem var(--mono);overflow-wrap:anywhere}
+.summary{border-block-end:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600;padding-block:.85rem}
+.scroll{overflow:auto;max-block-size:25rem;overscroll-behavior:contain}
+table{inline-size:100%;border-collapse:collapse;font-size:.9rem;text-align:start}
+thead{position:sticky;inset-block-start:0;background:var(--paper);z-index:1}
+tbody th{overflow-wrap:anywhere;min-inline-size:8rem}
+dd{overflow-wrap:anywhere}
+caption{text-align:start;padding-block-end:.7rem;color:var(--muted)}
+th,td{text-align:start;vertical-align:top;border-block-start:1px solid var(--hair);padding:.6rem .8rem .6rem 0}
+th{font:600 .8rem/1.4 var(--mono)}
+.information{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem 3rem;padding-block:1.2rem}
+.information h2{margin-block-end:.4rem}
+@container study (inline-size<45rem){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
+@layer controls{
+form{border-inline-start:1px solid var(--hair);padding-inline-start:1.25rem;min-inline-size:0}
+form h2{display:flex;align-items:center;min-block-size:3.8rem;padding-block:.25rem;border-block-end:1px solid var(--hair)}
+form details{border-block-end:1px solid var(--hair)}
+form details:last-child{border:0}
+fieldset{padding:0 0 1rem;min-inline-size:0;border:0;display:grid;gap:.65rem}
+label{font-size:.9rem;cursor:pointer}
+output,.value{font:600 .82rem/1.4 var(--mono);color:var(--accent)}
+select{display:block;inline-size:100%;margin-block-start:.25rem;font-size:1rem;min-inline-size:0}
+input[type=range]{display:block;inline-size:100%;margin:0;block-size:1.9rem}
+.exact{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:auto}
+.exact input{cursor:text;inline-size:6rem;min-block-size:2rem;border:1px solid var(--line);border-radius:3px;background:white;font-size:1rem;text-align:end}
+.exact input[aria-invalid=true]{border-color:var(--stop);background:var(--warn)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+input[type=checkbox]{margin:0;inline-size:1.15rem;block-size:1.15rem}
+.tick{display:flex;align-items:center;gap:.65rem}
+.tick label{padding-block:.45rem;flex:1}
+.return{display:none}
+[data-fail=true] .value{color:var(--stop)}
+[data-fail=true] label{color:var(--stop);font-weight:600}
+[data-fail=true] select{background:var(--warn);border-color:var(--brand)}
+[aria-invalid=true]{accent-color:var(--brand)}
+}
+@layer compact{
+@media(min-width:64rem){
+ .study{position:sticky;inset-block-start:0;background:var(--paper)}
+ .jump{display:none}
+}
+@media(max-width:63.999rem){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .study>div,.study>figure,.study>section{padding-inline-end:0}
+ form{border-inline:0;border-block-start:1px solid var(--ink);padding-inline:0}
+ .return{display:flex;position:sticky;inset-block-start:0;z-index:1;flex-wrap:wrap;gap:.35rem .75rem;justify-content:space-between;align-items:center;background:white;border-block-end:1px solid var(--hair);padding-block:.6rem;font-size:.875rem}
+ form :is(select,input,summary){scroll-margin-block-start:5.8rem}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}
+}
+@media(max-width:38rem){
+ nav{gap:.25rem .85rem}
+ header .mono{display:none}
+ .hero{gap:1.15rem}
+ .hero .actions{inline-size:100%}
+ .hero button{flex:1 1 auto;padding-inline:.55rem}
+ .verdict{padding-block:.75rem}
+ .verdict p{flex:1 0 9rem}
+ .information,fieldset{grid-template-columns:minmax(0,1fr)}
+ .board{scrollbar-gutter:auto}
+}
+@media(pointer:coarse){button,select,input[type=range],nav a,.tick,figcaption button{min-block-size:3rem}}
+@media print{header,footer,form,.hero button,figcaption button,.jump,.summary{display:none}.work{display:block}.study{position:static}.board{overflow:visible}.magnify svg{inline-size:100%}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <a class="sr" href="#title">Skip to study</a><a class="brand" href="index.html">Arch<b>Lux</b></a>
+ <nav aria-label="Construction labs"><span class="mono sub">v1.4.0</span><a href="sanitary_plumbing_lab.html">Plumbing</a> <a href="sheet_nesting_lab.html">Nesting</a> <a href="studio_cockpit.html">Cockpit</a> <a href="index.html">All labs</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="row hero">
+  <div><p class="eyebrow">G51 / Construction checks</p><h1 tabindex="-1" id="title">Quantity takeoff</h1><p class="sub">Check eight trade quantities against a measured room</p></div>
+  <div class="actions"><button type="button" id="stress">Load clashes</button><button type="button" id="reset">Reset</button><button type="button" id="export" class="primary">Export JSON</button></div>
+ </div>
+ <noscript>Enable JavaScript to calculate and draw the example offline.</noscript>
+ <div class="work">
+  <div class="study">
+   <div id="verdict" class="row verdict"><span class="badge" id="badge">G51</span><p id="summary" role="status" aria-atomic="true"></p><a class="jump sub" href="#settings">Edit inputs ↓</a></div>
+   <figure>
+    <figcaption><h2>Floor plan and schedule differences</h2><div class="actions"><button type="button" id="zoom" aria-pressed="false">Enlarge</button><button type="button" id="saveDrawing">Save SVG</button></div></figcaption>
+    <div class="board" id="board" tabindex="0" role="region" aria-label="Scrollable section drawing">
+     <svg id="drawing" role="img" aria-label="Floor plan and schedule differences" aria-describedby="diagramNote" viewBox="0 0 840 525" width="840" height="525" font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums"></svg>
+    </div>
+    <p id="diagramNote" class="diagram-note sub"></p><dl id="metrics"></dl>
+   </figure>
+   <section id="findings"><h2>Review</h2><div id="issues"></div></section>
+  </div>
+  <form id="controls" aria-labelledby="settings">
+   <h2 id="settings" tabindex="-1">Design inputs</h2>
+   <div class="return"><span id="compact"></span><a href="#verdict">View drawing ↑</a></div>
+  </form>
+ </div>
+ <div class="information">
+  <section><h2 id="infoTitle"></h2><p id="info" class="sub"></p></section>
+  <section><h2>Scope of the check</h2><p id="limits" class="sub"></p></section>
+ </div>
+ <details class="summary">
+  <summary id="register">G51 measurement register</summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="register"><table>
+   <caption>Dimensions in millimetres unless marked. Checks use unrounded values.</caption>
+   <thead><tr><th scope="col">Rule</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Check</th></tr></thead>
+   <tbody id="report"></tbody>
+  </table></div>
+ </details>
+</main>
+<footer><div class="wrap row sub"><span>ArchLux · Synthetic example · Runs offline</span><a href="shop_sheet.html">View a four-view shop sheet ↗</a></div></footer>
+<script id="example" type="application/json">
+{
+  "rooms": [
+    {
+      "polygon_mm": [
+        [
+          0,
+          0
+        ],
+        [
+          4200,
+          0
+        ],
+        [
+          4200,
+          3000
+        ],
+        [
+          0,
+          3000
+        ]
+      ],
+      "height_mm": 2700,
+      "openings": [
+        {
+          "kind": "door",
+          "edge": 0,
+          "offset_mm": 480,
+          "width_mm": 900,
+          "height_mm": 2100,
+          "sill_mm": 0,
+          "reveal_mm": 100,
+          "verified": true
+        },
+        {
+          "kind": "window",
+          "edge": 1,
+          "offset_mm": 900,
+          "width_mm": 1200,
+          "height_mm": 1000,
+          "sill_mm": 1000,
+          "reveal_mm": 80,
+          "verified": true
+        }
+      ],
+      "wet": {
+        "shower_spans": [
+          {
+            "edge": 2,
+            "offset_mm": 3000,
+            "width_mm": 1200
+          },
+          {
+            "edge": 3,
+            "offset_mm": 0,
+            "width_mm": 1200
+          }
+        ],
+        "shower_height_mm": 1800,
+        "upturn_mm": 300,
+        "kerbs": [
+          {
+            "run_mm": 1200,
+            "height_mm": 150,
+            "faces": 2
+          }
+        ]
+      },
+      "built_ins": [
+        {
+          "footprint_mm": [
+            [
+              3600,
+              3000
+            ],
+            [
+              2000,
+              3000
+            ],
+            [
+              2000,
+              2500
+            ],
+            [
+              3600,
+              2500
+            ]
+          ],
+          "flush_mm": 1600,
+          "exposed_returns_mm": 1000
+        }
+      ],
+      "l_box_mm": [
+        [
+          [
+            200,
+            200
+          ],
+          [
+            4000,
+            200
+          ],
+          [
+            4000,
+            2800
+          ]
+        ]
+      ],
+      "cove_mm": [
+        [
+          [
+            300,
+            300
+          ],
+          [
+            3900,
+            300
+          ],
+          [
+            3900,
+            2700
+          ]
+        ]
+      ],
+      "pelmet_mm": [
+        [
+          [
+            4100,
+            750
+          ],
+          [
+            4100,
+            2250
+          ]
+        ]
+      ],
+      "electrical_points_mm": [
+        [
+          2400,
+          400
+        ],
+        [
+          3200,
+          400
+        ],
+        [
+          3200,
+          2000
+        ],
+        [
+          2200,
+          2000
+        ],
+        [
+          1450,
+          80
+        ],
+        [
+          3700,
+          2400
+        ]
+      ]
+    }
+  ],
+  "schedule": {
+    "wall_finish_m2": 36.652,
+    "waterproofing_m2": 20.88,
+    "skirting_m": 12.9,
+    "plaster_ceiling_m2": 12.6,
+    "l_box_m": 6.4,
+    "cove_m": 6,
+    "pelmet_m": 1.5,
+    "electrical_pcs": 6
+  },
+  "warning_pct": 2,
+  "hold_pct": 5
+}
+</script>
+<script id="model">
+"use strict";
+const fmt=x=>Number(x).toFixed(1), mm=x=>fmt(x)+" mm";
+const ratio=x=>x===0?"Flat":x<0?"Reverse":"1:"+fmt(1/x);
+const minimum=(x,y)=>x>=y-1e-9;
+const between=(x,a,b)=>x>=a-1e-9&&x<=b+1e-9;
+function audit() {
+  const checks=[],metrics={},warnings=[];
+  function check(code,ok,value,message,fields=[],target="") {
+    checks.push({code,ok,value,message,fields,target});
+  }
+  function finish(details={}) {
+    const issues=checks.filter(c=>!c.ok);
+    return {...details,checks,issues,metrics,warnings,passed:!issues.length};
+  }
+  return {check,checks,metrics,warnings,finish};
+}
+const trades={"wall_finish_m2":["Wall finish","m\u00b2"],"waterproofing_m2":["Waterproofing","m\u00b2"],"skirting_m":["Skirting","m"],"plaster_ceiling_m2":["Plaster ceiling","m\u00b2"],"l_box_m":["L-box","m"],"cove_m":["Cove","m"],"pelmet_m":["Curtain pelmet","m"],"electrical_pcs":["Electrical points","pcs"]};
+const csvFields=["Trade","Unit","Measured","Declared","Difference","Drift_pct","Result","Gate"];
+// All table cells come from fixed labels and numeric measurements.
+const pad=(n,size=2)=>String(n).padStart(size,"0");
+const csvRows=rows=>rows.map(row=>row.join(",")+"\n").join("");
+function exportSheet(spec){
+ if(gate==="G50")return layoutSVG(evaluate(spec),svg.namespaceURI);
+ const drawing=svg.cloneNode(true),space=svg.namespaceURI;
+ const title=document.createElementNS(space,"title"),description=document.createElementNS(space,"desc");
+ const caption=$("badge").textContent+" · "+$("summary").textContent;
+ title.textContent=drawing.getAttribute("aria-label")+" · "+caption;
+ description.textContent=$("diagramNote").textContent+" "+copy.limits;
+ drawing.removeAttribute("aria-describedby");
+ drawing.setAttribute("aria-label",title.textContent);
+ drawing.setAttribute("viewBox","0 0 840 567");drawing.setAttribute("height",567);
+ const background=document.createElementNS(space,"rect"),footer=document.createElementNS(space,"text");
+ for(const [k,v] of Object.entries({x:0,y:525,width:840,height:42,fill:light}))background.setAttribute(k,v);
+ for(const [k,v] of Object.entries({x:15,y:552,fill:ink,"font-size":15,"font-weight":"bold"}))footer.setAttribute(k,v);
+ footer.textContent=caption+" · "+(gate==="G49"?"Screening only. Confirm with a licensed plumber.":"Check the survey before issue.");
+ drawing.prepend(title,description);drawing.append(background,footer);
+ return new XMLSerializer().serializeToString(drawing)+"\n";
+}
+function setup(){
+ for(const [id,control] of inputs){
+  const {input,unit,row,initial}=control;
+  if(input.type!=="range")continue;
+  const value=$(id+"Value"),field=element("input"),label=element("label"),hint=element("p");
+  const caption=value.parentElement;
+  caption.classList.add("entry");value.hidden=true;
+  // Sliders remain useful for broad changes. Exact entry shares the same
+  // native bounds and step so a typed number can never silently snap.
+  if(unit==="mm")input.step=gate==="G50"?".1":"1";
+  if(gate==="G51"&&(unit==="m"||unit==="m²"))input.step=".001";
+  Object.assign(field,{id:id+"Exact",name:id+"Exact",type:"number",min:input.min,max:input.max,
+   step:input.step,required:true,defaultValue:initial,inputMode:Number(input.step)<1?"decimal":"numeric"});
+  field.setAttribute("aria-label",row.querySelector("label").textContent+" in "+unit);
+  label.className="value exact";label.htmlFor=field.id;label.append(field,unit);caption.append(label);
+  hint.id=id+"Hint";hint.className="sub problem";hint.hidden=true;
+  hint.textContent="Enter "+field.min+" to "+field.max+" "+unit+" in steps of "+field.step+".";
+  row.append(hint);
+  field.addEventListener("input",()=>{
+   if(field.validity.valid)input.value=field.value;
+   else for(const key of ["export","saveCsv","saveDrawing"])$(key).disabled=true;
+  });
+  input.addEventListener("input",()=>field.value=input.value);
+  Object.assign(control,{field,hint});
+ }
+ const button=element("button");
+ button.type="button";button.id="saveCsv";button.textContent="Save CSV";
+ $("saveDrawing").after(button);
+ button.addEventListener("click",()=>{
+  refresh();
+  if(!button.disabled)save(csvRows(schedule(evaluate(read()))),slug+".csv","text/csv;charset=utf-8");
+ });
+ const section=element("details"),heading=element("summary"),scroll=element("div"),table=element("table");
+ section.className="summary";heading.id="tableTitle";heading.textContent=copy.register;
+ scroll.className="scroll";scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-labelledby",heading.id);
+ table.id="quantities";scroll.append(table);section.append(heading,scroll);
+ document.querySelector(".information").before(section);
+}
+function syncEntries(report){
+ let valid=true;
+ for(const {field,hint,input} of inputs.values()){
+  if(!field)continue;
+  if(field.validity.valid&&document.activeElement!==field)field.value=input.value;
+  const invalid=!field.validity.valid,problem=input.getAttribute("aria-invalid")==="true";
+  hint.hidden=!invalid;
+  field.setAttribute("aria-invalid",String(invalid||problem));
+  if(invalid||problem)field.setAttribute("aria-describedby",invalid?hint.id:"issues");
+  else field.removeAttribute("aria-describedby");
+  if(invalid)valid=false;
+ }
+ $("export").disabled=!valid;
+ $("saveCsv").disabled=$("saveDrawing").disabled=!valid||(gate==="G50"&&!report.passed);
+ if(!valid){
+  show("badge",gate+" INPUT");$("badge").className="badge fail";
+  show("summary","Correct the highlighted inputs. The drawing retains their last valid values.");
+  show("compact","Check inputs");$("compact").classList.add("problem");
+ }
+}
+function tableView(rows,description){
+ const caption=element("caption"),head=element("thead"),body=element("tbody");
+ caption.textContent=description;
+ rows.forEach((row,j)=>{
+  const tr=element("tr");
+  row.forEach((value,i)=>{
+   const cell=element(!j||!i?"th":"td");
+   if(!j||!i)cell.scope=j?"row":"col";
+   cell.textContent=value;
+   if(value==="CLASH"||value==="HOLD")cell.className="problem";
+   tr.append(cell);
+  });
+  (j?body:head).append(tr);
+ });
+ $("quantities").replaceChildren(caption,head,body);
+}
+const copy={
+ heading:"Compare from the drawing outward",
+ info:"The signed difference is the declaration less the measured quantity. Drift uses the measured quantity as its base. A declaration against zero scope is a hold. The register shows all eight comparisons. Export the inputs to rerun them with the Python gate.",
+ limits:"This study edits a rectangular room, one cabinet and two openings. The Python gate also accepts multiple simple polygons. Check surveyed levels, actual reveals, membrane details, ceiling runs and electrical positions before issue.",
+ register:"Trade schedule · drawing and declaration",
+ pass:"The cabinet contacts and exposed returns agree with the drawing. All eight scheduled quantities fall within the selected tolerances."
+};
+const groups=[
+ ["Declared trade quantities",true,[
+  ["wall","Net wall finish",36.652,[25,55,.001],"m²"],
+  ["waterproof","Waterproofing",20.88,[10,35,.01],"m²"],
+  ["skirting","Net skirting",12.9,[8,20,.1],"m"],
+  ["plaster","Plaster ceiling",12.6,[8,25,.1],"m²"],
+  ["lbox","L-box",6.4,[0,10,.1],"m"],
+  ["cove","Cove",6,[0,10,.1],"m"],
+  ["pelmet","Curtain pelmet",1.5,[0,4,.1],"m"],
+  ["points","Electrical points",6,[0,12,1],"pcs"]
+ ]],
+ ["Room and openings",false,[
+  ["width","Plan width",4200,[4000,5200,50]],["depth","Plan depth",3000,[3000,4000,50]],
+  ["height","Wall height",2700,[2400,3400,50]],["door","Door clear width",900,[750,1250,10]],
+  ["reveal","Door reveal depth",100,[0,200,5]],["verified","Window dimensions verified",true]
+ ]],
+ ["Membrane and cabinet",false,[
+  ["splash","Shower splash height",1800,[1200,2300,50]],["upturn","Dry perimeter upturn",300,[100,500,25]],
+  ["kerb","Kerb height",150,[50,300,5]],["run","Cabinet width",1600,[900,1800,50]],
+  ["offset","Cabinet depth",500,[300,650,10]],["flush","Recorded wall contact",1600,[0,2200,50]],
+  ["returns","Recorded exposed returns",1000,[0,1500,50]]
+ ]],
+ ["Tolerance",false,[
+  ["warning","Warn above",2,[0,3,.25],"%"],["hold","Hold above",5,[4,10,.25],"%"]
+ ]]
+];
+const faults={wall:39,waterproof:13,skirting:14.5,points:4,returns:0,verified:false,upturn:150};
+const scheduleIds=["wall","waterproof","skirting","plaster","lbox","cove","pelmet","points"];
+function measurements(base,v){
+ const s=structuredClone(base),r=s.rooms[0],x=v.width,y=v.depth;
+ r.polygon_mm=[[0,0],[x,0],[x,y],[0,y]];r.height_mm=v.height;
+ r.openings[0].width_mm=v.door;r.openings[0].reveal_mm=v.reveal;r.openings[1].verified=v.verified;
+ r.wet.shower_spans[0].offset_mm=x-1200;
+ r.wet.shower_height_mm=v.splash;r.wet.upturn_mm=v.upturn;r.wet.kerbs[0].height_mm=v.kerb;
+ r.built_ins[0]={footprint_mm:[[x-600,y],[x-600-v.run,y],[x-600-v.run,y-v.offset],[x-600,y-v.offset]],
+  flush_mm:v.flush,exposed_returns_mm:v.returns};
+ r.l_box_mm=[[[200,200],[x-200,200],[x-200,y-200]]];
+ r.cove_mm=[[[300,300],[x-300,300],[x-300,y-300]]];
+ r.pelmet_mm=[[[x-100,750],[x-100,2250]]];
+ Object.keys(trades).forEach((key,i)=>s.schedule[key]=v[scheduleIds[i]]);
+ s.warning_pct=v.warning;s.hold_pct=v.hold;
+ return s;
+}
+const distance=([x,y],[a,b])=>Math.hypot(a-x,b-y);
+const trace=paths=>paths.reduce((total,path)=>total+path.slice(1).reduce((v,p,i)=>v+distance(path[i],p),0),0);
+const decimal=n=>n===null?"N/A":String(Number(n.toFixed(6)));
+function evaluate(s){
+ const {check,checks,metrics:m,warnings,finish}=audit(),r=s.rooms[0],p=r.polygon_mm;
+ const perimeter=trace([[...p,p[0]]]),floor=Math.abs(p.reduce((n,[x,y],i)=>{
+  const [a,b]=p[(i+1)%p.length];return n+x*b-y*a;
+ },0))/2;
+ let deduction=0,reveals=0,doors=0;
+ for(const item of r.openings){
+  const {verified,width_mm:w,height_mm:h,kind}=item;
+  check("VERIFIED_OPENING",verified,verified?"Verified":"Unverified","Verify the opening before deducting it.",["verified"],kind);
+  if(!verified)continue;
+  deduction+=w*h;
+  reveals+=(2*h+w*(kind==="door"?1:2))*item.reveal_mm;
+  if(kind==="door")doors+=w;
+ }
+ const wet=r.wet,shower=wet.shower_spans.reduce((n,q)=>n+q.width_mm,0);
+ const kerbs=wet.kerbs.reduce((n,k)=>n+k.run_mm*k.height_mm*k.faces,0);
+ check("SHOWER_HEIGHT",wet.shower_height_mm>=1800,mm(wet.shower_height_mm),"Provide at least 1,800 mm at shower walls.",["splash"]);
+ check("DRY_UPTURN",wet.upturn_mm>=300,mm(wet.upturn_mm),"Allow a 300 mm dry-zone upturn.",["upturn"]);
+ const cabinet=r.built_ins[0],[a,b,c,d]=cabinet.footprint_mm,flush=distance(a,b),returns=distance(b,c)+distance(d,a);
+ check("CABINET_SPAN",Math.abs(cabinet.flush_mm-flush)<=.1000001,mm(flush),"Reconcile the cabinet footprint with recorded wall contact.",["flush","run"]);
+ check("SKIRTING_RETURNS",Math.abs(cabinet.exposed_returns_mm-returns)<=.1000001,mm(returns),"Record both exposed cabinet ends.",["returns","offset"]);
+ Object.assign(m,{wall_finish_m2:(perimeter*r.height_mm-deduction+reveals)/1e6,
+  waterproofing_m2:(floor+shower*wet.shower_height_mm+(perimeter-shower)*wet.upturn_mm+kerbs)/1e6,
+  skirting_m:(perimeter-doors-flush+returns)/1000,plaster_ceiling_m2:floor/1e6,
+  l_box_m:trace(r.l_box_mm)/1000,cove_m:trace(r.cove_mm)/1000,pelmet_m:trace(r.pelmet_mm)/1000,
+  electrical_pcs:r.electrical_points_mm.length});
+ const reconciliation=Object.entries(trades).map(([key,[trade,unit]],i)=>{
+  const measured=m[key],declared=s.schedule[key],difference=declared-measured;
+  const drift_pct=measured?100*Math.abs(difference)/measured:declared?null:0;
+  const status=drift_pct===null||drift_pct>s.hold_pct+1e-9?"HOLD":drift_pct>s.warning_pct+1e-9?"WARN":"PASS";
+  const reading=drift_pct===null?"Unmeasured":drift_pct.toFixed(2)+"%";
+  if(status==="WARN")warnings.push(`${trade} differs by ${reading} from the drawing.`);
+  check("SCHEDULE_DRIFT",status!=="HOLD",reading,"Review the declared quantities against the drawing.",[scheduleIds[i]],trade);
+  checks.at(-1).status=status;
+  return {key,trade,unit,measured,declared,difference,drift_pct,status};
+ });
+ Object.assign(m,{room_count:1,warning_count:warnings.length,hold_count:reconciliation.filter(row=>row.status==="HOLD").length,
+   max_drift_pct:reconciliation.some(row=>row.drift_pct===null)?null:Math.max(...reconciliation.map(r=>r.drift_pct))});
+ const status=checks.some(c=>!c.ok)?"HOLD":warnings.length?"WARN":"PASS";
+ return finish({reconciliation,status,perimeter,floor,deduction,reveals,flush,returns,doors});
+}
+function schedule(r){
+ return [csvFields,...r.reconciliation.map(row=>[row.trade,row.unit,...[row.measured,row.declared,row.difference,row.drift_pct].map(decimal),row.status,r.status])];
+}
+function draw(d,v,s,r,has){
+ const {line,box,text,title,poly,circle,dim,vdim}=d,m=r.metrics,room=s.rooms[0];
+ const grey="#c2d0cb",blue="#235d89",wood="#85501c";
+ const k=Math.min(310/v.width,285/v.depth),W=k*v.width,H=k*v.depth,X=42+(310-W)/2,Y=80+(285-H)/2;
+ const plan=points=>points.map(([x,y])=>[X+x*k,Y+(v.depth-y)*k]);
+ title(14,25,"01   PLAN / mm");title(386,25,"02   SCHEDULE");
+ dim(X,X+W,Y-15,v.width);vdim(X-15,Y,Y+H,v.depth);
+ box(X,Y,W,H,"#f4f7f6",ink,3);
+ const door=X+480*k;
+ line(door,Y+H,door+k*v.door,Y+H,paper,6);
+ line(door,Y+H,door,Y+H-v.door*k,ink,1.4);
+ d.path(`M${door} ${Y+H-v.door*k}a${k*v.door} ${k*v.door} 0 0 1 ${k*v.door} ${k*v.door}`,ink,"none",1,dash);
+ line(X+W,Y+H-900*k,X+W,Y+H-2100*k,v.verified?blue:bad,6);
+ poly([[X+1200*k,Y],[X,Y],[X,Y+1200*k]],has("SHOWER_HEIGHT")?bad:blue,"none",6);
+ line(X,Y+1200*k,X+1200*k,Y+1200*k,blue,3);
+ line(X+1200*k,Y+1200*k,X+1200*k,Y,blue,1,dash);
+ text(X+600*k,Y+620*k,"WET","middle",blue,14,true);
+ for(const [paths,color] of [[room.cove_mm,accent],[room.l_box_mm,muted],[room.pelmet_mm,blue]]){
+  for(const path of paths)poly(plan(path),color,"none",1.5,"5 4");
+ }
+ const ends=plan(room.built_ins[0].footprint_mm);
+ poly(ends,wood,"#f1e4ce",2);
+ for(const j of [0,1])line(...ends[j],...ends[3-j],has("SKIRTING_RETURNS")?bad:wood,4);
+ for(const [x,y] of plan(room.electrical_points_mm)){
+  circle(x,y,5,paper,ink,1.5);line(x-3,y,x+3,y,ink);line(x,y-3,x,y+3,ink);
+ }
+ text(X+W/2,Y+H*.57,decimal(r.floor/1e6)+" m²","middle",ink,16,true);
+ text(15,396,"⊕  Point    ┄  Ceiling run","start",muted,13);
+ text(15,418,"Blue · wet edge / window","start",blue,13);
+ text(15,440,"Ochre · cabinet footprint","start",wood,13);
+ const xs=[386,595,682,758,824];
+ ["Trade","Drawing","Declared","Drift","State"].forEach((t,i)=>text(xs[i],65,t,i?"end":"start",muted,13,true));
+ for(const [i,row] of r.reconciliation.entries()){
+  const y=96+44*i,col=row.status==="HOLD"?bad:row.status==="WARN"?wood:good;
+  line(386,y-20,824,y-20,grey);
+  const drift=row.drift_pct===null?"—":fmt(row.drift_pct)+"%";
+  [row.trade,decimal(row.measured),decimal(row.declared),drift,row.status].forEach((value,j)=>{
+   text(xs[j],y,value,j?"end":"start",j>=3?col:ink,13,j===4);
+  });
+  text(xs[0],y+15,row.unit,"start",muted,11);
+  const ratio=Math.min(1,(row.drift_pct??100)/Math.max(10,v.hold*1.5));
+  line(516,y+10,824,y+10,light,4);
+  if(ratio)line(516,y+10,516+308*ratio,y+10,col,4);
+ }
+ line(14,459,824,459,grey);
+ text(15,483,"Wall  "+decimal(r.perimeter*v.height/1e6)+" − "+decimal(r.deduction/1e6)+" + "+decimal(r.reveals/1e6)+" m²","start",ink,14,true);
+ text(15,507,"Skirting  "+decimal(r.perimeter/1000)+" − "+decimal(r.doors/1000)+" − "+decimal(r.flush/1000)+" + "+decimal(r.returns/1000)+" m","start",ink,14,true);
+ text(824,483,"WARN > "+v.warning+"%","end",wood,14,true);
+ text(824,507,"HOLD > "+v.hold+"%","end",bad,14,true);
+ tableView(schedule(r),"Difference = declared − measured. Drift is the absolute percentage of the measured quantity.");
+ return {note:"The wall calculation deducts verified openings and adds the reveals. Skirting deducts the door and wall contact, then adds exposed returns.",
+  readings:[["Wall finish",decimal(m.wall_finish_m2)+" m²","VERIFIED_OPENING"],["Membrane",decimal(m.waterproofing_m2)+" m²","SHOWER_HEIGHT","DRY_UPTURN"],
+  ["Skirting",decimal(m.skirting_m)+" m","CABINET_SPAN","SKIRTING_RETURNS"],["Peak drift",m.max_drift_pct===null?"N/A":m.max_drift_pct.toFixed(2)+"%","SCHEDULE_DRIFT"]]};
+}
+
+</script>
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id), show=(id,value)=>{$(id).textContent=value;};
+const example=JSON.parse($("example").textContent), form=$("controls"),svg=$("drawing");
+const gate="G51", slug="quantity_takeoff", ink="#1e3533", light="#ecf1ef", muted="#526763";
+const accent="#126456",good="#05775c",bad="#bd381a",paper="#FFFFFF",dash="5 4";
+const fixed="ui-monospace,Consolas,monospace";
+const element=tag=>document.createElement(tag);
+function save(text,name,type) {
+  const anchor=element("a");
+  anchor.download=name;anchor.href=URL.createObjectURL(new Blob([text],{type}));
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+}
+function draft() {
+  const stack=document.createDocumentFragment();
+  function node(name,attrs={},value) {
+    const el=document.createElementNS(svg.namespaceURI,name);
+    for(const [key,v] of Object.entries(attrs)) el.setAttribute(key,v);
+    if(value!==undefined) el.textContent=value;
+    stack.append(el);return el;
+  }
+  const line=(x1,y1,x2,y2,stroke=ink,w=1,style="")=>node("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-dasharray":style||"none"});
+  const box=(x,y,width,height,fill="none",stroke=ink,w=1,extra={})=>node("rect",{x,y,width,height,fill,stroke,"stroke-width":w,...extra});
+  const circle=(cx,cy,r,fill=paper,stroke=ink,w=1)=>node("circle",{cx,cy,r,fill,stroke,"stroke-width":w});
+  const path=(d,stroke=ink,fill="none",w=1,style="")=>node("path",{d,stroke,fill,"stroke-width":w,"stroke-linejoin":"round","stroke-dasharray":style||"none"});
+  const poly=(pts,stroke=ink,fill="none",w=1,style="")=>path("M"+pts.map(p=>p.join(",")).join(" ")+(fill==="none"?"":"Z"),stroke,fill,w,style);
+  function text(x,y,value,anchor="middle",color=ink,size=14,bold=false) {
+    return node("text",{x,y,fill:color,"text-anchor":anchor,"font-size":size,"font-family":fixed,"font-weight":bold?700:500},value);
+  }
+  function title(x,y,value) {return text(x,y,value,"start",accent,15,true);}
+  function dim(x,u,y,label,color=muted,dy=-6) {
+    line(x,y,u,y,color);
+    for(const a of [x,u]){line(a,y-5,a,y+5,color);line(a-3,y+3,a+3,y-3,color);}
+    text((x+u)/2,y+dy,label,"middle",color);
+  }
+  function vdim(x,y,v,label,color=muted) {
+    line(x,y,x,v,color);
+    for(const a of [y,v]){line(x-5,a,x+5,a,color);line(x-3,a+3,x+3,a-3,color);}
+    text(x-7,(y+v)/2,label,"middle",color).setAttribute("transform","rotate(-90 "+(x-7)+" "+((y+v)/2)+")");
+  }
+  function arrow(x,y,u,v,color=accent) {
+    line(x,y,u,v,color,1.4);
+    const t=Math.atan2(v-y,u-x);
+    poly([[u-7*Math.cos(t-.45),v-7*Math.sin(t-.45)],[u,v],[u-7*Math.cos(t+.45),v-7*Math.sin(t+.45)]],color,"none",1.4);
+  }
+  box(0,0,840,525,paper,"none");
+  function sheet(sourceSvg) {
+    const root=new DOMParser().parseFromString(sourceSvg,"image/svg+xml").documentElement;
+    for(const key of ["viewBox","font-family","stroke-width"])svg.setAttribute(key,root.getAttribute(key));
+    const size=root.viewBox.baseVal;
+    svg.setAttribute("width",size.width);svg.setAttribute("height",size.height);
+    stack.replaceChildren(...root.childNodes);
+  }
+  return {node,line,box,circle,path,poly,text,title,dim,vdim,arrow,sheet,finish:()=>svg.replaceChildren(stack)};
+}
+
+const inputs=new Map();
+for(const [title,expanded,fields] of groups) {
+  const panel=element("details"),summary=element("summary"),set=element("fieldset"),legend=element("legend");
+  panel.open=expanded;summary.textContent=title;legend.textContent=title;legend.className="sr";set.append(legend);
+  for(const [id,name,initial,settings,unit="mm"] of fields) {
+    const row=element("div"),label=element("label");label.htmlFor=id;label.textContent=name;
+    const menu=Array.isArray(settings)&&Array.isArray(settings[0]);
+    const input=element(menu?"select":"input"); input.id=id;input.name=id;
+    if(typeof initial==="boolean"){
+      input.type="checkbox";input.defaultChecked=initial;
+      row.className="tick";row.append(input,label);
+    } else if(menu) {
+      for(const [v,description] of settings)input.add(new Option(description,String(v),v===initial,v===initial));
+      row.append(label,input);
+    } else {
+      const [min,max,step]=settings, caption=element("div"),value=element("span");
+      input.type="range";Object.assign(input,{min,max,step,defaultValue:initial,value:initial});
+      caption.className="row";value.id=id+"Value";value.className="value";caption.append(label,value);row.append(caption,input);
+    }
+    inputs.set(id,{input,row,unit,initial});set.append(row);
+  }
+  panel.append(summary,set);form.append(panel);
+}
+function current() {
+  const v={};
+  for(const [id,{input,initial}] of inputs) {
+    v[id]=input.type==="checkbox"?input.checked:typeof initial==="number"?Number(input.value):input.value;
+  }
+  return v;
+}
+function read() {return measurements(example,current());}
+let frame=0;
+function refresh() {
+  const v=current(),spec=measurements(example,v),report=evaluate(spec);
+  const {issues,checks,metrics,warnings,passed}=report;
+  const state=report.status??(passed?"PASS":"CLASH");
+  const count=state==="WARN"?warnings.length+" schedule "+(warnings.length===1?"warning":"warnings"):passed?checks.length+" checks passed":issues.length+" blocking "+(issues.length===1?"finding":"findings");
+  show("badge",gate+" "+state);$("badge").classList.toggle("fail",!passed);
+  $("badge").classList.toggle("warn",state==="WARN");
+  if($("summary").textContent!==count) show("summary",count);
+  show("compact",gate+" "+state+" · "+(state==="WARN"?count:passed?"Clear":issues.length+" issues"));
+  $("compact").classList.toggle("problem",!passed);
+  const has=(...codes)=>issues.some(c=>codes.includes(c.code));
+  for(const [id,{input,row,unit}] of inputs) {
+    const problems=issues.filter(c=>c.fields.includes(id));
+    row.dataset.fail=Boolean(problems.length);
+    input.setAttribute("aria-invalid",String(Boolean(problems.length)));
+    if(problems.length) input.setAttribute("aria-describedby","issues");
+    else input.removeAttribute("aria-describedby");
+    if(input.type==="range") {
+      const value=unit==="ratio"?"1:"+v[id]:v[id]+(unit?" "+unit:"");
+      show(id+"Value",value);input.setAttribute("aria-valuetext",value);
+    }
+  }
+  const d=draft();
+  const {note,readings}=draw(d,v,spec,report,has);
+  d.finish();show("diagramNote",note);
+  $("metrics").replaceChildren(...readings.map(([title,value,...codes])=>{
+    const row=element("div"),dt=element("dt"),dd=element("dd");
+    dt.textContent=title;dd.textContent=value;
+    if(has(...codes)){dd.className="problem";dd.textContent="× "+value;}
+    row.append(dt,dd);return row;
+  }));
+  const list=element("ul");
+  for(const code of new Set(issues.map(c=>c.code))) {
+    const subset=issues.filter(c=>c.code===code),li=element("li"),tag=element("code");
+    tag.textContent=code;tag.className="problem";
+    li.append(tag," · "+subset[0].message+(subset.length>1?" ("+subset.length+" locations)":""));list.append(li);
+  }
+  for(const message of warnings) {const li=element("li");li.textContent=message;list.append(li);}
+  $("issues").replaceChildren(list.children.length?list:copy.pass);
+  $("report").replaceChildren(...checks.map(item=>{
+    const row=element("tr");
+    for(const [i,value] of [item.code+(item.target?" · "+item.target:""),item.status??(item.ok?"PASS":"CLASH"),item.value,item.message].entries()) {
+      const cell=element(i?"td":"th");
+      if(!i)cell.scope="row";
+      if(!item.ok)cell.className="problem";
+      cell.textContent=value;row.append(cell);
+    }
+    return row;
+  }));
+  if(typeof syncEntries==="function")syncEntries(report);
+}
+function queue() { cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh); }
+show("infoTitle",copy.heading);show("info",copy.info);show("limits",copy.limits);
+form.addEventListener("input",queue);form.addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{form.reset();refresh();});
+$("stress").addEventListener("click",()=>{
+  form.reset();
+  for(const [id,value] of Object.entries(faults)) {
+    const {input}=inputs.get(id);
+    if(input.type==="checkbox")input.checked=value;else input.value=value;
+  }
+  refresh();
+});
+$("zoom").addEventListener("click",()=>{
+  const large=$("board").classList.toggle("magnify");$("zoom").setAttribute("aria-pressed",String(large));
+  show("zoom",large?"Fit view":"Enlarge");
+});
+$("export").addEventListener("click",()=>save(JSON.stringify(read(),null,2)+"\n",slug+".json","application/json"));
+$("saveDrawing").addEventListener("click",()=>{
+  refresh();
+  if($("saveDrawing").disabled)return;
+  const data=typeof exportSheet==="function"?exportSheet(read()):new XMLSerializer().serializeToString(svg);
+  save(data,slug+".svg","image/svg+xml");
+});
+if(typeof setup==="function")setup();
+refresh();
+</script>
+</body>
+</html>
