@@ -185,7 +185,7 @@ main.stage{--mute:#b6c0cf;min-width:0}
     </div>
 
     <div class="sec">
-      <div class="sec-h"><span>02 / Material Physics Profile</span><small>6 Presets</small></div>
+      <div class="sec-h"><span>02 / Material Physics Profile</span><small>8 Presets</small></div>
       <div class="prof-list" id="profList">
         <button class="prof-btn on" data-prof="matte_wood_laminate">
           <span><span class="pname">Matte Wood Laminate</span><span class="pdesc">Pore bandpass · macro grain lock · zero knot pits</span></span>
@@ -200,7 +200,7 @@ main.stage{--mute:#b6c0cf;min-width:0}
           <span class="pdot"></span>
         </button>
         <button class="prof-btn" data-prof="brushed_metal_anodized">
-          <span><span class="pname">Brushed Metal / Anodized</span><span class="pdesc">Anisotropic micro-striae · metallic 0.88–0.99</span></span>
+          <span><span class="pname">Brushed Metal / Anodized</span><span class="pdesc">Anisotropic GGX micro-striae · metallic 0.88–0.99</span></span>
           <span class="pdot"></span>
         </button>
         <button class="prof-btn" data-prof="fluted_wood_slats">
@@ -209,6 +209,14 @@ main.stage{--mute:#b6c0cf;min-width:0}
         </button>
         <button class="prof-btn" data-prof="glazed_ceramic_tile">
           <span><span class="pname">Glazed Ceramic / Zellige</span><span class="pdesc">Glossy glaze R 0.06–0.18 · matte mortar grout 0.78–0.90</span></span>
+          <span class="pdot"></span>
+        </button>
+        <button class="prof-btn" data-prof="lime_plaster_microcement">
+          <span><span class="pname">Lime Plaster / Microcement</span><span class="pdesc">Mineral matte R 0.70–0.94 · soft trowel clouds · flat &ge;80%</span></span>
+          <span class="pdot"></span>
+        </button>
+        <button class="prof-btn" data-prof="terrazzo_pebble_aggregate">
+          <span><span class="pname">Terrazzo / Pebble Aggregate</span><span class="pdesc">Chip-depth suppression · dual-phase chip/binder roughness</span></span>
           <span class="pdot"></span>
         </button>
       </div>
@@ -375,6 +383,28 @@ const PROFILES = {
     coatWeight: 0.78, coatRough: 0.05,
     specF0: 0.052, sheenWeight: 0.0, aniso: 0.0,
     tag: "Glossy kiln glaze · matte mortar grout"
+  },
+  lime_plaster_microcement: {
+    name: "Limewash Plaster / Microcement",
+    defaultGeo: "plank",
+    illumStrength: 0.72,
+    normalStrength: 0.85,
+    roughBase: 0.82, roughMin: 0.70, roughMax: 0.94,
+    metalBase: 0.0, aoStrength: 0.16,
+    coatWeight: 0.0, coatRough: 0.5,
+    specF0: 0.032, sheenWeight: 0.08, aniso: 0.0,
+    tag: "Mineral matte · soft trowel micro-relief"
+  },
+  terrazzo_pebble_aggregate: {
+    name: "Honed Terrazzo / Pebble Aggregate",
+    defaultGeo: "tile",
+    illumStrength: 0.80,
+    normalStrength: 0.80,
+    roughBase: 0.58, roughMin: 0.18, roughMax: 0.78,
+    metalBase: 0.0, aoStrength: 0.22,
+    coatWeight: 0.14, coatRough: 0.22,
+    specF0: 0.045, sheenWeight: 0.0, aniso: 0.0,
+    tag: "Chip-depth suppression · dual-phase roughness"
   }
 };
 
@@ -595,7 +625,7 @@ function generateBuiltInSwatch(profile, n) {
         rgb[i * 3 + 2] = Math.max(0, Math.min(1, 0.24 * shade * pMod));
       }
     }
-  } else {
+  } else if (profile === "glazed_ceramic_tile") {
     const mottle = makePeriodicNoise(n, 601, 16, 16, 2);
     const cols = 6.0, rows = 6.0;
     for (let y = 0; y < n; y++) {
@@ -614,6 +644,42 @@ function generateBuiltInSwatch(profile, n) {
           rgb[i * 3] = Math.max(0, Math.min(1, 0.66 + cv + mv));
           rgb[i * 3 + 1] = Math.max(0, Math.min(1, 0.70 + cv + mv));
           rgb[i * 3 + 2] = Math.max(0, Math.min(1, 0.65 + cv + mv));
+        }
+      }
+    }
+  } else if (profile === "lime_plaster_microcement") {
+    const c1 = makePeriodicNoise(n, 701, 32, 20, 2);
+    const c2 = makePeriodicNoise(n, 702, 12, 8, 2);
+    const f1 = makePeriodicNoise(n, 703, 1, 1, 1);
+    for (let i = 0; i < n * n; i++) {
+      const mod = 1.0 + 0.065 * c1[i] + 0.035 * c2[i] + 0.014 * f1[i];
+      rgb[i * 3] = Math.max(0, Math.min(1, 0.74 * mod));
+      rgb[i * 3 + 1] = Math.max(0, Math.min(1, 0.71 * mod));
+      rgb[i * 3 + 2] = Math.max(0, Math.min(1, 0.66 * mod));
+    }
+  } else {
+    const bindN = makePeriodicNoise(n, 711, 2, 2, 1);
+    for (let i = 0; i < n * n; i++) {
+      const bn = bindN[i] * 0.02;
+      rgb[i * 3] = 0.78 + bn; rgb[i * 3 + 1] = 0.76 + bn; rgb[i * 3 + 2] = 0.72 + bn;
+    }
+    const pal = [[0.28,0.27,0.26],[0.58,0.42,0.33],[0.66,0.59,0.46],[0.42,0.44,0.43]];
+    const rng = mulberry32(712);
+    for (let c = 0; c < 95; c++) {
+      const cx = rng() * n, cy = rng() * n;
+      const rx = n * (0.016 + rng() * 0.028), ry = n * (0.012 + rng() * 0.022);
+      const ang = rng() * Math.PI, ca = Math.cos(ang), sa = Math.sin(ang);
+      const col = pal[(rng() * pal.length) | 0];
+      const rad = Math.ceil(Math.max(rx, ry)) + 1;
+      for (let dy = -rad; dy <= rad; dy++) {
+        const py = (((Math.round(cy) + dy) % n) + n) % n;
+        for (let dx = -rad; dx <= rad; dx++) {
+          const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+          if (Math.pow(Math.abs(u) / rx, 2.6) + Math.pow(Math.abs(v) / ry, 2.6) <= 1.0) {
+            const px = (((Math.round(cx) + dx) % n) + n) % n;
+            const idx = (py * n + px) * 3;
+            rgb[idx] = col[0]; rgb[idx + 1] = col[1]; rgb[idx + 2] = col[2];
+          }
         }
       }
     }
@@ -918,7 +984,7 @@ function synthesizePBR(srcRGB, profileKey, seamless, removeGlare = true) {
       ao[i] = Math.max(0.26, Math.min(1.0, 1.0 - spec.aoStrength * (0.82 * tAo + 0.18 * pPit)));
       roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, spec.roughBase + 0.24 * trough[i] + 0.10 * pPit - 0.07 * Math.max(0, fluteBand[i]) + 0.018 * smudge[i]));
     }
-  } else {
+  } else if (profileKey === "glazed_ceramic_tile") {
     const locRef = gaussApprox(luma, n, Math.max(5, Math.round(n * 0.025)), seamless);
     const groutRaw = new Float32Array(N);
     for (let i = 0; i < N; i++) {
@@ -938,6 +1004,43 @@ function synthesizePBR(srcRGB, profileKey, seamless, removeGlare = true) {
       const gR = 0.84 + 0.04 * gGrain[i];
       roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, fR * (1 - gm) + gR * gm));
       ao[i] = Math.max(0.45, Math.min(1.0, 1.0 - spec.aoStrength * (0.65 * gm + 0.35 * gAoSoft[i])));
+    }
+  } else if (profileKey === "lime_plaster_microcement") {
+    const trBroad = makePeriodicNoise(n, 831, 24, 16, 2);
+    const minFine = makePeriodicNoise(n, 832, 1, 1, 1);
+    const locSm = gaussApprox(luma, n, Math.max(4, Math.round(n * 0.02)), seamless);
+    const sortedLum = new Float32Array(luma).sort();
+    const medLum = sortedLum[N >> 1];
+    for (let i = 0; i < N; i++) {
+      const lap = Math.max(-0.07, Math.min(0.07, luma[i] - locSm[i])) * 0.22;
+      height[i] = Math.max(0.30, Math.min(0.72, 0.50 + 0.028 * trBroad[i] + 0.011 * minFine[i] + lap));
+      const tb = Math.max(-1, Math.min(1, trBroad[i]));
+      const r = spec.roughBase - 0.055 * tb + 0.032 * minFine[i] - 0.045 * Math.max(-0.25, Math.min(0.25, luma[i] - medLum));
+      roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, r));
+      ao[i] = Math.max(0.80, Math.min(1.0, 1.0 - spec.aoStrength * Math.max(0, -tb)));
+    }
+  } else {
+    const locMat = gaussApprox(luma, n, Math.max(12, Math.round(n * 0.06)), seamless);
+    const dev = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const r = albedo[i * 3], g = albedo[i * 3 + 1], b = albedo[i * 3 + 2];
+      const ch = Math.max(r, g, b) - Math.min(r, g, b);
+      dev[i] = Math.abs(luma[i] - locMat[i]) + 0.45 * ch;
+    }
+    const devP68 = Math.max(0.035, new Float32Array(dev).sort()[Math.floor(N * 0.68)]);
+    const chipRaw = new Float32Array(N);
+    for (let i = 0; i < N; i++) chipRaw[i] = Math.max(0, Math.min(1, (dev[i] - 0.65 * devP68) / Math.max(0.55 * devP68, 0.03)));
+    const chipMask = gaussApprox(chipRaw, n, 1.1, seamless);
+    const mBind = makePeriodicNoise(n, 841, 1, 1, 1);
+    const mChip = makePeriodicNoise(n, 842, 2, 2, 1);
+    for (let i = 0; i < N; i++) {
+      const cm = Math.max(0, Math.min(1, chipMask[i]));
+      height[i] = Math.max(0.35, Math.min(0.68, 0.50 + 0.020 * cm + 0.005 * mChip[i] * cm + 0.014 * mBind[i] * (1 - cm)));
+      const cr = 0.24 + 0.04 * Math.abs(mChip[i]);
+      const br = 0.64 + 0.045 * mBind[i];
+      roughness[i] = Math.max(spec.roughMin, Math.min(spec.roughMax, br * (1 - cm) + cr * cm));
+      const seam = Math.max(0, Math.min(1, 4 * cm * (1 - cm)));
+      ao[i] = Math.max(0.74, Math.min(1.0, 1.0 - spec.aoStrength * seam));
     }
   }
 
@@ -1012,7 +1115,9 @@ function synthesizePBR(srcRGB, profileKey, seamless, removeGlare = true) {
   hMean /= N;
   for (let i = 0; i < N; i++) { const d = height[i] - hMean; hSq += d * d; }
   const hStd = Math.sqrt(hSq / N);
-  const rP10 = new Float32Array(roughness).sort()[Math.floor(N * 0.10)];
+  const rSorted = new Float32Array(roughness).sort();
+  const rP10 = rSorted[Math.floor(N * 0.10)];
+  const rP90 = rSorted[Math.floor(N * 0.90)];
   const g18Pass = (
     albMean <= 0.76 &&
     albP99 <= 0.82 &&
@@ -1021,6 +1126,8 @@ function synthesizePBR(srcRGB, profileKey, seamless, removeGlare = true) {
     (profileKey !== "woven_fabric_boucle" || rMin >= 0.84) &&
     (profileKey !== "fluted_wood_slats" || (hStd >= 0.08 && aoMin <= 0.85)) &&
     (profileKey !== "glazed_ceramic_tile" || rP10 <= 0.24) &&
+    (profileKey !== "lime_plaster_microcement" || (rP10 >= 0.65 && flatPct >= 80.0)) &&
+    (profileKey !== "terrazzo_pebble_aggregate" || (flatPct >= 82.0 && (rP90 - rP10) >= 0.12)) &&
     (!seamless || edgeJump <= 0.08)
   );
 
@@ -1356,20 +1463,37 @@ uniform float uCoatWeight;
 uniform float uCoatRough;
 uniform float uSpecF0;
 uniform float uSheenWeight;
+uniform float uAniso;
 uniform int uViewMode; // 0=PBR, 1=Albedo, 2=Normal, 3=Roughness, 4=AO
 
 out vec4 oCol;
 
 const float PI = 3.14159265359;
 
-vec3 srgbToLin3(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
-vec3 linToSrgb3(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
+// Exact IEC 61966-2-1 piecewise sRGB <-> Linear transfer
+vec3 srgbToLin3(vec3 c) {
+  vec3 cl = max(c, vec3(0.0));
+  vec3 lo = cl / 12.92;
+  vec3 hi = pow((cl + 0.055) / 1.055, vec3(2.4));
+  return mix(lo, hi, step(vec3(0.04045), cl));
+}
+vec3 linToSrgb3(vec3 c) {
+  vec3 cl = max(c, vec3(0.0));
+  vec3 lo = cl * 12.92;
+  vec3 hi = 1.055 * pow(max(cl, vec3(1e-6)), vec3(1.0 / 2.4)) - 0.055;
+  return clamp(mix(lo, hi, step(vec3(0.0031308), cl)), 0.0, 1.0);
+}
 
 float D_GGX(float NdotH, float rough) {
   float a = max(rough * rough, 0.002);
   float a2 = a * a;
   float d = (NdotH * NdotH) * (a2 - 1.0) + 1.0;
   return a2 / (PI * d * d + 1e-6);
+}
+
+float D_GGX_Aniso(float NdotH, float TdotH, float BdotH, float ax, float ay) {
+  float d = (TdotH * TdotH) / (ax * ax) + (BdotH * BdotH) / (ay * ay) + NdotH * NdotH;
+  return 1.0 / (PI * ax * ay * d * d + 1e-6);
 }
 
 float G_SchlickGGX(float NdotV, float rough) {
@@ -1400,7 +1524,7 @@ vec3 evalStudioIBL(vec3 R, float rough, vec3 keyCol, vec3 fillCol) {
   return baseEnv + keyCol * (softTop * 0.72 + softRight * 0.48) + fillCol * (softLeft * 0.65);
 }
 
-vec3 evalDirectLight(vec3 N, vec3 V, vec3 L, vec3 lightCol, vec3 baseLin, float rough, float metal, vec3 F0) {
+vec3 evalDirectLight(vec3 N, vec3 T, vec3 B, vec3 V, vec3 L, vec3 lightCol, vec3 baseLin, float rough, float metal, vec3 F0) {
   float NdotL = max(dot(N, L), 0.0);
   if (NdotL <= 0.0) return vec3(0.0);
   float NdotV = max(dot(N, V), 0.001);
@@ -1408,10 +1532,22 @@ vec3 evalDirectLight(vec3 N, vec3 V, vec3 L, vec3 lightCol, vec3 baseLin, float 
   float NdotH = max(dot(N, H), 0.0);
   float VdotH = max(dot(V, H), 0.0);
 
-  float D = D_GGX(NdotH, rough);
+  float a = max(rough * rough, 0.002);
+  float D;
+  if (uAniso > 0.02) {
+    float aspect = sqrt(max(1.0 - 0.9 * uAniso, 0.08));
+    float ax = max(a / aspect, 0.004);
+    float ay = max(a * aspect, 0.004);
+    D = D_GGX_Aniso(NdotH, dot(T, H), dot(B, H), ax, ay);
+  } else {
+    D = D_GGX(NdotH, rough);
+  }
   float G = G_Smith(NdotV, NdotL, rough);
   vec3 F = F_Schlick(VdotH, F0);
-  vec3 spec = (D * G * F) / (4.0 * NdotV * NdotL + 1e-4);
+  // Multi-scattering GGX energy compensation prevents rough conductors from darkening
+  float ess = clamp(1.0 - 0.42 * rough * (1.0 - 0.55 * NdotV), 0.35, 1.0);
+  vec3 energyComp = vec3(1.0) + F0 * (1.0 / ess - 1.0) * 0.45;
+  vec3 spec = ((D * G * F) / (4.0 * NdotV * NdotL + 1e-4)) * energyComp;
   vec3 kD = (vec3(1.0) - F) * (1.0 - metal);
   vec3 diff = kD * baseLin / PI;
 
@@ -1470,9 +1606,9 @@ void main() {
   vec3 Lrim = normalize(vec3(-uKeyDir.x, 0.38, -uKeyDir.z));
 
   vec3 col = vec3(0.0);
-  col += evalDirectLight(N, V, Lkey, uKeyCol, baseLin, rough, metal, F0);
-  col += evalDirectLight(N, V, Lfill, uFillCol, baseLin, rough, metal, F0);
-  col += evalDirectLight(N, V, Lrim, uRimCol, baseLin, rough, metal, F0);
+  col += evalDirectLight(N, T, B, V, Lkey, uKeyCol, baseLin, rough, metal, F0);
+  col += evalDirectLight(N, T, B, V, Lfill, uFillCol, baseLin, rough, metal, F0);
+  col += evalDirectLight(N, T, B, V, Lrim, uRimCol, baseLin, rough, metal, F0);
 
   // Studio IBL ambient diffuse + glossy softbox reflection
   float NdotV = max(dot(N, V), 0.001);
@@ -1539,7 +1675,7 @@ const progPBR = makeProgram(VS_SRC, FS_SRC);
 const progPlinth = makeProgram(PLINTH_VS, PLINTH_FS);
 
 const U = {};
-for (const name of ["uMVP","uModel","uAlbedo","uNormal","uORM","uCamPos","uKeyDir","uKeyCol","uFillCol","uRimCol","uUVScale","uNormalMult","uCoatWeight","uCoatRough","uSpecF0","uSheenWeight","uViewMode"]) {
+for (const name of ["uMVP","uModel","uAlbedo","uNormal","uORM","uCamPos","uKeyDir","uKeyCol","uFillCol","uRimCol","uUVScale","uNormalMult","uCoatWeight","uCoatRough","uSpecF0","uSheenWeight","uAniso","uViewMode"]) {
   U[name] = gl.getUniformLocation(progPBR, name);
 }
 const U_PLINTH_MVP = gl.getUniformLocation(progPlinth, "uMVP");
@@ -1792,6 +1928,7 @@ function renderFrame() {
   gl.uniform1f(U.uCoatRough, spec.coatRough);
   gl.uniform1f(U.uSpecF0, spec.specF0);
   gl.uniform1f(U.uSheenWeight, spec.sheenWeight);
+  gl.uniform1f(U.uAniso, spec.aniso || 0.0);
   gl.uniform1i(U.uViewMode, VIEW_IDS[state.view] || 0);
 
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texAlb); gl.uniform1i(U.uAlbedo, 0);
@@ -1959,7 +2096,7 @@ window.ArchLuxSwatchLab = {
 
 (function initFromQuery() {
   const q = new URLSearchParams(window.location.search);
-  const alias = { wood: "matte_wood_laminate", stone: "honed_stone_porcelain", fabric: "woven_fabric_boucle", metal: "brushed_metal_anodized", fluted: "fluted_wood_slats", glazed: "glazed_ceramic_tile", zellige: "glazed_ceramic_tile" };
+  const alias = { wood: "matte_wood_laminate", stone: "honed_stone_porcelain", fabric: "woven_fabric_boucle", metal: "brushed_metal_anodized", fluted: "fluted_wood_slats", glazed: "glazed_ceramic_tile", zellige: "glazed_ceramic_tile", plaster: "lime_plaster_microcement", limewash: "lime_plaster_microcement", microcement: "lime_plaster_microcement", terrazzo: "terrazzo_pebble_aggregate", aggregate: "terrazzo_pebble_aggregate" };
   const pRaw = q.get("profile");
   const p = alias[pRaw] || (PROFILES[pRaw] ? pRaw : "matte_wood_laminate");
   const g = q.get("geo") || PROFILES[p].defaultGeo;

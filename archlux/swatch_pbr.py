@@ -67,6 +67,8 @@ class MaterialProfile(str, Enum):
     BRUSHED_METAL_ANODIZED = "brushed_metal_anodized"
     FLUTED_WOOD_SLATS = "fluted_wood_slats"
     GLAZED_CERAMIC_TILE = "glazed_ceramic_tile"
+    LIME_PLASTER_MICROCEMENT = "lime_plaster_microcement"
+    TERRAZZO_PEBBLE_AGGREGATE = "terrazzo_pebble_aggregate"
 
 
 @dataclass(frozen=True)
@@ -209,6 +211,44 @@ PROFILE_SPECS: dict[MaterialProfile, ProfilePhysicsSpec] = {
         sheen_roughness=0.5,
         bevel_radius_mm=0.8,
     ),
+    MaterialProfile.LIME_PLASTER_MICROCEMENT: ProfilePhysicsSpec(
+        profile=MaterialProfile.LIME_PLASTER_MICROCEMENT,
+        label="Limewash Plaster / Microcement",
+        label_zh="艺术微水泥 / 罗马灰泥涂料",
+        illum_sigma_frac=0.30,
+        illum_strength=0.72,
+        normal_strength=0.85,
+        roughness_base=0.82,
+        roughness_range=(0.70, 0.94),
+        metallic_base=0.0,
+        ao_strength=0.16,
+        coat_weight=0.0,
+        coat_roughness=0.5,
+        specular_ior_level=0.32,
+        anisotropic=0.0,
+        sheen_weight=0.08,
+        sheen_roughness=0.65,
+        bevel_radius_mm=0.8,
+    ),
+    MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE: ProfilePhysicsSpec(
+        profile=MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE,
+        label="Honed Terrazzo / Pebble Aggregate",
+        label_zh="柔光水磨石 / 矿石骨料板",
+        illum_sigma_frac=0.28,
+        illum_strength=0.80,
+        normal_strength=0.80,
+        roughness_base=0.58,
+        roughness_range=(0.18, 0.78),
+        metallic_base=0.0,
+        ao_strength=0.22,
+        coat_weight=0.14,
+        coat_roughness=0.22,
+        specular_ior_level=0.50,
+        anisotropic=0.0,
+        sheen_weight=0.0,
+        sheen_roughness=0.5,
+        bevel_radius_mm=1.2,
+    ),
 }
 
 
@@ -270,6 +310,15 @@ def resolve_profile(profile: str | MaterialProfile) -> MaterialProfile:
         "ceramic": MaterialProfile.GLAZED_CERAMIC_TILE,
         "zellige": MaterialProfile.GLAZED_CERAMIC_TILE,
         "glossy_tile": MaterialProfile.GLAZED_CERAMIC_TILE,
+        "plaster": MaterialProfile.LIME_PLASTER_MICROCEMENT,
+        "limewash": MaterialProfile.LIME_PLASTER_MICROCEMENT,
+        "microcement": MaterialProfile.LIME_PLASTER_MICROCEMENT,
+        "roman_clay": MaterialProfile.LIME_PLASTER_MICROCEMENT,
+        "lime_plaster": MaterialProfile.LIME_PLASTER_MICROCEMENT,
+        "terrazzo": MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE,
+        "aggregate": MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE,
+        "pebble_wash": MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE,
+        "cast_terrazzo": MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE,
     }
     if key in aliases:
         return aliases[key]
@@ -1186,6 +1235,91 @@ def _synthesize_glazed_ceramic_tile(
     return normal_xyz, normal_gl, roughness, metallic, ao, height
 
 
+def _synthesize_lime_plaster_microcement(
+    albedo: np.ndarray,
+    spec: ProfilePhysicsSpec,
+    *,
+    periodic: bool,
+    normal_strength: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Limewash plaster / Roman clay / architectural microcement:
+      * Preserves two-scale tonal cloudiness in albedo without turning clouds into holes
+      * Synthesizes gentle hand-trowel lap ridges and fine mineral chalk micro-texture
+      * Enforces matte mineral roughness (0.70–0.94) with slight burnish on trowel passes.
+    """
+    h, w = albedo.shape[:2]
+    luma = _luma(albedo)
+
+    trowel_broad = _deterministic_periodic_noise(h, w, seed=701, sigma_y=18.0, sigma_x=28.0) * 0.028
+    mineral_fine = _deterministic_periodic_noise(h, w, seed=702, sigma_y=1.6, sigma_x=1.6) * 0.011
+    local_smooth = gaussian_blur(luma, max(4.0, min(h, w) * 0.02), periodic=periodic)
+    subtle_lap = np.clip(luma - local_smooth, -0.07, 0.07) * 0.22
+
+    height = np.clip(0.50 + trowel_broad + mineral_fine + subtle_lap, 0.30, 0.72).astype(np.float32)
+    normal_xyz, normal_gl = _height_to_normal_gl(height, normal_strength, periodic=periodic)
+
+    trowel_burnish = np.clip(trowel_broad / 0.032, -1.0, 1.0)
+    chalk_grain = np.clip(mineral_fine / 0.014, -1.0, 1.0)
+    roughness = (
+        spec.roughness_base
+        - 0.055 * trowel_burnish
+        + 0.032 * chalk_grain
+        - 0.045 * np.clip(luma - float(np.median(luma)), -0.25, 0.25)
+    )
+    roughness = np.clip(roughness, spec.roughness_range[0], spec.roughness_range[1]).astype(np.float32)
+
+    ao = np.clip(1.0 - spec.ao_strength * np.clip(-trowel_burnish, 0.0, 1.0), 0.80, 1.0).astype(np.float32)
+    metallic = np.zeros((h, w), dtype=np.float32)
+    return normal_xyz, normal_gl, roughness, metallic, ao, height
+
+
+def _synthesize_terrazzo_pebble_aggregate(
+    albedo: np.ndarray,
+    spec: ProfilePhysicsSpec,
+    *,
+    periodic: bool,
+    normal_strength: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Honed cast terrazzo / mineral aggregate slab:
+      * Explicit Chip-Depth Suppression keeps contrasting dark & bright stone chips
+        co-planar with the cement binder (flatness >= 85%, zero fake craters)
+      * Dual-phase roughness separates semi-polished aggregate chips (0.22–0.34)
+        from matte mineral cement matrix (0.58–0.74).
+    """
+    h, w = albedo.shape[:2]
+    luma = _luma(albedo)
+
+    local_mat = gaussian_blur(luma, max(12.0, min(h, w) * 0.06), periodic=periodic)
+    chroma = np.max(albedo, axis=2) - np.min(albedo, axis=2)
+    dev = np.abs(luma - local_mat) + 0.45 * np.clip(chroma - float(np.median(chroma)), 0.0, 1.0)
+    dev_p68 = max(0.035, _fast_percentile(dev, 68.0))
+    chip_raw = np.clip((dev - 0.65 * dev_p68) / max(0.55 * dev_p68, 0.03), 0.0, 1.0)
+    chip_mask = np.clip(gaussian_blur(chip_raw, 1.1, periodic=periodic), 0.0, 1.0)
+
+    micro_bind = _deterministic_periodic_noise(h, w, seed=711, sigma_y=1.5, sigma_x=1.5) * 0.014
+    micro_chip = _deterministic_periodic_noise(h, w, seed=712, sigma_y=2.5, sigma_x=2.5) * 0.005
+
+    # Honed co-planar chips sit barely proud of cement binder (+0.020) without deep pits
+    height = np.clip(
+        0.50 + 0.020 * chip_mask + micro_chip * chip_mask + micro_bind * (1.0 - chip_mask),
+        0.35,
+        0.68,
+    ).astype(np.float32)
+    normal_xyz, normal_gl = _height_to_normal_gl(height, normal_strength, periodic=periodic)
+
+    chip_rough = 0.24 + 0.04 * np.abs(micro_chip / 0.006)
+    binder_rough = 0.64 + 0.045 * np.clip(micro_bind / 0.016, -1.0, 1.0)
+    roughness = binder_rough * (1.0 - chip_mask) + chip_rough * chip_mask
+    roughness = np.clip(roughness, spec.roughness_range[0], spec.roughness_range[1]).astype(np.float32)
+
+    seam = np.clip(4.0 * chip_mask * (1.0 - chip_mask), 0.0, 1.0)
+    ao = np.clip(1.0 - spec.ao_strength * seam, 0.74, 1.0).astype(np.float32)
+    metallic = np.zeros((h, w), dtype=np.float32)
+    return normal_xyz, normal_gl, roughness, metallic, ao, height
+
+
 # ---------------------------------------------------------------------------
 # Quantitative Self-Audit Metrics (Used by G18 & Telemetry)
 # ---------------------------------------------------------------------------
@@ -1355,6 +1489,14 @@ def synthesize_swatch_pbr(
         )
     elif prof == MaterialProfile.GLAZED_CERAMIC_TILE:
         normal_xyz, normal_gl, roughness, metallic, ao, height = _synthesize_glazed_ceramic_tile(
+            albedo, spec, periodic=make_seamless, normal_strength=n_str
+        )
+    elif prof == MaterialProfile.LIME_PLASTER_MICROCEMENT:
+        normal_xyz, normal_gl, roughness, metallic, ao, height = _synthesize_lime_plaster_microcement(
+            albedo, spec, periodic=make_seamless, normal_strength=n_str
+        )
+    elif prof == MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE:
+        normal_xyz, normal_gl, roughness, metallic, ao, height = _synthesize_terrazzo_pebble_aggregate(
             albedo, spec, periodic=make_seamless, normal_strength=n_str
         )
     else:
@@ -1695,6 +1837,44 @@ def generate_demo_swatch(
         tile_col = np.array([0.66, 0.70, 0.65], dtype=np.float32) + cell_var[..., None] + kiln_mottle[..., None]
         grout_col = np.array([0.34, 0.33, 0.31], dtype=np.float32)
         col = np.where(grout[..., None], grout_col, tile_col)
+
+    elif prof == MaterialProfile.LIME_PLASTER_MICROCEMENT:
+        # Warm travertine-taupe limewash microcement with soft broad trowel clouds
+        cloud1 = _deterministic_periodic_noise(size, size, seed + 61, sigma_y=34.0, sigma_x=52.0)
+        cloud2 = _deterministic_periodic_noise(size, size, seed + 62, sigma_y=12.0, sigma_x=18.0)
+        fine = _deterministic_periodic_noise(size, size, seed + 63, sigma_y=1.6, sigma_x=1.6)
+        base = np.array([0.74, 0.71, 0.66], dtype=np.float32)
+        col = base * (1.0 + 0.065 * cloud1[..., None] + 0.035 * cloud2[..., None] + 0.014 * fine[..., None])
+
+    elif prof == MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE:
+        # Warm cream honed cement matrix embedded with dark basalt, terracotta & ochre marble chips
+        binder = np.array([0.78, 0.76, 0.72], dtype=np.float32)
+        bind_n = _deterministic_periodic_noise(size, size, seed + 71, sigma_y=3.0, sigma_x=3.0) * 0.02
+        col = np.broadcast_to(binder, (size, size, 3)).copy() + bind_n[..., None]
+        chip_palette = [
+            np.array([0.28, 0.27, 0.26], dtype=np.float32),  # dark basalt
+            np.array([0.58, 0.42, 0.33], dtype=np.float32),  # muted terracotta
+            np.array([0.66, 0.59, 0.46], dtype=np.float32),  # warm travertine ochre
+            np.array([0.42, 0.44, 0.43], dtype=np.float32),  # slate grey
+        ]
+        chip_rng = np.random.default_rng(seed + 72)
+        yy_px, xx_px = np.mgrid[0:size, 0:size].astype(np.float32)
+        for _ in range(110):
+            cx = float(chip_rng.uniform(0.0, size))
+            cy = float(chip_rng.uniform(0.0, size))
+            rx = float(chip_rng.uniform(size * 0.016, size * 0.044))
+            ry = float(chip_rng.uniform(size * 0.012, size * 0.034))
+            ang = float(chip_rng.uniform(0.0, math.pi))
+            ca, sa = math.cos(ang), math.sin(ang)
+            # Periodic distance wrap so chips tile smoothly when seamless=True
+            dx = ((xx_px - cx + size * 0.5) % size) - size * 0.5
+            dy = ((yy_px - cy + size * 0.5) % size) - size * 0.5
+            u = dx * ca + dy * sa
+            v = -dx * sa + dy * ca
+            # Faceted superellipse mineral chip silhouette
+            inside = ((np.abs(u) / rx) ** 2.6 + (np.abs(v) / ry) ** 2.6) <= 1.0
+            c_col = chip_palette[int(chip_rng.integers(0, len(chip_palette)))]
+            col[inside] = c_col
     else:
         col = rng.uniform(0.3, 0.6, size=(size, size, 3)).astype(np.float32)
 
@@ -1708,7 +1888,7 @@ def generate_demo_swatch(
 
 
 def list_material_profiles() -> list[dict[str, Any]]:
-    """Return serializable metadata for all 6 architectural material profiles."""
+    """Return serializable metadata for all 8 architectural material profiles."""
     items = []
     for prof, spec in PROFILE_SPECS.items():
         d = asdict(spec)

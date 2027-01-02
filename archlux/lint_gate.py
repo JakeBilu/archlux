@@ -1469,6 +1469,12 @@ class SwatchPBRLintThresholds:
     min_fluted_height_std: float = 0.08
     max_fluted_ao_min: float = 0.85
     max_glazed_face_roughness_p10: float = 0.24
+    min_plaster_roughness_p10: float = 0.65
+    min_plaster_flatness_pct: float = 80.0
+    min_terrazzo_flatness_pct: float = 82.0
+    min_terrazzo_roughness_spread: float = 0.12
+    max_terrazzo_chip_height_drop: float = 0.12
+    min_terrazzo_chip_edge_nz: float = 0.975
     max_seamless_albedo_edge_jump: float = 0.08
     max_seamless_normal_edge_jump: float = 0.08
     max_seamless_height_edge_jump: float = 0.08
@@ -1681,6 +1687,58 @@ def lint_swatch_pbr_maps(
                     message="Glazed ceramic tile face roughness exceeded glossy glaze ceiling (chalky matte washout).",
                     observed={"roughness_p10": round(r_p10, 4)},
                     threshold=f"p10 <= {th.max_glazed_face_roughness_p10}",
+                )
+            )
+
+    if prof == MaterialProfile.LIME_PLASTER_MICROCEMENT:
+        r_p10 = float(np.percentile(rgh, 10))
+        if r_p10 < th.min_plaster_roughness_p10 or metrics["normal_flatness_pct"] < th.min_plaster_flatness_pct:
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target="LimePlaster:MineralMatte",
+                    message="Lime plaster/microcement became overly glossy or noisy/gravel-bumped.",
+                    observed={
+                        "roughness_p10": round(r_p10, 4),
+                        "normal_flatness_pct": metrics["normal_flatness_pct"],
+                    },
+                    threshold={
+                        "min_roughness_p10": th.min_plaster_roughness_p10,
+                        "min_flatness_pct": th.min_plaster_flatness_pct,
+                    },
+                )
+            )
+
+    if prof == MaterialProfile.TERRAZZO_PEBBLE_AGGREGATE:
+        r_spread = float(np.percentile(rgh, 90) - np.percentile(rgh, 10))
+        chip_crater = metrics["vein_area_pct"] >= 1.0 and (
+            metrics["vein_height_drop"] > th.max_terrazzo_chip_height_drop
+            or metrics["vein_edge_nz_mean"] < th.min_terrazzo_chip_edge_nz
+        )
+        if (
+            metrics["normal_flatness_pct"] < th.min_terrazzo_flatness_pct
+            or r_spread < th.min_terrazzo_roughness_spread
+            or chip_crater
+        ):
+            violations.append(
+                GateViolation(
+                    code=code,
+                    severity="ERROR",
+                    target="Terrazzo:ChipFlatnessAndDualRoughness",
+                    message="Honed terrazzo either carved dark aggregate chips into pits or lost chip-vs-matrix roughness contrast.",
+                    observed={
+                        "normal_flatness_pct": metrics["normal_flatness_pct"],
+                        "roughness_p90_minus_p10": round(r_spread, 4),
+                        "vein_height_drop": metrics["vein_height_drop"],
+                        "vein_edge_nz_mean": metrics["vein_edge_nz_mean"],
+                    },
+                    threshold={
+                        "min_flatness_pct": th.min_terrazzo_flatness_pct,
+                        "min_roughness_spread": th.min_terrazzo_roughness_spread,
+                        "max_chip_height_drop": th.max_terrazzo_chip_height_drop,
+                        "min_chip_edge_nz": th.min_terrazzo_chip_edge_nz,
+                    },
                 )
             )
 
