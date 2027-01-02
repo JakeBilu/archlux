@@ -16,11 +16,12 @@ Run `archlux lint-studio-exr scene_layers.exr` before burning post-processing or
 
 `archlux.studio_stack` solves lighting room-by-room in linear HDR space without re-rendering:
 
-1. **Room archetype classification**: separates `daylit_window_hero`, `semi_daylit_deep_room` (attenuated ambient skylight `LG_Sky < 0.11`, even when a localized direct sun patch hits a wall), and `windowless_boutique_zone`.
+1. **Room archetype classification**: separates `daylit_window_hero`, `semi_daylit_deep_room` (attenuated ambient skylight `LG_Sky < 0.11`, even when a localized direct sun patch hits a wall), `twilight_blue_hour` (zero direct sun + cool indigo interior sky `B/R >= 1.25` + layered warm evening accents), and `windowless_boutique_zone`.
 2. **4000K downlight vs. 3000K accent balance (`LG_Downlight`)**: in windowless walk-in closets and deep rooms, boosts neutral `4000K` ceiling downlights while trimming overpowering `3000K` shelf/cove strips.
 3. **Closed-form neutral-wall warm-cast guard**: uses raw `DiffCol` to locate bright neutral plaster walls (`albedo >= 0.45`, low chroma) and attenuates warm accents whenever their `R - B` wall bias exceeds the neutral ceiling (`G6` / `G9b`).
 4. **Localized sun-patch soft shoulder (`soft_compress_sun_hotspot`)**: asymptotically rolls off clipped direct-sun patches (`LG_Sun > 1.65` linear) while leaving interior sunlight below the knee 1:1 linear.
-5. **Linear post-stack (`AO` + `Cryptomatte` + `Reflect` + `Trans` + `Depth`)**: highlight-masked 200 mm crevice AO multiply, IEEE-754 Cryptomatte selective dark-walnut/leather shadow recovery, grazing specular `Reflect` pop, backlit sheer/foliage `Trans` glow, and `>5.5 m` `Depth`/`Mist` aerial perspective.
+5. **Linear post-stack (`AO` + `Cryptomatte` + Albedo-Aware `Reflect` + `Trans` + `Depth`)**: highlight-masked 200 mm crevice AO multiply, IEEE-754 Cryptomatte selective dark-walnut/leather shadow recovery, albedo-protected grazing specular `Reflect` pop (`reflect_matte_wall_suppress` attenuates stray reflection haze on bright matte lime/plaster walls while preserving full specular contrast on dark timber, wet porcelain, and honed stone), backlit sheer/foliage `Trans` glow, and `>5.5 m` `Depth`/`Mist` aerial perspective.
+6. **Per-pass marginal ablation attribution (`summarize_ablation_attribution`)**: breaks down each linear pass (`1_lightmix` → `6_atmospheric_depth`) into marginal perceptual score delta and gate-violation delta in both JSON and Markdown reports.
 
 ## Reproducible 4-Room CPU Benchmark (`archlux benchmark-studio`)
 
@@ -28,11 +29,13 @@ Run on CPU (`~3.6 s` with 7-stage ablation, `<2.0 s` with `--no-ablation`):
 
 ```bash
 archlux benchmark-studio --out-json out/bench.json --out-md out/bench.md --out-dir out/compare_pngs
+# Run the extended 6-room suite + optics (G22) + sequence coherence (G32) + all 6 discipline suites (G35–G57):
+archlux benchmark-studio --extended-scenes --all-suites --out-json out/full.json --out-md out/full.md
 # Or benchmark your own directory of real Blender 5.2+ Multi-Layer .exr renders:
 archlux benchmark-studio --exr-dir /path/to/studio_exrs --out-md out/real_bench.md
 ```
 
-### Clean-Room 4-Room Results (`256×144`, CPU, `G21` + `G5–G12` + Albedo `G12`)
+### Extended 6-Room & All-Suites Clean-Room Results (`--extended-scenes --all-suites`, `256×144`, CPU)
 
 | Scene | Archetype | Before | After | Delta | Gates (`G5–G12`) | Solved LightMix Gains | Wood Lift |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- | :---: |
@@ -40,8 +43,11 @@ archlux benchmark-studio --exr-dir /path/to/studio_exrs --out-md out/real_bench.
 | `S02_Deep_Dining_DryKitchen` | `semi_daylit_deep_room` | `49.95` | **`83.45`** | `+33.50` | `5 fail` → **`0 fail`** | `Sky:2.60, Sun:1.00, CoveLED:0.28, Pendant:0.28, Downlight:1.00` | `1.35×` |
 | `S03_Windowless_WalkIn_Closet` | `windowless_boutique_zone` | `72.81` | **`87.29`** | `+14.48` | `1 fail` → **`0 fail`** | `Sky:2.60, Sun:1.00, CoveLED:0.30, Pendant:0.35, Downlight:1.67` | `1.29×` |
 | `S04_Travertine_Living_Loft` | `daylit_window_hero` | `69.39` | **`88.46`** | `+19.07` | `1 fail` → **`0 fail`** | `Sky:1.00, Sun:1.00, CoveLED:1.00, Pendant:1.00, Downlight:1.00` | `1.14×` |
+| `S05_Tropical_Wet_Ensuite` | `semi_daylit_deep_room` | `50.31` | **`87.28`** | `+36.97` | `3 fail` → **`0 fail`** | `Sky:2.60, Sun:1.00, CoveLED:0.28, Pendant:0.29, Downlight:1.00` | `1.29×` |
+| `S06_Evening_BlueHour_Lounge` | `twilight_blue_hour` | `60.53` | **`91.65`** | `+31.12` | `2 fail` → **`0 fail`** | `Sky:1.35, Sun:1.00, CoveLED:0.35, Pendant:0.41, Downlight:1.00` | `1.32×` |
 
-- **Aggregate**: Mean perceptual score **`65.66 → 87.16 (+21.50 pts)`**, **`G21` `4/4 PASS`**, **`G5–G12` `0/4 (8 violations) → 4/4 (0 violations)`**, and **`DiffCol` Albedo-aware `G12` `4/4 PASS`**.
+- **4-Room Default Aggregate**: Mean perceptual score **`65.66 → 87.16 (+21.50 pts)`**, **`G21` `4/4 PASS`**, **`G5–G12` `0/4 (8 violations) → 4/4 (0 violations)`**, and **`DiffCol` Albedo-aware `G12` `4/4 PASS`**.
+- **6-Room Extended + `--all-suites` Aggregate**: Mean perceptual score **`62.25 → 87.93 (+25.68 pts)`**, **`G21` `6/6 PASS`**, **`G22` `6/6 PASS`**, **`G32` `PASS`** (`0.00 EV` spread, `0.0233` CIE `u'v'` drift), **`G5–G12` `0/6 (13 violations) → 6/6 (0 violations)`**, and all six discipline suites (`G35–G57`, 20/20 gates) **`PASS`**.
 
 ## Construction benchmark (`G35–G38`)
 

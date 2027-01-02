@@ -45,6 +45,7 @@ from archlux.studio_stack import (
     compose_studio_stack,
     compose_studio_stack_ablation,
     load_multilayer_exr,
+    summarize_ablation_attribution,
 )
 from archlux.vfb import VFBConfig, process_vfb_array
 
@@ -83,6 +84,21 @@ BENCHMARK_SCENE_SPECS: tuple[BenchmarkSceneSpec, ...] = (
         title="Roman Travertine 14m Living Loft",
         expected_archetype="daylit_window_hero",
         stress_profile="14m deep sightline aerial depth + travertine grazing Reflect + backlit foliage Trans",
+    ),
+)
+
+EXTENDED_BENCHMARK_SCENE_SPECS: tuple[BenchmarkSceneSpec, ...] = BENCHMARK_SCENE_SPECS + (
+    BenchmarkSceneSpec(
+        scene_id="S05_Tropical_Wet_Ensuite",
+        title="Tropical Frosted-Skylight Wet Ensuite",
+        expected_archetype="semi_daylit_deep_room",
+        stress_profile="Wet honed slate grazing Reflect + matte lime-plaster wall haze suppression + 3000K mirror niche vs 4000K wet downlight",
+    ),
+    BenchmarkSceneSpec(
+        scene_id="S06_Evening_BlueHour_Lounge",
+        title="Evening Blue-Hour Double-Volume Lounge",
+        expected_archetype="twilight_blue_hour",
+        stress_profile="Deep indigo twilight sky (0 direct sun) + layered 3000K hospitality cove/pendant + smoked walnut cabinetry",
     ),
 )
 
@@ -168,7 +184,7 @@ def build_synthetic_studio_scene(
     architectural interior (`Beauty`, `LG_*`, `AO`, `DiffCol`, `Reflect`,
     `Trans`, `Depth`, `CryptoMaterial00` + IEEE-754 manifest).
     """
-    valid_ids = {s.scene_id for s in BENCHMARK_SCENE_SPECS}
+    valid_ids = {s.scene_id for s in EXTENDED_BENCHMARK_SCENE_SPECS}
     if scene_id not in valid_ids:
         raise ValueError(f"Unknown benchmark scene_id '{scene_id}'; valid: {sorted(valid_ids)}")
 
@@ -177,6 +193,8 @@ def build_synthetic_studio_scene(
         "S02_Deep_Dining_DryKitchen": 202,
         "S03_Windowless_WalkIn_Closet": 303,
         "S04_Travertine_Living_Loft": 404,
+        "S05_Tropical_Wet_Ensuite": 505,
+        "S06_Evening_BlueHour_Lounge": 606,
     }
     tx = _make_textures(height, width, seed=seed_map[scene_id])
     xn, yn = tx["xn"], tx["yn"]
@@ -188,8 +206,14 @@ def build_synthetic_studio_scene(
 
     has_window = scene_id != "S03_Windowless_WalkIn_Closet"
     if has_window:
-        win_x0 = 0.04 if scene_id != "S02_Deep_Dining_DryKitchen" else 0.02
-        win_x1 = 0.24 if scene_id != "S02_Deep_Dining_DryKitchen" else 0.11
+        if scene_id == "S02_Deep_Dining_DryKitchen":
+            win_x0, win_x1 = 0.02, 0.11
+        elif scene_id == "S05_Tropical_Wet_Ensuite":
+            win_x0, win_x1 = 0.04, 0.15
+        elif scene_id == "S06_Evening_BlueHour_Lounge":
+            win_x0, win_x1 = 0.04, 0.25
+        else:
+            win_x0, win_x1 = 0.04, 0.24
         window_sheer = (yn >= 0.22) & (yn < 0.72) & (xn >= win_x0) & (xn <= win_x1)
     else:
         window_sheer = np.zeros((height, width), dtype=bool)
@@ -212,19 +236,24 @@ def build_synthetic_studio_scene(
 
     foliage = (
         (yn >= 0.42) & (yn < 0.72) & (xn >= 0.26) & (xn <= 0.37)
-        if scene_id in ("S01_Daylit_Master_Suite", "S04_Travertine_Living_Loft")
+        if scene_id in ("S01_Daylit_Master_Suite", "S04_Travertine_Living_Loft", "S06_Evening_BlueHour_Lounge")
         else np.zeros((height, width), dtype=bool)
     )
 
     # Raw Diffuse Albedo (DiffCol) adhering to physical energy conservation (<= 0.76)
     diff_col = np.zeros((height, width, 3), dtype=np.float32)
     diff_col[ceiling] = np.array([0.70, 0.70, 0.69], dtype=np.float32)
-    diff_col[back_wall] = np.array([0.62, 0.60, 0.57], dtype=np.float32)
-    floor_base = (
-        np.array([0.52, 0.48, 0.43], dtype=np.float32)
-        if scene_id == "S04_Travertine_Living_Loft"
-        else np.array([0.38, 0.31, 0.24], dtype=np.float32)
+    diff_col[back_wall] = (
+        np.array([0.65, 0.63, 0.60], dtype=np.float32)
+        if scene_id == "S05_Tropical_Wet_Ensuite"
+        else np.array([0.62, 0.60, 0.57], dtype=np.float32)
     )
+    if scene_id == "S04_Travertine_Living_Loft":
+        floor_base = np.array([0.52, 0.48, 0.43], dtype=np.float32)
+    elif scene_id == "S05_Tropical_Wet_Ensuite":
+        floor_base = np.array([0.24, 0.25, 0.26], dtype=np.float32)
+    else:
+        floor_base = np.array([0.38, 0.31, 0.24], dtype=np.float32)
     diff_col[floor] = floor_base
     diff_col[dark_wood] = np.array([0.078, 0.054, 0.038], dtype=np.float32)
     if np.any(window_sheer):
@@ -252,7 +281,12 @@ def build_synthetic_studio_scene(
     ao = np.clip(ao, 0.06, 1.0).astype(np.float32)
 
     # Depth pass (meters: foreground 2.0m -> far open sightline up to 14.2m)
-    max_depth = 14.2 if scene_id == "S04_Travertine_Living_Loft" else 7.8
+    if scene_id == "S04_Travertine_Living_Loft":
+        max_depth = 14.2
+    elif scene_id == "S06_Evening_BlueHour_Lounge":
+        max_depth = 12.6
+    else:
+        max_depth = 7.8
     depth = np.clip(2.0 + (1.0 - np.abs(xn - 0.45) * 1.1) * (max_depth - 2.0) * (1.0 - 0.35 * yn), 1.5, max_depth).astype(
         np.float32
     )
@@ -295,6 +329,23 @@ def build_synthetic_studio_scene(
         pend_e = 0.20 * pendant_glow
         down_e = 0.36 * (0.38 + 0.82 * downlight_cones)
         cove_3000k = np.array([1.28, 0.84, 0.40], dtype=np.float32)
+    elif scene_id == "S05_Tropical_Wet_Ensuite":
+        # Tropical frosted-skylight ensuite: attenuated daylight, overpowering warm mirror-niche strip vs 4000K wet spots
+        sky_e = 0.095 * day_falloff
+        sun_patch = 0.30 * np.exp(-(((xn - 0.36) / 0.15) ** 2 + ((yn - 0.76) / 0.12) ** 2))
+        cove_e = 0.82 * (0.38 + 0.80 * cove_band)
+        pend_e = 0.26 * (0.25 + 0.75 * pendant_glow)
+        down_e = 0.26 * (0.35 + 0.78 * downlight_cones)
+        cove_3000k = np.array([1.32, 0.79, 0.33], dtype=np.float32)
+    elif scene_id == "S06_Evening_BlueHour_Lounge":
+        # Blue-hour double-volume lounge: zero sun, deep indigo twilight sky, layered 3000K cove/pendant hospitality glow
+        sky_cool = np.array([0.56, 0.82, 1.58], dtype=np.float32)
+        sky_e = 0.16 * day_falloff
+        sun_patch = np.zeros((height, width), dtype=np.float32)
+        cove_e = 0.82 * (0.36 + 0.82 * cove_band)
+        pend_e = 0.52 * (0.26 + 0.82 * pendant_glow)
+        down_e = 0.14 * downlight_cones
+        cove_3000k = np.array([1.32, 0.78, 0.32], dtype=np.float32)
     else:  # S04_Travertine_Living_Loft
         sky_e = 0.56 * day_falloff
         sun_patch = 0.62 * np.exp(-(((xn - 0.46) / 0.18) ** 2 + ((yn - 0.78) / 0.12) ** 2))
@@ -307,9 +358,20 @@ def build_synthetic_studio_scene(
     lg_sky = diff_col * (sky_e * ao * wood_shadow)[:, :, None] * sky_cool[None, None, :]
     if np.any(window_sheer):
         # Luminous sunlit pleated sheer window: strong linear radiance (3.8-4.5) with crisp fold modulation (G5 + G10!)
-        sheer_gain = 4.2 if scene_id != "S02_Deep_Dining_DryKitchen" else 1.15
+        if scene_id == "S02_Deep_Dining_DryKitchen":
+            sheer_gain = 1.15
+            sheer_tint = np.array([0.97, 0.99, 1.03], dtype=np.float32)
+        elif scene_id == "S05_Tropical_Wet_Ensuite":
+            sheer_gain = 4.60
+            sheer_tint = np.array([0.96, 0.99, 1.04], dtype=np.float32)
+        elif scene_id == "S06_Evening_BlueHour_Lounge":
+            sheer_gain = 3.10
+            sheer_tint = np.array([0.84, 0.93, 1.15], dtype=np.float32)
+        else:
+            sheer_gain = 4.20
+            sheer_tint = np.array([0.97, 0.99, 1.03], dtype=np.float32)
         sheer_luma = sheer_gain * (0.45 + 0.55 * tx["sheer_folds"])
-        lg_sky[window_sheer] = (sheer_luma[window_sheer, None]) * np.array([0.97, 0.99, 1.03], dtype=np.float32)
+        lg_sky[window_sheer] = (sheer_luma[window_sheer, None]) * sheer_tint
 
     lg_sun = diff_col * (sun_patch * ao)[:, :, None] * sun_warm[None, None, :]
     lg_cove = diff_col * (cove_e * ao * wood_shadow)[:, :, None] * cove_3000k[None, None, :]
@@ -320,9 +382,16 @@ def build_synthetic_studio_scene(
         lg_down[downlight_emitters] = np.array([3.8, 3.76, 3.65], dtype=np.float32)
 
     reflect = np.zeros((height, width, 3), dtype=np.float32)
-    floor_grazing = np.where(floor, 0.14 * tx["floor_tex"] * (0.45 + 0.55 * (1.0 - xn)), 0.0).astype(np.float32)
-    wood_coat = np.where(dark_wood, 0.035 * tx["walnut_tex"], 0.0).astype(np.float32)
-    reflect = (floor_grazing + wood_coat)[:, :, None] * np.array([0.96, 0.98, 1.02], dtype=np.float32)
+    floor_refl_gain = 0.24 if scene_id == "S05_Tropical_Wet_Ensuite" else 0.14
+    wood_refl_gain = 0.055 if scene_id == "S05_Tropical_Wet_Ensuite" else 0.035
+    floor_grazing = np.where(floor, floor_refl_gain * tx["floor_tex"] * (0.45 + 0.55 * (1.0 - xn)), 0.0).astype(np.float32)
+    wood_coat = np.where(dark_wood, wood_refl_gain * tx["walnut_tex"], 0.0).astype(np.float32)
+    wall_haze = (
+        np.where(back_wall & (~dark_wood) & (~window_sheer), 0.085 * tx["plaster_tex"], 0.0).astype(np.float32)
+        if scene_id == "S05_Tropical_Wet_Ensuite"
+        else np.zeros((height, width), dtype=np.float32)
+    )
+    reflect = (floor_grazing + wood_coat + wall_haze)[:, :, None] * np.array([0.96, 0.98, 1.02], dtype=np.float32)
 
     trans = np.zeros((height, width, 3), dtype=np.float32)
     if np.any(window_sheer):
@@ -474,6 +543,7 @@ def evaluate_studio_scene(
         gate_g22_dict = lint_optical_sensor_realism(opt_res, label=f"{scene_id}:optics", strict=False).to_dict()
 
     ablation = compose_studio_stack_ablation(layers, cfg) if include_ablation else None
+    ablation_attribution = summarize_ablation_attribution(ablation) if ablation is not None else None
 
     saved_png: str | None = None
     if out_compare_png is not None:
@@ -524,6 +594,7 @@ def evaluate_studio_scene(
         "score_delta": round(float(after_score.total_score - before_score.total_score), 2),
         "studio_telemetry": studio_tele,
         "ablation": ablation,
+        "ablation_attribution": ablation_attribution,
         "compare_png": saved_png,
     }
 
@@ -632,6 +703,8 @@ def run_multi_scene_benchmark(
     *,
     exr_dir: str | Path | None = None,
     scene_ids: Sequence[str] | None = None,
+    extended_scenes: bool = False,
+    all_suites: bool = False,
     width: int = 256,
     height: int = 144,
     studio_config: StudioStackConfig | None = None,
@@ -656,12 +729,23 @@ def run_multi_scene_benchmark(
     """
     Execute the ArchLux Multi-Scene Studio Benchmark across either:
       * the 4 clean-room synthetic architectural rooms (default), OR
+      * the extended 6-room suite (`extended_scenes=True`, adding tropical wet
+        ensuite & evening blue-hour lounge), OR
       * all `.exr` Multi-Layer files discovered in `exr_dir`.
 
-    Returns a structured benchmark summary dictionary including aggregate before/after
-    score averages, gate pass rates, LightMix archetypes, and per-scene telemetry.
+    Pass `all_suites=True` to enable optics (`G22`), temporal coherence (`G32`),
+    and all six construction/site/discipline fixture suites (`G35–G57`) in one pass.
     """
     t0 = time.perf_counter()
+    if all_suites:
+        with_optics = True
+        with_sequence_coherence = True
+        with_craft_suite = True
+        with_landed_suite = True
+        with_design_suite = True
+        with_physical_suite = True
+        with_safety_suite = True
+        with_handover_suite = True
     results: list[dict[str, Any]] = []
     loaded_scenes: dict[str, StudioLayers] = {}
     out_base = Path(out_dir) if out_dir is not None else None
@@ -690,11 +774,16 @@ def run_multi_scene_benchmark(
                 )
             )
     else:
-        source_mode = "synthetic_4room_cleanroom"
+        pool = EXTENDED_BENCHMARK_SCENE_SPECS if (extended_scenes or scene_ids) else BENCHMARK_SCENE_SPECS
+        source_mode = (
+            "synthetic_6room_extended_cleanroom"
+            if extended_scenes
+            else "synthetic_4room_cleanroom"
+        )
         specs = (
-            [s for s in BENCHMARK_SCENE_SPECS if s.scene_id in set(scene_ids)]
+            [s for s in pool if s.scene_id in set(scene_ids)]
             if scene_ids
-            else list(BENCHMARK_SCENE_SPECS)
+            else list(pool)
         )
         if not specs:
             raise ValueError("No benchmark scenes selected.")
@@ -762,6 +851,26 @@ def run_multi_scene_benchmark(
         and (safety is None or safety["all_passed"])
         and (handover is None or handover["all_passed"])
     )
+    ablation_summary: dict[str, Any] | None = None
+    if include_ablation and results and all(r.get("ablation_attribution") for r in results):
+        stage_order = [p["stage"] for p in results[0]["ablation_attribution"]["passes"]]
+        pass_rows: list[dict[str, Any]] = []
+        for idx, st in enumerate(stage_order):
+            deltas = [float(r["ablation_attribution"]["passes"][idx]["delta_score"]) for r in results]
+            v_deltas = [int(r["ablation_attribution"]["passes"][idx]["delta_violations"]) for r in results]
+            pass_rows.append(
+                {
+                    "stage": st,
+                    "mean_delta_score": round(sum(deltas) / max(n, 1), 2),
+                    "total_delta_violations": sum(v_deltas),
+                }
+            )
+        dom = max(pass_rows, key=lambda p: (p["mean_delta_score"], -p["total_delta_violations"]))
+        ablation_summary = {
+            "dominant_positive_pass": dom["stage"],
+            "passes": pass_rows,
+        }
+
     return {
         "benchmark_version": __version__,
         "with_craft_suite": craft is not None,
@@ -794,6 +903,7 @@ def run_multi_scene_benchmark(
             "violations_after": total_after_violations,
             "all_passed": all_ok,
         },
+        "ablation_summary": ablation_summary,
         "sequence_coherence": coherence_payload,
         "craft_suite": craft,
         "landed_suite": landed,
@@ -815,10 +925,16 @@ def format_benchmark_markdown(report: dict[str, Any]) -> str:
         f"- **Mean perceptual score**: `{agg['mean_score_before']}` -> **`{agg['mean_score_after']}`** (`+{agg['mean_score_delta']}` pts)",
         f"- **Gate G21 (Multipass Integrity)**: `{agg['g21_multipass_passed']}` PASS",
         f"- **Post-Render Gates (`G5–G12`)**: `{agg['gates_passed_before']}` (`{agg['violations_before']}` violations) -> **`{agg['gates_passed_after']}`** (`{agg['violations_after']}` violations)",
+    ]
+    if agg.get("g22_optics_passed"):
+        lines.append(f"- **Gate G22 (Optical & CMOS Realism)**: `{agg['g22_optics_passed']}`")
+    if agg.get("g32_coherence_passed") is not None:
+        lines.append(f"- **Gate G32 (Temporal LightMix & CIE u'v' Coherence)**: `{'PASS' if agg['g32_coherence_passed'] else 'FAIL'}`")
+    lines.extend([
         "",
         "| Scene | Archetype | Before | After | Delta | Gates Before -> After | Solved LightMix Gains | Wood Lift |",
         "| :--- | :--- | :---: | :---: | :---: | :---: | :--- | :---: |",
-    ]
+    ])
     for s in report["scenes"]:
         lm = s["studio_telemetry"]["lightmix"]
         arch = lm.get("room_archetype", "-")
@@ -838,6 +954,23 @@ def format_benchmark_markdown(report: dict[str, Any]) -> str:
             f"**{s['after']['total_score']:.2f}** | `{sign}{delta:.2f}` | "
             f"`{b_v} fail` -> **`{a_v} fail`** | `{g_str}` | `{wood_lift:.2f}x` |"
         )
+    if report.get("ablation_summary"):
+        ab = report["ablation_summary"]
+        lines.extend([
+            "",
+            "## Per-Pass Linear Post-Stack Ablation Attribution",
+            "",
+            f"- **Dominant positive pass**: `{ab['dominant_positive_pass']}`",
+            "",
+            "| Linear Pass Stage | Mean Marginal Score Delta | Total Violations Delta |",
+            "| :--- | :---: | :---: |",
+        ])
+        for row in ab["passes"]:
+            ds = row["mean_delta_score"]
+            dv = row["total_delta_violations"]
+            s_sign = "+" if ds >= 0 else ""
+            v_sign = "+" if dv > 0 else ""
+            lines.append(f"| `{row['stage']}` | `{s_sign}{ds:.2f}` | `{v_sign}{dv}` |")
     for key, title in (("craft_suite", "Construction checks"), ("landed_suite", "Landed site checks"),
                        ("design_suite", "Drafting, electrical and daylight checks"),
                        ("physical_suite", "Plumbing, sheet nesting and quantity checks"),

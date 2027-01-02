@@ -157,6 +157,7 @@ class StudioStackConfig:
     # Pillar 4: Grazing specular reflection pop (Reflect Screen blend)
     reflect_pop: float = 0.16
     reflect_peak_rolloff: float = 1.8
+    reflect_matte_wall_suppress: float = 0.65
 
     # Pillar 6: Foliage / sheer / shade translucency backlight glow
     translucency_glow: float = 0.18
@@ -560,6 +561,29 @@ def solve_adaptive_lightmix(
     e_warm_art = e_cove + e_pend
     e_cool_anchor = e_day + 0.85 * e_down
 
+    # Measure interior sky blue-to-red chromaticity ratio and interior diffuse
+    # skylight radiance (using < 1.2 linear interior pixels and preferring neutral
+    # DiffCol walls so glowing window glass and warm wood floors do not bias
+    # twilight blue-hour detection).
+    sky_b_over_r = 1.0
+    e_sky_int = 0.0
+    if lg_sky is not None:
+        sky_l = _luma(lg_sky)
+        sky_int = (sky_l > 1e-4) & (sky_l < 1.2)
+        if int(np.count_nonzero(sky_int)) > 64:
+            e_sky_int = float(np.mean(sky_l[sky_int]))
+        sky_sample = sky_int
+        if layers.diff_col is not None:
+            dc_l_tmp = _luma(layers.diff_col)
+            dc_c_tmp = np.max(layers.diff_col, axis=2) - np.min(layers.diff_col, axis=2)
+            neutral_sky = sky_int & (dc_l_tmp >= 0.45) & (dc_c_tmp <= 0.10)
+            if int(np.count_nonzero(neutral_sky)) > 64:
+                sky_sample = neutral_sky
+        if int(np.count_nonzero(sky_sample)) > 64:
+            r_sky = float(np.mean(lg_sky[:, :, 0][sky_sample]))
+            b_sky = float(np.mean(lg_sky[:, :, 2][sky_sample]))
+            sky_b_over_r = b_sky / max(r_sky, 1e-5)
+
     sun_p99 = float(np.percentile(_luma(lg_sun), 99)) if lg_sun is not None else 0.0
     diag: dict[str, Any] = {
         "raw_means": {
@@ -570,6 +594,8 @@ def solve_adaptive_lightmix(
             "LG_Downlight": round(e_down, 5),
         },
         "raw_art_to_day_ratio": round(e_warm_art / max(e_day, 1e-5), 3),
+        "sky_blue_to_red_ratio": round(sky_b_over_r, 3),
+        "sky_interior_diffuse_mean": round(e_sky_int, 5),
         "sun_p99_linear": round(sun_p99, 4),
         "sun_hotspot_detected": bool(sun_p99 > cfg.sun_hotspot_p99_cap),
     }
@@ -581,7 +607,32 @@ def solve_adaptive_lightmix(
         return gains, diag
 
     # Classify room lighting archetype & solve baseline linear gains
-    if e_sky >= 0.008 and (e_warm_art > 1e-4 or e_down > 1e-4):
+    is_twilight = (
+        e_sun <= 0.005
+        and 0.008 <= e_sky_int <= 0.16
+        and sky_b_over_r >= 1.25
+        and e_warm_art > 1e-4
+    )
+    if is_twilight:
+        archetype = "twilight_blue_hour"
+        # Preserve moody cobalt twilight glazing without washing interior plaster cyan-blue
+        sky_boost = float(np.clip(0.085 / max(e_sky_int, 0.02), 1.0, 1.35))
+        gains["LG_Sky"] = round(sky_boost, 3)
+        gains["LG_Sun"] = 1.0
+
+        twilight_anchor = e_sky_int * gains["LG_Sky"] + 0.85 * e_down * gains.get("LG_Downlight", 1.0)
+        max_art = twilight_anchor * max(float(cfg.max_artificial_to_daylight_ratio) * 3.0, 1.35)
+        if e_warm_art > max_art and e_warm_art > 1e-4:
+            art_scale = float(np.clip(max_art / e_warm_art, cfg.min_accent_gain, cfg.max_accent_gain))
+            gains["LG_CoveLED"] = round(
+                float(np.clip(art_scale * 0.92, cfg.min_accent_gain, cfg.max_accent_gain)), 3
+            )
+            gains["LG_Pendant"] = round(
+                float(np.clip(art_scale * 1.08, cfg.min_accent_gain, cfg.max_accent_gain)), 3
+            )
+        diag["mode"] = "twilight_blue_hour"
+        diag["room_archetype"] = archetype
+    elif e_sky >= 0.008 and (e_warm_art > 1e-4 or e_down > 1e-4):
         if e_sky >= 0.11 and e_day >= 0.14:
             archetype = "daylit_window_hero"
             sky_boost = 1.0
@@ -853,13 +904,18 @@ def apply_reflection_pop(
     *,
     strength: float = 0.16,
     peak_rolloff: float = 1.8,
+    diff_col: np.ndarray | None = None,
+    matte_wall_suppress: float = 0.0,
 ) -> np.ndarray:
     """
     Pillar 4 — Subtle `CESSENTIAL_Reflect` grazing reflection boost.
 
     Softly adds luminance-rolled reflection energy (`reflect / (1 + reflect/rolloff)`)
-    so oak flooring, stone islands, walnut tabletops, and brushed brass pop
-    without blowing out specular highlights or washing matte plaster walls.
+    so oak flooring, honed stone, wet porcelain, walnut tabletops, and brushed brass
+    pop without blowing out specular highlights. When ``diff_col`` and
+    ``matte_wall_suppress > 0`` are provided, reflection haze on bright low-chroma
+    matte plaster walls/ceilings is attenuated while preserving full grazing specular
+    pop on dark timber, stone, and glossy/wet surfaces.
     """
     if reflect is None or strength <= 1e-5:
         return linear_rgb.astype(np.float32, copy=False)
@@ -869,7 +925,15 @@ def apply_reflection_pop(
     # Screen-like high-luma protection: never push already-bright window pixels
     base_l = _luma(linear_rgb)
     protect = 1.0 / (1.0 + (base_l / 1.4) ** 2.0)
-    return np.maximum(linear_rgb + float(strength) * r * (roll * protect)[:, :, None], 0.0).astype(
+    weight = roll * protect
+    if diff_col is not None and matte_wall_suppress > 1e-5:
+        dc_l = _luma(diff_col)
+        dc_chroma = np.max(diff_col, axis=2) - np.min(diff_col, axis=2)
+        l_ramp = np.clip((dc_l - 0.54) / 0.08, 0.0, 1.0)
+        c_ramp = 1.0 - np.clip((dc_chroma - 0.06) / 0.05, 0.0, 1.0)
+        matte_mask = l_ramp * c_ramp
+        weight = weight * (1.0 - float(np.clip(matte_wall_suppress, 0.0, 1.0)) * matte_mask)
+    return np.maximum(linear_rgb + float(strength) * r * weight[:, :, None], 0.0).astype(
         np.float32
     )
 
@@ -988,6 +1052,8 @@ def compose_studio_stack(
         layers.reflect,
         strength=cfg.reflect_pop,
         peak_rolloff=cfg.reflect_peak_rolloff,
+        diff_col=layers.diff_col,
+        matte_wall_suppress=cfg.reflect_matte_wall_suppress,
     )
     rgb = apply_translucency_glow(
         rgb,
@@ -1020,6 +1086,7 @@ def compose_studio_stack(
         else 1.0,
         "cryptomatte_group_grades": group_grade_tele,
         "reflect_pop_applied": layers.reflect is not None and cfg.reflect_pop > 1e-5,
+        "reflect_matte_wall_suppress": cfg.reflect_matte_wall_suppress,
         "translucency_applied": layers.trans is not None and cfg.translucency_glow > 1e-5,
         "atmospheric_depth_applied": (layers.mist is not None or layers.depth is not None)
         and cfg.atmospheric_depth_strength > 1e-5,
@@ -1082,6 +1149,8 @@ def compose_studio_stack_ablation(
         layers.reflect,
         strength=cfg.reflect_pop,
         peak_rolloff=cfg.reflect_peak_rolloff,
+        diff_col=layers.diff_col,
+        matte_wall_suppress=cfg.reflect_matte_wall_suppress,
     )
     stages.append(("4_reflect", cur))
 
@@ -1119,6 +1188,59 @@ def compose_studio_stack_ablation(
             "gate_codes": [v.code for v in rep.violations],
         }
     return out
+
+
+def summarize_ablation_attribution(
+    ablation: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    Compute per-pass marginal score & gate-violation attribution across the
+    progressive linear Studio Stack ablation stages (`0_raw_beauty` ->
+    `6_atmospheric_depth`).
+    """
+    names = list(ablation.keys())
+    if len(names) < 2:
+        raise ValueError("ablation must contain at least 2 stages")
+
+    passes: list[dict[str, Any]] = []
+    for prev_name, cur_name in zip(names[:-1], names[1:]):
+        prev = ablation[prev_name]
+        cur = ablation[cur_name]
+        s_prev = float(prev["srgb_score"])
+        s_cur = float(cur["srgb_score"])
+        v_prev = int(prev["gate_violations"])
+        v_cur = int(cur["gate_violations"])
+        l_prev = float(prev.get("linear_mean_luma", 0.0))
+        l_cur = float(cur.get("linear_mean_luma", 0.0))
+        passes.append(
+            {
+                "stage": cur_name,
+                "from_stage": prev_name,
+                "srgb_score_before": round(s_prev, 2),
+                "srgb_score_after": round(s_cur, 2),
+                "delta_score": round(s_cur - s_prev, 2),
+                "violations_before": v_prev,
+                "violations_after": v_cur,
+                "delta_violations": v_cur - v_prev,
+                "luma_ratio": round(l_cur / max(l_prev, 1e-6), 4) if l_prev > 1e-6 else 1.0,
+            }
+        )
+
+    best_pass = max(passes, key=lambda p: (p["delta_score"], -p["delta_violations"]))
+    base_score = float(ablation[names[0]]["srgb_score"])
+    final_score = float(ablation[names[-1]]["srgb_score"])
+    base_v = int(ablation[names[0]]["gate_violations"])
+    final_v = int(ablation[names[-1]]["gate_violations"])
+    return {
+        "baseline_stage": names[0],
+        "final_stage": names[-1],
+        "baseline_score": round(base_score, 2),
+        "final_score": round(final_score, 2),
+        "total_delta_score": round(final_score - base_score, 2),
+        "total_delta_violations": final_v - base_v,
+        "dominant_positive_pass": best_pass["stage"],
+        "passes": passes,
+    }
 
 
 def evolve_studio_multilayer_exr(
@@ -1327,6 +1449,7 @@ def solve_multi_room_batch(
             ao_strength=cfg.ao_strength,
             dark_wood_recovery_ev=cfg.dark_wood_recovery_ev,
             reflect_pop=cfg.reflect_pop,
+            reflect_matte_wall_suppress=cfg.reflect_matte_wall_suppress,
             translucency_glow=cfg.translucency_glow,
             atmospheric_depth_strength=cfg.atmospheric_depth_strength,
             sun_hotspot_p99_cap=cfg.sun_hotspot_p99_cap,
@@ -1677,6 +1800,7 @@ def render_lightmix_timeline(
             dark_wood_recovery_ev=kf.dark_wood_recovery_ev,
             cryptomatte_group_grades=bcfg.cryptomatte_group_grades,
             reflect_pop=bcfg.reflect_pop,
+            reflect_matte_wall_suppress=bcfg.reflect_matte_wall_suppress,
             translucency_glow=bcfg.translucency_glow,
             atmospheric_depth_strength=bcfg.atmospheric_depth_strength,
             sun_hotspot_p99_cap=bcfg.sun_hotspot_p99_cap,
@@ -1768,6 +1892,7 @@ def solve_sequence_coherence(
             dark_wood_recovery_ev=cfg.dark_wood_recovery_ev,
             cryptomatte_group_grades=cfg.cryptomatte_group_grades,
             reflect_pop=cfg.reflect_pop,
+            reflect_matte_wall_suppress=cfg.reflect_matte_wall_suppress,
             translucency_glow=cfg.translucency_glow,
             atmospheric_depth_strength=cfg.atmospheric_depth_strength,
             sun_hotspot_p99_cap=cfg.sun_hotspot_p99_cap,

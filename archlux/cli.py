@@ -367,6 +367,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Run the multi-scene per-room LightMix + AO/Reflect/Cryptomatte post-stack A/B benchmark",
     )
     p_bench.add_argument("--exr-dir", default=None, help="Optional directory of real Multi-Layer .exr renders (defaults to 4-room clean-room suite)")
+    p_bench.add_argument("--extended-scenes", action="store_true", help="Run extended 6-room synthetic suite (adds tropical wet ensuite & twilight blue-hour lounge)")
+    p_bench.add_argument("--all-suites", action="store_true", help="Enable optics (G22), sequence coherence (G32), and all six discipline suites (G35–G57)")
     p_bench.add_argument("--width", type=int, default=256, help="Synthetic benchmark width in pixels (default 256)")
     p_bench.add_argument("--height", type=int, default=144, help="Synthetic benchmark height in pixels (default 144)")
     p_bench.add_argument("--no-ablation", action="store_true", help="Skip per-stage 6-pass ablation telemetry for faster runs")
@@ -983,6 +985,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "benchmark-studio":
         rep = run_multi_scene_benchmark(
             exr_dir=args.exr_dir,
+            extended_scenes=bool(args.extended_scenes),
+            all_suites=bool(args.all_suites),
             width=int(args.width),
             height=int(args.height),
             include_ablation=not bool(args.no_ablation),
